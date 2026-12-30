@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\PartnerRootRenewalVerifier;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\FederationPartner
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalOffersTest extends TestCase {
 
 	private const NOW = '2026-12-29 12:00:00';

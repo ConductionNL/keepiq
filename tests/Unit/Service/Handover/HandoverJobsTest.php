@@ -39,11 +39,13 @@ use OCA\Keepiq\Service\Handover\HandoverReminders;
 use OCA\Keepiq\Service\Handover\HandoverRetention;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reconciliation, reminders and retention.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverJobsTest extends TestCase {
 	/**
 	 * A handover created at a moment with a lifetime.

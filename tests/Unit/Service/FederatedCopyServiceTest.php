@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,6 +39,7 @@ use RuntimeException;
  * The local read-only copy of a federated share: made, refreshed and removed.
  */
 #[CoversClass(FederatedCopyService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCopyServiceTest extends TestCase {
 
 	/**

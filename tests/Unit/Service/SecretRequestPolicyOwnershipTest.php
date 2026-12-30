@@ -33,6 +33,7 @@ use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,14 +47,14 @@ class SecretRequestPolicyOwnershipTest extends TestCase {
 	 *
 	 * @var SecretRequestMapper&MockObject
 	 */
-	private SecretRequestMapper&MockObject $requests;
+	private SecretRequestMapper&Stub $requests;
 
 	/**
 	 * The Secret mapper.
 	 *
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secrets;
+	private SecretMapper&Stub $secrets;
 
 	/**
 	 * Build the mocks.
@@ -61,8 +62,8 @@ class SecretRequestPolicyOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->requests = $this->createMock(SecretRequestMapper::class);
-		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->requests = $this->createStub(SecretRequestMapper::class);
+		$this->secrets = $this->createStub(SecretMapper::class);
 	}//end setUp()
 
 	/**

@@ -32,12 +32,14 @@ use OCA\Keepiq\Kernel\Contracts\AuditServiceInterface;
 use OCA\Keepiq\Service\Handover\HandoverReconciler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The nightly reconciliation finds every recorded handover state change that has no audit entry.
  */
 #[CoversClass(HandoverReconciler::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HandoverReconcilerTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ class HandoverReconcilerTest extends TestCase {
 	protected function setUp(): void {
 		$this->handovers = $this->createMock(HandoverMapper::class);
 		$this->items = $this->createMock(HandoverItemMapper::class);
-		$this->audit = $this->createMock(AuditServiceInterface::class);
+		$this->audit = $this->createStub(AuditServiceInterface::class);
 		$this->reconciler = new HandoverReconciler(handovers: $this->handovers, items: $this->items, audit: $this->audit);
 	}//end setUp()
 

@@ -26,6 +26,7 @@ use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Provisioning never fails an approval, and reading the certificate never throws.
  */
 #[CoversClass(ApplicationSuiteProvisioner::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSuiteProvisionerTest extends TestCase {
 
 	/**

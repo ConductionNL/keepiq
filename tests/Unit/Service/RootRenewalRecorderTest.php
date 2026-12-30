@@ -59,7 +59,7 @@ class RootRenewalRecorderTest extends TestCase {
 	private function recorder(): RootRenewalRecorder {
 		$calls = &$this->calls;
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		foreach (['beginTransaction', 'commit', 'rollBack'] as $method) {
 			$db->method($method)->willReturnCallback(static function () use (&$calls, $method): bool {
 				$calls[] = $method;
@@ -67,17 +67,17 @@ class RootRenewalRecorderTest extends TestCase {
 			});
 		}
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (object $event) use (&$calls): void {
 			$calls[] = 'dispatch:' . $event::class;
 		});
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = 'warning';
 		});
 
-		$signatures = $this->createMock(RootRenewalSignature::class);
+		$signatures = $this->createStub(RootRenewalSignature::class);
 		$signatures->method('sign')->willReturnCallback(function (string $newRootPem) use (&$calls): ?string {
 			$calls[] = 'sign:' . $newRootPem;
 			return $this->signature;

@@ -27,11 +27,13 @@ use OCA\Keepiq\Db\HandoverMapper;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverReminders;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers who is not reminded, and one notice per handover for several waiting items.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverRemindersGapsTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class HandoverRemindersGapsTest extends TestCase {
 	public function testItemsOfOneHandoverGiveOneNotice(): void {
 		$first  = $this->item('item-1');
 		$second = $this->item('item-2');
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover());
 		$items = $this->createMock(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$first, $second]);
@@ -101,7 +103,7 @@ class HandoverRemindersGapsTest extends TestCase {
 	public function testAnAlreadyRemindedItemIsSkipped(): void {
 		$item = $this->item('item-1');
 		$item->setClientRemindedAt(new DateTime('-1 hour'));
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover());
 		$items = $this->createMock(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$item]);
@@ -118,7 +120,7 @@ class HandoverRemindersGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingHandoverIsSkipped(): void {
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$items = $this->createMock(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$this->item('item-1')]);
@@ -141,7 +143,7 @@ class HandoverRemindersGapsTest extends TestCase {
 	 */
 	public function testStaffIsNotRemindedWithoutAConfirmationRequirement(): void {
 		$item = $this->item('item-1');
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover(confirmationRequired: false));
 		$items = $this->createMock(HandoverItemMapper::class);
 		$items->method('findShownBefore')->willReturn([$item]);

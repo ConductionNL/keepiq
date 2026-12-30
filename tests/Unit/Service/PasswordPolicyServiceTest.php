@@ -54,7 +54,7 @@ class PasswordPolicyServiceTest extends TestCase {
 		$this->store = [];
 		$this->events = [];
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			fn (string $app, string $key, bool $default = false): bool => (bool)($this->store[$key] ?? $default)
 		);
@@ -77,16 +77,16 @@ class PasswordPolicyServiceTest extends TestCase {
 			return true;
 		});
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->events[] = $event;
 			}
 		});
 
-		$this->user = $this->createMock(IUser::class);
+		$this->user = $this->createStub(IUser::class);
 		$this->user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->user);
 
 		$this->service = new PasswordPolicyService(

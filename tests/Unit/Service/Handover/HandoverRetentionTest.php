@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\Handover\HandoverRetention;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -41,6 +42,7 @@ use RuntimeException;
  *
  * @covers \OCA\Keepiq\Service\Handover\HandoverRetention
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverRetentionTest extends TestCase {
 
 	private HandoverMapper&MockObject $handovers;

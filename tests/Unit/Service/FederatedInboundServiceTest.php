@@ -31,12 +31,14 @@ use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Accepting and declining a federated share is only possible for the recipient, while it is pending.
  */
 #[CoversClass(FederatedInboundService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedInboundServiceTest extends TestCase {
 
 	/**

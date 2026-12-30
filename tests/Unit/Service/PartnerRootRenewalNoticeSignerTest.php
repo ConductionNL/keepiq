@@ -34,6 +34,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -42,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Db\FederationPartner
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalNoticeSignerTest extends TestCase {
 
 	/** @var FederationPartnerService&MockObject */

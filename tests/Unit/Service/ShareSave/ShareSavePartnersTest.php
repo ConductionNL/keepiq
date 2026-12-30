@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ShareSavePartners::class)]
 #[UsesClass(ShareSavePath::class)]
 #[UsesClass(ShareSaveRefusal::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSavePartnersTest extends TestCase {
 
 	/**

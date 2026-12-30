@@ -30,20 +30,23 @@ use OCA\Keepiq\Service\SecretVersionAccessGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/secret-version-history/specs/secret-version-history/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionAccessGuardTest extends TestCase {
-	private SecretVersionMapper&MockObject $versions;
-	private SecretMapper&MockObject $secrets;
+	private SecretVersionMapper&Stub $versions;
+	private SecretMapper&Stub $secrets;
 	private EncryptionSuiteMapper&MockObject $suites;
 	private SecretVersionAccessGuard $guard;
 
 	protected function setUp(): void {
-		$this->versions = $this->createMock(SecretVersionMapper::class);
-		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->versions = $this->createStub(SecretVersionMapper::class);
+		$this->secrets = $this->createStub(SecretMapper::class);
 		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->guard = new SecretVersionAccessGuard($this->versions, $this->secrets, $this->suites);
 	}//end setUp()

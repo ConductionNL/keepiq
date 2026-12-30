@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Service\SecretRequestSuiteLockService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Pending secret requests are locked while their suite migrates, and unlocked onto the right suite after.
  */
 #[CoversClass(SecretRequestSuiteLockService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestSuiteLockServiceTest extends TestCase {
 
 	/**

@@ -36,6 +36,8 @@ use OCA\Keepiq\Service\RecoveryPolicyService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RecoveryOfficer::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(CACertificate::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKeyServiceLifecycleTest extends TestCase {
 
 	/**
@@ -74,14 +77,14 @@ class RecoveryKeyServiceLifecycleTest extends TestCase {
 	 *
 	 * @var EncryptionSuiteMapper&MockObject
 	 */
-	private EncryptionSuiteMapper&MockObject $suites;
+	private EncryptionSuiteMapper&Stub $suites;
 
 	/**
 	 * The CA mapper double.
 	 *
 	 * @var CACertificateMapper&MockObject
 	 */
-	private CACertificateMapper&MockObject $ca;
+	private CACertificateMapper&Stub $ca;
 
 	/**
 	 * The audit double.
@@ -105,13 +108,13 @@ class RecoveryKeyServiceLifecycleTest extends TestCase {
 	protected function setUp(): void {
 		$this->keys = $this->createMock(RecoveryKeyMapper::class);
 		$this->copies = $this->createMock(RecoveryOfficerMapper::class);
-		$policy = $this->createMock(RecoveryPolicyService::class);
+		$policy = $this->createStub(RecoveryPolicyService::class);
 		$policy->method('isOfficer')->willReturnCallback(static fn (string $userId): bool => in_array($userId, ['alice', 'bob'], true));
 		$policy->method('officers')->willReturn(['bob', 'alice']);
 		$policy->method('threshold')->willReturn(2);
-		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
-		$this->ca = $this->createMock(CACertificateMapper::class);
-		$issuance = $this->createMock(CertificateIssuanceService::class);
+		$this->suites = $this->createStub(EncryptionSuiteMapper::class);
+		$this->ca = $this->createStub(CACertificateMapper::class);
+		$issuance = $this->createStub(CertificateIssuanceService::class);
 		$issuance->method('signPublicKey')->willReturn(self::CERT);
 		$this->audit = $this->createMock(RecoveryAudit::class);
 

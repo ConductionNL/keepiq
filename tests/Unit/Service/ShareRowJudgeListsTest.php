@@ -35,11 +35,13 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bob holds V; a row `{S_a, bob, V}` names it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRowJudgeListsTest extends TestCase {
 
 	/**

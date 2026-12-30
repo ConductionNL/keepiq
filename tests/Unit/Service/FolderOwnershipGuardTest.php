@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/folder-permission-grades/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class FolderOwnershipGuardTest extends TestCase {
 	/**
 	 * The folder mapper.

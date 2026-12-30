@@ -31,12 +31,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whether any partner exists, which partner a verified signer belongs to when it may call in,
  * and why a remote is refused when users here may not share to it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederationPartnerLookupTest extends TestCase {
 
 	/**

@@ -28,11 +28,13 @@ use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\DeletionReport;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DelegatedSecretTransfer.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DelegatedSecretTransferTest extends TestCase {
 
 	/**

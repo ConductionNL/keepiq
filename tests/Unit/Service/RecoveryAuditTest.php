@@ -25,11 +25,13 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Service\RecoveryAudit;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RecoveryAudit.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryAuditTest extends TestCase {
 
 	/**

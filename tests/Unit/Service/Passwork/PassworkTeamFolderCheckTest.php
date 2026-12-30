@@ -29,11 +29,13 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PassworkTeamFolderCheck.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PassworkTeamFolderCheckTest extends TestCase {
 
 	/**

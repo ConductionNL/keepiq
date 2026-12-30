@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\NotificationService;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(EmergencyContact::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessApprovedAuditTest extends TestCase {
 
 	/**

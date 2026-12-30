@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,6 +40,7 @@ use RuntimeException;
  * The data half of the delete-application cascade, on its own.
  */
 #[CoversClass(ApplicationDataCleanupService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationDataCleanupServiceTest extends TestCase {
 
 	/**

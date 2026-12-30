@@ -31,6 +31,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Db\FederationPartner
  * @uses   \OCA\Keepiq\Service\FederationPartnerAuditTrail
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCertificateServiceOptInTest extends TestCase {
 	/**
 	 * Build the service for a local user whose receive preference is the given value.

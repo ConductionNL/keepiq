@@ -31,6 +31,7 @@ use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Tests\Support\AdminAreaFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DelegationAuthorizer::class)]
 #[UsesClass(AdminAreaAuthorizer::class)]
 #[UsesClass(AdminAreaSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DelegationHelpdeskHandoverTest extends TestCase {
 	use AdminAreaFixture;
 

@@ -27,11 +27,13 @@ use OCA\Keepiq\Service\AttachmentService;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\RecipientCopyCleanup;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Keepiq\Service\RecipientCopyCleanup
  */
+#[AllowMockObjectsWithoutExpectations]
 class RecipientCopyCleanupTest extends TestCase {
 
 	private AttachmentService&MockObject $attachments;
