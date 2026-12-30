@@ -135,6 +135,35 @@ class LinkShareStatusReaderTest extends TestCase {
 		$this->assertStringStartsWith('2026-12-20T10:00', $share['expiresAt']);
 	}
 
+	public function testAnExpiryThatCannotBeReadIsReportedAsNone(): void {
+		$cases = [
+			'none recorded' => json_encode(['secretId' => 's1']),
+			'blank' => json_encode(['secretId' => 's1', 'expiresAt' => '']),
+			'not a string' => json_encode(['secretId' => 's1', 'expiresAt' => 123]),
+			'not a date' => json_encode(['secretId' => 's1', 'expiresAt' => 'not a date at all']),
+			'metadata is not an object' => json_encode('2026-12-20T10:00:00Z'),
+		];
+
+		foreach ($cases as $label => $metadata) {
+			$created = $this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l5', '2026-12-13T10:00:00Z');
+			$created->setMetadata($metadata);
+			$burnt = $this->row('l5');
+			$burnt->setUsageLimit(1);
+			$burnt->setUsageCount(1);
+			$burnt->setEncryptedSecretSnapshot('');
+
+			$this->mapper = $this->createMock(LinkShareMapper::class);
+			$this->audit = $this->createMock(AuditEntryMapper::class);
+			$this->mapper->method('findBySecretId')->willReturn([$burnt]);
+			$this->audit->method('findFiltered')->willReturn([$created]);
+			$this->trails(['l5' => [$this->entry(AuditEventTypes::LINK_SHARE_ACCESSED, 'l5', '2026-12-13T11:01:00Z')]]);
+
+			[$share] = $this->reader()->forSecret('s1', 'mila');
+
+			$this->assertNull($share['expiresAt'], $label);
+		}
+	}
+
 	public function testAnExpiredLiveShareIsVerlopen(): void {
 		$this->mapper->method('findBySecretId')->willReturn([$this->row('l4', new DateTime('-1 hour'))]);
 		$this->audit->method('findFiltered')->willReturn([]);

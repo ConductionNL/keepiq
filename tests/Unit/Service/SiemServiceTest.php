@@ -58,10 +58,10 @@ class SiemServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sinkMapper = $this->createMock(originalClassName: SiemSinkMapper::class);
-		$this->queueMapper = $this->createMock(originalClassName: SiemQueueItemMapper::class);
-		$this->crypto = $this->createMock(originalClassName: ICrypto::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$this->queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$this->crypto = $this->createMock(ICrypto::class);
+		$this->clientService = $this->createMock(IClientService::class);
 
 		$transport = new SiemTransport(crypto: $this->crypto, clientService: $this->clientService);
 
@@ -75,7 +75,7 @@ class SiemServiceTest extends TestCase {
 				crypto: $this->crypto,
 				transport: $transport,
 			),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 		);

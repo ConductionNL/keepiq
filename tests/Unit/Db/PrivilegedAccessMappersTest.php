@@ -54,6 +54,24 @@ class PrivilegedAccessMappersTest extends TestCase {
 	}//end testPrivilegedAmongReturnsTheMarkedSources()
 
 	/**
+	 * More than 500 sources run one query per chunk of 500, and the results of every chunk come back.
+	 *
+	 * @return void
+	 */
+	public function testPrivilegedAmongQueriesPerChunkOfFiveHundredAndMergesTheResults(): void {
+		$this->queueRows([['secret_id' => 's1']]);
+		$this->queueRows([['secret_id' => 's500']]);
+		$ids = array_map(static fn (int $i): string => 's' . $i, range(0, 500));
+
+		$found = (new PrivilegedLoginMapper($this->recordingConnection()))->privilegedAmong(secretIds: $ids);
+
+		$this->assertSame(['s1', 's500'], $found);
+		$this->assertCount(2, $this->queries);
+		$this->assertCount(500, array_values($this->paramsOf(0))[0]);
+		$this->assertSame(['s500'], array_values($this->paramsOf(1))[0]);
+	}//end testPrivilegedAmongQueriesPerChunkOfFiveHundredAndMergesTheResults()
+
+	/**
 	 * No sources asked: no query at all.
 	 *
 	 * @return void

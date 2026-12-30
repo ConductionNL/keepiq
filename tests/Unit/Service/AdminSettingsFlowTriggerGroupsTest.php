@@ -21,9 +21,12 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\AppLinkSettings;
+use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
 use OCA\Keepiq\Service\PasswordPolicyService;
 use OCA\Keepiq\Service\SiteImageSettings;
+use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -38,8 +41,11 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(AdminSettingsService::class)]
 #[UsesClass(VaultFlowTriggerCatalog::class)]
+#[UsesClass(ExtensionSettings::class)]
+#[UsesClass(StorageLimitSettings::class)]
 #[UsesClass(PasswordPolicyService::class)]
 #[UsesClass(SiteImageSettings::class)]
+#[UsesClass(AppLinkSettings::class)]
 #[UsesClass(TrustedExtensionOrigins::class)]
 class AdminSettingsFlowTriggerGroupsTest extends TestCase {
 	/** @var array<string,string> The stored string values, by key. */

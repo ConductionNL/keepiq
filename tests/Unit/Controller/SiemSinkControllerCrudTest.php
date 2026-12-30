@@ -88,11 +88,11 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($this->params[$key] ?? null));
-		$this->service = $this->createMock(originalClassName: SiemService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(SiemService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
 		$this->controller = new SiemSinkController(
 			request: $request,
 			service: $this->service,
@@ -109,7 +109,7 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);

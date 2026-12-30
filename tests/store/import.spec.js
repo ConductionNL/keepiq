@@ -258,6 +258,7 @@ describe('useImportStore', () => {
 			typeFallbacks: [],
 			teamFolders: 0,
 			teamFolderFailures: [],
+			vaultPlacements: [],
 			omittedFields: [],
 		})
 	})

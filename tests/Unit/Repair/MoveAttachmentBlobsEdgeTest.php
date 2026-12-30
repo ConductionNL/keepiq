@@ -21,24 +21,27 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
+use OCA\Keepiq\Repair\BlobRelocation;
 use OCA\Keepiq\Repair\MoveAttachmentBlobs;
+use OCA\Keepiq\Repair\SourceBlob;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The edge paths of MoveAttachmentBlobs.
- *
- * @covers \OCA\Keepiq\Repair\MoveAttachmentBlobs
- * @uses   \OCA\Keepiq\Repair\BlobRelocation
- * @uses   \OCA\Keepiq\Repair\SourceBlob
  */
+#[CoversClass(MoveAttachmentBlobs::class)]
+#[UsesClass(BlobRelocation::class)]
+#[UsesClass(SourceBlob::class)]
 final class MoveAttachmentBlobsEdgeTest extends TestCase {
 
 	/**
@@ -59,8 +62,8 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->said = [];
-		$this->old  = $this->createMock(IAppData::class);
-		$this->new  = $this->createMock(IAppData::class);
+		$this->old = $this->createMock(IAppData::class);
+		$this->new = $this->createMock(IAppData::class);
 	}//end setUp()
 
 	/**
@@ -97,9 +100,9 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	/**
 	 * A blob of the given name and size whose read() answers the given handle.
 	 *
-	 * @param string $name   The name.
-	 * @param int    $size   The size.
-	 * @param mixed  $handle What read() answers.
+	 * @param string $name The name.
+	 * @param int $size The size.
+	 * @param mixed $handle What read() answers.
 	 *
 	 * @return ISimpleFile&MockObject
 	 */
@@ -259,7 +262,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	 */
 	public function testAFailingStreamedCopyClosesTheHandleAndKeepsTheSource(): void {
 		$handle = fopen('php://memory', 'r');
-		$file   = $this->blob('s.bin', 4, $handle);
+		$file = $this->blob('s.bin', 4, $handle);
 		$file->expects($this->never())->method('delete');
 		$source = $this->createMock(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn([$file]);
@@ -313,7 +316,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyOldNamespaceIsReportedAfterTheMove(): void {
-		$file   = $this->blob('b.bin', 3);
+		$file = $this->blob('b.bin', 3);
 		$source = $this->createMock(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$file], []);
 		$source->expects($this->once())->method('delete');

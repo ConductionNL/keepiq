@@ -46,12 +46,26 @@ class ShareRestrictionRules {
 	 * @spec openspec/specs/expiring-shares/spec.md#requirement-shares-and-memberships-can-carry-an-end-date
 	 */
 	public function fromRequest(mixed $useOnly, mixed $expiresAt, DateTime $now): ShareRestriction {
-		$flag = ($useOnly === true || $useOnly === 1 || $useOnly === '1' || $useOnly === 'true');
+		$flag = in_array($useOnly, [true, 1, '1', 'true'], true);
 
 		if ($expiresAt === null || $expiresAt === '') {
 			return new ShareRestriction(useOnly: $flag, expiresAt: null);
 		}
 
+		return new ShareRestriction(useOnly: $flag, expiresAt: $this->futureEnd(expiresAt: $expiresAt, now: $now));
+	}//end fromRequest()
+
+	/**
+	 * Read an end date in UTC and check it lies in the future.
+	 *
+	 * @param mixed    $expiresAt The end date as sent
+	 * @param DateTime $now       The current time
+	 *
+	 * @return DateTime
+	 *
+	 * @throws InvalidArgumentException When the date cannot be read or is not in the future
+	 */
+	private function futureEnd(mixed $expiresAt, DateTime $now): DateTime {
 		if (is_string($expiresAt) === false) {
 			throw new InvalidArgumentException(message: 'expiresAt must be a date');
 		}
@@ -67,8 +81,8 @@ class ShareRestrictionRules {
 			throw new InvalidArgumentException(message: 'The end date must be in the future');
 		}
 
-		return new ShareRestriction(useOnly: $flag, expiresAt: $end);
-	}//end fromRequest()
+		return $end;
+	}//end futureEnd()
 
 	/**
 	 * Combine every grant that reaches one copy: the copy is use-only only
@@ -89,25 +103,27 @@ class ShareRestrictionRules {
 		}
 
 		$useOnly = true;
-		$latest  = null;
-		$noEnd   = false;
 		foreach ($grants as $grant) {
 			$useOnly = ($useOnly && $grant->useOnly);
-			if ($grant->expiresAt === null) {
-				$noEnd = true;
-				continue;
-			}
-
-			if ($latest === null || $grant->expiresAt > $latest) {
-				$latest = $grant->expiresAt;
-			}
 		}
 
-		if ($noEnd === true) {
-			$latest = null;
-		}
-
-		return new ShareRestriction(useOnly: $useOnly, expiresAt: $latest);
+		return new ShareRestriction(useOnly: $useOnly, expiresAt: $this->latestEnd(grants: $grants));
 	}//end combine()
+
+	/**
+	 * The latest end date of the grants, or null when any grant has none.
+	 *
+	 * @param ShareRestriction[] $grants The grants that reach one copy
+	 *
+	 * @return DateTime|null
+	 */
+	private function latestEnd(array $grants): ?DateTime {
+		$ends = array_map(static fn (ShareRestriction $grant): ?DateTime => $grant->expiresAt, $grants);
+		if ($ends === [] || in_array(null, $ends, true) === true) {
+			return null;
+		}
+
+		return max($ends);
+	}//end latestEnd()
 
 }//end class

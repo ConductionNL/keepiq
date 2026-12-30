@@ -385,7 +385,7 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * @return \OCP\IAppConfig
 	 */
 	private function policyConfig(array $policyValues): \OCP\IAppConfig {
-		$appConfig = $this->createMock(originalClassName: \OCP\IAppConfig::class);
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default = false): bool => (bool)($policyValues[$key] ?? $default)
 		);

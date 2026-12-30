@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\EphemeralSendPurgeJob;
 use OCA\Keepiq\Service\EphemeralSendService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Tests for EphemeralSendPurgeJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\EphemeralSendPurgeJob
  */
+#[CoversClass(EphemeralSendPurgeJob::class)]
 class EphemeralSendPurgeJobTest extends TestCase {
 	/**
 	 * The service the job delegates to.
@@ -62,10 +62,10 @@ class EphemeralSendPurgeJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = $this->createMock(originalClassName: EphemeralSendService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(EphemeralSendService::class);
 		$this->job = new EphemeralSendPurgeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			service: $this->service,
 			logger: $this->logger,
 		);

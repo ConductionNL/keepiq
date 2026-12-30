@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\CloudIdForm;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the canonical form of federated cloud ids.
- *
- * @covers \OCA\Keepiq\Service\CloudIdForm
  */
+#[CoversClass(CloudIdForm::class)]
 class CloudIdFormTest extends TestCase {
 	/**
 	 * The shared cases in tests/vectors/cloud-id/canonical.json, which the web app and the browser extension also run.

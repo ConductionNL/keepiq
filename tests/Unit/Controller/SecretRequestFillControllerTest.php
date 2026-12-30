@@ -76,9 +76,9 @@ class SecretRequestFillControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->secretRequestService = $this->createMock(originalClassName: SecretRequestService::class);
-		$this->encryptionSuiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
+		$request = $this->createMock(IRequest::class);
+		$this->secretRequestService = $this->createMock(SecretRequestService::class);
+		$this->encryptionSuiteService = $this->createMock(EncryptionSuiteService::class);
 
 		$this->controller = new SecretRequestFillController(
 			request: $request,
@@ -178,7 +178,7 @@ class SecretRequestFillControllerTest extends TestCase {
 		$this->encryptionSuiteService->method('getSuite')->willReturn($this->makeSuite());
 
 		$typed = $this->controller->show(token: 'tok-1')->getData();
-		$none  = $this->controller->show(token: 'tok-1')->getData();
+		$none = $this->controller->show(token: 'tok-1')->getData();
 
 		$this->assertEquals(expected: (object)['PIN' => ['type' => 'string', 'hidden' => true]], actual: $typed['field_schemas']);
 		$this->assertSame(expected: '{}', actual: json_encode($none['field_schemas']));

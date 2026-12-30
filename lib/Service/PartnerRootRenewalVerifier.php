@@ -111,20 +111,35 @@ class PartnerRootRenewalVerifier {
 		}
 
 		$fingerprint = $newRoot->fingerprint();
-		if (hash_equals($read['preview']['rootFingerprint'], $fingerprint) === false) {
-			throw new InvalidArgumentException('not_the_published_root');
-		}
-
-		if ($newRoot->isCaValidAt(now: $now->getTimestamp()) === false) {
-			throw new InvalidArgumentException('not_a_valid_ca');
-		}
-
-		if (hash_equals($pinned, $fingerprint) === true) {
-			throw new InvalidArgumentException('already_pinned');
-		}
+		$this->assertNewRootAcceptable(newRoot: $newRoot, trust: ['published' => $read['preview']['rootFingerprint'], 'pinned' => $pinned, 'now' => $now]);
 
 		return ['fingerprint' => $fingerprint, 'windowEndsAt' => $this->windowEnd(renewedAt: $announcement['renewedAt'], now: $now)];
 	}//end verify()
+
+	/**
+	 * Refuse a new root that is not the published one, not a valid CA now, or already pinned.
+	 *
+	 * @param CertificatePem $newRoot The announced new root
+	 * @param array{published:string,pinned:string,now:DateTime} $trust The published fingerprint, the pinned one and the moment of the check
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming the check that failed
+	 */
+	private function assertNewRootAcceptable(CertificatePem $newRoot, array $trust): void {
+		$fingerprint = $newRoot->fingerprint();
+		if (hash_equals($trust['published'], $fingerprint) === false) {
+			throw new InvalidArgumentException('not_the_published_root');
+		}
+
+		if ($newRoot->isCaValidAt(now: $trust['now']->getTimestamp()) === false) {
+			throw new InvalidArgumentException('not_a_valid_ca');
+		}
+
+		if (hash_equals($trust['pinned'], $fingerprint) === true) {
+			throw new InvalidArgumentException('already_pinned');
+		}
+	}//end assertNewRootAcceptable()
 
 	/**
 	 * An announced root, read strictly.

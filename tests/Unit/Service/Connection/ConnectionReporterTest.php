@@ -33,12 +33,15 @@ namespace OCA\Keepiq\Tests\Unit\Service\Connection;
 use OCA\Integriq\Event\ConnectionRefreshRequestedEvent;
 use OCA\Integriq\Event\ConnectionStatusReportedEvent;
 use OCA\Keepiq\Db\SiemSink;
+use OCA\Keepiq\Service\Connection\ConnectionObservations;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,11 +50,10 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReporter.
- *
- * @covers \OCA\Keepiq\Service\Connection\ConnectionReporter
- * @uses   \OCA\Keepiq\Service\Connection\ConnectionObservations
- * @uses   \OCA\Keepiq\Db\SiemSink
  */
+#[CoversClass(ConnectionReporter::class)]
+#[UsesClass(ConnectionObservations::class)]
+#[UsesClass(SiemSink::class)]
 class ConnectionReporterTest extends TestCase {
 
 	/**
@@ -102,17 +104,17 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sent  = [];
+		$this->sent = [];
 		$this->store = [];
 
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->sent[] = $event;
 			}
 		);
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -128,19 +130,19 @@ class ConnectionReporterTest extends TestCase {
 			}
 		);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
 	 * The reporter as production builds it.
 	 *
 	 * @param IEventDispatcher|null $dispatcher Another dispatcher, or null for the recording one.
-	 * @param IAppConfig|null       $appConfig  Another app config, or null for the backed one.
+	 * @param IAppConfig|null $appConfig Another app config, or null for the backed one.
 	 *
 	 * @return ConnectionReporter
 	 */
 	private function reporter(?IEventDispatcher $dispatcher = null, ?IAppConfig $appConfig = null): ConnectionReporter {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		return new ConnectionReporter(
@@ -161,10 +163,9 @@ class ConnectionReporterTest extends TestCase {
 	 * @return ConnectionReporter
 	 */
 	private function reporterWithoutIntegriq(): ConnectionReporter {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 
 		return new class($this->dispatcher, $this->appConfig, $time, $this->logger) extends ConnectionReporter {
-
 			/**
 			 * Integriq is not installed, so no class resolves.
 			 *
@@ -192,8 +193,8 @@ class ConnectionReporterTest extends TestCase {
 	/**
 	 * A sink as the drain leaves it.
 	 *
-	 * @param string      $endpoint The stored endpoint.
-	 * @param string|null $status   The last delivery status.
+	 * @param string $endpoint The stored endpoint.
+	 * @param string|null $status The last delivery status.
 	 *
 	 * @return SiemSink
 	 */
@@ -213,7 +214,7 @@ class ConnectionReporterTest extends TestCase {
 		return array_map(
 			static fn (Event $event): array => [
 				(new \ReflectionClass($event))->getShortName(),
-				(string) $event->key,
+				(string)$event->key,
 				self::statusOf(event: $event),
 			],
 			$this->sent
@@ -232,7 +233,7 @@ class ConnectionReporterTest extends TestCase {
 			return '';
 		}
 
-		return (string) $event->status;
+		return (string)$event->status;
 	}//end statusOf()
 
 	/**
@@ -330,7 +331,7 @@ class ConnectionReporterTest extends TestCase {
 		$this->assertSame(expected: 'Every SIEM sink is switched off, so no audit event is forwarded.', actual: $this->sent[1]->message);
 
 		$this->store = [];
-		$this->sent  = [];
+		$this->sent = [];
 		$this->assertTrue(condition: $reporter->reportSiemDrain(enabledSinks: 0, attemptedSinks: [], sinkCount: static fn (): int => 1));
 		$this->assertSame(expected: [['ConnectionStatusReportedEvent', 'siem', 'disabled']], actual: $this->sentSummary());
 	}//end testSwitchingEverySinkOffReportsDisabled()
@@ -435,8 +436,8 @@ class ConnectionReporterTest extends TestCase {
 	 */
 	public function testNoMessageCarriesTheInputOrAToken(): void {
 		$reporter = $this->reporter();
-		$prefix   = 'ABCDE';
-		$token    = 's3cr3t-token';
+		$prefix = 'ABCDE';
+		$token = 's3cr3t-token';
 
 		foreach ([200, 429, 404, 503, null] as $status) {
 			$this->store = [];
@@ -478,7 +479,7 @@ class ConnectionReporterTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 
 		$reporter = $this->reporterWithoutIntegriq();
-		$counted  = false;
+		$counted = false;
 
 		$this->assertFalse(condition: $reporter->reportBreachLookup(httpStatus: 503));
 		$this->assertFalse(condition: $reporter->breachCheckSaved());
@@ -506,7 +507,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLookupAnswersNullForAnAbsentClass(): void {
-		$method   = new ReflectionMethod(ConnectionReporter::class, 'resolveEventClass');
+		$method = new ReflectionMethod(ConnectionReporter::class, 'resolveEventClass');
 		$reporter = $this->reporter();
 
 		$this->assertNull(actual: $method->invoke($reporter, 'OCA\\Nobody\\Event\\ShipsThisEvent'));
@@ -540,7 +541,7 @@ class ConnectionReporterTest extends TestCase {
 	 */
 	public function testTheKeysAreTheDeclaredKeys(): void {
 		$declaration = json_decode(
-			(string) file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/connections.json'),
+			(string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/connections.json'),
 			true,
 			512,
 			JSON_THROW_ON_ERROR
@@ -562,7 +563,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->exactly(count: 2))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
@@ -580,7 +581,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAppConfigNeverEscapes(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('type conflict'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not report'), $this->arrayHasKey(key: 'exception'));
@@ -595,7 +596,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReportLogsOnlyTheKeyAndTheExceptionClass(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('type conflict'));
 		$this->logger->expects($this->once())->method('warning')
 			->with(

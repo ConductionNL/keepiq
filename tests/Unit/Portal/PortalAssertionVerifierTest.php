@@ -93,6 +93,16 @@ class PortalAssertionVerifierTest extends TestCase {
 	}//end testAValidAssertionVerifies()
 
 	/**
+	 * An issue time up to the leeway ahead of now, with a lifetime of exactly 60 seconds, still verifies.
+	 *
+	 * @return void
+	 */
+	public function testAnIssueTimeAtTheLeewayVerifies(): void {
+		$claims = $this->verifier()->verify(jwt: self::sign(claims: self::claims(override: ['iat' => self::NOW + 60, 'exp' => self::NOW + 120])));
+		$this->assertSame('portal:fatima', $claims['sub'] ?? null);
+	}//end testAnIssueTimeAtTheLeewayVerifies()
+
+	/**
 	 * Every way an assertion is refused.
 	 *
 	 * @return array<string, array{0: string}>
@@ -103,6 +113,11 @@ class PortalAssertionVerifierTest extends TestCase {
 			'alg none' => [self::sign(claims: self::claims(), alg: 'none')],
 			'expired' => [self::sign(claims: self::claims(override: ['iat' => self::NOW - 70, 'exp' => self::NOW - 10]))],
 			'lifetime over 60 seconds' => [self::sign(claims: self::claims(override: ['iat' => self::NOW - 5, 'exp' => self::NOW + 120]))],
+			'no expiry' => [self::sign(claims: self::claims(override: ['exp' => null]))],
+			'no issue time' => [self::sign(claims: self::claims(override: ['iat' => null]))],
+			'issue time as text' => [self::sign(claims: self::claims(override: ['iat' => (string)(self::NOW - 5)]))],
+			'issued beyond the leeway' => [self::sign(claims: self::claims(override: ['iat' => self::NOW + 61, 'exp' => self::NOW + 90]))],
+			'issued after its expiry' => [self::sign(claims: self::claims(override: ['iat' => self::NOW + 30, 'exp' => self::NOW + 20]))],
 			'another issuer' => [self::sign(claims: self::claims(override: ['iss' => 'docudesk']))],
 			'not an assertion' => [self::sign(claims: self::claims(override: ['use' => 'session']))],
 			'no subject' => [self::sign(claims: self::claims(override: ['sub' => '']))],

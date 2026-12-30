@@ -298,7 +298,7 @@ class RestoreCommandTest extends TestCase {
 		file_put_contents($this->dir . '/right.pem', $private);
 		file_put_contents($this->dir . '/wrong.pem', $otherPrivate);
 		$encrypted = $this->dir . '/backup.zip.enc';
-		(new ArchiveCipher())->encryptFile(plainPath: $this->archive, outPath: $encrypted, publicPem: openssl_pkey_get_details($key)['key']);
+		(new ArchiveCipher())->encryptFile(paths: ['plainPath' => $this->archive, 'outPath' => $encrypted], publicPem: openssl_pkey_get_details($key)['key']);
 		$verify = $this->tester(new BackupVerify(backups: $this->backups, restore: $this->restore));
 
 		$this->assertSame(1, $verify->execute(['file' => $encrypted]));

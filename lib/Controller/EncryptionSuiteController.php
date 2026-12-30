@@ -72,6 +72,30 @@ use Throwable;
  */
 class EncryptionSuiteController extends OCSController {
 	/**
+	 * Why enrol() refuses a suite, by reason: the status and the body it answers.
+	 * The two-factor refusal carries its code (admin-vault-policies D3).
+	 *
+	 * @var array<string,array{0: int, 1: array<string,string>}>
+	 */
+	private const ENROL_REFUSALS = [
+		'missingKeys' => [
+			Http::STATUS_BAD_REQUEST,
+			['message' => 'Missing required parameters: publicKey and encryptedPrivateKey are required'],
+		],
+		'twoFactor'   => [
+			Http::STATUS_FORBIDDEN,
+			[
+				'message' => 'Your organisation requires two-factor login before you can open your vault',
+				'code'    => \OCA\Keepiq\Service\TwoFactorGate::CODE,
+			],
+		],
+		'writeLocked' => [
+			Http::STATUS_FORBIDDEN,
+			['message' => 'Write locked: an active key migration is in progress'],
+		],
+	];
+
+	/**
 	 * Constructor for EncryptionSuiteController.
 	 *
 	 * @param IRequest $request The request object
@@ -326,34 +350,12 @@ class EncryptionSuiteController extends OCSController {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-suite-creation-on-first-login
 	 */
 	private function enrol(string $userId, ?string $publicKey, ?string $encryptedPrivateKey): JSONResponse {
-		// Validate required params HERE so a missing body returns 400, not a 500
-		// from the framework dispatcher failing to bind non-nullable arguments.
-		if ($this->hasKeyMaterial(publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey) === false) {
-			return new JSONResponse(
-				data: ['message' => 'Missing required parameters: publicKey and encryptedPrivateKey are required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		// No first suite without a second factor when the policy applies
-		// (admin-vault-policies D3).
-		if ($this->twoFactor->blocks(userId: $userId) === true) {
-			return new JSONResponse(
-				data: [
-					'message' => 'Your organisation requires two-factor login before you can open your vault',
-					'code' => \OCA\Keepiq\Service\TwoFactorGate::CODE,
-				],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		// Reject suite creation while a key-compromise migration is in progress —
-		// the old suite must finish re-encrypting data before a new one is registered.
-		if ($this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true) {
-			return new JSONResponse(
-				data: ['message' => 'Write locked: an active key migration is in progress'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		$refusal = $this->enrolRefusal(
+			userId: $userId,
+			hasKeyMaterial: $this->hasKeyMaterial(publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey)
+		);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -363,23 +365,71 @@ class EncryptionSuiteController extends OCSController {
 				publicKeyPem: (string)$publicKey,
 				encryptedPrivateKey: (string)$encryptedPrivateKey
 			);
-			return new JSONResponse(data: $suite->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-		} catch (ConflictException $e) {
-			// BEFORE the RuntimeException arm below, which this extends — caught after
-			// it, a duplicate-suite refusal would surface as 503 "service unavailable"
-			// and read as a server fault the client should retry. It is neither.
+		} catch (InvalidArgumentException|RuntimeException $e) {
+			return $this->enrolFailure(error: $e);
+		}
+
+		return new JSONResponse(data: $suite->jsonSerialize(), statusCode: Http::STATUS_CREATED);
+	}//end enrol()
+
+	/**
+	 * Why a user may not enrol a suite now, or null when they may. The checks
+	 * run in order and stop at the first refusal:
+	 *  - both keys present, checked here so a missing body answers 400 and not a
+	 *    500 from the dispatcher failing to bind non-nullable arguments;
+	 *  - no first suite without a second factor when the policy applies
+	 *    (admin-vault-policies D3);
+	 *  - no new suite while a key-compromise migration runs: the old suite must
+	 *    finish re-encrypting data first.
+	 *
+	 * @param string $userId         The Nextcloud user
+	 * @param bool   $hasKeyMaterial Whether the body carries both keys
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-suite-creation-on-first-login
+	 */
+	private function enrolRefusal(string $userId, bool $hasKeyMaterial): ?JSONResponse {
+		$reason = match (true) {
+			$hasKeyMaterial === false => 'missingKeys',
+			$this->twoFactor->blocks(userId: $userId) === true => 'twoFactor',
+			$this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true => 'writeLocked',
+			default => null,
+		};
+
+		if ($reason === null) {
+			return null;
+		}
+
+		[$status, $body] = self::ENROL_REFUSALS[$reason];
+		return new JSONResponse(data: $body, statusCode: $status);
+	}//end enrolRefusal()
+
+	/**
+	 * The answer to a suite the service refused to create. A duplicate suite is a
+	 * 409, tested before the RuntimeException it extends: answered as 503 "service
+	 * unavailable" it would read as a server fault the client should retry, and it
+	 * is neither. Malformed key material (e.g. a non-PEM publicKey) is a client
+	 * error, so a 400. Anything else is a 503.
+	 *
+	 * @param InvalidArgumentException|RuntimeException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function enrolFailure(InvalidArgumentException|RuntimeException $error): JSONResponse {
+		if ($error instanceof ConflictException) {
 			return new JSONResponse(
-				data: ['error' => 'suite_already_exists', 'message' => $e->getMessage()],
+				data: ['error' => 'suite_already_exists', 'message' => $error->getMessage()],
 				statusCode: Http::STATUS_CONFLICT
 			);
-		} catch (InvalidArgumentException $e) {
-			// Malformed key material (e.g. a non-PEM publicKey) is a client error,
-			// not a server fault — surface it as a 400 instead of a 500.
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		} catch (RuntimeException $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_SERVICE_UNAVAILABLE);
-		}//end try
-	}//end enrol()
+		}
+
+		if ($error instanceof InvalidArgumentException) {
+			return new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST);
+		}
+
+		return new MessageResponse(error: $error, status: Http::STATUS_SERVICE_UNAVAILABLE);
+	}//end enrolFailure()
 
 	#[NoAdminRequired]
 	#[VaultKeyProofRequired(

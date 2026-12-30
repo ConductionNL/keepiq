@@ -18,11 +18,15 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Middleware;
 
 use OCA\Keepiq\Middleware\ApiContractMiddleware;
+use OCA\Keepiq\Middleware\Support\ApiPathAliases;
+use OCA\Keepiq\Middleware\Support\StandardProtocolPaths;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -30,29 +34,28 @@ use ReflectionProperty;
  * Pins the `API-Version` header and the problem details shape of the errors of
  * the `/api/v1/` aliases, and that every route the app declares itself,
  * unversioned or under `/api/v1/`, keeps its answers exactly.
- *
- * @covers \OCA\Keepiq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Keepiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Keepiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(ApiContractMiddleware::class)]
+#[UsesClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**
 	 * Run the middleware for a request on the given path.
 	 *
-	 * @param string|false $path     The request path info.
-	 * @param Response     $response The controller response.
-	 * @param string|null  $route    The matched route name; an alias carries the `v1` postfix.
-	 * @param string       $accept   The request's `Accept` header.
+	 * @param string|false $path The request path info.
+	 * @param Response $response The controller response.
+	 * @param string|null $route The matched route name; an alias carries the `v1` postfix.
+	 * @param string $accept The request's `Accept` header.
 	 *
 	 * @return Response The decorated response.
 	 */
-	private function decorate(string|false $path, Response $response, ?string $route='keepiq.things.showv1', string $accept=''): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+	private function decorate(string|false $path, Response $response, ?string $route = 'keepiq.things.showv1', string $accept = ''): Response {
+		$request = $this->createStub(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getParam')->willReturnMap([['_route', null, $route]]);
 		$request->method('getHeader')->willReturnMap([['Accept', $accept]]);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
@@ -101,11 +104,11 @@ class ApiContractMiddlewareTest extends TestCase {
 		);
 
 		$expected = [
-			'type'   => 'about:blank',
-			'title'  => 'Not Found',
+			'type' => 'about:blank',
+			'title' => 'Not Found',
 			'status' => 404,
 			'detail' => 'Thing not found',
-			'error'  => 'Thing not found',
+			'error' => 'Thing not found',
 		];
 		$this->assertSame(expected: $expected, actual: $response->getData());
 		$this->assertSame(expected: ApiContractMiddleware::PROBLEM_CONTENT_TYPE, actual: $this->headersOf(response: $response)['Content-Type']);
@@ -153,7 +156,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 */
 	public function testExistingProblemAndEmptyBodies(): void {
 		$problem = ['type' => 'about:blank', 'title' => 'Forbidden', 'status' => 403, 'detail' => 'No access'];
-		$kept    = $this->decorate(path: '/apps/keepiq/api/v1/things', response: new JSONResponse(data: $problem, statusCode: 403));
+		$kept = $this->decorate(path: '/apps/keepiq/api/v1/things', response: new JSONResponse(data: $problem, statusCode: 403));
 		$this->assertSame(expected: $problem, actual: $kept->getData());
 
 		$empty = $this->decorate(path: '/apps/keepiq/api/v1/things', response: new JSONResponse(data: [], statusCode: 500));
@@ -180,7 +183,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 */
 	public function testUnversionedPathIsUntouched(): void {
 		$response = $this->decorate(path: '/apps/keepiq/api/things/7/parts', response: new JSONResponse(data: ['id' => 7]), route: 'keepiq.things.parts');
-		$headers  = $this->headersOf(response: $response);
+		$headers = $this->headersOf(response: $response);
 
 		$this->assertSame(expected: ['id' => 7], actual: $response->getData());
 		$this->assertArrayNotHasKey(key: 'API-Version', array: $headers);
@@ -199,7 +202,7 @@ class ApiContractMiddlewareTest extends TestCase {
 			response: new JSONResponse(data: ['error' => 'Thing not found', 'code' => 'x'], statusCode: 404),
 			route: 'keepiq.things.show'
 		);
-		$headers  = $this->headersOf(response: $response);
+		$headers = $this->headersOf(response: $response);
 
 		$this->assertSame(expected: ['error' => 'Thing not found', 'code' => 'x'], actual: $response->getData());
 		$this->assertSame(expected: 'application/json; charset=utf-8', actual: $headers['Content-Type']);
@@ -220,7 +223,7 @@ class ApiContractMiddlewareTest extends TestCase {
 				response: new JSONResponse(data: ['error' => 'Forbidden'], statusCode: 403),
 				route: $route
 			);
-			$headers  = $this->headersOf(response: $response);
+			$headers = $this->headersOf(response: $response);
 
 			$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
 			$this->assertSame(expected: 'application/json; charset=utf-8', actual: $headers['Content-Type']);
@@ -243,14 +246,14 @@ class ApiContractMiddlewareTest extends TestCase {
 				route: 'keepiq.admin_audit.events',
 				accept: $accept
 			);
-			$headers  = $this->headersOf(response: $response);
+			$headers = $this->headersOf(response: $response);
 
 			$expected = [
-				'type'   => 'about:blank',
-				'title'  => 'Forbidden',
+				'type' => 'about:blank',
+				'title' => 'Forbidden',
 				'status' => 403,
 				'detail' => 'Forbidden',
-				'error'  => 'Forbidden',
+				'error' => 'Forbidden',
 			];
 			$this->assertSame(expected: $expected, actual: $response->getData());
 			$this->assertSame(expected: ApiContractMiddleware::PROBLEM_CONTENT_TYPE, actual: $headers['Content-Type']);
@@ -325,7 +328,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 */
 	public function testStandardProtocolPathIsUntouched(): void {
 		$response = $this->decorate(path: '/apps/keepiq/api/health', response: new JSONResponse(data: ['error' => 'x'], statusCode: 400));
-		$headers  = $this->headersOf(response: $response);
+		$headers = $this->headersOf(response: $response);
 
 		$this->assertSame(expected: ['error' => 'x'], actual: $response->getData());
 		$this->assertArrayNotHasKey(key: 'API-Version', array: $headers);
@@ -345,11 +348,11 @@ class ApiContractMiddlewareTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: [
-				'type'   => 'about:blank',
-				'title'  => 'Bad Request',
+				'type' => 'about:blank',
+				'title' => 'Bad Request',
 				'status' => 400,
 				'detail' => 'Missing name',
-				'error'  => 'Missing name',
+				'error' => 'Missing name',
 			],
 			actual: $badRequest->getData()
 		);

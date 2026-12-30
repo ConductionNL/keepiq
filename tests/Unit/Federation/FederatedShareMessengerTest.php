@@ -20,12 +20,16 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Federation;
 
 use OCA\Keepiq\Db\FederatedShare;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,11 +37,10 @@ require_once __DIR__ . '/OcmDoubles.php';
 
 /**
  * A recipient instance that cannot be reached is an answer, never an exception.
- *
- * @covers \OCA\Keepiq\Service\FederatedShareMessenger
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FederatedShareMessenger::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedShareMessengerTest extends TestCase {
 
 	/**
@@ -57,8 +60,8 @@ class FederatedShareMessengerTest extends TestCase {
 	/**
 	 * The messenger over the given OCM provider manager and cloud id manager.
 	 *
-	 * @param ICloudFederationProviderManager $ocm      The OCM delivery
-	 * @param ICloudIdManager                 $cloudIds The cloud id manager
+	 * @param ICloudFederationProviderManager $ocm The OCM delivery
+	 * @param ICloudIdManager $cloudIds The cloud id manager
 	 *
 	 * @return FederatedShareMessenger
 	 */

@@ -25,24 +25,27 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\MigrationRecordRef;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for resolving a migration record and checking it belongs to the caller.
- *
- * @covers \OCA\Keepiq\Service\MigrationRecordRef
- * @uses   \OCA\Keepiq\Db\AttachmentGrant
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Db\SuiteMigration
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
  */
+#[CoversClass(MigrationRecordRef::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(SuiteMigration::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(ForbiddenException::class)]
 class MigrationRecordRefTest extends TestCase {
 	private function ref(): MigrationRecordRef {
 		$migration = new SuiteMigration();

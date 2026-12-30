@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\Siem;
 
 use OCA\Keepiq\Service\Siem\PayloadView;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PayloadView.
- *
- * @covers \OCA\Keepiq\Service\Siem\PayloadView
  */
+#[CoversClass(PayloadView::class)]
 class PayloadViewTest extends TestCase {
 	/**
 	 * Scalars are returned as strings and missing fields as the empty string.
@@ -64,12 +64,12 @@ class PayloadViewTest extends TestCase {
 	public function testMetadataStripsForbiddenKeys(): void {
 		$view = new PayloadView([
 			'metadata' => [
-				'folderId'  => 'f-1',
-				'key'       => 'plain',
-				'password'  => 'hunter2',
-				'typeId'    => 't-1',
-				'totp'      => 'otp',
-				'passkeys'  => '[]',
+				'folderId' => 'f-1',
+				'key' => 'plain',
+				'password' => 'hunter2',
+				'typeId' => 't-1',
+				'totp' => 'otp',
+				'passkeys' => '[]',
 				'ciphertext' => 'abc',
 			],
 		]);
@@ -124,22 +124,22 @@ class PayloadViewTest extends TestCase {
 	public function testSanitizedKeepsOnlyKnownFieldsInOrder(): void {
 		$view = new PayloadView([
 			'occurredAt' => '2026-01-02T03:04:05+00:00',
-			'eventType'  => 'secret.updated',
-			'extra'      => 'dropped',
-			'actorId'    => 'alice',
-			'metadata'   => ['changedFields' => ['login'], 'login' => 'bob'],
+			'eventType' => 'secret.updated',
+			'extra' => 'dropped',
+			'actorId' => 'alice',
+			'metadata' => ['changedFields' => ['login'], 'login' => 'bob'],
 		]);
 
 		$this->assertSame(
 			[
-				'eventType'  => 'secret.updated',
-				'category'   => '',
-				'actorType'  => '',
-				'actorId'    => 'alice',
+				'eventType' => 'secret.updated',
+				'category' => '',
+				'actorType' => '',
+				'actorId' => 'alice',
 				'objectType' => '',
-				'objectId'   => '',
+				'objectId' => '',
 				'occurredAt' => '2026-01-02T03:04:05+00:00',
-				'metadata'   => ['changedFields' => ['login']],
+				'metadata' => ['changedFields' => ['login']],
 			],
 			$view->sanitized()
 		);

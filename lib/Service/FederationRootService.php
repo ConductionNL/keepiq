@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use DateTime;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\CACertificate;
 use OCA\Keepiq\Db\CACertificateMapper;
 use OCA\Keepiq\Kernel\Contracts\FederationRootServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -107,23 +109,35 @@ class FederationRootService implements FederationRootServiceInterface {
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#requirement-a-renewed-root-is-announced-to-partners
 	 */
 	public function localRootRenewal(): ?array {
-		try {
-			$root = $this->caMapper->findRoot();
-		} catch (DoesNotExistException) {
+		$root = $this->rootOrNull();
+		if ($root === null) {
 			return null;
 		}
 
 		$signature = $root->getPredecessorSignature();
 		$renewedAt = $root->getCreatedAt();
-		if ($signature === null || $signature === '' || $renewedAt === null) {
+		if ($this->isSignedRenewal(signature: $signature, renewedAt: $renewedAt) === false) {
 			return null;
 		}
 
 		$times = new RootRenewalTime();
-		if ($times->windowEnd(renewedAt: $renewedAt) <= $this->time->getDateTime()) {
+		if ($this->isWindowOpen(times: $times, renewedAt: $renewedAt) === false) {
 			return null;
 		}
 
+		return $this->renewalAnnouncement(root: $root, times: $times);
+	}//end localRootRenewal()
+
+	/**
+	 * The announcement of a renewed root, null when the root it replaced is gone. The root's creation is its
+	 * renewal time and its predecessor signature the replaced root's signature over it.
+	 *
+	 * @param CACertificate   $root  The current root, renewed with a signature
+	 * @param RootRenewalTime $times The renewal time rules
+	 *
+	 * @return array{previousRoot:string,newRoot:string,renewedAt:string,signature:string}|null
+	 */
+	private function renewalAnnouncement(CACertificate $root, RootRenewalTime $times): ?array {
 		$previous = $this->caMapper->findPredecessorOf(rootId: $root->getId());
 		if ($previous === null) {
 			return null;
@@ -132,10 +146,47 @@ class FederationRootService implements FederationRootServiceInterface {
 		return [
 			'previousRoot' => $previous->getCertificate(),
 			'newRoot' => $root->getCertificate(),
-			'renewedAt' => $times->format(renewedAt: $renewedAt),
-			'signature' => $signature,
+			'renewedAt' => $times->format(renewedAt: $root->getCreatedAt()),
+			'signature' => (string)$root->getPredecessorSignature(),
 		];
-	}//end localRootRenewal()
+	}//end renewalAnnouncement()
+
+	/**
+	 * This instance's root certificate, or null before the CA exists.
+	 *
+	 * @return CACertificate|null
+	 */
+	private function rootOrNull(): ?CACertificate {
+		try {
+			return $this->caMapper->findRoot();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end rootOrNull()
+
+	/**
+	 * Whether the 30-day window in which a partner can still accept the renewal is open.
+	 *
+	 * @param RootRenewalTime $times     The renewal time rules
+	 * @param DateTime        $renewedAt When the root was renewed
+	 *
+	 * @return bool
+	 */
+	private function isWindowOpen(RootRenewalTime $times, DateTime $renewedAt): bool {
+		return $times->windowEnd(renewedAt: $renewedAt) > $this->time->getDateTime();
+	}//end isWindowOpen()
+
+	/**
+	 * Whether a root carries both a predecessor signature and a creation time, the mark of a renewal.
+	 *
+	 * @param string|null   $signature The replaced root's signature over the new root
+	 * @param DateTime|null $renewedAt When the root was created
+	 *
+	 * @return bool
+	 */
+	private function isSignedRenewal(?string $signature, ?DateTime $renewedAt): bool {
+		return $signature !== null && $signature !== '' && $renewedAt !== null;
+	}//end isSignedRenewal()
 
 	/**
 	 * The CA chain above a user certificate: the active intermediate, then the root.

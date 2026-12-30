@@ -39,7 +39,7 @@ class OcsRefusalMiddlewareTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->middleware = new OcsRefusalMiddleware();
-		$this->ocs = $this->createMock(OCSController::class);
+		$this->ocs = $this->createStub(OCSController::class);
 	}
 
 	public function testTheRefusalStatusIs428(): void {
@@ -93,7 +93,7 @@ class OcsRefusalMiddlewareTest extends TestCase {
 	public function testAPlainControllerKeepsIts403(): void {
 		$response = new JSONResponse(['message' => 'No'], Http::STATUS_FORBIDDEN);
 
-		$this->middleware->afterController($this->createMock(Controller::class), 'm', $response);
+		$this->middleware->afterController($this->createStub(Controller::class), 'm', $response);
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(['message' => 'No'], $response->getData());

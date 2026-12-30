@@ -66,7 +66,7 @@ class ConnectionObservations {
 			return ['error', 'The last range lookup got no answer from Have I Been Pwned.'];
 		}
 
-		if ($httpStatus >= 200 && $httpStatus < 300) {
+		if (self::isSuccess(status: $httpStatus) === true) {
 			return ['configured', 'The last range lookup reached Have I Been Pwned.'];
 		}
 
@@ -76,6 +76,17 @@ class ConnectionObservations {
 
 		return ['error', 'Have I Been Pwned answered HTTP ' . $httpStatus . ' on the last range lookup.'];
 	}//end breachLookup()
+
+	/**
+	 * Whether an HTTP status is a 2xx success.
+	 *
+	 * @param int $status The status
+	 *
+	 * @return bool
+	 */
+	private static function isSuccess(int $status): bool {
+		return $status >= 200 && $status < 300;
+	}//end isSuccess()
 
 	/**
 	 * What a sink create, change or delete says about SIEM export.

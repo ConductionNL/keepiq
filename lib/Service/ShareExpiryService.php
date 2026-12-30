@@ -139,9 +139,7 @@ class ShareExpiryService implements ShareExpiryServiceInterface {
 	 * @return bool True when the holder's access ended
 	 */
 	private function copyEnded(string $copyId, ?ShareTarget $target, DateTime $now): bool {
-		try {
-			$this->secretMapper->findById($copyId);
-		} catch (DoesNotExistException) {
+		if ($this->copyIsGone(copyId: $copyId) === true) {
 			return true;
 		}
 
@@ -149,12 +147,55 @@ class ShareExpiryService implements ShareExpiryServiceInterface {
 			return false;
 		}
 
+		$current = $this->currentTarget(target: $target);
+		if ($current === null) {
+			return true;
+		}
+
+		return $this->revokeWhenExpired(current: $current, now: $now);
+	}//end copyEnded()
+
+	/**
+	 * Whether the copy no longer exists.
+	 *
+	 * @param string $copyId The copy
+	 *
+	 * @return bool True when the copy is gone
+	 */
+	private function copyIsGone(string $copyId): bool {
 		try {
-			$current = $this->targetMapper->findById($target->getId());
+			$this->secretMapper->findById($copyId);
 		} catch (DoesNotExistException) {
 			return true;
 		}
 
+		return false;
+	}//end copyIsGone()
+
+	/**
+	 * The share row as it is now, or null when it was removed.
+	 *
+	 * @param ShareTarget $target The share row, as it was
+	 *
+	 * @return ShareTarget|null The current row
+	 */
+	private function currentTarget(ShareTarget $target): ?ShareTarget {
+		try {
+			return $this->targetMapper->findById($target->getId());
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end currentTarget()
+
+	/**
+	 * Recompute the share row's restrictions and revoke it when it is still expired.
+	 *
+	 * @param ShareTarget $current The share row as it is now
+	 * @param DateTime    $now     The cut-off
+	 *
+	 * @return bool True when the holder's access ended
+	 */
+	private function revokeWhenExpired(ShareTarget $current, DateTime $now): bool {
 		$this->restrictions->resolveTarget(target: $current);
 		$effective = $this->restrictions->effectiveFor(target: $current);
 		if ($effective->expiresAt === null || $effective->expiresAt > $now) {
@@ -166,7 +207,7 @@ class ShareExpiryService implements ShareExpiryServiceInterface {
 		} catch (Throwable) {
 			return false;
 		}
-	}//end copyEnded()
+	}//end revokeWhenExpired()
 
 	/**
 	 * Tell the holder their access ended, and the owner that it did, with a

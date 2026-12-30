@@ -46,7 +46,7 @@ class TableStoreQueryTest extends TestCase {
 	 * @return IQueryBuilder
 	 */
 	private function builder(?IResult $result = null): IQueryBuilder {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		foreach (['select', 'from', 'delete', 'insert', 'values'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -64,14 +64,14 @@ class TableStoreQueryTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsStreamsThePrefixedTable(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(['id' => 1], ['id' => 2], false);
 		$result->expects($this->once())->method('closeCursor');
 
 		$qb = $this->builder(result: $result);
 		$qb->expects($this->once())->method('from')->with('keepiq_secrets')->willReturnSelf();
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$rows = [];
@@ -88,19 +88,19 @@ class TableStoreQueryTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountReturnsTheTableRowCount(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn('17');
 		$result->expects($this->once())->method('closeCursor');
 
-		$func = $this->createMock(originalClassName: IFunctionBuilder::class);
+		$func = $this->createMock(IFunctionBuilder::class);
 		$func->expects($this->once())->method('count')->with('*', 'row_count')
-			->willReturn($this->createMock(originalClassName: IQueryFunction::class));
+			->willReturn($this->createMock(IQueryFunction::class));
 
 		$qb = $this->builder(result: $result);
 		$qb->method('func')->willReturn($func);
 		$qb->expects($this->once())->method('from')->with('keepiq_folders')->willReturnSelf();
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		self::assertSame(expected: 17, actual: (new TableStore(db: $db))->count(table: 'folders'));
@@ -116,19 +116,19 @@ class TableStoreQueryTest extends TestCase {
 	 */
 	#[DataProvider('newestAuditEntryProvider')]
 	public function testNewestAuditEntry(mixed $stored, ?string $expected): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn($stored);
 		$result->expects($this->once())->method('closeCursor');
 
-		$func = $this->createMock(originalClassName: IFunctionBuilder::class);
+		$func = $this->createMock(IFunctionBuilder::class);
 		$func->expects($this->once())->method('max')->with('occurred_at')
-			->willReturn($this->createMock(originalClassName: IQueryFunction::class));
+			->willReturn($this->createMock(IQueryFunction::class));
 
 		$qb = $this->builder(result: $result);
 		$qb->method('func')->willReturn($func);
 		$qb->expects($this->once())->method('from')->with('keepiq_audit_log')->willReturnSelf();
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		self::assertSame(expected: $expected, actual: (new TableStore(db: $db))->newestAuditEntry());
@@ -158,7 +158,7 @@ class TableStoreQueryTest extends TestCase {
 		$qb->method('executeStatement')->willReturn(1);
 
 		$failure = new RuntimeException('insert refused');
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->never())->method('commit');
@@ -192,7 +192,7 @@ class TableStoreQueryTest extends TestCase {
 		$qb->method('executeStatement')->willReturn(0);
 
 		$order = [];
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
 		$db->method('commit')->willReturnCallback(
@@ -203,7 +203,7 @@ class TableStoreQueryTest extends TestCase {
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql) use (&$order): IResult {
 				$order[] = $sql;
-				return $this->createMock(originalClassName: IResult::class);
+				return $this->createMock(IResult::class);
 			}
 		);
 

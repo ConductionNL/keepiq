@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The privileged-access refusal carries the code the client reads.
- *
- * @covers \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
  */
+#[CoversClass(PrivilegedAccessRequiredException::class)]
 class PrivilegedAccessRequiredExceptionTest extends TestCase {
 	/**
 	 * The refusal is a forbidden refusal with the privileged-access code.

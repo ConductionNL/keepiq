@@ -26,26 +26,28 @@ use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Mcp\ExpiryReportTools;
 use OCA\Keepiq\Mcp\McpToolContext;
+use OCA\Keepiq\Mcp\MetadataAllowList;
 use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ExpiryReportTools: window bounds, date fallbacks, de-duplication and day arithmetic.
- *
- * @covers \OCA\Keepiq\Mcp\ExpiryReportTools
- * @uses   \OCA\Keepiq\Mcp\McpToolContext
- * @uses   \OCA\Keepiq\Mcp\MetadataAllowList
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Db\Secret
  */
+#[CoversClass(ExpiryReportTools::class)]
+#[UsesClass(McpToolContext::class)]
+#[UsesClass(MetadataAllowList::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(Secret::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class ExpiryReportToolsTest extends TestCase {

@@ -18,7 +18,7 @@
         "php": "^8.4.28",
         "phpseclib/phpseclib": "^4.0",
         "ramsey/uuid": "^4.9",
-        "web-token/jwt-library": "^4.0"
+        "web-token/jwt-library": "^5.0"
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.8",
@@ -31,7 +31,7 @@
         "phpmd/phpmd": "^2.15",
         "phpmetrics/phpmetrics": "^2.8",
         "phpstan/phpstan": "^2.0",
-        "phpunit/phpunit": "^10.5",
+        "phpunit/phpunit": "^13.5",
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^4.0",
         "twig/twig": "^3.27.0"

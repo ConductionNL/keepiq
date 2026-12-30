@@ -111,18 +111,18 @@ PEM;
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->metadataMapper = $this->createMock(originalClassName: CertificateMetadataMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->typeMapper = $this->createMock(originalClassName: SecretTypeMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
-		$this->issuanceService = $this->createMock(originalClassName: CertificateIssuanceService::class);
+		$this->metadataMapper = $this->createMock(CertificateMetadataMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->typeMapper = $this->createMock(SecretTypeMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretService = $this->createMock(SecretService::class);
+		$this->issuanceService = $this->createMock(CertificateIssuanceService::class);
 
 		$this->service = new CertificateLifecycleService(
 			metadataMapper: $this->metadataMapper,
 			secretMapper: $this->secretMapper,
 			suiteMapper: $this->suiteMapper,
-			caMapper: $this->createMock(originalClassName: CACertificateMapper::class),
+			caMapper: $this->createMock(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $this->metadataMapper,
 				secretMapper: $this->secretMapper,

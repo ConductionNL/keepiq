@@ -95,6 +95,69 @@ function systemTypesFirst(types) {
 }
 
 /**
+ * The type id a row takes: its `typeName`'s type (created when it has a label
+ * and none exists), else its `type` as an id or a name; null when none fits.
+ *
+ * @param {object} row The row to commit.
+ * @param {{ids: Set<string>, idsByName: Map<string, string>, createFor: function(object): Promise<(string|null)>}} types
+ *   The vault's types, and how to create the row's named type.
+ * @return {Promise<(string|null)>} The type id.
+ */
+async function typeIdOf(row, types) {
+	const named = await namedTypeId(row, types)
+	return named ?? refTypeId(row.type, types)
+}
+
+/**
+ * The type id of a row's `typeName`, creating the type when the row has a label and none exists.
+ *
+ * @param {object} row The row to commit.
+ * @param {{idsByName: Map<string, string>, createFor: function(object): Promise<(string|null)>}} types The vault's types and the creator.
+ * @return {Promise<(string|null)>} The type id, or null when the row names no type.
+ */
+async function namedTypeId(row, { idsByName, createFor }) {
+	if (!hasName(row)) {
+		return null
+	}
+	const id = idsByName.get(row.typeName) ?? null
+	return id === null && hasLabel(row) ? await createFor(row) : id
+}
+
+/**
+ * A row's `type` read as a type id the vault knows, else as a type name.
+ *
+ * @param {unknown} type The row's `type`.
+ * @param {{ids: Set<string>, idsByName: Map<string, string>}} index The vault's type ids and ids by name.
+ * @return {(string|null)} The type id, or null.
+ */
+function refTypeId(type, { ids, idsByName }) {
+	if (typeof type !== 'string' || type === '') {
+		return null
+	}
+	return ids.has(type) ? type : (idsByName.get(type) ?? null)
+}
+
+/**
+ * Whether a row names a type, so its type can be looked up by name.
+ *
+ * @param {object} row The row to commit.
+ * @return {boolean} True when `typeName` is a non-empty string.
+ */
+function hasName(row) {
+	return typeof row.typeName === 'string' && row.typeName !== ''
+}
+
+/**
+ * Whether a row carries a type label, so its named type can be created.
+ *
+ * @param {object} row The row to commit.
+ * @return {boolean} True when `typeLabel` is a non-empty string.
+ */
+function hasLabel(row) {
+	return typeof row.typeLabel === 'string' && row.typeLabel !== ''
+}
+
+/**
  * Resolve the type of every restored row (portability-export-choice-and-restore-fidelity D3).
  *
  * A row carrying `typeName` (a backup written by the current serializer)
@@ -143,20 +206,7 @@ export async function resolveRowTypes(rows, typeStore) {
 	}
 
 	for (const row of rows) {
-		let id = null
-		if (typeof row.typeName === 'string' && row.typeName !== '') {
-			id = idsByName.get(row.typeName) ?? null
-			if (
-				id === null
-				&& typeof row.typeLabel === 'string'
-				&& row.typeLabel !== ''
-			) {
-				id = await createFor(row)
-			}
-		}
-		if (id === null && typeof row.type === 'string' && row.type !== '') {
-			id = ids.has(row.type) ? row.type : (idsByName.get(row.type) ?? null)
-		}
+		const id = await typeIdOf(row, { ids, idsByName, createFor })
 		if (id === null && namesAnotherType(row)) {
 			fallbacks.push({
 				sourceRow: row.sourceRow,
@@ -167,6 +217,19 @@ export async function resolveRowTypes(rows, typeStore) {
 	}
 
 	return { typeIdFor: (row) => byRow.get(row) ?? null, created, fallbacks }
+}
+
+/**
+ * Create the source folders that hold no item and add them to the folders the commit created.
+ *
+ * @param {Set<string>} foldersCreated Filled with the folders created.
+ * @param {{paths: Array<string>, items: Array<object>, rootFolder: (string|null)}} spec What `emptyFolderPaths` takes.
+ * @return {Promise<void>}
+ */
+async function addEmptyFolders(foldersCreated, spec) {
+	for (const path of await createEmptyFolders(emptyFolderPaths(spec))) {
+		foldersCreated.add(path)
+	}
 }
 
 /**
@@ -1002,65 +1065,144 @@ export const useImportStore = defineStore('import', {
 			const publicKey = await importPublicKey(session.certificate)
 			const rows = this.acceptedRows
 			const dupRows = new Set(this.duplicates.map((d) => d.sourceRow))
-
-			// Resolve every row's type to a type id this vault knows: a type id
-			// from a backup, or a type name from a parser or an older backup
-			// (keepiq#749; add-totp-secrets D6, passkey-item-type D5,
-			// card-identity-items §5.1). Without the type list every row
-			// imports under the default type.
-			const typeStore = useSecretTypeStore()
-			await ensureTypesLoaded(typeStore, rows)
-			await this.dropPolicyRejected(rows, typeStore.types)
-			// A backup's type names find, or create, each row's type (D3).
-			const {
-				typeIdFor,
-				created: createdTypes,
-				fallbacks: typeFallbacks,
-			} = await resolveRowTypes(rows, typeStore)
+			const types = await this.resolveTypes(rows)
 
 			// Encrypt every row client-side BEFORE any request leaves the browser.
 			const items = await encryptRows(this, rows, {
 				publicKey,
 				dupRows,
-				typeIdFor,
+				typeIdFor: types.typeIdFor,
 				rootFolder,
 			})
 
+			const posted = await this.postAndShare(items, { rows, rootFolder })
+			this.summary = this.summaryOf({
+				...posted,
+				createdTypes: types.created,
+				typeFallbacks: types.fallbacks,
+			})
+			this.step = 'summary'
+			this.loading = false
+		},
+
+		/**
+		 * POST the encrypted items, create the empty source folders and share
+		 * the team folders; the part of `commit` after the encryption.
+		 *
+		 * @param {Array<object>} items The encrypted items.
+		 * @param {{rows: Array<object>, rootFolder: (string|null)}} source The accepted rows and the root folder name.
+		 * @return {Promise<{created: number, tagged: number, foldersCreated: Set<string>, teams: {shared: Array, failed: Array}}>}
+		 *   What the commit created.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		async postAndShare(items, { rows, rootFolder }) {
+			const foldersCreated = new Set()
+			const { created, tagged } = await this.postChunks(items, {
+				rows,
+				foldersCreated,
+			})
+			await addEmptyFolders(foldersCreated, {
+				paths: sourceFolderPaths(this.rows),
+				items,
+				rootFolder,
+			})
+			const teams = await this.shareVaults(rootFolder)
+			return { created, tagged, foldersCreated, teams }
+		},
+
+		/**
+		 * Resolve every row's type to a type id this vault knows: a type id from a
+		 * backup, or a type name from a parser or an older backup (keepiq#749;
+		 * add-totp-secrets D6, passkey-item-type D5, card-identity-items 5.1).
+		 * Without the type list every row imports under the default type. Rows a
+		 * type policy refuses are dropped first; a backup's type names find, or
+		 * create, each row's type (D3).
+		 *
+		 * @param {Array<object>} rows The accepted rows; policy rejects leave it.
+		 * @return {Promise<{typeIdFor: (row: object) => string, created: Array, fallbacks: Array}>} The resolution.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		async resolveTypes(rows) {
+			const typeStore = useSecretTypeStore()
+			await ensureTypesLoaded(typeStore, rows)
+			await this.dropPolicyRejected(rows, typeStore.types)
+			return await resolveRowTypes(rows, typeStore)
+		},
+
+		/**
+		 * POST the encrypted items chunk by chunk, fold each chunk's failures into
+		 * the rejected list and store the tags of the items it created.
+		 *
+		 * @param {Array<object>} items The encrypted items.
+		 * @param {{rows: Array<object>, foldersCreated: Set<string>}} source The accepted rows, whose tags follow their
+		 *   chunk, and the set filled with the folders the chunks created.
+		 * @return {Promise<{created: number, tagged: number}>} What the chunks created and tagged.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		async postChunks(items, { rows, foldersCreated }) {
 			const chunks = inChunks(items)
 			// Tags are plain metadata, stored per created item after its chunk.
 			const tagChunks = inChunks(rows.map(rowTags))
 			this.totalChunks = chunks.length
 			this.committedChunks = 0
 
-			let created = 0
-			let tagged = 0
-			const foldersCreated = new Set()
-
+			const done = { created: 0, tagged: 0 }
 			for (const [i, chunk] of chunks.entries()) {
-				const result = await this.postChunk({
-					folders: chunkFolders(chunk),
-					items: chunk,
-				})
-				created += foldChunkResult(
-					this.rejected,
-					chunk,
-					result,
+				await this.postTaggedChunk(chunk, {
+					tags: tagChunks[i],
 					foldersCreated,
-				)
-				tagged += await storeTags(taggable(result, tagChunks[i]))
-				this.committedChunks += 1
+					done,
+				})
 			}
-			const empty = emptyFolderPaths({
-				paths: sourceFolderPaths(this.rows),
-				items,
-				rootFolder,
-			})
-			for (const path of await createEmptyFolders(empty)) {
-				foldersCreated.add(path)
-			}
-			const teams = await this.shareVaults(rootFolder)
+			return done
+		},
 
-			this.summary = {
+		/**
+		 * POST one chunk, fold its failures into the rejected list and store its tags.
+		 *
+		 * @param {Array<object>} chunk The encrypted items of the chunk.
+		 * @param {{tags: Array<object>, foldersCreated: Set<string>, done: {created: number, tagged: number}}} after
+		 *   The tags that follow the chunk, the set filled with the folders it created and the running totals.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		async postTaggedChunk(chunk, { tags, foldersCreated, done }) {
+			const result = await this.postChunk({
+				folders: chunkFolders(chunk),
+				items: chunk,
+			})
+			done.created += foldChunkResult(
+				this.rejected,
+				chunk,
+				result,
+				foldersCreated,
+			)
+			done.tagged += await storeTags(taggable(result, tags))
+			this.committedChunks += 1
+		},
+
+		/**
+		 * The transient summary of a finished commit.
+		 *
+		 * @param {object} done What the commit did.
+		 * @param {number} done.created Items created.
+		 * @param {number} done.tagged Tags stored.
+		 * @param {Set<string>} done.foldersCreated Folders created.
+		 * @param {{shared: Array, failed: Array}} done.teams Team folders shared and failed.
+		 * @param {Array} done.createdTypes Types created from the backup's type names.
+		 * @param {Array} done.typeFallbacks Rows that fell back to the default type.
+		 * @return {object} The summary the result step shows.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		summaryOf({
+			created,
+			tagged,
+			foldersCreated,
+			teams,
+			createdTypes,
+			typeFallbacks,
+		}) {
+			return {
 				imported: created,
 				skippedDuplicates: skippedDuplicateCount(
 					this.duplicates,
@@ -1069,15 +1211,30 @@ export const useImportStore = defineStore('import', {
 				rejected: this.rejected.length,
 				foldersCreated: foldersCreated.size,
 				tagged,
+				...this.summaryLists({ teams, createdTypes, typeFallbacks }),
+			}
+		},
+
+		/**
+		 * The list part of the commit summary: the rows and types it lists and the team folders.
+		 *
+		 * @param {object} done What the commit did.
+		 * @param {{shared: Array, failed: Array}} done.teams Team folders shared and failed.
+		 * @param {Array} done.createdTypes Types created from the backup's type names.
+		 * @param {Array} done.typeFallbacks Rows that fell back to the default type.
+		 * @return {object} The lists of the summary.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
+		 */
+		summaryLists({ teams, createdTypes, typeFallbacks }) {
+			return {
 				rejectedRows: [...this.rejected],
 				createdTypes,
 				typeFallbacks,
 				omittedFields: [...this.partialFields],
 				teamFolders: teams.shared,
 				teamFolderFailures: teams.failed,
+				vaultPlacements: teams.placed ?? [],
 			}
-			this.step = 'summary'
-			this.loading = false
 		},
 
 		/**

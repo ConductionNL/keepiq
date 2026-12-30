@@ -19,18 +19,20 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\SecretUrl;
 use OCA\Keepiq\Db\SecretUrlMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * SecretUrlMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\SecretUrlMapper
- * @uses   \OCA\Keepiq\Db\SecretUrl
  */
+#[CoversClass(SecretUrlMapper::class)]
+#[UsesClass(SecretUrl::class)]
 class SecretUrlMapperTest extends TestCase {
 	use RecordingDatabase;
 

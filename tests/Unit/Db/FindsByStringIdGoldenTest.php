@@ -24,88 +24,161 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\Application;
+use OCA\Keepiq\Db\ApplicationMapper;
+use OCA\Keepiq\Db\Attachment;
+use OCA\Keepiq\Db\AttachmentGrant;
+use OCA\Keepiq\Db\AttachmentGrantMapper;
+use OCA\Keepiq\Db\AttachmentMapper;
+use OCA\Keepiq\Db\ComplianceReport;
+use OCA\Keepiq\Db\ComplianceReportMapper;
+use OCA\Keepiq\Db\DashboardSetting;
+use OCA\Keepiq\Db\DashboardSettingMapper;
+use OCA\Keepiq\Db\DeviceApproval;
+use OCA\Keepiq\Db\DeviceApprovalMapper;
+use OCA\Keepiq\Db\EmergencyContact;
+use OCA\Keepiq\Db\EmergencyContactMapper;
+use OCA\Keepiq\Db\EncryptionSuite;
+use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\EphemeralSend;
+use OCA\Keepiq\Db\EphemeralSendMapper;
+use OCA\Keepiq\Db\ExpiryPolicy;
+use OCA\Keepiq\Db\ExpiryPolicyMapper;
+use OCA\Keepiq\Db\FederatedInbound;
+use OCA\Keepiq\Db\FederatedInboundMapper;
+use OCA\Keepiq\Db\FederatedShare;
+use OCA\Keepiq\Db\FederatedShareMapper;
+use OCA\Keepiq\Db\FederationPartner;
+use OCA\Keepiq\Db\FederationPartnerMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\Folder;
+use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\GroupShare;
+use OCA\Keepiq\Db\GroupShareMapper;
+use OCA\Keepiq\Db\HoneyAlert;
+use OCA\Keepiq\Db\HoneyAlertMapper;
+use OCA\Keepiq\Db\LinkShare;
+use OCA\Keepiq\Db\LinkShareMapper;
+use OCA\Keepiq\Db\MachineLease;
+use OCA\Keepiq\Db\MachineLeaseMapper;
+use OCA\Keepiq\Db\PasskeyCredential;
+use OCA\Keepiq\Db\PasskeyMapper;
+use OCA\Keepiq\Db\RecoveryApproval;
+use OCA\Keepiq\Db\RecoveryApprovalMapper;
+use OCA\Keepiq\Db\RecoveryEnrolment;
+use OCA\Keepiq\Db\RecoveryEnrolmentMapper;
+use OCA\Keepiq\Db\RecoveryKey;
+use OCA\Keepiq\Db\RecoveryKeyMapper;
+use OCA\Keepiq\Db\RecoveryOfficer;
+use OCA\Keepiq\Db\RecoveryOfficerMapper;
+use OCA\Keepiq\Db\RecoveryRequest;
+use OCA\Keepiq\Db\RecoveryRequestMapper;
+use OCA\Keepiq\Db\RotationFlag;
+use OCA\Keepiq\Db\RotationFlagMapper;
+use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretDelegation;
+use OCA\Keepiq\Db\SecretDelegationMapper;
+use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Db\SecretRequestMapper;
+use OCA\Keepiq\Db\SecretType;
+use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\SecretVersion;
+use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\SiemSink;
+use OCA\Keepiq\Db\SiemSinkMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteMigrationMapper;
+use OCA\Keepiq\Db\TeamFolder;
+use OCA\Keepiq\Db\TeamFolderMapper;
+use OCA\Keepiq\Db\TeamFolderMember;
+use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * Tests for findById of the mappers of string-keyed tables.
- *
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @covers \OCA\Keepiq\Db\DashboardSettingMapper
- * @covers \OCA\Keepiq\Db\SecretDelegationMapper
- * @covers \OCA\Keepiq\Db\TeamFolderMapper
- * @covers \OCA\Keepiq\Db\ApplicationMapper
- * @covers \OCA\Keepiq\Db\AttachmentMapper
- * @covers \OCA\Keepiq\Db\ComplianceReportMapper
- * @covers \OCA\Keepiq\Db\DeviceApprovalMapper
- * @covers \OCA\Keepiq\Db\EmergencyContactMapper
- * @covers \OCA\Keepiq\Db\EncryptionSuiteMapper
- * @covers \OCA\Keepiq\Db\EphemeralSendMapper
- * @covers \OCA\Keepiq\Db\ExpiryPolicyMapper
- * @covers \OCA\Keepiq\Db\FederatedInboundMapper
- * @covers \OCA\Keepiq\Db\FederatedShareMapper
- * @covers \OCA\Keepiq\Db\FederationPartnerMapper
- * @covers \OCA\Keepiq\Db\FolderMapper
- * @covers \OCA\Keepiq\Db\HoneyAlertMapper
- * @covers \OCA\Keepiq\Db\LinkShareMapper
- * @covers \OCA\Keepiq\Db\MachineLeaseMapper
- * @covers \OCA\Keepiq\Db\PasskeyMapper
- * @covers \OCA\Keepiq\Db\RecoveryApprovalMapper
- * @covers \OCA\Keepiq\Db\RecoveryEnrolmentMapper
- * @covers \OCA\Keepiq\Db\RecoveryKeyMapper
- * @covers \OCA\Keepiq\Db\RecoveryOfficerMapper
- * @covers \OCA\Keepiq\Db\RecoveryRequestMapper
- * @covers \OCA\Keepiq\Db\RotationFlagMapper
- * @covers \OCA\Keepiq\Db\SecretMapper
- * @covers \OCA\Keepiq\Db\SecretRequestMapper
- * @covers \OCA\Keepiq\Db\TeamFolderMemberMapper
- * @covers \OCA\Keepiq\Db\AttachmentGrantMapper
- * @covers \OCA\Keepiq\Db\SecretTypeMapper
- * @covers \OCA\Keepiq\Db\GroupShareMapper
- * @covers \OCA\Keepiq\Db\SiemSinkMapper
- * @covers \OCA\Keepiq\Db\SuiteMigrationMapper
- * @covers \OCA\Keepiq\Db\SecretVersionMapper
- * @uses   \OCA\Keepiq\Db\DashboardSetting
- * @uses   \OCA\Keepiq\Db\SecretDelegation
- * @uses   \OCA\Keepiq\Db\TeamFolder
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\Attachment
- * @uses   \OCA\Keepiq\Db\ComplianceReport
- * @uses   \OCA\Keepiq\Db\DeviceApproval
- * @uses   \OCA\Keepiq\Db\EmergencyContact
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\EphemeralSend
- * @uses   \OCA\Keepiq\Db\ExpiryPolicy
- * @uses   \OCA\Keepiq\Db\FederatedInbound
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\HoneyAlert
- * @uses   \OCA\Keepiq\Db\LinkShare
- * @uses   \OCA\Keepiq\Db\MachineLease
- * @uses   \OCA\Keepiq\Db\RecoveryApproval
- * @uses   \OCA\Keepiq\Db\RecoveryEnrolment
- * @uses   \OCA\Keepiq\Db\RecoveryKey
- * @uses   \OCA\Keepiq\Db\RecoveryOfficer
- * @uses   \OCA\Keepiq\Db\RecoveryRequest
- * @uses   \OCA\Keepiq\Db\RotationFlag
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretRequest
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Db\AttachmentGrant
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\GroupShare
- * @uses   \OCA\Keepiq\Db\SiemSink
- * @uses   \OCA\Keepiq\Db\SuiteMigration
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Db\PasskeyCredential
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversTrait(FindsByStringId::class)]
+#[CoversClass(DashboardSettingMapper::class)]
+#[CoversClass(SecretDelegationMapper::class)]
+#[CoversClass(TeamFolderMapper::class)]
+#[CoversClass(ApplicationMapper::class)]
+#[CoversClass(AttachmentMapper::class)]
+#[CoversClass(ComplianceReportMapper::class)]
+#[CoversClass(DeviceApprovalMapper::class)]
+#[CoversClass(EmergencyContactMapper::class)]
+#[CoversClass(EncryptionSuiteMapper::class)]
+#[CoversClass(EphemeralSendMapper::class)]
+#[CoversClass(ExpiryPolicyMapper::class)]
+#[CoversClass(FederatedInboundMapper::class)]
+#[CoversClass(FederatedShareMapper::class)]
+#[CoversClass(FederationPartnerMapper::class)]
+#[CoversClass(FolderMapper::class)]
+#[CoversClass(HoneyAlertMapper::class)]
+#[CoversClass(LinkShareMapper::class)]
+#[CoversClass(MachineLeaseMapper::class)]
+#[CoversClass(PasskeyMapper::class)]
+#[CoversClass(RecoveryApprovalMapper::class)]
+#[CoversClass(RecoveryEnrolmentMapper::class)]
+#[CoversClass(RecoveryKeyMapper::class)]
+#[CoversClass(RecoveryOfficerMapper::class)]
+#[CoversClass(RecoveryRequestMapper::class)]
+#[CoversClass(RotationFlagMapper::class)]
+#[CoversClass(SecretMapper::class)]
+#[CoversClass(SecretRequestMapper::class)]
+#[CoversClass(TeamFolderMemberMapper::class)]
+#[CoversClass(AttachmentGrantMapper::class)]
+#[CoversClass(SecretTypeMapper::class)]
+#[CoversClass(GroupShareMapper::class)]
+#[CoversClass(SiemSinkMapper::class)]
+#[CoversClass(SuiteMigrationMapper::class)]
+#[CoversClass(SecretVersionMapper::class)]
+#[UsesClass(DashboardSetting::class)]
+#[UsesClass(SecretDelegation::class)]
+#[UsesClass(TeamFolder::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(Attachment::class)]
+#[UsesClass(ComplianceReport::class)]
+#[UsesClass(DeviceApproval::class)]
+#[UsesClass(EmergencyContact::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(EphemeralSend::class)]
+#[UsesClass(ExpiryPolicy::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesClass(Folder::class)]
+#[UsesClass(HoneyAlert::class)]
+#[UsesClass(LinkShare::class)]
+#[UsesClass(MachineLease::class)]
+#[UsesClass(RecoveryApproval::class)]
+#[UsesClass(RecoveryEnrolment::class)]
+#[UsesClass(RecoveryKey::class)]
+#[UsesClass(RecoveryOfficer::class)]
+#[UsesClass(RecoveryRequest::class)]
+#[UsesClass(RotationFlag::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretRequest::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesClass(SecretType::class)]
+#[UsesClass(GroupShare::class)]
+#[UsesClass(SiemSink::class)]
+#[UsesClass(SuiteMigration::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(PasskeyCredential::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FindsByStringIdGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/find-by-string-id.json';
@@ -165,7 +238,7 @@ class FindsByStringIdGoldenTest extends TestCase {
 	 * findById matches the record.
 	 *
 	 * @param string $class The mapper class.
-	 * @param int    $rows  How many rows the result yields.
+	 * @param int $rows How many rows the result yields.
 	 *
 	 * @return void
 	 */

@@ -34,6 +34,7 @@ use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\TeamFolder;
+use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
@@ -106,6 +107,32 @@ class TeamFolderMembershipResolver {
 			throw new InvalidArgumentException(message: 'User not found');
 		}
 	}//end assertMemberAddable()
+
+	/**
+	 * Load a membership of a team folder by its id.
+	 *
+	 * @param string $teamFolderId The team folder's id
+	 * @param string $memberId The membership's id
+	 *
+	 * @return TeamFolderMember
+	 *
+	 * @throws InvalidArgumentException When it does not exist or belongs to another team folder
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
+	 */
+	public function loadMembership(string $teamFolderId, string $memberId): TeamFolderMember {
+		try {
+			$member = $this->memberMapper->findById($memberId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		if ($member->getTeamFolderId() !== $teamFolderId) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		return $member;
+	}//end loadMembership()
 
 	/**
 	 * Expand a membership to concrete user IDs (a group expands to its

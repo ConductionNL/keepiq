@@ -258,6 +258,26 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 	}//end testEveryGapIsListedInTheRefusal()
 
 	/**
+	 * A save that names every copy and partner share but also a copy it may not touch is refused for that copy alone.
+	 *
+	 * @return void
+	 */
+	public function testAStrayCopyAloneRefusesTheSave(): void {
+		$this->federated->method('findBySourceSecret')->willReturn([$this->partnerShare('f-1', 'alice')]);
+		$entries = new ShareSaveEntries(
+			copies: [['secretId' => 'copy-bob'], ['secretId' => 'copy-dave'], ['secretId' => 'stray']],
+			federated: [['shareId' => 'f-1']],
+		);
+
+		$body = $this->incomplete(path: $this->ownerPath(), entries: $entries);
+
+		$this->assertSame(['stray'], $body['copies']['unexpected']);
+		$this->assertSame([], $body['copies']['missing']);
+		$this->assertSame([], $body['federated']['missing']);
+		$this->assertSame([], $body['federated']['unexpected']);
+	}//end testAStrayCopyAloneRefusesTheSave()
+
+	/**
 	 * A copy may be skipped only when its holder has no vault key to re-encrypt it with.
 	 *
 	 * @return void

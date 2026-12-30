@@ -25,19 +25,21 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\LegacyRegisterPlanner;
+use OCA\Keepiq\Repair\StoredIdList;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for LegacyRegisterPlanner::dataTables().
- *
- * @covers \OCA\Keepiq\Repair\LegacyRegisterPlanner
- * @uses   \OCA\Keepiq\Repair\StoredIdList
  */
+#[CoversClass(LegacyRegisterPlanner::class)]
+#[UsesClass(StoredIdList::class)]
 class LegacyRegisterPlannerDataTablesTest extends TestCase {
 
 	/**
@@ -50,9 +52,9 @@ class LegacyRegisterPlannerDataTablesTest extends TestCase {
 	/**
 	 * A planner over a database of the given platform answering the rows.
 	 *
-	 * @param string                          $platform The database provider
-	 * @param array<int,array<string,string>> $rows     The catalogue rows
-	 * @param string                          $prefix   The table prefix
+	 * @param string $platform The database provider
+	 * @param array<int,array<string,string>> $rows The catalogue rows
+	 * @param string $prefix The table prefix
 	 *
 	 * @return LegacyRegisterPlanner The planner
 	 */
