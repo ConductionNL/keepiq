@@ -51,7 +51,6 @@ The dialogs MUST offer a preset per custom field: Text (`string`), Multi-line te
 A schema MUST carry an optional `hidden` flag, on every type. A hidden value MUST be rendered masked in the editor and on the detail sidebar until the user chooses Reveal, and MUST have a Copy action that does not reveal it. Once revealed, the value MUST be shown as its type and format prescribe.
 
 #### Scenario: A hidden service account
-@e2e exclude Component behaviour of one sidebar row, not a page flow. Covered by vitest: tests/components/SchemaValueView.hiddenObject.spec.js (dots with Reveal and Copy, the read-only JSON viewer after Reveal, the guard awaited first).
 
 - **GIVEN** a custom field of type `object` with `hidden` set, holding a service-account JSON
 - **WHEN** the owner opens the secret in the detail sidebar
