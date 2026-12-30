@@ -21,18 +21,20 @@ use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Migration\Version001027Date20261214140000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The passphrase_delivery column is added once, nullable, and reaches the entity.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkSharePassphraseDeliveryMigrationTest extends TestCase {
 
 	public function testAddsTheNullableColumn(): void {
 		$added   = [];
 		$wrapper = $this->wrapper(added: $added, exists: false);
 
-		$result = (new Version001027Date20261214140000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$result = (new Version001027Date20261214140000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 
 		$this->assertSame($wrapper, $result);
 		$this->assertSame(['passphrase_delivery'], array_keys($added));
@@ -46,15 +48,15 @@ class LinkSharePassphraseDeliveryMigrationTest extends TestCase {
 		$added   = [];
 		$wrapper = $this->wrapper(added: $added, exists: true);
 
-		$this->assertNull((new Version001027Date20261214140000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001027Date20261214140000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame([], $added);
 	}//end testIsANoopWhenTheColumnsExist()
 
 	public function testIsANoopWithoutTheTable(): void {
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(false);
 
-		$this->assertNull((new Version001027Date20261214140000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001027Date20261214140000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 	}//end testIsANoopWithoutTheTable()
 
 	public function testTheEntityCarriesHowThePassphraseIsPassedOn(): void {
@@ -78,7 +80,7 @@ class LinkSharePassphraseDeliveryMigrationTest extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function wrapper(array &$added, bool $exists): ISchemaWrapper {
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(true);
 		$wrapper->method('getTable')->willReturn($this->tableDouble(added: $added, exists: $exists));
 		return $wrapper;
@@ -128,7 +130,7 @@ class LinkSharePassphraseDeliveryMigrationTest extends TestCase {
 			function (string $name, mixed $colType, array $options = []) use (&$added, $addReturn): mixed {
 				$added[$name] = $options;
 				if ($addReturn instanceof \ReflectionNamedType && $addReturn->isBuiltin() === false) {
-					return $this->createMock($addReturn->getName());
+					return $this->createStub($addReturn->getName());
 				}
 
 				return null;
