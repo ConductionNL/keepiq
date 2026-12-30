@@ -38,6 +38,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[CoversClass(LegacyRegisterPlanner::class)]
 #[UsesClass(LegacyRegisterSweep::class)]
 #[UsesClass(StoredIdList::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * The plan testPlansAMixedInstanceExactly expects.
@@ -235,7 +237,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	public function testRemovesEmptyLeftoversAndNothingElse(): void {
 		$this->seedDevInstance();
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertSame([40], array_keys($this->registers), 'both Keepiq registers go, shillinq stays');
 		self::assertSame([70], array_keys($this->schemas), 'only the keepiq-keyed schema goes');
@@ -274,7 +276,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	public function testDropsTheDataTableAfterTheCommit(): void {
 		$this->seedDevInstance();
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		$writes = array_values(array_filter($this->touched, static fn (string $t): bool => str_starts_with($t, 'select') === false));
 		self::assertSame('begin', $writes[0]);
@@ -292,7 +294,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->seedDevInstance();
 		$this->registers[40]['schemas'] = ['00000000-0000-0000-0000-000000000000', 'invoice', 70, 66];
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertSame(['00000000-0000-0000-0000-000000000000', 'invoice', 70], $this->registers[40]['schemas']);
 	}//end testAForeignRegisterKeepsItsOtherEntriesAsStored()
@@ -313,11 +315,11 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 			}
 
 			$warnings = [];
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createStub(LoggerInterface::class);
 			$logger->method('warning')->willReturnCallback(function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			});
-			$this->step(logger: $logger)->run($this->createMock(IOutput::class));
+			$this->step(logger: $logger)->run($this->createStub(IOutput::class));
 
 			$count = ($shared === true) ? 2 : 3;
 			self::assertContains(
@@ -344,7 +346,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->registers[20]['schemas'] = [];
 		$this->dataTables['openregister_table_20_66'] = 5;
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertArrayHasKey(66, $this->schemas);
 		self::assertSame(5, $this->dataTables['openregister_table_20_66']);
@@ -360,7 +362,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->seedDevInstance();
 		$this->dataTables['openregister_table_30_77'] = 2;
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertArrayHasKey(30, $this->registers);
 		self::assertSame(2, $this->dataTables['openregister_table_30_77']);
@@ -377,7 +379,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->registers[50] = ['slug' => 'keepiq', 'application' => 'other', 'schemas' => []];
 		$this->registers[51] = ['slug' => 'doriath', 'application' => null, 'schemas' => []];
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertArrayHasKey(50, $this->registers);
 		self::assertArrayHasKey(51, $this->registers, 'a register without an application is never deleted');
@@ -400,7 +402,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 
 		self::assertSame($before, $this->state(), 'nothing changed: the transaction rolled back and no table was dropped');
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertSame([40], array_keys($this->registers));
 		self::assertSame([70], array_keys($this->schemas));
@@ -418,7 +420,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 			$this->dataTables['openregister_table_20_66'] = 1;
 		};
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertSame(1, $this->dataTables['openregister_table_20_66']);
 	}//end testRechecksATableRightBeforeDroppingIt()
@@ -433,7 +435,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->seedDevInstance();
 		unset($this->registers[20], $this->registers[30], $this->schemas[66], $this->dataTables['openregister_table_20_66']);
 
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 
 		self::assertSame([15], array_keys($this->configurations));
 		self::assertSame([40], array_keys($this->registers));
@@ -479,7 +481,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	 */
 	public function testSecondRunIsANoop(): void {
 		$this->seedDevInstance();
-		$this->step()->run($this->createMock(IOutput::class));
+		$this->step()->run($this->createStub(IOutput::class));
 		$after = $this->state();
 		$this->touched = [];
 
@@ -499,12 +501,12 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	public function testLogsEveryRemoval(): void {
 		$this->seedDevInstance();
 		$messages = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message, array $context = []) use (&$messages): void {
 			$messages[] = strtr($message, array_combine(array_map(static fn ($k): string => '{' . $k . '}', array_keys($context)), array_map('strval', $context)));
 		});
 
-		$this->step(logger: $logger)->run($this->createMock(IOutput::class));
+		$this->step(logger: $logger)->run($this->createStub(IOutput::class));
 
 		$log = implode("\n", $messages);
 		self::assertStringContainsString('removing schema "example" (66, application keepiq); 0 rows in openregister_table_20_66', $log);
@@ -520,7 +522,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNeverThrows(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('tableExists')->willReturn(true);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
 		$db->method('executeQuery')->willThrowException(new RuntimeException('connection lost'));
@@ -528,7 +530,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('warning');
 
-		(new RemoveLegacyRegisterRows($db, $this->config(), $this->createMock(LoggerInterface::class)))->run($output);
+		(new RemoveLegacyRegisterRows($db, $this->config(), $this->createStub(LoggerInterface::class)))->run($output);
 	}//end testNeverThrows()
 
 	/**
@@ -549,7 +551,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->configurations[16] = ['app' => 'keepiq', 'registers' => [31], 'schemas' => [66]];
 		$this->dataTables += ['openregister_table_20_67' => 4, 'openregister_table_30_77' => 2, 'openregister_table_31_99' => 0];
 		$warnings = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []) use (&$warnings): void {
 			$warnings[] = [$message, $context];
 		});
@@ -583,7 +585,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	 * @return RemoveLegacyRegisterRows
 	 */
 	private function step(?LoggerInterface $logger = null): RemoveLegacyRegisterRows {
-		return new RemoveLegacyRegisterRows($this->db(), $this->config(), $logger ?? $this->createMock(LoggerInterface::class));
+		return new RemoveLegacyRegisterRows($this->db(), $this->config(), $logger ?? $this->createStub(LoggerInterface::class));
 	}//end step()
 
 	/**
@@ -659,7 +661,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 			$state->params[] = $value;
 			return ':p' . count($state->params);
 		});
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		foreach (['in', 'eq'] as $operator) {
 			$expr->method($operator)->willReturnCallback(function (string $column) use ($state, $operator): string {
 				$state->columns[] = $column;
@@ -668,8 +670,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		}
 
 		$qb->method('expr')->willReturn($expr);
-		$func = $this->createMock(IFunctionBuilder::class);
-		$func->method('count')->willReturn($this->createMock(IQueryFunction::class));
+		$func = $this->createStub(IFunctionBuilder::class);
+		$func->method('count')->willReturn($this->createStub(IQueryFunction::class));
 		$qb->method('func')->willReturn($func);
 
 		$qb->method('executeQuery')->willReturnCallback(fn (): IResult => $this->answer(state: $state));
