@@ -232,6 +232,7 @@ class ImportServiceTest extends TestCase {
 	 * item instead of failing at the database.
 	 *
 	 * @spec openspec/specs/item-name-limit/spec.md#requirement-a-name-has-at-most-255-characters
+	 * @spec openspec/specs/item-name-limit/spec.md#scenario-import-a-name-that-is-too-long
 	 *
 	 * @return void
 	 */

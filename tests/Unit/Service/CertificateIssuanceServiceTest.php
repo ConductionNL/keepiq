@@ -313,6 +313,8 @@ class CertificateIssuanceServiceTest extends TestCase {
 	 * issuance rather than being downgraded to a 2048-bit throwaway.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-generated-key-meets-the-minimum-size
 	 */
 	public function testIssuedCertificatePreservesA4096BitBrowserKeyWithoutThePrivateHalf(): void {
 		[$pub] = $this->makeRsaKeypair(4096);

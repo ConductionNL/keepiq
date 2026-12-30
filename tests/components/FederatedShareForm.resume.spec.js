@@ -139,6 +139,7 @@ describe('FederatedShareForm: resume a suspended share', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	it('verifies the certificate again and sends only ciphertext with its version', async () => {
 		const { wrapper, post } = await mountWith()
 

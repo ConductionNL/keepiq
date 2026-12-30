@@ -396,6 +396,7 @@ class EmergencyAccessServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/emergency-access/spec.md#requirement-revoke-emergency-contact
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-revoked-contact-cannot-break-glass
 	 */
 	public function testRevokedContactCannotBreakGlass(): void {
 		$stored  = $this->contact(EmergencyContact::STATE_REQUESTED);
@@ -433,6 +434,9 @@ class EmergencyAccessServiceTest extends TestCase {
 	 * Suite rotation invalidates a grantor's envelopes and audits invalidated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-names-the-contacts-it-removed
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-finished-by-accepting-a-loss-names-the-contacts-it-removed
 	 */
 	public function testRotationInvalidatesGrantorEnvelopes(): void {
 		$this->mapper->method('findByGrantorSuite')->willReturn([$this->contact(EmergencyContact::STATE_GRANTED)]);

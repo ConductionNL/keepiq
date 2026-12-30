@@ -17,12 +17,14 @@ Designation MUST require a verified key proof (see the `vault-key-proof` capabil
 - **WHEN** A designates B as an emergency contact with access level `view` and a 7-day wait period, carrying a verified key proof
 - **THEN** the system MUST record the emergency-contact relationship in state `granted`
 - **AND** it MUST record the access level and wait period
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDesignateCreatesGrantedRelationship (phpunit: the relationship is stored in state granted with the access level and wait period)
 
 #### Scenario: Grantee without an EncryptionSuite is rejected
 - **GIVEN** user B has never opened Keepiq and has no EncryptionSuite
 - **WHEN** grantor A attempts to designate B as an emergency contact
 - **THEN** the system MUST return an error indicating the grantee has no encryption suite
 - **AND** no emergency-contact relationship MUST be created
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDesignateRejectsGranteeWithoutSuite (phpunit: a grantee without an encryption suite is refused)
 
 #### Scenario: Designation without a key proof is refused
 @e2e exclude Middleware enforcement on a session-authenticated route; not DOM-observable. Covered by PHPUnit on the middleware and the attribute-coverage test.
@@ -51,6 +53,7 @@ The system MUST allow a designated emergency contact to initiate a break-glass r
 - **THEN** the relationship MUST move to state `requested` with the request time recorded and the 7-day timer started
 - **AND** the grantor MUST be notified of the request
 - **AND** no recovery envelope MUST be released to B
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRequestStartsTimerAndNotifiesGrantor (phpunit: state requested, request time recorded, grantor notified once, no envelope released)
 
 ### Requirement: Grantor Decline (Veto)
 At any time before the wait period elapses, the grantor MUST be able to decline a pending break-glass request. Declining MUST move the relationship out of `requested` (to `declined` or back to `granted`), MUST NOT release the recovery envelope, and MUST be recordable together with an optional revocation of the contact.
@@ -60,6 +63,7 @@ At any time before the wait period elapses, the grantor MUST be able to decline 
 - **WHEN** A declines the request
 - **THEN** the request MUST be rejected and no recovery envelope MUST be released to B
 - **AND** the relationship MUST leave the `requested` state
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDeclineReleasesNothing (phpunit: the request leaves the requested state and the decline is audited)
 
 ### Requirement: Approval by Timeout and Grantee View Access
 If the wait period elapses on a `requested` relationship without the grantor declining, the system MUST transition it to `approved`. The server MUST release the recovery envelope to the grantee **only** when the relationship is `approved` and the caller is the named grantee; it MUST refuse the envelope in any other state or to any other caller. Once released, the grantee decrypts the envelope with their **own** in-session private key to recover the grantor's private key in their browser, and MAY then read (view) the grantor's secrets. The grantor MUST be notified when the grantee actually accesses the vault.
@@ -96,6 +100,7 @@ The requirement is on the grantor-initiated revocation of a designated contact. 
 - **WHEN** A revokes B
 - **THEN** the recovery envelope MUST be deleted and any pending request cancelled
 - **AND** B MUST be unable to initiate or complete a break-glass request until re-designated
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRevokeDeletesEnvelope and ::testRevokedContactCannotBreakGlass (phpunit: the envelope is deleted and a revoked contact is refused)
 
 #### Scenario: Revocation without a key proof is refused
 @e2e exclude Middleware enforcement on a session-authenticated route; not DOM-observable. Covered by PHPUnit on the middleware and the attribute-coverage test.
@@ -228,6 +233,7 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 - **THEN** the contact record status MUST be `pending-confirmation` and the contact MUST NOT be able to request or receive access until the owner separately confirms
 
 #### Scenario: Confirmation wraps key material for the contact's current key only
+@e2e exclude The wrapping is browser crypto whose result a page cannot show; covered by tests/store/emergencyAccess.more.spec.js 'posts an envelope only the grantee opens, with a verifiable proof' (vitest, real crypto): the store asks for the contact's current certificate at that moment, posts only an envelope the contact's key opens and the owner's does not, never the master password, and the contact reads as active afterwards.
 
 - **GIVEN** a `pending-confirmation` emergency contact record
 - **WHEN** the owner confirms it
@@ -287,6 +293,7 @@ Keepiq SHALL run a background job that transitions an emergency access request f
 Keepiq's secret-read authorization SHALL treat a `granted` emergency access request as an additional valid identity for the named owner's secrets, without introducing a parallel access-control mechanism.
 
 #### Scenario: Contact with granted view access can read the owner's secrets
+@e2e exclude not built: the secret list and read endpoints check no emergency grant; a granted contact fetches the grantor's recovery envelope instead (`emergencyAccess#envelope`) and the secret read path is unchanged
 
 - **GIVEN** a `granted` emergency access request naming a contact for a specific owner, level `view`
 - **WHEN** the contact calls the secret list/read endpoints
@@ -304,6 +311,7 @@ Keepiq's secret-read authorization SHALL treat a `granted` emergency access requ
 Keepiq SHALL dispatch typed events for request, rejection, and grant so the (separately specced) audit-trail change can persist them.
 
 #### Scenario: Grant dispatches a typed event with no key material
+@e2e exclude Background transition with no UI surface; covered by EmergencyAccessApprovedAuditTest (phpunit): the grant dispatches one typed audit event, `emergency_access.approved`, naming the owner, the contact and the request, and nothing in it carries the wrapped key. The audit trail stamps the time when it stores the event.
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs

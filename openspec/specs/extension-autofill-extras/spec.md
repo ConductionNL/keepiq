@@ -33,6 +33,7 @@ The right-click menu of a form field MUST offer "Fill a login with Keepiq", and 
 - **GIVEN** a page where no frame finds a login form
 - **WHEN** the user picks a login in the popup
 - **THEN** the popup says "Keepiq found no login form on this page to fill." and stays open
+- @e2e exclude covered in part by browser-extension/entrypoints/popup/views/VaultList.test.tsx::stays open and says so when the page has no login form (the popup stays open and shows a toast when no frame finds a form) (extension vitest, run with npm test in browser-extension). The test asserts the toast "Unable to autofill on this page. Copy and paste instead.", not the wording of this scenario; the scenario or the toast needs to change.
 
 ### Requirement: Never offer to save on a site
 The save offer for a new login, in the page and in the popup, MUST offer "Never for this site". A site on that list MUST get no save offer. Settings MUST list those sites, each with a way to take it off the list.

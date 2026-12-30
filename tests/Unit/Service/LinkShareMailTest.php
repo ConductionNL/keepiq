@@ -64,11 +64,12 @@ class LinkShareMailTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * @param array<string,string> $config The footer app config
+	 * @param array<string,string> $config     The footer app config
+	 * @param string|null          $staffEmail The staff member's address, null for none
 	 *
 	 * @return LinkShareMail
 	 */
-	private function mail(array $config): LinkShareMail {
+	private function mail(array $config, ?string $staffEmail = 'noor@conduction.nl'): LinkShareMail {
 		$this->appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key): string => ($config[$key] ?? ''));
 		$secret = new Secret();
 		$secret->setName('Beheeraccount Nextcloud');
@@ -76,7 +77,7 @@ class LinkShareMailTest extends TestCase {
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturn($secret);
 		$staff = $this->createMock(IUser::class);
-		$staff->method('getEMailAddress')->willReturn('noor@conduction.nl');
+		$staff->method('getEMailAddress')->willReturn($staffEmail);
 		$staff->method('getDisplayName')->willReturn('Noor de Vries');
 		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturn('Noor de Vries');
@@ -160,4 +161,47 @@ class LinkShareMailTest extends TestCase {
 
 		$this->assertFalse(condition: $this->mail(config: [])->send(linkShare: $share, linkUrl: 'https://x'));
 	}//end testNoAddressSendsNothing()
+
+	/**
+	 * @return void
+	 */
+	public function testTheFooterNamesTheAddressAndTheSupportPhone(): void {
+		$config = ['mail_footer_kvk' => '76741850', 'mail_footer_address' => 'Stationsplein 1, Utrecht', 'mail_footer_support_phone' => '020 1234567'];
+		$this->mail(config: $config)->render(linkShare: $this->share(), linkUrl: 'https://x');
+
+		$this->assertSame(expected: 'Conduction · KvK 76741850 · Stationsplein 1, Utrecht · Support 020 1234567', actual: end($this->written));
+	}//end testTheFooterNamesTheAddressAndTheSupportPhone()
+
+	/**
+	 * @return void
+	 */
+	public function testAStaffMemberWithoutAnAddressGetsNoReplyTo(): void {
+		$message = $this->createMock(originalClassName: IMessage::class);
+		$message->expects($this->never())->method('setReplyTo');
+		$this->mailer->method('createMessage')->willReturn($message);
+		$this->mailer->expects($this->once())->method('send');
+
+		$this->assertTrue(condition: $this->mail(config: [], staffEmail: null)->send(linkShare: $this->share(), linkUrl: 'https://x'));
+	}//end testAStaffMemberWithoutAnAddressGetsNoReplyTo()
+
+	/**
+	 * @return void
+	 */
+	public function testAFailedSendIsReportedAsNotSent(): void {
+		$this->mailer->method('createMessage')->willReturn($this->createMock(originalClassName: IMessage::class));
+		$this->mailer->method('send')->willThrowException(new \RuntimeException(message: 'fatima@zuiddrecht.example is refused'));
+
+		$this->assertFalse(condition: $this->mail(config: [])->send(linkShare: $this->share(), linkUrl: 'https://x'));
+	}//end testAFailedSendIsReportedAsNotSent()
+
+	/**
+	 * @return void
+	 */
+	public function testAnInvalidAddressSendsNothing(): void {
+		$share = $this->share();
+		$share->setRecipientEmail('not-an-address');
+		$this->mailer->expects($this->never())->method('send');
+
+		$this->assertFalse(condition: $this->mail(config: [])->send(linkShare: $share, linkUrl: 'https://x'));
+	}//end testAnInvalidAddressSendsNothing()
 }//end class

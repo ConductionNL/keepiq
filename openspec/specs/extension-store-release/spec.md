@@ -10,7 +10,7 @@ Releasing the browser extension: building the packages, publishing them to the C
 The extension workflow `.github/workflows/browser-extension.yml` MUST build, lint and test both the Chrome and the Firefox target for a pull request, and MUST run with read-only repository permissions and no store secret.
 
 #### Scenario: A pull request cannot reach store credentials
-@e2e exclude covered by .github/workflows/browser-extension.yml itself: the workflow declares `permissions: contents: read`, references no secret, and runs `npm test`, `npm run lint`, `npm run build` and `npm run build:firefox` (reviewed in the workflow file; there is no test for it, because a test would only restate the file)
+@e2e exclude covered by browser-extension/scripts/workflow-pull-request.test.ts 'runs when a pull request changes the extension manifest', 'tests, lints and builds the Chrome and Firefox targets' and 'reaches no store credential: no secret, no environment, a read-only token' (vitest)
 - **GIVEN** a pull request that changes `browser-extension/manifest.json`
 - **WHEN** the extension workflow runs for that pull request
 - **THEN** it MUST build, lint and test both targets
@@ -74,12 +74,12 @@ This requirement is planned and not built: the workflow builds the Firefox targe
 - **WHEN** it builds the Firefox target twice
 - **THEN** the two package hashes MUST be equal, or the workflow MUST fail
 
-### Requirement: The manifest requests no unused permission (planned)
+### Requirement: The manifest requests no unused permission
 
-This requirement is planned and not built: no test compares the requested permissions with their call sites. The manifest MUST NOT request a permission that no extension code uses.
+The manifest MUST NOT request a permission that no extension code uses.
 
 #### Scenario: An unused permission fails the build
-@e2e exclude planned, not built: there is no permission check in the extension test suite yet
+@e2e exclude covered by browser-extension/scripts/manifest-permissions.test.ts 'names `scripting` when a manifest lists it without a call site' and 'names a permission whose call site is gone' (vitest)
 - **GIVEN** a manifest that lists `scripting`
 - **WHEN** the extension test suite checks every requested permission against its call sites in `browser-extension/src/`
 - **THEN** the test MUST fail naming `scripting`
@@ -89,7 +89,7 @@ This requirement is planned and not built: no test compares the requested permis
 This requirement is planned and not built: the extension reads the server version (`fetchVersion`) but no popup view tells a vault owner that an old server needs an update. The extension MUST show an update message instead of the vault view when the server version is below the extension's minimum.
 
 #### Scenario: Old server, new extension
-@e2e exclude planned, not built: the popup has no minimum server version check yet
+@e2e exclude covered in part by browser-extension/src/vault/unlock.test.ts 'refuses a Keepiq older than the minimum and stays locked' and 'refuses a stored old version offline, but not a missing one' (a server below `MIN_KEEPIQ_VERSION` makes unlock fail with `keepiq_outdated` and keeps the vault locked) and by browser-extension/src/api/keepiq-version.test.ts (the version comparison) (vitest); the popup wording and the absence of a call to `GET /api/v1/extension/match` are not asserted by any test yet
 - **GIVEN** a store-updated extension whose minimum server version is newer than the paired Keepiq server
 - **WHEN** a vault owner opens the popup
 - **THEN** the popup MUST say the Keepiq server needs an update

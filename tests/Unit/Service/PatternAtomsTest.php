@@ -101,4 +101,77 @@ class PatternAtomsTest extends TestCase {
 		$this->assertSame(1, $atoms->copies(quantifier: '{0}'));
 		$this->assertSame(1, $atoms->copies(quantifier: '*'));
 	}//end testCopiesFollowTheQuantifierBound()
+
+	/**
+	 * Plain, non-capturing, lookahead and named groups are read.
+	 *
+	 * @return void
+	 */
+	public function testGroupOpeningReadsTheConstructsBothDialectsShare(): void {
+		$atoms = new PatternAtoms();
+
+		$this->assertSame(['length' => 1, 'look' => false, 'name' => null], $atoms->groupOpening(pattern: '(a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => false, 'name' => null], $atoms->groupOpening(pattern: '(?:a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => true, 'name' => null], $atoms->groupOpening(pattern: '(?=a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => true, 'name' => null], $atoms->groupOpening(pattern: '(?!a)', index: 0));
+		$this->assertSame(['length' => 6, 'look' => false, 'name' => 'id'], $atoms->groupOpening(pattern: '(?<id>a)', index: 0));
+		$this->assertSame(['length' => 1, 'look' => false, 'name' => null], $atoms->groupOpening(pattern: 'x(a)', index: 1));
+	}//end testGroupOpeningReadsTheConstructsBothDialectsShare()
+
+	/**
+	 * Inline flags, atomic groups, comments, lookbehinds and a name over 32 characters answer null.
+	 *
+	 * @return void
+	 */
+	public function testGroupOpeningRefusesWhatTheDialectsReadApart(): void {
+		$atoms = new PatternAtoms();
+
+		$this->assertNull($atoms->groupOpening(pattern: '(?i)a', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?>a)', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?#c)', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?<=a)b', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?<!a)b', index: 0));
+
+		$name = str_repeat('a', 32);
+		$opening = $atoms->groupOpening(pattern: '(?<'.$name.'>x)', index: 0);
+		$this->assertSame($name, $opening['name']);
+		$this->assertSame(36, $opening['length']);
+		$this->assertNull($atoms->groupOpening(pattern: '(?<'.$name.'a>x)', index: 0));
+	}//end testGroupOpeningRefusesWhatTheDialectsReadApart()
+
+	/**
+	 * Only a fixed `{n}` is not a choice point.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAFixedCountIsNotVariable(): void {
+		$atoms = new PatternAtoms();
+
+		$this->assertTrue($atoms->isVariable(quantifier: '?'));
+		$this->assertTrue($atoms->isVariable(quantifier: '*'));
+		$this->assertTrue($atoms->isVariable(quantifier: '+'));
+		$this->assertTrue($atoms->isVariable(quantifier: '{2,}'));
+		$this->assertTrue($atoms->isVariable(quantifier: '{2,5}'));
+		$this->assertFalse($atoms->isVariable(quantifier: '{3}'));
+		$this->assertFalse($atoms->isVariable(quantifier: '{4,4}'));
+	}//end testOnlyAFixedCountIsNotVariable()
+
+	/**
+	 * A quantifier is `*`, `+`, `?` or a counted `{m}`, `{m,}`, `{m,n}`; anything else has length 0.
+	 *
+	 * @return void
+	 */
+	public function testQuantifierLengthReadsTheQuantifierAtAPosition(): void {
+		$atoms = new PatternAtoms();
+
+		$this->assertSame(1, $atoms->quantifierLength(pattern: 'a*b', index: 1));
+		$this->assertSame(1, $atoms->quantifierLength(pattern: 'a+', index: 1));
+		$this->assertSame(1, $atoms->quantifierLength(pattern: 'a?', index: 1));
+		$this->assertSame(3, $atoms->quantifierLength(pattern: 'a{3}', index: 1));
+		$this->assertSame(4, $atoms->quantifierLength(pattern: 'a{3,}b', index: 1));
+		$this->assertSame(5, $atoms->quantifierLength(pattern: 'a{3,5}b', index: 1));
+		$this->assertSame(0, $atoms->quantifierLength(pattern: 'a{x}', index: 1));
+		$this->assertSame(0, $atoms->quantifierLength(pattern: 'a{3', index: 1));
+		$this->assertSame(0, $atoms->quantifierLength(pattern: 'ab', index: 1));
+	}//end testQuantifierLengthReadsTheQuantifierAtAPosition()
 }//end class

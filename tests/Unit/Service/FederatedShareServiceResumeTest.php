@@ -118,6 +118,8 @@ class FederatedShareServiceResumeTest extends TestCase {
 	 * new value with `SHARE_UPDATED` queued for after the commit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareGoesLiveWithTheNewValue(): void {
 		$service = $this->service();

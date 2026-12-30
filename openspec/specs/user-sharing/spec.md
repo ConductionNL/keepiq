@@ -442,6 +442,7 @@ When a recipient's EncryptionSuite is **revoked** (deliberate decommissioning), 
 - THEN all ShareTarget records where B is the recipient and whose copy is sealed under that suite MUST be deleted
 - AND all encrypted `Secret` copies in B's vault that those ShareTarget records name MUST be deleted, and never a `Secret` that a record does not name
 - AND the original secrets owned by their respective owners remain intact
+- @e2e exclude covered in part by tests/Unit/Listener/EncryptionSuiteRevokedListenerTest.php::testHandleSweepsAndPromotesForUserSuite (revoking a user's suite deletes that user's share targets sealed under it, once, with the user and the suite named) and ::testHandleSkipsApplicationSuites (an application suite sweeps nothing) (phpunit). The listener sweeps ShareTarget rows through ShareTargetMapper::deleteByTargetUserAndSuite; no test asserts that the SecretShare records and the copies in the recipient's vault go with them, or that the owners' secrets are left alone, so those two clauses are not covered.
 
 ### Requirement: EncryptionSuite Compromise — Shared Copy Migration and Owner Notification
 When a recipient's EncryptionSuite is **replaced due to compromise**, the suite migration process (see encryption-suites spec) MUST cover all `Secret` rows encrypted with the old suite — including shared copies held by the recipient. Those copies MUST be re-encrypted with the new suite and flagged `possibly_compromised_at` as part of the standard migration.
@@ -455,6 +456,7 @@ A shared copy whose source no longer exists falls back to the copy and its holde
 When the owner replaces the secret value, sync-on-update (see Requirement: Sync on Update) propagates the new value to all copies, including the migrated copy in the recipient's new suite. Updating the value MUST unset `possibly_compromised_at` on all copies.
 
 #### Scenario: Shared copy flagged during migration
+@e2e exclude A suite migration after a compromise has no browser step to drive; covered by tests/Unit/Listener/SuiteCompromiseListenerTest.php::testHandleNotifiesSourceOwnerForSharedCopy (phpunit: the flagged copy warns alice about her source src-1, and the source is stamped and flagged for rotation alongside the copy).
 - GIVEN user B holds a shared copy of a secret owned by A
 - WHEN B's EncryptionSuite is replaced due to compromise and the copy is migrated
 - THEN the copy MUST be flagged `possibly_compromised_at` (per encryption-suites migration)
