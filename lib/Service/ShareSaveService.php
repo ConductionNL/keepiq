@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
+use OCA\Keepiq\Service\ShareSave\ShareSavePlan;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
@@ -161,8 +162,42 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-shares-made-from-a-copy-are-reported
 	 */
 	public function save(string $id, ShareSaveRequest $request, string $userId): array {
-		$fields = array_keys((array)$request->patch);
-		[$path, $entries] = $this->open(id: $id, request: $request, userId: $userId, fields: $fields);
+		$plan = $this->plan(id: $id, request: $request, userId: $userId);
+		$savedAt = $this->savedAt(path: $plan->path, request: $request);
+		$written = $this->dropStageWhenStale(
+			request: $request,
+			step: fn (): array => $this->atomic(
+				fn: fn (): array => $this->write(
+					path: $plan->path,
+					request: $request,
+					save: new ShareSaveWrite(
+						patch: $plan->patch,
+						entries: $plan->entries,
+						terms: new ShareSaveTerms(userId: $userId, savedAt: $savedAt, version: $plan->version, kept: $plan->kept)
+					)
+				),
+				db: $this->db
+			)
+		);
+
+		if ($plan->version !== null) {
+			$this->history->logRestore(secret: $written['secret'], version: $plan->version, userId: $userId);
+		}
+
+		return $this->body(written: $written, plan: $plan, savedAt: $savedAt);
+	}//end save()
+
+	/**
+	 * Check the request against the caller's row and settle what the save writes.
+	 *
+	 * @param string $id The caller's row
+	 * @param ShareSaveRequest $request A one-call request or a stage's final call
+	 * @param string $userId The caller
+	 *
+	 * @return ShareSavePlan The path, lists and patch, with the restore's version and kept values
+	 */
+	private function plan(string $id, ShareSaveRequest $request, string $userId): ShareSavePlan {
+		[$path, $entries] = $this->open(id: $id, request: $request, userId: $userId, fields: array_keys((array)$request->patch));
 
 		$version = null;
 		if ($request->restoredFrom !== null) {
@@ -178,36 +213,29 @@ class ShareSaveService implements ShareSaveServiceInterface {
 
 		$this->scope->assertComplete(path: $path, entries: $entries, userId: $userId);
 
-		$savedAt = $this->savedAt(path: $path, request: $request);
-		$written = $this->dropStageWhenStale(
-			request: $request,
-			step: fn (): array => $this->atomic(
-				fn: fn (): array => $this->write(
-					path: $path,
-					request: $request,
-					save: new ShareSaveWrite(
-						patch: $patch, entries: $entries,
-						terms: new ShareSaveTerms(userId: $userId, savedAt: $savedAt, version: $version, kept: $kept)
-					)
-				),
-				db: $this->db
-			)
-		);
+		return new ShareSavePlan(path: $path, entries: $entries, patch: $patch, version: $version, kept: $kept, userId: $userId);
+	}//end plan()
 
-		if ($version !== null) {
-			$this->history->logRestore(secret: $written['secret'], version: $version, userId: $userId);
-		}
-
+	/**
+	 * Build the 200 body of a save.
+	 *
+	 * @param array<string,mixed> $written The write's result
+	 * @param ShareSavePlan $plan The checked inputs of the save
+	 * @param DateTime $savedAt The version every row got
+	 *
+	 * @return array<string,mixed> The 200 body
+	 */
+	private function body(array $written, ShareSavePlan $plan, DateTime $savedAt): array {
 		return [
 			// A privileged copy outside its window comes back without its
 			// ciphertext (capability-requirements-from-the-matrix 3.1).
-			'secret' => $this->privilegedGate?->serialisedFor(secret: $written['secret'], userId: $userId)
+			'secret' => $this->privilegedGate?->serialisedFor(secret: $written['secret'], userId: $plan->userId)
 				?? $written['secret']->jsonSerialize(),
 			'sourceUpdatedAt' => $savedAt->format(DATE_ATOM),
-			'copies' => ['written' => $written['copies'], 'skipped' => count($entries->skipped)],
-			'federated' => $this->federatedSummary(written: $written, entries: $entries),
+			'copies' => ['written' => $written['copies'], 'skipped' => count($plan->entries->skipped)],
+			'federated' => $this->federatedSummary(written: $written, entries: $plan->entries),
 		];
-	}//end save()
+	}//end body()
 
 	/**
 	 * Notify the partners of the written federated rows and summarise the outcome.
