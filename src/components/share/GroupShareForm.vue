@@ -133,6 +133,8 @@ export default {
 		 * Ask the store to share the secret with the picked group and its restriction.
 		 *
 		 * @return {Promise<object>}
+		 *
+		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		shareWithSelected() {
 			return this.store.shareWithGroup(this.secretId, this.selected.id, restrictionPayload(this.restriction))
@@ -143,6 +145,8 @@ export default {
 		 *
 		 * @param {Error} e The error.
 		 * @return {string}
+		 *
+		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		failureText(e) {
 			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to share')
