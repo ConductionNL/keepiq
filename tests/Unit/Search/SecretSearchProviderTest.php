@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Search;
 
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Search\SecretSearchProvider;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * subline, a path deep link into the SPA).
  */
 #[CoversClass(SecretSearchProvider::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(Secret::class)]
 #[AllowMockObjectsWithoutExpectations]
 class SecretSearchProviderTest extends TestCase {
