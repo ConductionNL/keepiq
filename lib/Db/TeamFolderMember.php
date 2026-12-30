@@ -171,6 +171,19 @@ class TeamFolderMember extends Entity implements JsonSerializable {
 	}//end effectiveGrade()
 
 	/**
+	 * Whether this membership is the given user's own, as a user member.
+	 *
+	 * @param string $userId The user
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function isUserMember(string $userId): bool {
+		return $this->getMemberType() === 'user' && $this->getMemberId() === $userId;
+	}//end isUserMember()
+
+	/**
 	 * Serialize the entity to an array for the API.
 	 *
 	 * @return array<string,mixed>
