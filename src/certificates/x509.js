@@ -133,18 +133,27 @@ function decodeString(bytes, tlv) {
  * @return {string} e.g. "CN=example.org, O=Example".
  */
 function decodeName(bytes, nameTlv) {
-	const parts = []
-	for (const rdnSet of children(bytes, nameTlv)) {
-		for (const atv of children(bytes, rdnSet)) {
-			const [oidTlv, valueTlv] = children(bytes, atv)
-			if (!oidTlv || !valueTlv) {
-				continue
-			}
-			const oid = decodeOid(bytes, oidTlv)
-			parts.push(`${DN_OIDS[oid] || oid}=${decodeString(bytes, valueTlv)}`)
-		}
+	return children(bytes, nameTlv)
+		.flatMap((rdnSet) => children(bytes, rdnSet))
+		.map((atv) => attributeText(bytes, atv))
+		.filter((part) => part !== null)
+		.join(', ')
+}
+
+/**
+ * One AttributeTypeAndValue as `TYPE=value`, or null when it lacks either half.
+ *
+ * @param {Uint8Array} bytes The DER buffer.
+ * @param {{start: number, end: number}} atv The AttributeTypeAndValue TLV.
+ * @return {string|null}
+ */
+function attributeText(bytes, atv) {
+	const [oidTlv, valueTlv] = children(bytes, atv)
+	if (!oidTlv || !valueTlv) {
+		return null
 	}
-	return parts.join(', ')
+	const oid = decodeOid(bytes, oidTlv)
+	return `${DN_OIDS[oid] || oid}=${decodeString(bytes, valueTlv)}`
 }
 
 /**
@@ -248,7 +257,23 @@ function spkiOf(der) {
 	const certificate = readTlv(der, 0)
 	const tbsHeaderStart = certificate.start
 	const tbs = readTlv(der, tbsHeaderStart)
-	// Walk the TBS fields keeping each field's header start.
+	const fields = tbsFields(der, tbs)
+	// The SPKI is the seventh field with an explicit version, else the sixth.
+	const spki = fields[fields[0]?.tag === 0xa0 ? 6 : 5]
+	if (!spki || spki.tag !== 0x30 || spki.end > tbs.end) {
+		throw new Error('No SubjectPublicKeyInfo in the certificate')
+	}
+	return der.slice(spki.headerStart, spki.end)
+}
+
+/**
+ * The fields of a TBSCertificate, each with the start of its header.
+ *
+ * @param {Uint8Array} der The certificate DER.
+ * @param {{start: number, end: number}} tbs The TBSCertificate TLV.
+ * @return {Array<{tag: number, start: number, end: number, headerStart: number}>}
+ */
+function tbsFields(der, tbs) {
 	const fields = []
 	let cursor = tbs.start
 	while (cursor < tbs.end) {
@@ -256,12 +281,7 @@ function spkiOf(der) {
 		fields.push({ ...field, headerStart: cursor })
 		cursor = field.end
 	}
-	const index = fields[0] && fields[0].tag === 0xa0 ? 6 : 5
-	const spki = fields[index]
-	if (!spki || spki.tag !== 0x30 || spki.end > tbs.end) {
-		throw new Error('No SubjectPublicKeyInfo in the certificate')
-	}
-	return der.slice(spki.headerStart, spki.end)
+	return fields
 }
 
 /**
