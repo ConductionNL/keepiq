@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for one row of a share fan-out request.
+ * FanOutShareRow: one submitted row of a team folder fan-out.
  *
  * @category Test
  * @package  OCA\Keepiq\Tests\Unit\Service
@@ -10,7 +10,8 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://conduction.nl
  */
@@ -23,93 +24,127 @@ use OCA\Keepiq\Service\FanOutShareRow;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Covers completeness, the recipient ciphertext and the two answer shapes of a fan-out row.
+ * The row reads its three required fields, reports completeness, and builds the
+ * recipient's ciphertext and the created and skipped reports.
  */
 class FanOutShareRowTest extends TestCase {
 
 	/**
-	 * A row is complete only with a source secret, a target user and an encrypted key.
+	 * A row that names a source, a recipient and a key.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function fullRow(): array {
+		return [
+			'sourceSecretId' => 'src-1',
+			'targetUserId' => 'alice',
+			'encryptedKey' => 'key-blob',
+		];
+	}//end fullRow()
+
+	/**
+	 * A row with all three fields is complete.
 	 *
 	 * @return void
 	 */
-	public function testARowNeedsSourceTargetAndKey(): void {
-		$full = ['sourceSecretId' => 's-1', 'targetUserId' => 'bob', 'encryptedKey' => 'k'];
+	public function testARowWithSourceRecipientAndKeyIsComplete(): void {
+		$row = new FanOutShareRow(row: self::fullRow());
 
-		$this->assertTrue((new FanOutShareRow($full))->isComplete());
-		foreach (array_keys($full) as $missing) {
-			$partial = $full;
-			unset($partial[$missing]);
-			$this->assertFalse((new FanOutShareRow($partial))->isComplete(), $missing);
-			$partial[$missing] = '';
-			$this->assertFalse((new FanOutShareRow($partial))->isComplete(), $missing);
+		$this->assertSame(expected: 'src-1', actual: $row->sourceSecretId);
+		$this->assertSame(expected: 'alice', actual: $row->targetUserId);
+		$this->assertSame(expected: 'key-blob', actual: $row->encryptedKey);
+		$this->assertTrue(condition: $row->isComplete());
+	}//end testARowWithSourceRecipientAndKeyIsComplete()
+
+	/**
+	 * Each missing required field makes the row incomplete.
+	 *
+	 * @return void
+	 */
+	public function testARowMissingAnyRequiredFieldIsIncomplete(): void {
+		foreach (['sourceSecretId', 'targetUserId', 'encryptedKey'] as $field) {
+			$data = self::fullRow();
+			unset($data[$field]);
+			$row = new FanOutShareRow(row: $data);
+
+			$this->assertFalse(condition: $row->isComplete(), message: $field . ' missing');
+			$this->assertSame(expected: '', actual: $row->{$field});
 		}
-	}//end testARowNeedsSourceTargetAndKey()
+
+		$empty = self::fullRow();
+		$empty['encryptedKey'] = '';
+		$this->assertFalse(condition: (new FanOutShareRow(row: $empty))->isComplete());
+	}//end testARowMissingAnyRequiredFieldIsIncomplete()
 
 	/**
-	 * The ciphertext carries the target as recipient, the key and each optional field.
+	 * Non-string values are cast to strings.
 	 *
 	 * @return void
 	 */
-	public function testCiphertextCarriesTheRecipientAndOptionalFields(): void {
-		$row = new FanOutShareRow(
-			[
-				'sourceSecretId' => 's-1',
-				'targetUserId' => 'bob',
-				'encryptedKey' => 'k',
-				'encryptedLogin' => 'l',
-				'encryptedAdditionalFields' => 'a',
-				'encryptedTotp' => 't',
-				'encryptedPasskeys' => 'p',
-			]
-		);
+	public function testNumericValuesAreCastToStrings(): void {
+		$row = new FanOutShareRow(row: ['sourceSecretId' => 12, 'targetUserId' => 'bob', 'encryptedKey' => 'k']);
 
-		$ciphertext = $row->ciphertext();
-
-		$this->assertSame('bob', $ciphertext->recipientId);
-		$this->assertSame('k', $ciphertext->key);
-		$this->assertSame('l', $ciphertext->login);
-		$this->assertSame('a', $ciphertext->additionalFields);
-		$this->assertSame('t', $ciphertext->totp);
-		$this->assertSame('p', $ciphertext->passkeys);
-	}//end testCiphertextCarriesTheRecipientAndOptionalFields()
+		$this->assertSame(expected: '12', actual: $row->sourceSecretId);
+	}//end testNumericValuesAreCastToStrings()
 
 	/**
-	 * Missing and empty optional fields both become null.
+	 * The ciphertext carries the recipient and key, and the optional blobs when given.
 	 *
 	 * @return void
 	 */
-	public function testEmptyOptionalFieldsBecomeNull(): void {
-		$row = new FanOutShareRow(['sourceSecretId' => 's-1', 'targetUserId' => 'bob', 'encryptedKey' => 'k', 'encryptedLogin' => '']);
+	public function testCiphertextCarriesTheRecipientKeyAndOptionalBlobs(): void {
+		$data = self::fullRow() + [
+			'encryptedLogin' => 'login-blob',
+			'encryptedAdditionalFields' => 'fields-blob',
+			'encryptedTotp' => 'totp-blob',
+			'encryptedPasskeys' => 'passkeys-blob',
+		];
+		$cipher = (new FanOutShareRow(row: $data))->ciphertext();
 
-		$ciphertext = $row->ciphertext();
-
-		$this->assertNull($ciphertext->login);
-		$this->assertNull($ciphertext->additionalFields);
-		$this->assertNull($ciphertext->totp);
-		$this->assertNull($ciphertext->passkeys);
-	}//end testEmptyOptionalFieldsBecomeNull()
+		$this->assertSame(expected: 'alice', actual: $cipher->recipientId);
+		$this->assertSame(expected: 'key-blob', actual: $cipher->key);
+		$this->assertSame(expected: 'login-blob', actual: $cipher->login);
+		$this->assertSame(expected: 'fields-blob', actual: $cipher->additionalFields);
+		$this->assertSame(expected: 'totp-blob', actual: $cipher->totp);
+		$this->assertSame(expected: 'passkeys-blob', actual: $cipher->passkeys);
+	}//end testCiphertextCarriesTheRecipientKeyAndOptionalBlobs()
 
 	/**
-	 * The skipped and created answers name the source and target, with the reason or the new copy id.
+	 * Absent and empty optional blobs become null.
 	 *
 	 * @return void
 	 */
-	public function testAnswerShapes(): void {
-		$row = new FanOutShareRow(['sourceSecretId' => 's-1', 'targetUserId' => 'bob', 'encryptedKey' => 'k']);
+	public function testAbsentAndEmptyOptionalBlobsBecomeNull(): void {
+		$data = self::fullRow() + ['encryptedLogin' => '', 'encryptedTotp' => null];
+		$cipher = (new FanOutShareRow(row: $data))->ciphertext();
 
-		$this->assertSame(['sourceSecretId' => 's-1', 'targetUserId' => 'bob', 'reason' => 'no_access'], $row->skipped('no_access'));
-		$this->assertSame(['sourceSecretId' => 's-1', 'targetUserId' => 'bob', 'recipientSecretId' => 'copy-9'], $row->created('copy-9'));
-	}//end testAnswerShapes()
+		$this->assertNull(actual: $cipher->login);
+		$this->assertNull(actual: $cipher->totp);
+		$this->assertNull(actual: $cipher->additionalFields);
+		$this->assertNull(actual: $cipher->passkeys);
+	}//end testAbsentAndEmptyOptionalBlobsBecomeNull()
 
 	/**
-	 * Non-string row values are read as strings, and an empty row is incomplete.
+	 * The skipped report names the row and the reason.
 	 *
 	 * @return void
 	 */
-	public function testValuesAreReadAsStrings(): void {
-		$row = new FanOutShareRow(['sourceSecretId' => 12, 'targetUserId' => 'bob', 'encryptedKey' => 'k']);
+	public function testSkippedReportsTheRowAndTheReason(): void {
+		$row = new FanOutShareRow(row: self::fullRow());
 
-		$this->assertSame('12', $row->sourceSecretId);
-		$this->assertFalse((new FanOutShareRow([]))->isComplete());
-	}//end testValuesAreReadAsStrings()
+		$expected = ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'reason' => 'not shared'];
+		$this->assertSame(expected: $expected, actual: $row->skipped(reason: 'not shared'));
+	}//end testSkippedReportsTheRowAndTheReason()
+
+	/**
+	 * The created report names the row and the recipient's copy.
+	 *
+	 * @return void
+	 */
+	public function testCreatedReportsTheRowAndTheCopy(): void {
+		$row = new FanOutShareRow(row: self::fullRow());
+
+		$expected = ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'recipientSecretId' => 'copy-9'];
+		$this->assertSame(expected: $expected, actual: $row->created(copyId: 'copy-9'));
+	}//end testCreatedReportsTheRowAndTheCopy()
 }//end class
