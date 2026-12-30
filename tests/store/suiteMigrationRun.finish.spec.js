@@ -7,7 +7,7 @@
  * progress to halted and throws a MigrationHaltedError carrying what was
  * migrated and what failed. The jobs of a section carry their store and record.
  *
- * @spec openspec/specs/encryption-suite-migration/spec.md
+ * @spec openspec/specs/encryption-suites/spec.md#requirement-a-migration-always-has-a-way-to-terminate
  */
 
 import { describe, expect, it, vi } from 'vitest'
