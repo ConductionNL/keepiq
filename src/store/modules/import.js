@@ -921,8 +921,24 @@ export const useImportStore = defineStore('import', {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
 		 */
 		async detectDuplicates() {
-			const secretStore = useSecretStore()
 			const run = duplicateRun
+			const existing = await this.readVaultKeys(run)
+			if (run !== duplicateRun) {
+				return false
+			}
+			this.markDuplicates(existing)
+			return true
+		},
+
+		/**
+		 * Read the dedupe keys of every stored secret, with the wizard marked busy.
+		 *
+		 * @param {number} run The cancel counter when the check started; a reset since then leaves the busy flag alone.
+		 * @return {Promise<Set<string>>} The keys.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async readVaultKeys(run) {
+			const secretStore = useSecretStore()
 			this.loading = true
 			try {
 				// Pull the full vault metadata (names/urls are plaintext), paged
@@ -933,11 +949,7 @@ export const useImportStore = defineStore('import', {
 					this.loading = false
 				}
 			}
-			if (run !== duplicateRun) {
-				return false
-			}
-			this.markDuplicates(new Set(secretStore.secrets.map((s) => dedupeKey(s))))
-			return true
+			return new Set(secretStore.secrets.map((s) => dedupeKey(s)))
 		},
 
 		/**
