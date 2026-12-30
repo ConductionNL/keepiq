@@ -23,26 +23,32 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\QueryCount;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each SecretVersionMapper query builds: newest-first listing with a
  * floor of one row, the 1-based monotonic next number, count and age
  * pruning through per-row deletes, the delete cascade and the prune sweep.
- *
- * @covers \OCA\Keepiq\Db\SecretVersionMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\QueryCount
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Db\SuiteOwnerRef
  */
+#[CoversClass(SecretVersionMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(QueryCount::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(SuiteOwnerRef::class)]
 class SecretVersionMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -58,8 +64,8 @@ class SecretVersionMapperQueriesTest extends TestCase {
 	/**
 	 * A version row as the table holds it.
 	 *
-	 * @param string $id     The row id
-	 * @param int    $number The version number
+	 * @param string $id The row id
+	 * @param int $number The version number
 	 *
 	 * @return array<string,mixed>
 	 */

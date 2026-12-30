@@ -22,9 +22,9 @@ namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Service\Handover\ClientDirectory;
+use OCA\Keepiq\Service\Handover\DepositFolders;
 use OCA\Keepiq\Service\Handover\EnvironmentLoginRequest;
 use OCA\Keepiq\Service\Handover\HandoverPermission;
-use OCA\Keepiq\Service\Handover\DepositFolders;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,13 +44,13 @@ class EnvironmentLoginRequestTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @param boolean     $staff  Whether the caller is handover staff
+	 * @param boolean $staff Whether the caller is handover staff
 	 * @param string|null $folder The client's deposit folder
 	 *
 	 * @return EnvironmentLoginRequest
 	 */
 	private function service(bool $staff = true, ?string $folder = 'folder-klanten-zuiddrecht'): EnvironmentLoginRequest {
-		$directory = $this->createMock(originalClassName: ClientDirectory::class);
+		$directory = $this->createMock(ClientDirectory::class);
 		$directory->method('organisation')->willReturnCallback(
 			static fn (string $staffUid, string $clientOrganisationId): ?array => ($clientOrganisationId === 'client-zuiddrecht') ? ['id' => 'client-zuiddrecht', 'name' => 'Gemeente Zuiddrecht'] : null
 		);
@@ -58,13 +58,13 @@ class EnvironmentLoginRequestTest extends TestCase {
 			static fn (string $clientOrganisationId, string $environmentRef): ?array => ($environmentRef === 'zuiddrecht.conduction.cloud') ? ['ref' => $environmentRef, 'label' => 'Productie'] : null
 		);
 
-		$permission = $this->createMock(originalClassName: HandoverPermission::class);
+		$permission = $this->createMock(HandoverPermission::class);
 		$permission->method('isHandoverStaff')->willReturn(value: $staff);
 
-		$folders = $this->createMock(originalClassName: DepositFolders::class);
+		$folders = $this->createMock(DepositFolders::class);
 		$folders->method('folder')->willReturn(value: $folder);
 
-		$this->requests = $this->createMock(originalClassName: SecretRequestService::class);
+		$this->requests = $this->createMock(SecretRequestService::class);
 
 		return new EnvironmentLoginRequest(directory: $directory, permission: $permission, folders: $folders, requests: $this->requests);
 	}//end service()
@@ -112,11 +112,11 @@ class EnvironmentLoginRequestTest extends TestCase {
 	/**
 	 * Assert a refusal with a status and a check.
 	 *
-	 * @param EnvironmentLoginRequest $service     The service
-	 * @param string                  $client      The client uuid
-	 * @param string                  $environment The environment ref
-	 * @param integer                 $status      The status
-	 * @param string                  $check       The check
+	 * @param EnvironmentLoginRequest $service The service
+	 * @param string $client The client uuid
+	 * @param string $environment The environment ref
+	 * @param integer $status The status
+	 * @param string $check The check
 	 *
 	 * @return void
 	 */

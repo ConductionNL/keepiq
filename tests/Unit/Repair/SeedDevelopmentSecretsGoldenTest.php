@@ -40,22 +40,22 @@ use OCA\Keepiq\Service\EncryptService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden record of SeedDevelopmentSecrets::run().
- *
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecrets
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretType
  */
+#[CoversClass(SeedDevelopmentSecrets::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Folder::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretType::class)]
 #[UsesClass(SecretListFilter::class)]
 class SeedDevelopmentSecretsGoldenTest extends TestCase {
-	private const GOLDEN = __DIR__.'/golden/seed-development-secrets.json';
+	private const GOLDEN = __DIR__ . '/golden/seed-development-secrets.json';
 
 	/** @var array<int,mixed> */
 	private array $log = [];
@@ -133,7 +133,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 				$types = [];
 				foreach ($scenario['types'] as $name) {
 					$type = new SecretType();
-					$type->setId('type-'.$name);
+					$type->setId('type-' . $name);
 					$type->setName($name);
 					$types[] = $type;
 				}
@@ -144,7 +144,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 
 		$encrypt = $this->createMock(EncryptService::class);
 		$encrypt->method('rsaEncrypt')->willReturnCallback(
-			fn (string $plain, string $cert): string => 'enc['.$cert.']('.$plain.')'
+			fn (string $plain, string $cert): string => 'enc[' . $cert . '](' . $plain . ')'
 		);
 
 		$tags = $this->createMock(SecretTagMapper::class);
@@ -195,19 +195,19 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 		$used = $secret->getLastUsedAt();
 		$created = $secret->getCreatedAt();
 		return [
-			'name'       => $secret->getName(),
-			'url'        => $secret->getUrl(),
-			'typeId'     => $secret->getTypeId(),
-			'folder'     => ($this->folderNames[$secret->getFolderId() ?? ''] ?? $secret->getFolderId()),
-			'key'        => $secret->getKey(),
-			'login'      => $secret->getLogin(),
+			'name' => $secret->getName(),
+			'url' => $secret->getUrl(),
+			'typeId' => $secret->getTypeId(),
+			'folder' => ($this->folderNames[$secret->getFolderId() ?? ''] ?? $secret->getFolderId()),
+			'key' => $secret->getKey(),
+			'login' => $secret->getLogin(),
 			'additional' => $secret->getAdditionalFields(),
-			'suite'      => $secret->getEncryptionSuiteId(),
-			'ownerType'  => $secret->getOwnerType(),
-			'ownerId'    => $secret->getOwnerId(),
-			'favourite'  => $secret->getIsFavourite(),
-			'usedDays'   => ($used instanceof DateTime && $created instanceof DateTime) ? (int)round(($created->getTimestamp() - $used->getTimestamp()) / 86400) : null,
-			'idIsUuid'   => (preg_match('/^[0-9a-f-]{36}$/', (string)$secret->getId()) === 1),
+			'suite' => $secret->getEncryptionSuiteId(),
+			'ownerType' => $secret->getOwnerType(),
+			'ownerId' => $secret->getOwnerId(),
+			'favourite' => $secret->getIsFavourite(),
+			'usedDays' => ($used instanceof DateTime && $created instanceof DateTime) ? (int)round(($created->getTimestamp() - $used->getTimestamp()) / 86400) : null,
+			'idIsUuid' => (preg_match('/^[0-9a-f-]{36}$/', (string)$secret->getId()) === 1),
 		];
 	}//end describeSecret()
 
@@ -219,20 +219,20 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 	public function testRunMatchesGolden(): void {
 		$all = ['login', 'api_key', 'database', 'ssh_key', 'certificate', 'note'];
 		$scenarios = [
-			'debug off'        => ['debug' => false, 'suite' => true, 'existing' => 0, 'types' => $all],
-			'no suite'         => ['debug' => true, 'suite' => false, 'existing' => 0, 'types' => $all],
-			'secrets present'  => ['debug' => true, 'suite' => true, 'existing' => 3, 'types' => $all],
-			'one secret'       => ['debug' => true, 'suite' => true, 'existing' => 1, 'types' => $all],
-			'no system types'  => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => []],
-			'only login type'  => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => ['login']],
-			'full seed'        => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => $all],
+			'debug off' => ['debug' => false, 'suite' => true, 'existing' => 0, 'types' => $all],
+			'no suite' => ['debug' => true, 'suite' => false, 'existing' => 0, 'types' => $all],
+			'secrets present' => ['debug' => true, 'suite' => true, 'existing' => 3, 'types' => $all],
+			'one secret' => ['debug' => true, 'suite' => true, 'existing' => 1, 'types' => $all],
+			'no system types' => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => []],
+			'only login type' => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => ['login']],
+			'full seed' => ['debug' => true, 'suite' => true, 'existing' => 0, 'types' => $all],
 		];
 		$got = [];
 		foreach ($scenarios as $name => $scenario) {
 			$got[$name] = $this->runScenario($scenario);
 		}
 
-		$json = json_encode($got, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))."\n";
+		$json = json_encode($got, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) . "\n";
 		if (getenv('KEEPIQ_RECORD_GOLDEN') === '1') {
 			if (is_dir(dirname(self::GOLDEN)) === false) {
 				mkdir(dirname(self::GOLDEN), 0777, true);

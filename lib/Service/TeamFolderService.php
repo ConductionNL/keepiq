@@ -782,15 +782,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $ownerId);
 
-		try {
-			$member = $this->memberMapper->findById($memberId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
-
-		if ($member->getTeamFolderId() !== $teamFolderId) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
+		$member = $this->memberships->loadMembership(teamFolderId: $teamFolderId, memberId: $memberId);
 
 		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $member, userId: $ownerId, leaving: false);
 		$this->queries->assertCoversNoManager(

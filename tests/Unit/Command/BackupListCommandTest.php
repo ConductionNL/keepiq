@@ -21,14 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Command;
 
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Command\BackupList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * BackupList renders one table row per archive.
- *
- * @covers \OCA\Keepiq\Command\BackupList
  */
+#[CoversClass(BackupList::class)]
 class BackupListCommandTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ class BackupListCommandTest extends TestCase {
 		$tester = new CommandTester(new BackupList($backups));
 
 		$this->assertSame(0, $tester->execute([]));
-		$this->assertSame(3, substr_count(trim($tester->getDisplay()), "\n") + 1, "border, header, border only");
+		$this->assertSame(3, substr_count(trim($tester->getDisplay()), "\n") + 1, 'border, header, border only');
 		$this->assertSame('keepiq:backup:list', (new BackupList($backups))->getName());
 	}//end testNoArchivesIsAnEmptyTable()
 }//end class

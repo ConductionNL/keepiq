@@ -27,15 +27,15 @@ use OCA\Keepiq\Service\PartnerRootRenewalService;
 use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCP\Federation\ICloudFederationShare;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for KeepiqSecretFederationProvider: which service each federation call
  * reaches, and what happens when no decline receiver is wired.
- *
- * @covers \OCA\Keepiq\Federation\KeepiqSecretFederationProvider
  */
+#[CoversClass(KeepiqSecretFederationProvider::class)]
 class KeepiqSecretFederationProviderTest extends TestCase {
 
 	private FederatedShareReceiver&MockObject $receiver;
@@ -49,9 +49,9 @@ class KeepiqSecretFederationProviderTest extends TestCase {
 			$this->markTestSkipped('Federation needs the OCM APIs of Nextcloud 33 or later.');
 		}
 
-		$this->receiver      = $this->createMock(FederatedShareReceiver::class);
+		$this->receiver = $this->createMock(FederatedShareReceiver::class);
 		$this->remoteChanges = $this->createMock(FederatedRemoteChangeService::class);
-		$this->declines      = $this->createMock(FederatedDeclineReceiver::class);
+		$this->declines = $this->createMock(FederatedDeclineReceiver::class);
 	}//end setUp()
 
 	/**

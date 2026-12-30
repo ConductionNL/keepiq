@@ -25,16 +25,17 @@ use OCA\Keepiq\Notification\SubjectRendering;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * HandoverSubjects renders the handover and rotation notifications and links them into the dashboard.
- *
- * @covers \OCA\Keepiq\Notification\HandoverSubjects
- * @uses   \OCA\Keepiq\Notification\SubjectRendering
  */
+#[CoversClass(HandoverSubjects::class)]
+#[UsesClass(SubjectRendering::class)]
 class HandoverSubjectsTest extends TestCase {
 	/**
 	 * The notification whose parsed fields are recorded.

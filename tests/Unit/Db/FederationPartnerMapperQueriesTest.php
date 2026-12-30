@@ -24,19 +24,24 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each FederationPartnerMapper query builds: lookup by id, by host, and every
  * partner in the order it was added.
- *
- * @covers \OCA\Keepiq\Db\FederationPartnerMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FederationPartnerMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederationPartnerMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

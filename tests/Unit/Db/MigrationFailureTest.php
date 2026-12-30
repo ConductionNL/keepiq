@@ -24,14 +24,14 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\MigrationFailure;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A migration failure hydrates its columns with their declared types and
  * serializes every field for the API.
- *
- * @covers \OCA\Keepiq\Db\MigrationFailure
  */
+#[CoversClass(MigrationFailure::class)]
 class MigrationFailureTest extends TestCase {
 
 	/**

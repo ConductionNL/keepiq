@@ -210,14 +210,45 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 		?string $wrappedKey,
 		?string $argon2idSalt,
 	): void {
-		if ($hasPassword === true && ($wrappedKey === null || $argon2idSalt === null)) {
-			throw new InvalidArgumentException('A password-protected send requires wrappedKey and argon2idSalt');
+		if ($hasPassword === true) {
+			$this->assertProtectedFieldsPresent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
+			return;
 		}
 
-		if ($hasPassword === false && ($wrappedKey !== null || $argon2idSalt !== null)) {
+		$this->assertUnprotectedFieldsAbsent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
+	}//end assertPasswordFieldsConsistent()
+
+	/**
+	 * A password-protected send carries both the wrapped key and the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function assertProtectedFieldsPresent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey === null || $argon2idSalt === null) {
+			throw new InvalidArgumentException('A password-protected send requires wrappedKey and argon2idSalt');
+		}
+	}//end assertProtectedFieldsPresent()
+
+	/**
+	 * An unprotected send carries neither the wrapped key nor the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is present.
+	 */
+	private function assertUnprotectedFieldsAbsent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey !== null || $argon2idSalt !== null) {
 			throw new InvalidArgumentException('wrappedKey/argon2idSalt are only valid with hasPassword');
 		}
-	}//end assertPasswordFieldsConsistent()
+	}//end assertUnprotectedFieldsAbsent()
 
 	/**
 	 * The owner's sends, newest first.

@@ -52,8 +52,8 @@ class DashboardServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: DashboardSettingMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(DashboardSettingMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new DashboardService(mapper: $this->mapper, logger: $logger);
 	}//end setUp()
 

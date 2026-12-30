@@ -28,14 +28,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\Connection;
 
 use OCA\Keepiq\Service\Connection\ConnectionObservations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for ConnectionObservations.
- *
- * @covers \OCA\Keepiq\Service\Connection\ConnectionObservations
  */
+#[CoversClass(ConnectionObservations::class)]
 class ConnectionObservationsTest extends TestCase {
 
 	/**
@@ -99,7 +99,7 @@ class ConnectionObservationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADrainMapsItsSinks(): void {
-		$ok     = ['host' => 'siem.gemeente.example', 'ok' => true];
+		$ok = ['host' => 'siem.gemeente.example', 'ok' => true];
 		$failed = ['host' => 'logs.gemeente.example', 'ok' => false];
 
 		$this->assertSame(
@@ -187,10 +187,13 @@ class ConnectionObservationsTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param string $message  The exception message.
+			 * @param string $message The exception message.
 			 * @param object $response The answer the call got.
 			 */
-			public function __construct(string $message, private object $response) {
+			public function __construct(
+				string $message,
+				private object $response,
+			) {
 				parent::__construct(message: $message);
 			}//end __construct()
 

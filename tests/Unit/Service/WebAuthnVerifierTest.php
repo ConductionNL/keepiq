@@ -23,14 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
-use OCA\Keepiq\Service\PasskeyCeremony;
-use OCA\Keepiq\Service\VerifiedPasskey;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
+use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCA\Keepiq\Tests\Support\WebAuthnFixture;
 use OCP\IAppConfig;
@@ -65,7 +65,7 @@ class WebAuthnVerifierTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(originalClassName: IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->challenge = random_bytes(32);
 		$this->assertionChallenge = random_bytes(32);
@@ -206,7 +206,7 @@ class WebAuthnVerifierTest extends TestCase {
 	 * @return WebAuthnVerifier
 	 */
 	private function extensionVerifier(bool $enabled = true, string $origins = '["' . self::EXTENSION_ORIGIN . '"]'): WebAuthnVerifier {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn($enabled);
 		$appConfig->method('getValueString')->willReturn($origins);
 

@@ -9,7 +9,7 @@ import { envelope, suiteRow } from '@/src/testing/vectors'
 import { putKey } from '@/src/vault/key-store'
 import { writeSnapshot } from '@/src/vault/store'
 import { lock } from '@/src/vault/unlock'
-import { fillPendingCode } from './code-after-login'
+import { fillPendingCode, onCodeFieldAppeared } from './code-after-login'
 import { codeIntentOf, INTENT_MS, rememberCodeIntent } from './code-intent'
 import { fill } from './fill'
 import { forgetTab } from './frames'
@@ -131,6 +131,29 @@ describe('the one-time code on the page after the login', () => {
 		await vault({ url: 'https://elsewhere.test/' })
 		await intent()
 		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(false)
+		expect(sent).toEqual([])
+	})
+
+	it('fills a code field that appears without a navigation once, on the same checks as a page load', async () => {
+		await vault()
+		await intent()
+		await onCodeFieldAppeared(TAB, 'https://example.test/login')
+		expect(sent).toEqual([{ message: { kind: 'fill.execute', username: null, password: null, code: '287082', origin: 'https://example.test' }, frameId: 0 }])
+		expect(await codeIntentOf(TAB)).toBeUndefined()
+		await onCodeFieldAppeared(TAB, 'https://example.test/login')
+		expect(sent).toHaveLength(1)
+	})
+
+	it('does nothing for a field that appears on another site, with the vault locked or without an intent', async () => {
+		await vault()
+		await onCodeFieldAppeared(TAB, 'https://example.test/login')
+		await intent()
+		await onCodeFieldAppeared(TAB, 'https://attacker.example.net/')
+		expect(sent).toEqual([])
+		expect(await codeIntentOf(TAB)).toBeUndefined()
+		await intent()
+		await lock(accountId)
+		await onCodeFieldAppeared(TAB, 'https://example.test/login')
 		expect(sent).toEqual([])
 	})
 })

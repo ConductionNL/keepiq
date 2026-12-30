@@ -13,14 +13,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use Error;
 use OCA\Keepiq\Service\SecretRequestRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A secret request route keeps the creation path, the user, the owning
  * application and the placeholder it was built with.
- *
- * @covers \OCA\Keepiq\Service\SecretRequestRoute
  */
+#[CoversClass(SecretRequestRoute::class)]
 class SecretRequestRouteTest extends TestCase {
 
 	/**

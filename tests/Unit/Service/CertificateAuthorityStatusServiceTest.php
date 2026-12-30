@@ -26,20 +26,23 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateAuthorityStatusService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every status the CA can report, and the counts that come with it.
- *
- * @covers \OCA\Keepiq\Service\CertificateAuthorityStatusService
- * @uses   \OCA\Keepiq\Db\CACertificate
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateAuthorityStatusService::class)]
+#[UsesClass(CACertificate::class)]
+#[UsesClass(SecretType::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * The status for each expiry and revocation combination.

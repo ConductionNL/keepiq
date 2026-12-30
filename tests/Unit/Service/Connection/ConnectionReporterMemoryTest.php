@@ -30,7 +30,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,10 @@ use RuntimeException;
 
 /**
  * The memory parsing and input edges of the connection reporter.
- *
- * @covers \OCA\Keepiq\Service\Connection\ConnectionReporter
- * @covers \OCA\Keepiq\Service\Connection\ConnectionObservations
- * @uses   \OCA\Keepiq\Db\SiemSink
  */
+#[CoversClass(ConnectionReporter::class)]
+#[CoversClass(ConnectionObservations::class)]
+#[UsesClass(SiemSink::class)]
 class ConnectionReporterMemoryTest extends TestCase {
 
 	/**

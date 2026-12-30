@@ -57,7 +57,7 @@ class EventRegistrarsTest extends TestCase {
 	 * @return IRegistrationContext
 	 */
 	private function context(): IRegistrationContext {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		foreach (['registerEventListener', 'registerMiddleware', 'registerSearchProvider', 'registerNotifierService', 'registerSetupCheck'] as $method) {
 			$context->method($method)->willReturnCallback(
 				function (mixed ...$arguments) use ($method): void {
@@ -142,10 +142,10 @@ class EventRegistrarsTest extends TestCase {
 		foreach ($this->listeners() as [$event, $listener]) {
 			// OpenRegister's catalog event is bound by name and is not loadable without OpenRegister.
 			if ($event !== FlowTriggerCatalogListener::REGISTER_EVENT) {
-				$this->assertTrue(condition: is_subclass_of($event, Event::class), message: $event.' is not an event');
+				$this->assertTrue(condition: is_subclass_of($event, Event::class), message: $event . ' is not an event');
 			}
 
-			$this->assertTrue(condition: is_subclass_of($listener, IEventListener::class), message: $listener.' is not a listener');
+			$this->assertTrue(condition: is_subclass_of($listener, IEventListener::class), message: $listener . ' is not a listener');
 		}
 	}//end testEveryListenerIsAnEventListener()
 

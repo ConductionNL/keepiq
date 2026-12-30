@@ -77,10 +77,10 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: EmergencyAccessService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(EmergencyAccessService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new EmergencyAccessController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			userSession: $this->session,
 		);
@@ -94,7 +94,7 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

@@ -1233,6 +1233,7 @@ export const useImportStore = defineStore('import', {
 				omittedFields: [...this.partialFields],
 				teamFolders: teams.shared,
 				teamFolderFailures: teams.failed,
+				vaultPlacements: teams.placed ?? [],
 			}
 		},
 

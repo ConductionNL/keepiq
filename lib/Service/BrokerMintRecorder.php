@@ -127,10 +127,34 @@ class BrokerMintRecorder {
 	 * @throws InvalidArgumentException When it is not a date
 	 */
 	private static function parseNotAfter(mixed $value): ?DateTime {
-		if ($value === null || $value === '') {
+		if (self::isBlank(value: $value) === true) {
 			return null;
 		}
 
+		return self::asUtcDate(value: $value);
+	}//end parseNotAfter()
+
+	/**
+	 * Whether a sent value is absent: null or an empty string.
+	 *
+	 * @param mixed $value The sent value
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
+
+	/**
+	 * A sent ISO 8601 date as a UTC date.
+	 *
+	 * @param mixed $value The sent value
+	 *
+	 * @return DateTime
+	 *
+	 * @throws InvalidArgumentException When it is not a date
+	 */
+	private static function asUtcDate(mixed $value): DateTime {
 		if (is_string($value) === false) {
 			throw new InvalidArgumentException('notAfter must be an ISO 8601 date');
 		}
@@ -142,7 +166,7 @@ class BrokerMintRecorder {
 		}
 
 		return $date->setTimezone(new DateTimeZone('UTC'));
-	}//end parseNotAfter()
+	}//end asUtcDate()
 
 	/**
 	 * A trimmed string, null for an empty or non-string value.

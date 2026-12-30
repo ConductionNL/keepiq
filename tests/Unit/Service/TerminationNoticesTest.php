@@ -41,7 +41,7 @@ class TerminationNoticesTest extends TestCase {
 	 *
 	 * @return SuiteMigration
 	 */
-	private function migration(string $status='in_progress'): SuiteMigration {
+	private function migration(string $status = 'in_progress'): SuiteMigration {
 		$migration = new SuiteMigration();
 		$migration->setId('migr-1');
 		$migration->setOldSuiteId('old-1');
@@ -57,13 +57,13 @@ class TerminationNoticesTest extends TestCase {
 	 */
 	public function testACompletedMigrationIsAnnounced(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('Keepiq: Compromise recovery completed for migration migr-1', ['hasErrors' => true]);
 		$notices = new TerminationNotices(logger: $logger, eventDispatcher: $dispatcher);
 		$notices->completed(run: new TerminationRun(migration: $this->migration(), migrationId: 'migr-1', ownerId: 'anne'), hasErrors: true);
@@ -83,13 +83,13 @@ class TerminationNoticesTest extends TestCase {
 	 */
 	public function testAnAbortedMigrationIsAnnounced(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Keepiq: Compromise recovery aborted for migration migr-1; vault returned to the old suite',
 			['oldSuiteId' => 'old-1']
@@ -107,10 +107,10 @@ class TerminationNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutADispatcherOnlyTheLogIsWritten(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('info');
 		$notices = new TerminationNotices(logger: $logger, eventDispatcher: null);
-		$run     = new TerminationRun(migration: $this->migration(), migrationId: 'migr-1', ownerId: 'anne');
+		$run = new TerminationRun(migration: $this->migration(), migrationId: 'migr-1', ownerId: 'anne');
 		$notices->completed(run: $run, hasErrors: false);
 		$notices->aborted(run: $run);
 	}//end testWithoutADispatcherOnlyTheLogIsWritten()
@@ -121,15 +121,15 @@ class TerminationNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletingAnEndedMigrationIsIgnored(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Keepiq: completeMigration called on an already-terminated migration; ignoring',
 			['migrationId' => 'migr-1', 'status' => 'completed']
 		);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 		$notices = new TerminationNotices(logger: $logger, eventDispatcher: $dispatcher);
-		$answer  = $notices->ignoredCompletion(migration: $this->migration(status: 'completed'), migrationId: 'migr-1');
+		$answer = $notices->ignoredCompletion(migration: $this->migration(status: 'completed'), migrationId: 'migr-1');
 		$this->assertSame(
 			expected: ['status' => 'completed', 'droppedVersions' => 0, 'unrecoverable' => [], 'alreadyCompleted' => true],
 			actual: $answer
@@ -142,13 +142,13 @@ class TerminationNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbortingAnEndedMigrationIsIgnored(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Keepiq: abortMigration called on an already-terminated migration; ignoring',
 			['migrationId' => 'migr-1', 'status' => 'aborted']
 		);
 		$notices = new TerminationNotices(logger: $logger, eventDispatcher: null);
-		$answer  = $notices->ignoredAbort(migration: $this->migration(status: 'aborted'), migrationId: 'migr-1');
+		$answer = $notices->ignoredAbort(migration: $this->migration(status: 'aborted'), migrationId: 'migr-1');
 		$this->assertSame(expected: ['status' => 'aborted', 'aborted' => false, 'alreadyTerminated' => true], actual: $answer);
 	}//end testAbortingAnEndedMigrationIsIgnored()
 }//end class

@@ -541,6 +541,37 @@ class CompromiseContainmentServiceTest extends TestCase {
 	}//end testRecipientsOfOutboundSharesAreWarned()
 
 	/**
+	 * A share row back to the owner is no outbound copy: even when the owner
+	 * holds that copy, only the other recipients are warned.
+	 *
+	 * @return void
+	 */
+	public function testAShareRowBackToTheOwnerWarnsNobody(): void {
+		$own = $this->secret('own-1', 'alice');
+		$copies = [
+			'copy-self' => $this->secret('copy-self', 'alice', 'suite-other'),
+			'copy-1'    => $this->secret('copy-1', 'bob', 'suite-bob'),
+		];
+		$this->secretMapper->method('findByEncryptionSuiteId')->willReturn([$own]);
+		$this->secretMapper->method('findById')->willReturnCallback(static fn (string $id): Secret => $copies[$id]);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$rows = [];
+		foreach (['alice' => 'copy-self', 'bob' => 'copy-1'] as $userId => $copyId) {
+			$row = new ShareTarget();
+			$row->setSourceSecretId('own-1');
+			$row->setTargetUserId($userId);
+			$row->setSecretId($copyId);
+			$rows[] = $row;
+		}
+
+		$this->shareTargetMapper->method('findBySourceSecret')->with('own-1')->willReturn($rows);
+
+		$this->service->contain($this->service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$this->assertSame(['bob'], array_keys($this->sentFor('shared_secret_compromised')));
+	}//end testAShareRowBackToTheOwnerWarnsNobody()
+
+	/**
 	 * The account is contained: link shares and passkeys go through the same
 	 * helper the owner's recovery uses (keepiq#858), and every session and app
 	 * password is ended (keepiq#860).

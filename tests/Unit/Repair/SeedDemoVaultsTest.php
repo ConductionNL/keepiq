@@ -68,38 +68,38 @@ class SeedDemoVaultsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->suites      = $this->createMock(originalClassName: SeedDevelopmentData::class);
-		$this->secrets     = $this->createMock(originalClassName: SeedDevelopmentSecrets::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$this->suites = $this->createMock(SeedDevelopmentData::class);
+		$this->secrets = $this->createMock(SeedDevelopmentSecrets::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 	}//end setUp()
 
 	/**
 	 * The step under test, with the owners and password it reads from app config.
 	 *
-	 * @param string             $owners   The configured owners.
-	 * @param string             $password The configured password.
-	 * @param array<int, string> $known    The accounts that exist.
-	 * @param array<int, string> $admins   The accounts that are administrators.
+	 * @param string $owners The configured owners.
+	 * @param string $password The configured password.
+	 * @param array<int, string> $known The accounts that exist.
+	 * @param array<int, string> $admins The accounts that are administrators.
 	 *
 	 * @return SeedDemoVaults
 	 */
-	private function step(string $owners, string $password, array $known=['pieter'], array $admins=[]): SeedDemoVaults {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+	private function step(string $owners, string $password, array $known = ['pieter'], array $admins = []): SeedDemoVaults {
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key, string $default=''): string => match ($key) {
+			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				SeedDemoVaults::OWNERS_KEY => $owners,
 				SeedDemoVaults::PASSWORD_KEY => $password,
 				default => $default,
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$user  = $this->createMock(originalClassName: IUser::class);
+		$users = $this->createMock(IUserManager::class);
+		$user = $this->createMock(IUser::class);
 		$users->method('get')->willReturnMap(
 			array_map(fn (string $uid): array => [$uid, $user], $known)
 		);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => in_array($uid, $admins, true));
 
 		return new SeedDemoVaults(
@@ -109,7 +109,7 @@ class SeedDemoVaultsTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			suites: $this->suites,
 			secrets: $this->secrets,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -133,8 +133,8 @@ class SeedDemoVaultsTest extends TestCase {
 	public function testNothingWithoutOwnersAndPassword(): void {
 		$this->suites->expects($this->never())->method('mintSuite');
 
-		$this->step(owners: '', password: 'demo')->run($this->createMock(originalClassName: IOutput::class));
-		$this->step(owners: 'pieter', password: '')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(owners: '', password: 'demo')->run($this->createMock(IOutput::class));
+		$this->step(owners: 'pieter', password: '')->run($this->createMock(IOutput::class));
 	}//end testNothingWithoutOwnersAndPassword()
 
 	/**
@@ -146,7 +146,7 @@ class SeedDemoVaultsTest extends TestCase {
 		$this->suites->expects($this->never())->method('mintSuite');
 
 		$step = $this->step(owners: 'admin, ghost', password: 'demo', known: ['admin'], admins: ['admin']);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 	}//end testAdministratorsAndUnknownAccountsAreRefused()
 
 	/**
@@ -162,7 +162,7 @@ class SeedDemoVaultsTest extends TestCase {
 		$this->suites->expects($this->never())->method('mintSuite');
 		$this->secrets->expects($this->never())->method('seedSecrets');
 
-		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(IOutput::class));
 	}//end testAnExistingVaultIsNeverTouched()
 
 	/**
@@ -173,7 +173,7 @@ class SeedDemoVaultsTest extends TestCase {
 	 */
 	public function testANamedAccountGetsTheDemoVault(): void {
 		$suite = new EncryptionSuite();
-		$demo  = json_decode((string)file_get_contents(self::DEMO_VAULT), true);
+		$demo = json_decode((string)file_get_contents(self::DEMO_VAULT), true);
 		$this->suiteMapper->method('findByOwner')->willReturn([]);
 		$this->suites->expects($this->once())->method('mintSuite')
 			->with('pieter', 'demo', $this->anything())
@@ -182,7 +182,7 @@ class SeedDemoVaultsTest extends TestCase {
 			->with('pieter', $suite, $demo['folders'], $demo['secrets'])
 			->willReturn(count($demo['secrets']));
 
-		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(IOutput::class));
 	}//end testANamedAccountGetsTheDemoVault()
 
 	/**
@@ -216,7 +216,7 @@ class SeedDemoVaultsTest extends TestCase {
 	 */
 	public function testTheExampleSetNamesTheDemoEmployee(): void {
 		$fragment = json_decode((string)file_get_contents(self::FRAGMENT), true);
-		$config   = array_column($fragment['appConfig'], 'value', 'key');
+		$config = array_column($fragment['appConfig'], 'value', 'key');
 
 		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $config[SeedDemoVaults::OWNERS_KEY]);
 		$this->assertStringContainsString(needle: 'demo', haystack: strtolower($config[SeedDemoVaults::PASSWORD_KEY]));
@@ -234,6 +234,6 @@ class SeedDemoVaultsTest extends TestCase {
 			->willReturn(null);
 		$this->secrets->expects($this->never())->method('seedSecrets');
 
-		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(owners: 'pieter', password: 'demo')->run($this->createMock(IOutput::class));
 	}//end testNoSecretsAreSeededWhenNoSuiteIsMinted()
 }//end class

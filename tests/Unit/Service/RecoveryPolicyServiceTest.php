@@ -25,20 +25,21 @@ use OCA\Keepiq\Db\RecoveryOfficerMapper;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RecoveryPolicyService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stored policy or officer list that is not valid reads as the safe default.
- *
- * @covers \OCA\Keepiq\Service\RecoveryPolicyService
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[CoversClass(RecoveryPolicyService::class)]
+#[UsesClass(EncryptionSuite::class)]
 class RecoveryPolicyServiceTest extends TestCase {
 
 	/**
 	 * The service over an app config that answers the given value for the given key.
 	 *
-	 * @param string $key   The config key
+	 * @param string $key The config key
 	 * @param string $value The stored value
 	 *
 	 * @return RecoveryPolicyService
@@ -109,7 +110,7 @@ class RecoveryPolicyServiceTest extends TestCase {
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
 
-		$told          = [];
+		$told = [];
 		$notifications = $this->createMock(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId) use (&$told): bool {
