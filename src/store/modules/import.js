@@ -801,6 +801,9 @@ function serverRejection(item, r) {
 	}
 }
 
+/** Bumped by reset(), so a duplicate check that was cancelled can tell. */
+let duplicateRun = 0
+
 export const useImportStore = defineStore('import', {
 	state: () => ({
 		/** @type {string} The current wizard step. */
@@ -835,10 +838,6 @@ export const useImportStore = defineStore('import', {
 		loading: false,
 		/** @type {string|null} The last surfaced error. */
 		error: null,
-		/** @type {boolean} Whether the duplicate check is comparing against the vault. */
-		checkingDuplicates: false,
-		/** @type {number} Bumped by reset(), so a check that was cancelled can tell. */
-		duplicateRun: 0,
 	}),
 
 	getters: {
@@ -923,31 +922,39 @@ export const useImportStore = defineStore('import', {
 		 */
 		async detectDuplicates() {
 			const secretStore = useSecretStore()
-			const run = this.duplicateRun
-			this.checkingDuplicates = true
+			const run = duplicateRun
+			this.loading = true
 			try {
 				// Pull the full vault metadata (names/urls are plaintext), paged
 				// within the server's per-request cap.
 				await secretStore.fetchAllSecrets()
 			} finally {
-				if (run === this.duplicateRun) {
-					this.checkingDuplicates = false
+				if (run === duplicateRun) {
+					this.loading = false
 				}
 			}
-			if (run !== this.duplicateRun) {
+			if (run !== duplicateRun) {
 				return false
 			}
-			const existing = new Set(secretStore.secrets.map((s) => dedupeKey(s)))
+			this.markDuplicates(new Set(secretStore.secrets.map((s) => dedupeKey(s))))
+			return true
+		},
 
+		/**
+		 * Mark the rows the vault already holds as duplicates, skipped by default.
+		 *
+		 * @param {Set<string>} existing The dedupe keys of the stored secrets.
+		 * @return {void}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		markDuplicates(existing) {
 			this.duplicates = this.rows.filter((row) => existing.has(dedupeKey(row)))
-			// Default resolution: skip.
 			const resolutions = {}
 			for (const dup of this.duplicates) {
 				resolutions[dup.sourceRow] =
 					this.duplicateResolutions[dup.sourceRow] ?? 'skip'
 			}
 			this.duplicateResolutions = resolutions
-			return true
 		},
 
 		/**
@@ -1363,8 +1370,7 @@ export const useImportStore = defineStore('import', {
 			this.summary = null
 			this.loading = false
 			this.error = null
-			this.checkingDuplicates = false
-			this.duplicateRun += 1
+			duplicateRun += 1
 		},
 	},
 })

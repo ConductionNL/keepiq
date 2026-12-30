@@ -169,7 +169,7 @@ describe('useImportStore', () => {
 		const secretStore = useSecretStore()
 		let during = null
 		vi.spyOn(secretStore, 'fetchAllSecrets').mockImplementation(async () => {
-			during = store.checkingDuplicates
+			during = store.loading
 			secretStore.secrets = [{ name: ' GitHub ', url: 'HTTPS://github.com/' }]
 		})
 		store.rows = [
@@ -178,7 +178,7 @@ describe('useImportStore', () => {
 		]
 		expect(await store.detectDuplicates()).toBe(true)
 		expect(during).toBe(true)
-		expect(store.checkingDuplicates).toBe(false)
+		expect(store.loading).toBe(false)
 		expect(store.duplicates.map((d) => d.sourceRow)).toEqual([1])
 	})
 
@@ -194,7 +194,7 @@ describe('useImportStore', () => {
 		expect(await store.detectDuplicates()).toBe(false)
 		expect(store.step).toBe('pick')
 		expect(store.duplicates).toEqual([])
-		expect(store.checkingDuplicates).toBe(false)
+		expect(store.loading).toBe(false)
 	})
 
 	it('lists the rejected seventh secret of a restored backup as row 7 with the reason the server gave', async () => {

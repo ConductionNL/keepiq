@@ -401,13 +401,13 @@
 						: t('keepiq', 'Cancel')
 				}}
 			</NcButton>
-			<NcButton v-if="canGoBack" :disabled="store.loading || store.checkingDuplicates" @click="back">
+			<NcButton v-if="canGoBack" :disabled="store.loading" @click="back">
 				{{ t('keepiq', 'Back') }}
 			</NcButton>
 			<NcButton
 				v-if="store.step !== 'commit' && store.step !== 'summary'"
 				variant="primary"
-				:disabled="!canProceed || store.loading || store.checkingDuplicates"
+				:disabled="!canProceed || store.loading"
 				@click="next">
 				{{ nextLabel }}
 			</NcButton>
@@ -607,7 +607,7 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-field-mapping-preview
 		 */
 		nextLabel() {
-			if (this.store.checkingDuplicates) {
+			if (this.store.loading && this.store.step === 'folders') {
 				return t('keepiq', 'Checking your vault…')
 			}
 			return this.store.step === 'duplicates'
@@ -737,10 +737,7 @@ export default {
 			if (this.store.step === 'mapping') {
 				this.store.goToStep('folders')
 			} else if (this.store.step === 'folders') {
-				const checked = await this.store.detectDuplicates()
-				if (checked) {
-					this.store.goToStep('duplicates')
-				}
+				await this.checkDuplicates()
 			} else if (this.store.step === 'duplicates') {
 				try {
 					await this.store.commit({
@@ -750,6 +747,18 @@ export default {
 				} catch {
 					// store.error already surfaced.
 				}
+			}
+		},
+
+		/**
+		 * Compare the rows with the vault, and move on unless the wizard was cancelled meanwhile.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async checkDuplicates() {
+			if (await this.store.detectDuplicates()) {
+				this.store.goToStep('duplicates')
 			}
 		},
 
