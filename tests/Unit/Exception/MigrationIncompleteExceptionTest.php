@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\MigrationIncompleteException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MigrationIncompleteException.
- *
- * @covers \OCA\Keepiq\Exception\MigrationIncompleteException
  */
+#[CoversClass(MigrationIncompleteException::class)]
 class MigrationIncompleteExceptionTest extends TestCase {
 	/**
 	 * Without an acknowledgement requirement the getter reports null.

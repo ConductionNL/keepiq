@@ -78,20 +78,20 @@ class OfflineControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->folderMapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->typeMapper = $this->createMock(originalClassName: SecretTypeMapper::class);
-		$this->shareTargets = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->typeMapper = $this->createMock(SecretTypeMapper::class);
+		$this->shareTargets = $this->createMock(ShareTargetMapper::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new OfflineController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			manifestService: new OfflineManifestService(
 				suiteMapper: $this->suiteMapper,
 				secretMapper: $this->secretMapper,

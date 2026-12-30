@@ -48,6 +48,15 @@ use Throwable;
  */
 class AuditListener implements IEventListener {
 	/**
+	 * The audit event type for each export or deletion event, by short class name.
+	 */
+	private const EXPORT_GDPR_EVENT_TYPES = [
+		'SecretExportedEvent' => AuditEventTypes::VAULT_EXPORTED,
+		'GdprExportPerformedEvent' => AuditEventTypes::VAULT_GDPR_EXPORTED,
+		'AccountDataDeletedEvent' => AuditEventTypes::VAULT_ACCOUNT_DELETED,
+	];
+
+	/**
 	 * Constructor for AuditListener.
 	 *
 	 * @param AuditServiceInterface $auditService The audit service
@@ -105,26 +114,31 @@ class AuditListener implements IEventListener {
 	 */
 	private function handleExportGdprEvent(Event $event): void {
 		$shortName = (new ReflectionClass($event))->getShortName();
+		$eventType = self::EXPORT_GDPR_EVENT_TYPES[$shortName] ?? null;
+		if ($eventType === null) {
+			// Not an audit-relevant event family — ignore.
+			return;
+		}
 
-		switch ($shortName) {
-			case 'SecretExportedEvent':
-				$this->recordVaultEvent(event: $event, eventType: AuditEventTypes::VAULT_EXPORTED);
-				break;
-			case 'GdprExportPerformedEvent':
-				$this->recordVaultEvent(event: $event, eventType: AuditEventTypes::VAULT_GDPR_EXPORTED);
-				break;
-			case 'AccountDataDeletedEvent':
-				$this->recordVaultEvent(event: $event, eventType: AuditEventTypes::VAULT_ACCOUNT_DELETED);
-				$userId = $this->readActorId(event: $event);
-				if ($userId !== null && $userId !== '') {
-					$this->auditService->anonymizeUser($userId);
-				}
-				break;
-			default:
-				// Not an audit-relevant event family — ignore.
-				break;
+		$this->recordVaultEvent(event: $event, eventType: $eventType);
+		if ($shortName === 'AccountDataDeletedEvent') {
+			$this->anonymizeActor(event: $event);
 		}
 	}//end handleExportGdprEvent()
+
+	/**
+	 * Anonymise the audit trail of the account a deletion event names.
+	 *
+	 * @param Event $event The account-deleted event
+	 *
+	 * @return void
+	 */
+	private function anonymizeActor(Event $event): void {
+		$userId = $this->readActorId(event: $event);
+		if ($userId !== null && $userId !== '') {
+			$this->auditService->anonymizeUser($userId);
+		}
+	}//end anonymizeActor()
 
 	/**
 	 * Record a vault.* entry from an export/deletion event, mapping its payload.

@@ -22,15 +22,16 @@ namespace OCA\Keepiq\Tests\Unit\Service\Siem;
 
 use OCA\Keepiq\Service\Siem\SiemSinkRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SiemSinkRequest.
  *
- * @covers \OCA\Keepiq\Service\Siem\SiemSinkRequest
  *
  * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-named-siem-connectors-on-a-sink
  */
+#[CoversClass(SiemSinkRequest::class)]
 class SiemSinkRequestTest extends TestCase {
 
 	/**

@@ -76,9 +76,9 @@ class PasskeyControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PasskeyService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(PasskeyService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -92,7 +92,7 @@ class PasskeyControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}
@@ -101,7 +101,7 @@ class PasskeyControllerTest extends TestCase {
 			request: $this->request,
 			service: $this->service,
 			userSession: $this->userSession,
-			throttler: $this->createMock(originalClassName: IThrottler::class),
+			throttler: $this->createMock(IThrottler::class),
 		);
 	}//end controller()
 
@@ -291,10 +291,10 @@ class PasskeyControllerTest extends TestCase {
 	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-passkey-ceremonies-are-throttled-with-nextclouds-throttler
 	 */
 	public function testPasskeyCeremoniesAreThrottled(): void {
-		$throttler = $this->createMock(originalClassName: IThrottler::class);
+		$throttler = $this->createMock(IThrottler::class);
 		$throttler->expects($this->once())->method('resetDelay')->with('203.0.113.9', PasskeyController::UNLOCK_ACTION, []);
 		$this->request->method('getRemoteAddress')->willReturn('203.0.113.9');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$controller = new PasskeyController(request: $this->request, service: $this->service, userSession: $this->userSession, throttler: $throttler);

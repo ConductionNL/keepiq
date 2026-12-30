@@ -181,7 +181,7 @@ class VaultFlowTriggerCatalogTest extends TestCase {
 
 		$this->assertSame(array_values(array_unique($types)), $types);
 		$this->assertContains(AuditEventTypes::SHARE_GRANTED, $types);
-		$this->assertContainsOnly('string', $types);
+		$this->assertContainsOnlyString($types);
 	}//end testEventTypesAreUniqueStrings()
 
 	/**

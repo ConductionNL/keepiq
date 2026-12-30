@@ -23,20 +23,20 @@ use OCA\Keepiq\Repair\InitializeSettings;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for InitializeSettings.
- *
- * @covers \OCA\Keepiq\Repair\InitializeSettings
  */
+#[CoversClass(InitializeSettings::class)]
 class InitializeSettingsTest extends TestCase {
 
 	/**
 	 * Run the step over the stored values and return what it wrote.
 	 *
 	 * @param array<string,string> $stored App config key to value already present
-	 * @param array<int,string>    $infos  Collects the info lines
+	 * @param array<int,string> $infos Collects the info lines
 	 *
 	 * @return array<string,string> The values written, by key
 	 */

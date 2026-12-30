@@ -65,9 +65,9 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->service = new RotationFlagService(
 			flagMapper: $this->flagMapper,
 			secretMapper: $this->secretMapper,

@@ -25,16 +25,16 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\SecretTag;
 use OCA\Keepiq\Db\SecretUrl;
 use OCA\Keepiq\Db\UsedProofNonce;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Database rows arrive as strings; each entity casts its columns to the types
  * it declares, so callers can compare positions and expiry times as integers.
- *
- * @covers \OCA\Keepiq\Db\SecretTag
- * @covers \OCA\Keepiq\Db\SecretUrl
- * @covers \OCA\Keepiq\Db\UsedProofNonce
  */
+#[CoversClass(SecretTag::class)]
+#[CoversClass(SecretUrl::class)]
+#[CoversClass(UsedProofNonce::class)]
 class SmallEntityHydrationTest extends TestCase {
 
 	/**

@@ -27,11 +27,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Controller\EphemeralSendController;
 use OCA\Keepiq\Db\EphemeralSend;
 use OCA\Keepiq\Service\EphemeralSendService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,11 +43,10 @@ use PHPUnit\Framework\TestCase;
  * user: every call is scoped to that user's uid, an anonymous caller gets a
  * 401 before the service is touched, a bad request is a 400 carrying the
  * service's message, and a send that is not the caller's is a plain 404.
- *
- * @covers \OCA\Keepiq\Controller\EphemeralSendController
- * @uses   \OCA\Keepiq\Db\EphemeralSend
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(EphemeralSendController::class)]
+#[UsesClass(EphemeralSend::class)]
+#[UsesClass(MessageResponse::class)]
 class EphemeralSendControllerTest extends TestCase {
 
 	/** @var EphemeralSendService&MockObject */

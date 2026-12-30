@@ -1,4 +1,5 @@
 <?php
+
 /**
  * The OpenAPI document is served from the app root with the installed
  * version and a cross-origin header; a missing or broken document is a 404.
@@ -23,13 +24,13 @@ use OCA\Keepiq\Controller\OpenApiController;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the OpenAPI controller.
- *
- * @covers \OCA\Keepiq\Controller\OpenApiController
  */
+#[CoversClass(OpenApiController::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**

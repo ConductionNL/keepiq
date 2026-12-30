@@ -22,15 +22,15 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 use OCA\Keepiq\Repair\BootstrapCertificateAuthority;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for BootstrapCertificateAuthority.
- *
- * @covers \OCA\Keepiq\Repair\BootstrapCertificateAuthority
  */
+#[CoversClass(BootstrapCertificateAuthority::class)]
 class BootstrapCertificateAuthorityTest extends TestCase {
 
 	/**

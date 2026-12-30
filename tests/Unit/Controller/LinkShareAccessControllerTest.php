@@ -64,9 +64,9 @@ class LinkShareAccessControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->linkShareService = $this->createMock(originalClassName: LinkShareService::class);
-		$this->aboutService     = $this->createMock(originalClassName: LinkShareAboutService::class);
+		$request = $this->createMock(IRequest::class);
+		$this->linkShareService = $this->createMock(LinkShareService::class);
+		$this->aboutService = $this->createMock(LinkShareAboutService::class);
 
 		$this->controller = new LinkShareAccessController(
 			request: $request,

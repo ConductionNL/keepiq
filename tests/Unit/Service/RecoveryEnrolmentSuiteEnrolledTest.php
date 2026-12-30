@@ -26,15 +26,15 @@ use OCA\Keepiq\Service\RecoveryAudit;
 use OCA\Keepiq\Service\RecoveryEnrolmentService;
 use OCA\Keepiq\Service\RecoveryKeyService;
 use OCA\Keepiq\Service\RecoveryPolicyService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A suite is enrolled when it has at least one enrolment; a blank suite id
  * never is and is not looked up.
- *
- * @covers \OCA\Keepiq\Service\RecoveryEnrolmentService
  */
+#[CoversClass(RecoveryEnrolmentService::class)]
 final class RecoveryEnrolmentSuiteEnrolledTest extends TestCase {
 	/**
 	 * The service over the given mapper.

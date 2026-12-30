@@ -27,31 +27,35 @@ use OCA\Keepiq\Db\AttachmentMapper;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\AttachmentService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
-use OCP\Files\AppData\IAppDataFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * delete() is owner-gated, removes every grant, the blob once no grant holds it, and the row,
  * and audits it; listForSecret() answers only what the reader holds a grant for.
- *
- * @covers \OCA\Keepiq\Service\AttachmentService
- * @uses \OCA\Keepiq\Db\Attachment
- * @uses \OCA\Keepiq\Db\AttachmentGrant
- * @uses \OCA\Keepiq\Db\Secret
- * @uses \OCA\Keepiq\Db\StringPrimaryKey
- * @uses \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(AttachmentService::class)]
+#[UsesClass(Attachment::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
 final class AttachmentDeleteAndListTest extends TestCase {
 
 	/**
@@ -89,7 +93,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$attachment = new Attachment();
 		$attachment->setId($id);
 		$attachment->setSourceSecretId('sec-1');
-		$attachment->setBlobRef($id.'.bin');
+		$attachment->setBlobRef($id . '.bin');
 		$attachment->setSizeBytes(2048);
 
 		return $attachment;
@@ -98,7 +102,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	/**
 	 * A grant on an attachment.
 	 *
-	 * @param string $id           The grant id.
+	 * @param string $id The grant id.
 	 * @param string $attachmentId The attachment.
 	 *
 	 * @return AttachmentGrant
@@ -107,7 +111,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$grant = new AttachmentGrant();
 		$grant->setId($id);
 		$grant->setAttachmentId($attachmentId);
-		$grant->setWrappedFileKey('wrapped-'.$id);
+		$grant->setWrappedFileKey('wrapped-' . $id);
 
 		return $grant;
 	}//end grant()
@@ -115,37 +119,37 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	/**
 	 * The service over sec-1 owned by alice, with the given grants left after deletion and blob state.
 	 *
-	 * @param int  $grantsLeft  What countByAttachment answers.
+	 * @param int $grantsLeft What countByAttachment answers.
 	 * @param bool $blobMissing Whether the blob is already gone from both namespaces.
 	 * @param bool $folderMissing Whether the blob folder still has to be created.
 	 *
 	 * @return AttachmentService
 	 */
 	private function service(int $grantsLeft = 0, bool $blobMissing = false, bool $folderMissing = false): AttachmentService {
-		$mapper = $this->createMock(originalClassName: AttachmentMapper::class);
+		$mapper = $this->createMock(AttachmentMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): Attachment => $id === 'att-1' ? $this->attachment : throw new DoesNotExistException('none')
 		);
 		$mapper->method('delete')->willReturnCallback(
 			function (Attachment $attachment): Attachment {
-				$this->trace[] = 'row:'.$attachment->getId();
+				$this->trace[] = 'row:' . $attachment->getId();
 				return $attachment;
 			}
 		);
 		$mapper->method('findBySourceSecret')->with('sec-1')->willReturn([$this->attachment, self::attachment(id: 'att-2'), self::attachment(id: 'att-3')]);
 
-		$grants = $this->createMock(originalClassName: AttachmentGrantMapper::class);
+		$grants = $this->createMock(AttachmentGrantMapper::class);
 		$grants->method('findByAttachment')->willReturn([self::grant(id: 'g-1', attachmentId: 'att-1'), self::grant(id: 'g-2', attachmentId: 'att-1')]);
 		$grants->method('delete')->willReturnCallback(
 			function (AttachmentGrant $grant): AttachmentGrant {
-				$this->trace[] = 'grant:'.$grant->getId();
+				$this->trace[] = 'grant:' . $grant->getId();
 				return $grant;
 			}
 		);
 		$grants->method('countByAttachment')->willReturn($grantsLeft);
 		$grants->method('findForRecipient')->willReturnCallback(
 			fn (string $attachmentId, string $recipientId): AttachmentGrant => $attachmentId !== 'att-2' && $recipientId === 'bob'
-				? self::grant(id: 'g-'.$attachmentId, attachmentId: $attachmentId)
+				? self::grant(id: 'g-' . $attachmentId, attachmentId: $attachmentId)
 				: throw new DoesNotExistException('no grant')
 		);
 
@@ -154,41 +158,41 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$secret->setName('Wiki');
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('alice');
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => $id === 'sec-1' ? $secret : throw new DoesNotExistException('none')
 		);
 
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(ISimpleFile::class);
 		$file->method('getContent')->willReturn('ciphertext');
 		$file->method('delete')->willReturnCallback(
 			function (): void {
 				$this->trace[] = 'blob';
 			}
 		);
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		if ($blobMissing === true) {
 			$folder->method('getFile')->willThrowException(new NotFoundException('gone'));
 		} else {
 			$folder->method('getFile')->willReturn($file);
 		}
 
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		if ($folderMissing === true) {
 			$appData->method('getFolder')->willThrowException(new NotFoundException('no folder yet'));
 			$appData->method('newFolder')->willReturnCallback(
 				function (string $name) use ($folder): ISimpleFolder {
-					$this->trace[] = 'newFolder:'.$name;
+					$this->trace[] = 'newFolder:' . $name;
 					return $folder;
 				}
 			);
 		} else {
 			$appData->method('getFolder')->willReturn($folder);
 		}
-		$appDataFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appDataFactory = $this->createMock(IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);
 
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->trace[] = [$event->getEventType(), $event->getActorId(), $event->getObjectId(), $event->getMetadata()];
@@ -199,10 +203,10 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			mapper: $mapper,
 			grantMapper: $grants,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
 			appDataFactory: $appDataFactory,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			writeLockService: $this->createMock(originalClassName: WriteLockService::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			writeLockService: $this->createMock(WriteLockService::class),
 			eventDispatcher: $events,
 		);
 	}//end service()

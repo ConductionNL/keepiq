@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Event\Handover;
 
 use OCA\Keepiq\Event\Handover\ClientDirectoryRequestedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shared answer handling of the client directory events: rows are cleaned one by one, refusals counted.
- *
- * @covers \OCA\Keepiq\Event\Handover\ClientDirectoryRequestedEvent
  */
+#[CoversClass(ClientDirectoryRequestedEvent::class)]
 class ClientDirectoryRequestedEventTest extends TestCase {
 	/**
 	 * A directory event that keeps rows with a name.

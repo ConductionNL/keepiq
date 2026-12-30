@@ -52,8 +52,8 @@ class DelegationHandoverControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: DelegationService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(DelegationService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -69,7 +69,7 @@ class DelegationHandoverControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -81,7 +81,7 @@ class DelegationHandoverControllerTest extends TestCase {
 	 */
 	private function controller(): DelegationController {
 		return new DelegationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			delegationService: $this->service,
 			userSession: $this->userSession
 		);

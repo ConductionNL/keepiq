@@ -39,17 +39,18 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Bob has suite suite-bob; mallory has suite suite-mallory; nobody has none.
- *
- * @covers \OCA\Keepiq\Service\RecoveryKitService
- * @covers \OCA\Keepiq\Controller\RecoveryKitController
- * @uses   \OCA\Keepiq\Db\RecoveryKit
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[CoversClass(RecoveryKitService::class)]
+#[CoversClass(RecoveryKitController::class)]
+#[UsesClass(RecoveryKit::class)]
+#[UsesClass(EncryptionSuite::class)]
 class RecoveryKitServiceTest extends TestCase {
 
 	/**
@@ -343,7 +344,7 @@ class RecoveryKitServiceTest extends TestCase {
 			}
 		);
 		$mapper->method('deleteForUser')->willReturnCallback(
-			function (string $userId, string $suiteId=''): int {
+			function (string $userId, string $suiteId = ''): int {
 				$deleted = 0;
 				foreach ($this->kits as $id => $kit) {
 					if ($kit->getUserId() === $userId && ($suiteId === '' || $kit->getSuiteId() === $suiteId)) {
@@ -372,7 +373,7 @@ class RecoveryKitServiceTest extends TestCase {
 
 		$audit = $this->createMock(RecoveryAuditInterface::class);
 		$audit->method('record')->willReturnCallback(
-			function (string $actorId, string $eventType, string $objectId, array $metadata=[]): void {
+			function (string $actorId, string $eventType, string $objectId, array $metadata = []): void {
 				$this->audit[] = [$actorId, $eventType, $objectId, $metadata];
 			}
 		);

@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the user-facing recovery endpoints.
- *
- * @covers \OCA\Keepiq\Controller\RecoveryUserController
  */
+#[CoversClass(RecoveryUserController::class)]
 class RecoveryUserControllerTest extends TestCase {
 
 	/**
@@ -64,8 +64,8 @@ class RecoveryUserControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->enrolments = $this->createMock(originalClassName: RecoveryEnrolmentService::class);
-		$this->requests = $this->createMock(originalClassName: RecoveryRequestService::class);
+		$this->enrolments = $this->createMock(RecoveryEnrolmentService::class);
+		$this->requests = $this->createMock(RecoveryRequestService::class);
 	}//end setUp()
 
 	/**
@@ -78,15 +78,15 @@ class RecoveryUserControllerTest extends TestCase {
 	private function controller(?string $userId = 'alice'): RecoveryUserController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryUserController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			enrolments: $this->enrolments,
 			requests: $this->requests,
 			userSession: $session,

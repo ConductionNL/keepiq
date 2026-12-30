@@ -29,6 +29,7 @@ namespace OCA\Keepiq\Listener;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Kernel\Contracts\ShareRowVerdictInterface;
+use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use Throwable;
@@ -99,20 +100,11 @@ trait MarksCompromisedSecrets {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
-	private function resolveTarget(Secret $secret, ?bool &$failed = null, ?bool &$unjudged = null): Secret {
+	private function resolveTarget(Secret $secret, bool|null &$failed = null, bool|null &$unjudged = null): Secret {
 		try {
 			$verdict = $this->rowJudge->forCopy(copy: $secret);
 			$unjudged = ($verdict->state === ShareRowVerdictInterface::UNJUDGED);
-			if ($verdict->state === ShareRowVerdictInterface::AMBIGUOUS || $unjudged === true) {
-				throw new RuntimeException(message: 'its share row cannot be followed ('.$verdict->state.')');
-			}
-
-			$row = $verdict->trustedRow();
-			if ($row === null) {
-				return $secret;
-			}
-
-			return $this->secretMapper->findById($row->getSourceSecretId());
+			return $this->followVerdict(secret: $secret, verdict: $verdict);
 		} catch (DoesNotExistException) {
 			return $secret;
 		} catch (Throwable $exception) {
@@ -124,4 +116,29 @@ trait MarksCompromisedSecrets {
 			return $secret;
 		}
 	}//end resolveTarget()
+
+	/**
+	 * The source a judged share row points at, or the Secret itself when it is
+	 * not a copy.
+	 *
+	 * @param Secret                   $secret  The Secret sealed under the affected suite
+	 * @param ShareRowVerdict          $verdict The judge's verdict on its share row
+	 *
+	 * @return Secret
+	 *
+	 * @throws RuntimeException When the share row is ambiguous or unjudged
+	 * @throws DoesNotExistException When the source is gone
+	 */
+	private function followVerdict(Secret $secret, ShareRowVerdict $verdict): Secret {
+		if ($verdict->state === ShareRowVerdictInterface::AMBIGUOUS || $verdict->state === ShareRowVerdictInterface::UNJUDGED) {
+			throw new RuntimeException(message: 'its share row cannot be followed ('.$verdict->state.')');
+		}
+
+		$row = $verdict->trustedRow();
+		if ($row === null) {
+			return $secret;
+		}
+
+		return $this->secretMapper->findById($row->getSourceSecretId());
+	}//end followVerdict()
 }//end trait

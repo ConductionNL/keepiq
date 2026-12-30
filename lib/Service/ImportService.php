@@ -249,18 +249,9 @@ class ImportService implements ImportServiceInterface {
 	 * @spec openspec/changes/clients-extension-gaps/specs/item-name-limit/spec.md#requirement-a-name-has-at-most-255-characters
 	 */
 	private function validateItem(array $item): void {
-		$name = trim((string)($item['name'] ?? ''));
-		if ($name === '') {
-			throw new InvalidArgumentException('Missing name');
-		}
+		$this->assertName(item: $item);
 
-		// The name column holds 255 characters; a longer name would fail at
-		// the database instead of here.
-		if (mb_strlen($name) > self::MAX_NAME_LENGTH) {
-			throw new InvalidArgumentException('Name exceeds the maximum length of 255 characters');
-		}
-
-		if (isset($item['url']) === true && strlen((string)$item['url']) > self::MAX_FIELD_LENGTH) {
+		if (strlen((string)($item['url'] ?? '')) > self::MAX_FIELD_LENGTH) {
 			throw new InvalidArgumentException('URL exceeds the maximum length');
 		}
 
@@ -271,6 +262,28 @@ class ImportService implements ImportServiceInterface {
 
 		$this->assertEncryptedFields(item: $item);
 	}//end validateItem()
+
+	/**
+	 * Assert the item has a name within the length of the name column.
+	 *
+	 * @param array<string,mixed> $item The encrypted item
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the name is missing or too long
+	 */
+	private function assertName(array $item): void {
+		$name = trim((string)($item['name'] ?? ''));
+		if ($name === '') {
+			throw new InvalidArgumentException('Missing name');
+		}
+
+		// The name column holds 255 characters; a longer name would fail at
+		// the database instead of here.
+		if (mb_strlen($name) > self::MAX_NAME_LENGTH) {
+			throw new InvalidArgumentException('Name exceeds the maximum length of 255 characters');
+		}
+	}//end assertName()
 
 	/**
 	 * Assert every sensitive field the item carries is a ciphertext envelope.
@@ -292,16 +305,29 @@ class ImportService implements ImportServiceInterface {
 			$this->assertCiphertext(field: $field, value: (string)$item[$field]);
 		}
 
+		$this->assertChunkedFields(item: $item);
+	}//end assertEncryptedFields()
+
+	/**
+	 * Assert the optional TOTP and passkeys fields, when set, are chunked RSA ciphertext.
+	 *
+	 * @param array<string,mixed> $item The encrypted item
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a set field is not chunked RSA ciphertext
+	 */
+	private function assertChunkedFields(array $item): void {
 		// `''` means "not set" for these two, as SecretService::create stores it.
 		foreach (['totp', 'passkeys'] as $field) {
-			if (isset($item[$field]) === false || $item[$field] === '') {
+			if (($item[$field] ?? '') === '') {
 				continue;
 			}
 
 			$this->assertCiphertext(field: $field, value: (string)$item[$field]);
 			$this->assertRsaChunks(field: $field, value: (string)$item[$field]);
 		}
-	}//end assertEncryptedFields()
+	}//end assertChunkedFields()
 
 	/**
 	 * Assert a value has the shape `rsaEncrypt()` gives every field: base64 of
@@ -322,12 +348,23 @@ class ImportService implements ImportServiceInterface {
 			throw new InvalidArgumentException($field . ' is not a valid ciphertext envelope');
 		}
 
-		$chunks = (int)unpack('N', substr($raw, 0, 4))[1];
-		$body = strlen($raw) - 4;
-		if ($chunks < 1 || $body % $chunks !== 0 || intdiv($body, $chunks) < self::MIN_RSA_BLOCK) {
+		if ($this->wholeBlocks(raw: $raw) === false) {
 			throw new InvalidArgumentException($field . ' is not a valid ciphertext envelope');
 		}
 	}//end assertRsaChunks()
+
+	/**
+	 * Whether the decoded envelope holds exactly the announced number of whole RSA blocks.
+	 *
+	 * @param string $raw The decoded envelope, at least a chunk count long
+	 *
+	 * @return bool
+	 */
+	private function wholeBlocks(string $raw): bool {
+		$chunks = (int)unpack('N', substr($raw, 0, 4))[1];
+		$body = strlen($raw) - 4;
+		return $chunks >= 1 && $body % $chunks === 0 && intdiv($body, $chunks) >= self::MIN_RSA_BLOCK;
+	}//end wholeBlocks()
 
 	/**
 	 * Assert a sensitive field is an encrypted envelope, not plaintext.

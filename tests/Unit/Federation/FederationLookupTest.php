@@ -38,10 +38,9 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Listener\FederationOcmDiscoveryListener;
 use OCA\Keepiq\Service\FederatedCertificateService;
-use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCA\Keepiq\Service\ShareService;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -129,10 +128,10 @@ class FederationLookupTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new FederationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			certificates: $service,
 			userSession: $session,
-			batch: $this->createStub(originalClassName: PartnerCertificateBatchService::class),
+			batch: $this->createStub(PartnerCertificateBatchService::class),
 		);
 	}
 
@@ -381,7 +380,7 @@ class FederationLookupTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(FederatedCertificateService::class),
 			$session,
-			$this->createStub(originalClassName: PartnerCertificateBatchService::class)
+			$this->createStub(PartnerCertificateBatchService::class)
 		);
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->recipientCertificate('bob@cloud.partner.example')->getStatus());

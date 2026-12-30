@@ -29,16 +29,16 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Sync owners save only existing users and write nothing on a refusal; stop
  * is one-way, records who and when once, and disables the vault maps.
- *
- * @covers \OCA\Keepiq\Service\Passwork\PassworkSyncSettings
- * @covers \OCA\Keepiq\Exception\PassworkSyncException
  */
+#[CoversClass(PassworkSyncSettings::class)]
+#[CoversClass(PassworkSyncException::class)]
 class PassworkSyncSettingsTest extends TestCase {
 	/**
 	 * The in-memory app config values.
@@ -118,7 +118,7 @@ class PassworkSyncSettingsTest extends TestCase {
 		foreach ([['bob', 'mallory'], ['bob', 7], ['']] as $owners) {
 			try {
 				$settings->updateOwners(owners: $owners);
-				$this->fail('Saved '.json_encode($owners));
+				$this->fail('Saved ' . json_encode($owners));
 			} catch (PassworkSyncException $exception) {
 				$this->assertSame(400, $exception->getStatus());
 				$this->assertSame('owners', $exception->getCheck());
@@ -127,6 +127,31 @@ class PassworkSyncSettingsTest extends TestCase {
 
 		$this->assertSame(['alice'], $settings->syncOwners());
 	}//end testRefusesUnknownUsersAndWritesNothing()
+
+	/**
+	 * A blank or non-string entry says an owner is a user id; an unknown user is named in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalSaysWhatIsWrongWithTheEntry(): void {
+		$settings = $this->settings();
+
+		foreach ([[''], ['  '], [7]] as $owners) {
+			try {
+				$settings->updateOwners(owners: $owners);
+				$this->fail('Saved '.json_encode($owners));
+			} catch (PassworkSyncException $exception) {
+				$this->assertSame('A sync owner is a user id', $exception->getMessage());
+			}
+		}
+
+		try {
+			$settings->updateOwners(owners: [' mallory ']);
+			$this->fail('Saved an unknown user');
+		} catch (PassworkSyncException $exception) {
+			$this->assertSame('Unknown user: mallory', $exception->getMessage());
+		}
+	}//end testTheRefusalSaysWhatIsWrongWithTheEntry()
 
 	/**
 	 * A broken stored value reads as nobody.

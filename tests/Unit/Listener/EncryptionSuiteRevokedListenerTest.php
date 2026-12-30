@@ -203,4 +203,30 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 			)
 		);
 	}//end testNonCompromiseRevokeStillPromotes()
-}//end class
+
+	public function testTheRecipientsSharedCopiesAreDeletedForAUserSuite(): void {
+		$revocation = $this->createMock(\OCA\Keepiq\Service\ShareRevocationService::class);
+		$revocation->expects($this->once())->method('deleteCopiesUnderSuite')->with('bob', 'suite-9')->willReturn(2);
+		$listener = new EncryptionSuiteRevokedListener(
+			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
+			delegationService: $this->createMock(DelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			shareRevocation: $revocation
+		);
+
+		$listener->handle(new EncryptionSuiteRevokedEvent(suiteId: 'suite-9', ownerType: 'user', ownerId: 'bob', revokedBy: 'admin'));
+	}
+
+	public function testAnApplicationSuiteDeletesNoSharedCopies(): void {
+		$revocation = $this->createMock(\OCA\Keepiq\Service\ShareRevocationService::class);
+		$revocation->expects($this->never())->method('deleteCopiesUnderSuite');
+		$listener = new EncryptionSuiteRevokedListener(
+			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
+			delegationService: $this->createMock(DelegationService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			shareRevocation: $revocation
+		);
+
+		$listener->handle(new EncryptionSuiteRevokedEvent(suiteId: 'suite-9', ownerType: 'application', ownerId: 'app-1', revokedBy: 'admin'));
+	}
+}

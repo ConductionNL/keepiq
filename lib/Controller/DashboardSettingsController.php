@@ -150,15 +150,28 @@ class DashboardSettingsController extends OCSController {
 			return $this->service->setMany($userId, $params['settings']);
 		}
 
+		$value = ($params['value'] ?? null);
+		$this->service->set($userId, $this->requiredKey(params: $params), $value);
+
+		return $this->service->listForUser($userId);
+	}//end applyUpdate()
+
+	/**
+	 * The non-empty string `key` of a single-pair update.
+	 *
+	 * @param array<string,mixed> $params The request parameters
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the key is missing, not a string or empty
+	 */
+	private function requiredKey(array $params): string {
 		if (isset($params['key']) === false || is_string($params['key']) === false || $params['key'] === '') {
 			throw new InvalidArgumentException(message: 'key is required');
 		}
 
-		$value = ($params['value'] ?? null);
-		$this->service->set($userId, $params['key'], $value);
-
-		return $this->service->listForUser($userId);
-	}//end applyUpdate()
+		return $params['key'];
+	}//end requiredKey()
 
 	/**
 	 * Reset (cascade-delete) all dashboard settings for the current user.

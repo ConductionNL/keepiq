@@ -204,24 +204,33 @@ class FolderMapper extends QBMapper {
 		$guard = 0;
 
 		while ($frontier !== [] && $guard < 10000) {
-			$children = [];
-			foreach ($frontier as $parentId) {
-				foreach ($this->findChildren(parentId: $parentId) as $child) {
-					$childId = $child->getId();
-					if (in_array($childId, $collected, true) === false) {
-						$collected[] = $childId;
-						$children[] = $childId;
-					}
-
-					$guard++;
-				}
-			}
-
-			$frontier = $children;
+			$childIds = $this->childIdsOf(parentIds: $frontier);
+			$guard += count($childIds);
+			$frontier = array_values(array_unique(array_diff($childIds, $collected)));
+			$collected = array_merge($collected, $frontier);
 		}
 
 		return $collected;
 	}//end getSubtreeIds()
+
+	/**
+	 * The IDs of the direct children of each given folder, in order, a child
+	 * listed once per time it is found.
+	 *
+	 * @param string[] $parentIds The folder IDs one level up
+	 *
+	 * @return string[]
+	 */
+	private function childIdsOf(array $parentIds): array {
+		$childIds = [];
+		foreach ($parentIds as $parentId) {
+			foreach ($this->findChildren(parentId: $parentId) as $child) {
+				$childIds[] = $child->getId();
+			}
+		}
+
+		return $childIds;
+	}//end childIdsOf()
 
 	/**
 	 * Delete every folder owned by a user (account-deletion cascade).

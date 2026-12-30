@@ -67,13 +67,7 @@ class ExpireMachineLeasesJob extends TimedJob {
 	 */
 	protected function run($argument): void {
 		try {
-			$expired = $this->leaseService->expireDue();
-			if ($expired > 0) {
-				$this->logger->info(
-					'Keepiq: expired ' . $expired . ' machine leases',
-					['app' => AppIdentity::APP_ID]
-				);
-			}
+			$this->logExpired(expired: $this->leaseService->expireDue());
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: lease expiry sweep failed: ' . $exception->getMessage(),
@@ -81,4 +75,20 @@ class ExpireMachineLeasesJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Log how many leases expired, when any did.
+	 *
+	 * @param int $expired The number expired.
+	 *
+	 * @return void
+	 */
+	private function logExpired(int $expired): void {
+		if ($expired > 0) {
+			$this->logger->info(
+				'Keepiq: expired ' . $expired . ' machine leases',
+				['app' => AppIdentity::APP_ID]
+			);
+		}
+	}//end logExpired()
 }//end class

@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\ShareAuthorizationService;
@@ -33,20 +34,22 @@ use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for a caller's standing on a shared secret and the context of a write.
- *
- * @covers \OCA\Keepiq\Service\ShareSync\ShareWriteContext
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(ShareWriteContext::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareRowVerdict::class)]
 class ShareWriteContextTest extends TestCase {
 	private ShareRowJudge&MockObject $rowJudge;
 
@@ -58,9 +61,9 @@ class ShareWriteContextTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->rowJudge = $this->createMock(ShareRowJudge::class);
-		$this->suites   = $this->createMock(EncryptionSuiteMapper::class);
-		$this->auth     = $this->createMock(ShareAuthorizationService::class);
-		$this->context  = new ShareWriteContext($this->rowJudge, $this->suites, $this->auth);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->auth = $this->createMock(ShareAuthorizationService::class);
+		$this->context = new ShareWriteContext($this->rowJudge, $this->suites, $this->auth);
 	}
 
 	private function secret(string $id, string $ownerId = 'owner', string $ownerType = 'user', ?DateTime $ends = null): Secret {
@@ -170,9 +173,9 @@ class ShareWriteContextTest extends TestCase {
 	}
 
 	public function testWriteContextPivotsATrustedCopyToItsSource(): void {
-		$copy   = $this->secret('copy', 'alice');
+		$copy = $this->secret('copy', 'alice');
 		$source = $this->secret('src', 'owner', 'organisation');
-		$row    = new ShareTarget();
+		$row = new ShareTarget();
 		$row->setSourceSecretId('src');
 		$this->auth->method('loadSecret')->willReturnMap([['copy', $copy], ['src', $source]]);
 		$this->rowJudge->method('forCopy')->with($copy)->willReturn(new ShareRowVerdict(ShareRowVerdict::TRUSTED, $row));

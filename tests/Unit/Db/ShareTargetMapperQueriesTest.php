@@ -23,10 +23,17 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\ExpiringGrantQueries;
+use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,12 +43,11 @@ use PHPUnit\Framework\TestCase;
  * rows, the deletes are unfiltered and scoped to the one column they name, the
  * direct-share probe excludes group and team-folder grants, and the suite
  * delete narrows to the suite's secrets through a subquery.
- *
- * @covers \OCA\Keepiq\Db\ShareTargetMapper
- * @covers \OCA\Keepiq\Db\ExpiringGrantQueries
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareTargetMapper::class)]
+#[CoversTrait(ExpiringGrantQueries::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -221,6 +227,22 @@ class ShareTargetMapperQueriesTest extends TestCase {
 		$this->assertSame([':p0' => 'suite-2', ':p1' => 'bob'], $this->paramsOf(0));
 		$this->assertSame('statement', $this->ranOf(0));
 	}//end testSuiteDeleteNarrowsThroughASubquery()
+
+	/**
+	 * The share rows under a suite are read through the same subquery, quarantined rows included.
+	 *
+	 * @return void
+	 */
+	public function testFindByTargetUserAndSuiteNarrowsThroughASubquery(): void {
+		$this->mapper()->findByTargetUserAndSuite(targetUserId: 'bob', suiteId: 'suite-2');
+
+		$this->assertSame(['select(id)', 'from(keepiq_secrets)', 'where(eq(encryption_suite_id, :p0))'], $this->opsOf(1));
+		$this->assertSame(
+			['select(*)', 'from(keepiq_share_targets)', 'where(eq(target_user_id, :p1))', 'andWhere(in(secret_id, SQL))'],
+			$this->opsOf(0)
+		);
+		$this->assertSame([':p0' => 'suite-2', ':p1' => 'bob'], $this->paramsOf(0));
+	}//end testFindByTargetUserAndSuiteNarrowsThroughASubquery()
 
 	/**
 	 * Grants ending in a window are bounded on both sides and hide quarantined rows.

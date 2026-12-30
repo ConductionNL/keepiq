@@ -20,9 +20,11 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\Keepiq\BackgroundJob\HourlyJob;
 use OCA\Keepiq\BackgroundJob\LinkShareReminderJob;
 use OCA\Keepiq\Service\LinkShareReminders;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -30,10 +32,9 @@ use RuntimeException;
 
 /**
  * The hourly job hands its clock's time to the link share reminders and keeps a failure inside the job.
- *
- * @covers \OCA\Keepiq\BackgroundJob\LinkShareReminderJob
- * @covers \OCA\Keepiq\BackgroundJob\HourlyJob
  */
+#[CoversClass(LinkShareReminderJob::class)]
+#[CoversClass(HourlyJob::class)]
 class LinkShareReminderJobTest extends TestCase {
 	/**
 	 * The job runs hourly and reminds with the time of its clock.

@@ -21,15 +21,15 @@ namespace OCA\Keepiq\Tests\Unit\Command;
 
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Command\BackupCreate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * BackupCreate reports the written archive or the failure.
- *
- * @covers \OCA\Keepiq\Command\BackupCreate
  */
+#[CoversClass(BackupCreate::class)]
 class BackupCreateCommandTest extends TestCase {
 
 	/**

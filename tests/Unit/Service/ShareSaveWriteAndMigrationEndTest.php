@@ -24,23 +24,26 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use Error;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Service\CompromiseMigrationEnd;
 use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
 use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carries exactly what it was given, and nothing can change it afterwards.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveWrite
- * @covers \OCA\Keepiq\Service\CompromiseMigrationEnd
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Db\SuiteMigration
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntries
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveTerms
  */
+#[CoversClass(ShareSaveWrite::class)]
+#[CoversClass(CompromiseMigrationEnd::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(SuiteMigration::class)]
+#[UsesClass(ShareSaveEntries::class)]
+#[UsesClass(ShareSaveTerms::class)]
 class ShareSaveWriteAndMigrationEndTest extends TestCase {
 
 	/**
@@ -50,7 +53,7 @@ class ShareSaveWriteAndMigrationEndTest extends TestCase {
 	 */
 	public function testAShareSaveWriteCarriesItsParts(): void {
 		$entries = new ShareSaveEntries(copies: [['secretId' => 'c-bob']]);
-		$terms   = new ShareSaveTerms(userId: 'alice', savedAt: new DateTime(datetime: '2026-03-01T10:00:00+00:00'));
+		$terms = new ShareSaveTerms(userId: 'alice', savedAt: new DateTime(datetime: '2026-03-01T10:00:00+00:00'));
 
 		$write = new ShareSaveWrite(patch: ['key' => 'K'], entries: $entries, terms: $terms);
 

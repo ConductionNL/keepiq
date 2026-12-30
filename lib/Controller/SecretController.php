@@ -207,6 +207,8 @@ class SecretController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
@@ -217,6 +219,18 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		return $this->shownResponse(id: $id, userId: $userId);
+	}//end show()
+
+	/**
+	 * The secret a signed-in user reads, or the refusal: 404 when it does not exist, 403 when it is not theirs to read.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The reading user
+	 *
+	 * @return JSONResponse
+	 */
+	private function shownResponse(string $id, string $userId): JSONResponse {
 		try {
 			$secret = $this->secretService->get($id, $userId);
 		} catch (NotFoundException $e) {
@@ -224,16 +238,11 @@ class SecretController extends OCSController {
 		} catch (ForbiddenException|SuiteBlockedException $e) {
 			// A privileged copy outside its window carries a code, so the
 			// client offers to ask for access (capability-requirements-from-the-matrix 3.1).
-			$body = ['message' => $e->getMessage()];
-			if ($e instanceof ForbiddenException && $e->policyCode() !== null) {
-				$body['code'] = $e->policyCode();
-			}
-
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
+			return $this->forbidden(exception: $e);
 		}
 
 		return new JSONResponse(data: $this->shownData(secret: $secret, userId: $userId));
-	}//end show()
+	}//end shownResponse()
 
 	/**
 	 * The secret as the edit dialog reads it: its holder's tags and website addresses ride along.
@@ -414,7 +423,7 @@ class SecretController extends OCSController {
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function extraUrls(mixed $urls, ?string $ownerType): ?array {
+	private function extraUrls(mixed $urls, string|null $ownerType): array|null {
 		if ($urls === null || $this->urls === null) {
 			return null;
 		}
@@ -442,16 +451,43 @@ class SecretController extends OCSController {
 	 * @throws InvalidArgumentException When a required parameter is absent.
 	 */
 	private function assertCreatable(?string $name, ?string $key, ?string $ownerType, ?string $ownerId): void {
+		$this->assertNameAndKey(name: $name, key: $key);
+		$this->assertApplicationOwner(ownerType: $ownerType, ownerId: $ownerId);
+	}//end assertCreatable()
+
+	/**
+	 * A secret needs a name and a client-encrypted key.
+	 *
+	 * @param string|null $name The secret name
+	 * @param string|null $key The client-encrypted key blob
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is blank.
+	 */
+	private function assertNameAndKey(?string $name, ?string $key): void {
 		if ($this->isBlank(value: $name) === true || $this->isBlank(value: $key) === true) {
 			throw new InvalidArgumentException(
 				message: 'Missing required parameters: name and key are required'
 			);
 		}
+	}//end assertNameAndKey()
 
+	/**
+	 * An application-owned secret names its owning application.
+	 *
+	 * @param string|null $ownerType The owner type ('application' or null/user)
+	 * @param string|null $ownerId The owning application's ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the owner is an application without an ID.
+	 */
+	private function assertApplicationOwner(?string $ownerType, ?string $ownerId): void {
 		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
-	}//end assertCreatable()
+	}//end assertApplicationOwner()
 
 	/**
 	 * Whether a request value is absent or an empty string.

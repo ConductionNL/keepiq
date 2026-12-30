@@ -1796,42 +1796,76 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function search(string $userId, string $term, SecretListQuery $query): array {
-		$limit = $this->clampLimit(limit: $query->window->limit);
-		$page = max(1, $query->window->page);
-		$term = trim($term);
+		$search = new SecretSearch(
+			userId: $userId,
+			term: trim($term),
+			query: $query,
+			page: max(1, $query->window->page),
+			limit: $this->clampLimit(limit: $query->window->limit)
+		);
 
-		if ($term === '') {
-			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
+		if ($search->term === '') {
+			return ['items' => [], 'total' => 0, 'page' => $search->page, 'limit' => $search->limit];
 		}
 
-		$tag = mb_strtolower(trim((string)$query->filters->tag));
-		$filtered = ($query->filters->folderId !== null || $query->filters->typeId !== null || $query->filters->favourite === true || $tag !== '');
+		return $this->searchPage(matched: $this->searchMatches(search: $search), search: $search);
+	}//end search()
 
-		// Pass the requested window so the paged scan can stop early once it
-		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4). With a
-		// list filter the window says nothing about how many survive it, so
-		// the scan then runs to its ceiling.
-		$targetCount = ($page * $limit);
-		if ($filtered === true) {
-			$targetCount = 0;
+	/**
+	 * The secrets matching a search term, narrowed to the active list filters.
+	 *
+	 * The requested window lets the paged scan stop early once it is filled
+	 * with margin (bound-fuzzy-secret-search §1.2/§1.4). With a list filter
+	 * the window says nothing about how many survive it, so the scan then
+	 * runs to its ceiling.
+	 *
+	 * @param SecretSearch $search The search, with a non-empty term
+	 *
+	 * @return Secret[]
+	 */
+	private function searchMatches(SecretSearch $search): array {
+		$tag = mb_strtolower(trim((string)$search->query->filters->tag));
+		if ($this->hasListFilters(query: $search->query, tag: $tag) === false) {
+			return $this->fuzzyMatch(userId: $search->userId, term: $search->term, targetCount: $search->targetCount());
 		}
 
-		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: $targetCount);
-		if ($filtered === true) {
-			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, query: $query, tag: $tag);
-		}
+		$matched = $this->fuzzyMatch(userId: $search->userId, term: $search->term, targetCount: 0);
+		return $this->keepListFilters(secrets: $matched, userId: $search->userId, query: $search->query, tag: $tag);
+	}//end searchMatches()
 
-		$total = count($matched);
-		$offset = (($page - 1) * $limit);
-		$window = array_slice($matched, $offset, $limit);
+	/**
+	 * Whether a folder, type, star or tag filter is active.
+	 *
+	 * @param SecretListQuery $query The list filters
+	 * @param string          $tag   The lowercased, trimmed tag filter
+	 *
+	 * @return bool
+	 */
+	private function hasListFilters(SecretListQuery $query, string $tag): bool {
+		return $query->filters->folderId !== null
+			|| $query->filters->typeId !== null
+			|| $query->filters->favourite === true
+			|| $tag !== '';
+	}//end hasListFilters()
+
+	/**
+	 * One page of search hits, serialised for the user with their tags.
+	 *
+	 * @param Secret[]     $matched Every hit, in order
+	 * @param SecretSearch $search  The search, for its user and page
+	 *
+	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
+	 */
+	private function searchPage(array $matched, SecretSearch $search): array {
+		$items = $this->serialiseAllFor(secrets: $search->pageOf(matched: $matched), userId: $search->userId);
 
 		return [
-			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $window, userId: $userId), userId: $userId),
-			'total' => $total,
-			'page' => $page,
-			'limit' => $limit,
+			'items' => $this->withTags(items: $items, userId: $search->userId),
+			'total' => count($matched),
+			'page' => $search->page,
+			'limit' => $search->limit,
 		];
-	}//end search()
+	}//end searchPage()
 
 	/**
 	 * Narrow search hits to the list filters the vault list shows as active
@@ -2048,34 +2082,70 @@ class SecretService implements SecretServiceInterface {
 	 * @return bool
 	 */
 	private function isFuzzyHit(Secret $secret, string $termLower, int $tolerance): bool {
-		$candidates = [mb_strtolower($secret->getName())];
-		if ($secret->getUrl() !== null && $secret->getUrl() !== '') {
-			$candidates[] = mb_strtolower((string)$secret->getUrl());
-		}
-
-		foreach ($candidates as $candidate) {
-			if (levenshtein($termLower, $candidate) <= $tolerance) {
+		foreach ($this->fuzzyCandidates(secret: $secret) as $candidate) {
+			if ($this->fuzzyDistance(candidate: $candidate, termLower: $termLower) <= $tolerance) {
 				return true;
-			}
-
-			$words = preg_split('/[\s\/\.\-_]+/', $candidate);
-			if ($words === false) {
-				$words = [];
-			}
-
-			foreach ($words as $word) {
-				if ($word === '') {
-					continue;
-				}
-
-				if (levenshtein($termLower, $word) <= $tolerance) {
-					return true;
-				}
 			}
 		}
 
 		return false;
 	}//end isFuzzyHit()
+
+	/**
+	 * The lowercased texts a search term is matched against: the name, and the
+	 * url when the secret has one.
+	 *
+	 * @param Secret $secret The secret to test
+	 *
+	 * @return list<string>
+	 */
+	private function fuzzyCandidates(Secret $secret): array {
+		$candidates = [mb_strtolower($secret->getName())];
+		if ($secret->getUrl() !== null && $secret->getUrl() !== '') {
+			$candidates[] = mb_strtolower((string)$secret->getUrl());
+		}
+
+		return $candidates;
+	}//end fuzzyCandidates()
+
+	/**
+	 * The Levenshtein distance of the term to the whole candidate or to its closest word, whichever is smaller.
+	 *
+	 * @param string $candidate The lowercased name or url
+	 * @param string $termLower The lowercase search term
+	 *
+	 * @return int
+	 */
+	private function fuzzyDistance(string $candidate, string $termLower): int {
+		return min(
+			levenshtein($termLower, $candidate),
+			$this->closestWordDistance(candidate: $candidate, termLower: $termLower)
+		);
+	}//end fuzzyDistance()
+
+	/**
+	 * The smallest edit distance between the term and any word of the candidate.
+	 *
+	 * @param string $candidate The lowercased name or URL.
+	 * @param string $termLower The lowercased search term.
+	 *
+	 * @return int The distance, or PHP_INT_MAX when the candidate has no word.
+	 */
+	private function closestWordDistance(string $candidate, string $termLower): int {
+		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
+		$closest = PHP_INT_MAX;
+		if ($words === false) {
+			return $closest;
+		}
+
+		foreach ($words as $word) {
+			if ($word !== '') {
+				$closest = min($closest, levenshtein($termLower, $word));
+			}
+		}
+
+		return $closest;
+	}//end closestWordDistance()
 
 	/**
 	 * Add the holder's tags to serialised secrets (vault-favourites-tags-and-last-used).
@@ -2197,25 +2267,48 @@ class SecretService implements SecretServiceInterface {
 	 * @throws ForbiddenException When the secret belongs to another user
 	 */
 	private function loadOwned(string $id, string $userId): Secret {
-		try {
-			$secret = $this->mapper->findById($id);
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-			throw new NotFoundException(message: 'Secret not found');
-		}
-
+		$secret = $this->findOrNotFound(id: $id);
 		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
 			throw new ForbiddenException(message: 'Secret belongs to another user');
 		}
 
 		// A copy whose access ended answers as an unknown secret
 		// (sharing-use-only-and-expiring-shares D5).
-		$accessEnds = $secret->getAccessExpiresAt();
-		if ($accessEnds !== null && $accessEnds <= new DateTime()) {
+		if ($this->accessHasEnded(secret: $secret) === true) {
 			throw new NotFoundException(message: 'Secret not found');
 		}
 
 		return $secret;
 	}//end loadOwned()
+
+	/**
+	 * Load a secret by id.
+	 *
+	 * @param string $id The secret ID
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret does not exist
+	 */
+	private function findOrNotFound(string $id): Secret {
+		try {
+			return $this->mapper->findById($id);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			throw new NotFoundException(message: 'Secret not found');
+		}
+	}//end findOrNotFound()
+
+	/**
+	 * Whether a copy's access has ended.
+	 *
+	 * @param Secret $secret The secret
+	 *
+	 * @return bool
+	 */
+	private function accessHasEnded(Secret $secret): bool {
+		$accessEnds = $secret->getAccessExpiresAt();
+		return $accessEnds !== null && $accessEnds <= new DateTime();
+	}//end accessHasEnded()
 
 	/**
 	 * The user's own row, refused as update() refuses it: a write lock, a

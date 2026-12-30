@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\ForbiddenException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for ForbiddenException.
- *
- * @covers \OCA\Keepiq\Exception\ForbiddenException
  */
+#[CoversClass(ForbiddenException::class)]
 class ForbiddenExceptionTest extends TestCase {
 	/**
 	 * A plain forbidden refusal carries no policy code.

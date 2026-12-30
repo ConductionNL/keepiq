@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ReinstateRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ReinstateRefusedException.
- *
- * @covers \OCA\Keepiq\Exception\ReinstateRefusedException
  */
+#[CoversClass(ReinstateRefusedException::class)]
 class ReinstateRefusedExceptionTest extends TestCase {
 	/**
 	 * The machine-readable error and the human message are kept apart.

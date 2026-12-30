@@ -73,10 +73,10 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: SecretRequestService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(SecretRequestService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new SecretRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 		);
@@ -88,7 +88,7 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

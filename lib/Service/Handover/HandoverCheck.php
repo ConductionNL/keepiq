@@ -65,11 +65,7 @@ class HandoverCheck {
 			throw new HandoverException(message: 'Client handovers are switched off', status: 409, check: 'disabled');
 		}
 
-		foreach ($draft->items as $item) {
-			if ($this->permission->canHandOver(uid: $uid, secretId: (string)$item['secretId']) === false) {
-				throw new HandoverException(message: 'Secret not found', status: 404, check: 'permission');
-			}
-		}
+		$this->assertMayHandOverEveryItem(draft: $draft, uid: $uid);
 
 		$client = $this->directory->organisation(staffUid: $uid, clientOrganisationId: $draft->clientOrganisationId);
 		if ($client === null) {
@@ -87,6 +83,24 @@ class HandoverCheck {
 			'recipients' => $this->recipients(clientId: $client['id'], refs: $draft->recipients),
 		];
 	}//end check()
+
+	/**
+	 * Refuse a draft with an item the staff member may not hand over; the refusal does not say whether the secret exists.
+	 *
+	 * @param HandoverDraft $draft The draft
+	 * @param string        $uid   The staff uid
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 when a secret may not be handed over
+	 */
+	private function assertMayHandOverEveryItem(HandoverDraft $draft, string $uid): void {
+		foreach ($draft->items as $item) {
+			if ($this->permission->canHandOver(uid: $uid, secretId: (string)$item['secretId']) === false) {
+				throw new HandoverException(message: 'Secret not found', status: 404, check: 'permission');
+			}
+		}
+	}//end assertMayHandOverEveryItem()
 
 	/**
 	 * The recipients, each an administrator of the client now.

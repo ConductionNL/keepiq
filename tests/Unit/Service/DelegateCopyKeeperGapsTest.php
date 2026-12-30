@@ -23,19 +23,21 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\DelegateCopyKeeper
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- */
+#[CoversClass(DelegateCopyKeeper::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class DelegateCopyKeeperGapsTest extends TestCase {
 	/**
 	 * A trusted row of bob whose copy has vanished is not kept, and nothing
@@ -47,14 +49,14 @@ class DelegateCopyKeeperGapsTest extends TestCase {
 		$row = new ShareTarget();
 		$row->setId('st-1');
 		$row->setSecretId('copy-gone');
-		$judge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$judge = $this->createMock(ShareRowJudge::class);
 		$judge->method('forPair')->with(sourceId: 'src-1', targetUserId: 'bob')
 			->willReturn(new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row));
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findById')->with('copy-gone')->willThrowException(new DoesNotExistException('gone'));
-		$shares = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$shares = $this->createMock(ShareTargetMapper::class);
 		$shares->expects($this->never())->method('update');
-		$grants = $this->createMock(originalClassName: ShareGrantReader::class);
+		$grants = $this->createMock(ShareGrantReader::class);
 		$grants->expects($this->never())->method('grantsFor');
 
 		$keeper = new DelegateCopyKeeper(rowJudge: $judge, grants: $grants, secretMapper: $secrets, shareMapper: $shares);

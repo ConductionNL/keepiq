@@ -23,11 +23,18 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\ExpiringGrantQueries;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,13 +43,12 @@ use PHPUnit\Framework\TestCase;
  * type so a group named like a user never matches; the folder cascade; the
  * per-user membership counts (and no query at all for no users); and the
  * expiring-grant window.
- *
- * @covers \OCA\Keepiq\Db\TeamFolderMemberMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @covers \OCA\Keepiq\Db\ExpiringGrantQueries
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(TeamFolderMemberMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[CoversTrait(ExpiringGrantQueries::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class TeamFolderMemberMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

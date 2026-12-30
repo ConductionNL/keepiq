@@ -258,7 +258,7 @@ class FederatedShareReceiveTest extends TestCase {
 		$manager->expects($this->once())->method('addCloudFederationProvider')->with(
 			'keepiq-secret',
 			'Keepiq secret',
-			$this->isType('callable'),
+			$this->isCallable(),
 		);
 		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->once())->method('injectFn')->willReturnCallback(

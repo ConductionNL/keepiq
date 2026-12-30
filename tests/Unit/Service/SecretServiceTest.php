@@ -1259,6 +1259,52 @@ class SecretServiceTest extends TestCase {
 	}//end testSearchUnderAnEmptyFilterFindsNothing()
 
 	/**
+	 * The star filter alone is a list filter too: only starred hits are kept.
+	 *
+	 * @return void
+	 */
+	public function testSearchUnderOnlyTheStarFilterKeepsOnlyStarredHits(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([
+			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+		]);
+		$this->mapper->method('countByOwner')->willReturn(1);
+		$this->mapper->method('findByOwner')->willReturnCallback(
+			function (SecretListFilter $filter): array {
+				if ($filter->favourite !== true) {
+					// The fuzzy scan's unfiltered page.
+					return [];
+				}
+
+				return [$this->makeNamedSecret(id: 'b', name: 'GitHub')];
+			}
+		);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(filters: new SecretListFilters(favourite: true), window: new SecretListWindow(page: 1, limit: 10)));
+
+		$this->assertSame(1, $result['total']);
+		$this->assertSame(['b'], array_column($result['items'], 'id'));
+	}//end testSearchUnderOnlyTheStarFilterKeepsOnlyStarredHits()
+
+	/**
+	 * A typo matches a word of the url when the name does not match.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyTypoMatchesAWordOfTheUrl(): void {
+		$secret = $this->makeNamedSecret(id: 'u', name: 'Work');
+		$secret->setUrl('https://gitlab.com');
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(1);
+		$this->mapper->method('findByOwner')->willReturn([$secret]);
+
+		$matched = $this->service->fuzzyMatch(userId: 'alice', term: 'gitlb');
+
+		$this->assertSame(['u'], array_map(static fn (Secret $s): string => $s->getId(), $matched));
+	}//end testFuzzyTypoMatchesAWordOfTheUrl()
+
+	/**
 	 * A typo matches a single word of a longer name, skipping the empty words
 	 * that leading separators split off.
 	 *

@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Portal;
 
+use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCP\IL10N;
 
 /**
@@ -135,12 +136,36 @@ class PortalContributionProvider {
 		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
 		$blocks       = [
 			['type' => 'richText', 'markdown' => $adminAccount],
-			['type' => 'collection', 'collection' => self::COLLECTION],
+			$this->collectionBlock(),
+			['type' => 'action', 'action' => 'rotateCredential'],
 		];
 		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
 		return ['id' => self::COLLECTION, 'label' => $this->l10n->t('Credential handovers'), 'blocks' => $blocks, 'badge' => $badge];
 	}//end page()
+
+	/**
+	 * The page's collection block: one row per item, titled by its label. An item someone revealed
+	 * reads "Viewed, not yet confirmed" with who revealed it and when, so a second recipient sees it
+	 * was opened (conduction/PtCredentials). Every other item reads its type, who sent it and when it
+	 * expires, which the rows display would otherwise drop with the columns.
+	 *
+	 * @return array<string, mixed> The block.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	private function collectionBlock(): array {
+		return [
+			'type'              => 'collection',
+			'collection'        => self::COLLECTION,
+			'display'           => 'rows',
+			'titleTemplate'     => '{label}',
+			'statusField'       => 'status',
+			'statusLabels'      => [HandoverStatus::SHOWN => $this->l10n->t('Viewed, not yet confirmed')],
+			'subtitleTemplate'  => '{type} · '.$this->l10n->t('From').' {sentByName} · '.$this->l10n->t('Expires').' {expiresAt}',
+			'subtitleTemplates' => [HandoverStatus::SHOWN => '{revealedByName} · {revealedAt}'],
+		];
+	}//end collectionBlock()
 
 	/**
 	 * The handover collection: read through the list action, with the actions each row offers.
