@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Importing secrets into Keepiq | Keepiq</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" property="og:image" content="https://keepiq.conduction.nl/img/og-keepiq.png"><meta data-rh="true" name="twitter:image" content="https://keepiq.conduction.nl/img/og-keepiq.png"><meta data-rh="true" property="og:url" content="https://keepiq.conduction.nl/docs/importing/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="twitter:site" content="@ConductionNL"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Importing secrets into Keepiq | Keepiq"><meta data-rh="true" name="description" content="Keepiq can import an existing vault from other password managers. The whole"><meta data-rh="true" property="og:description" content="Keepiq can import an existing vault from other password managers. The whole"><link data-rh="true" rel="icon" href="/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://keepiq.conduction.nl/docs/importing/"><link data-rh="true" rel="alternate" href="https://keepiq.conduction.nl/docs/importing/" hreflang="en"><link data-rh="true" rel="alternate" href="https://keepiq.conduction.nl/docs/importing/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Importing secrets into Keepiq","item":"https://keepiq.conduction.nl/docs/importing"}]}</script><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","@id":"https://keepiq.conduction.nl/docs/importing#article","mainEntityOfPage":"https://keepiq.conduction.nl/docs/importing","headline":"Importing secrets into Keepiq","inLanguage":"en","publisher":{"@id":"https://www.conduction.nl/#org"},"description":"Keepiq can import an existing vault from other password managers. The whole","author":{"@type":"Organization","name":"Conduction","@id":"https://www.conduction.nl/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.conduction.nl/#org","name":"Conduction B.V.","alternateName":"Conduction","url":"https://www.conduction.nl/","logo":"https://www.conduction.nl/img/brand/avatar-conduction-gold-on-white.svg","foundingDate":"2019","description":"Dutch open-source software company building EUPL-1.2 apps for the Nextcloud workspace.","address":{"@type":"PostalAddress","streetAddress":"Lauriergracht 14h","postalCode":"1016 RR","addressLocality":"Amsterdam","addressCountry":"NL"},"email":"info@conduction.nl","telephone":"+31-85-303-6840","taxID":"NL860784241B01","vatID":"NL860784241B01","identifier":{"@type":"PropertyValue","propertyID":"KvK","value":"76741850"},"sameAs":["https://github.com/ConductionNL","https://www.linkedin.com/company/conduction/"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://keepiq.conduction.nl/#website","url":"https://keepiq.conduction.nl/","name":"Keepiq","publisher":{"@id":"https://www.conduction.nl/#org"},"inLanguage":["en"]}</script><link rel="stylesheet" href="/assets/css/styles.a7e79540.css">
-<script src="/assets/js/runtime~main.aeece0b2.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.201db06a.js" defer="defer"></script>
 <script src="/assets/js/main.2bd51466.js" defer="defer"></script>
 </head>
 <body>
@@ -30,23 +30,53 @@ and import the resulting XML. The wizard detects a <code>.kdbx</code> file and s
 guidance.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-wizard">The wizard<a href="#the-wizard" class="hash-link" aria-label="Direct link to The wizard" title="Direct link to The wizard" translate="no">​</a></h2>
 <ol>
-<li class=""><strong>Pick</strong> — choose the source format and the file. KDBX files are rejected
-here with guidance.</li>
-<li class=""><strong>Mapping preview</strong> — see the first rows and which source field maps to which
+<li class="">
+<p><strong>Pick</strong> — choose the source format and the file. KDBX files are rejected
+here with guidance.</p>
+</li>
+<li class="">
+<p><strong>Mapping preview</strong> — see the first rows and which source field maps to which
 Keepiq field. Sensitive cells are masked; reveal them per cell. For generic
-CSV you can remap each column.</li>
-<li class=""><strong>Folders</strong> — source folders are created beneath your vault, preserving their
+CSV you can remap each column.</p>
+</li>
+<li class="">
+<p><strong>Folders</strong> — source folders are created beneath your vault, preserving their
 hierarchy. Existing folders with the same name are reused. You can also import
-everything under one new folder.</li>
-<li class=""><strong>Duplicates</strong> — rows that match an existing secret (same name + URL) are
+everything under one new folder.</p>
+<p>For a Passwork export with <strong>Import each Passwork vault as a team folder</strong>
+on, this step shows a table with one row per vault: its name, its number of
+passwords, where it will land and its members. Keepiq proposes a destination
+for each vault:</p>
+<ul>
+<li class=""><strong>Existing</strong>, for example &quot;Existing: Algemeen&quot;, when you can write to a team folder with the vault&#x27;s
+name. Its current members are shown and cannot be changed here. The
+vault&#x27;s passwords are moved into that team folder after the import.</li>
+<li class=""><strong>New</strong>, for example &quot;New: Backoffice&quot;, when no team folder has that name. You can change the name
+and pick the members (users and groups). The export holds no member
+information, so members are always picked by hand.</li>
+</ul>
+<p>Open a row&#x27;s destination to pick another existing team folder, to make a new
+one with a name of your own, or to choose <strong>Do not share</strong>: the vault then
+stays a folder in your own vault. Rows that point at the same place are
+named above the table.</p>
+</li>
+<li class="">
+<p><strong>Duplicates</strong> — rows that match an existing secret (same name + URL) are
 listed. The default is <strong>skip</strong>; you can choose <strong>import as copy</strong> (the copy
 gets an &quot;(imported)&quot; suffix) per row or in bulk. Keepiq never overwrites an
-existing secret.</li>
-<li class=""><strong>Commit</strong> — accepted rows are encrypted and uploaded in batches with a
-progress bar.</li>
-<li class=""><strong>Summary</strong> — how many were imported, skipped as duplicates, rejected (with
-reasons), and how many folders were created. You can download the rejected
-rows as a CSV (generated locally, never uploaded) to fix and re-import.</li>
+existing secret.</p>
+</li>
+<li class="">
+<p><strong>Commit</strong> — accepted rows are encrypted and uploaded in batches with a
+progress bar.</p>
+</li>
+<li class="">
+<p><strong>Summary</strong> — how many were imported, skipped as duplicates, rejected (with
+reasons), and how many folders were created. For a Passwork import with team
+folders, it says per vault where it went, and which vaults could not be
+shared or moved; their passwords stay in your own vault. You can download the rejected
+rows as a CSV (generated locally, never uploaded) to fix and re-import.</p>
+</li>
 </ol>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="restoring-a-keepiq-backup">Restoring a Keepiq backup<a href="#restoring-a-keepiq-backup" class="hash-link" aria-label="Direct link to Restoring a Keepiq backup" title="Direct link to Restoring a Keepiq backup" translate="no">​</a></h2>
 <p>A restored secret keeps its type. Each row is matched in this order:</p>
