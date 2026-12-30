@@ -549,32 +549,62 @@ class SecretRequestPolicy {
 		}
 
 		foreach ($requested as $field) {
-			// `url` is plaintext metadata and arrives in its own bucket; the two
-			// ciphertext columns arrive in the encrypted one. Anything else is an
-			// additional member, which lives INSIDE the single encrypted blob —
-			// so the most that can be checked is that the blob arrived. Looking
-			// for the member by name would require decrypting it, which the
-			// server never does (ADR-003), so per-member completeness is a
-			// client-side concern and is documented as such in the spec.
-			$bucket = $encryptedFields;
-			$lookFor = $field;
-
-			if (in_array($field, self::PLAINTEXT_FIELDS, true) === true) {
-				$bucket = $plainFields;
-			} elseif (in_array($field, self::ENCRYPTED_FIELDS, true) === false) {
-				$lookFor = self::ADDITIONAL_BLOB;
-			}
-
-			if (array_key_exists($lookFor, $bucket) === false) {
-				throw new InvalidArgumentException(message: 'Missing required field: ' . $field, code: 400);
-			}
-
-			$value = $bucket[$lookFor];
-			if (is_string($value) === false || $value === '') {
-				throw new InvalidArgumentException(message: 'Empty value for field: ' . $field, code: 400);
-			}
+			$this->requireField(field: $field, encryptedFields: $encryptedFields, plainFields: $plainFields);
 		}
 	}//end requireAllRequestedFields()
+
+	/**
+	 * One requested field must arrive as a non-empty string in its bucket.
+	 *
+	 * @param mixed $field The requested field name
+	 * @param array<string,mixed> $encryptedFields The client-encrypted values
+	 * @param array<string,mixed> $plainFields Plaintext metadata bucket (url)
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the field is absent or empty.
+	 */
+	private function requireField(mixed $field, array $encryptedFields, array $plainFields): void {
+		[$bucket, $lookFor] = $this->locateField(field: $field, encryptedFields: $encryptedFields, plainFields: $plainFields);
+
+		if (array_key_exists($lookFor, $bucket) === false) {
+			throw new InvalidArgumentException(message: 'Missing required field: ' . $field, code: 400);
+		}
+
+		$value = $bucket[$lookFor];
+		if (is_string($value) === false || $value === '') {
+			throw new InvalidArgumentException(message: 'Empty value for field: ' . $field, code: 400);
+		}
+	}//end requireField()
+
+	/**
+	 * The bucket a requested field arrives in, and the key to look for there.
+	 *
+	 * `url` is plaintext metadata and arrives in its own bucket; the two
+	 * ciphertext columns arrive in the encrypted one. Anything else is an
+	 * additional member, which lives INSIDE the single encrypted blob, so the
+	 * most that can be checked is that the blob arrived. Looking for the member
+	 * by name would require decrypting it, which the server never does
+	 * (ADR-003), so per-member completeness is a client-side concern and is
+	 * documented as such in the spec.
+	 *
+	 * @param mixed $field The requested field name
+	 * @param array<string,mixed> $encryptedFields The client-encrypted values
+	 * @param array<string,mixed> $plainFields Plaintext metadata bucket (url)
+	 *
+	 * @return array{0: array<string,mixed>, 1: mixed} The bucket and the key in it.
+	 */
+	private function locateField(mixed $field, array $encryptedFields, array $plainFields): array {
+		if (in_array($field, self::PLAINTEXT_FIELDS, true) === true) {
+			return [$plainFields, $field];
+		}
+
+		if (in_array($field, self::ENCRYPTED_FIELDS, true) === false) {
+			return [$encryptedFields, self::ADDITIONAL_BLOB];
+		}
+
+		return [$encryptedFields, $field];
+	}//end locateField()
 
 	/**
 	 * Look up a request and verify the caller is its creator.
