@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -182,9 +183,8 @@ class PasskeyEnrolmentCeremonyTest extends TestCase {
 	 * @param bool       $verifies  Whether the verifier is reached.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusalProvider
 	 */
+	#[DataProvider('refusalProvider')]
 	public function testEveryFailureRefusesGenericallyAndLogsTheReason(?array $pending, array $dto, string $reason, bool $verifies): void {
 		$this->request->method('getServerHost')->willReturn('cloud.example.org');
 		if ($verifies === true) {
