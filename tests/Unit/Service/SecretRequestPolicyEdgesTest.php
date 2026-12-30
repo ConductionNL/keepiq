@@ -156,6 +156,42 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	}//end testARequestWithoutAFieldListAcceptsAnyAnswer()
 
 	/**
+	 * Every requested field must arrive as a non-empty string in its own bucket: `url` in the plaintext
+	 * one, `key` and `login` in the encrypted one, and any other member as the `additionalFields` blob.
+	 *
+	 * @return void
+	 */
+	public function testEveryRequestedFieldMustArriveInItsBucket(): void {
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$cases = [
+			'a missing ciphertext column' => [['key', 'login'], ['key' => 'C'], [], 'Missing required field: login'],
+			'an empty ciphertext column' => [['key'], ['key' => ''], [], 'Empty value for field: key'],
+			'a non-string ciphertext column' => [['key'], ['key' => 7], [], 'Empty value for field: key'],
+			'a missing url' => [['url'], ['key' => 'C'], [], 'Missing required field: url'],
+			'a url sent in the encrypted bucket only' => [['url'], ['url' => 'C'], [], 'Missing required field: url'],
+			'an empty url' => [['url'], [], ['url' => ''], 'Empty value for field: url'],
+			'a member without its blob' => [['api-key'], ['key' => 'C'], [], 'Missing required field: api-key'],
+			'a member with an empty blob' => [['api-key'], ['additionalFields' => ''], [], 'Empty value for field: api-key'],
+		];
+		foreach ($cases as $name => [$requested, $encrypted, $plain, $message]) {
+			$request = self::request(status: SecretRequest::STATUS_PENDING);
+			$request->setRequestedFields((string) json_encode($requested));
+			$refusal = self::refusal(fn () => $policy->requireAllRequestedFields(entity: $request, encryptedFields: $encrypted, plainFields: $plain));
+			$this->assertInstanceOf(InvalidArgumentException::class, $refusal, $name);
+			$this->assertSame([$message, 400], [$refusal->getMessage(), $refusal->getCode()], $name);
+		}
+
+		$request = self::request(status: SecretRequest::STATUS_PENDING);
+		$request->setRequestedFields((string) json_encode(['key', 'login', 'url', 'api-key']));
+		$policy->requireAllRequestedFields(
+			entity: $request,
+			encryptedFields: ['key' => 'C1', 'login' => 'C2', 'additionalFields' => 'BLOB'],
+			plainFields: ['url' => 'https://example.org']
+		);
+		$this->addToAssertionCount(1);
+	}//end testEveryRequestedFieldMustArriveInItsBucket()
+
+	/**
 	 * A re-request needs a secret id, a wired secret mapper and an existing secret.
 	 *
 	 * @return void

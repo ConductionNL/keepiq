@@ -604,7 +604,7 @@ class SecretRequestPolicy {
 		}
 
 		return [$encryptedFields, $field];
-	}//end requireAllRequestedFields()
+	}//end locateField()
 
 	/**
 	 * Look up a request and verify the caller is its creator.
