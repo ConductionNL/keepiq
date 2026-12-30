@@ -34,11 +34,9 @@ use Jose\Component\KeyManagement\JWKFactory;
 /**
  * Builds JWKs through instance methods.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) The delegation below is the ONE place
- * in the app that reaches Jose\Component\KeyManagement\JWKFactory. The library
- * exposes JWK construction exclusively as static factory methods — there is no
- * instance API to call and nothing to construct — so the static access cannot
- * be removed, only confined to a documented, injectable adapter.
+ * The one place in the app that reaches Jose\Component\KeyManagement\JWKFactory.
+ * Since web-token 5 the factory is an instance API (`fromKey()` replaces the
+ * static `createFromKey()`), so callers keep injecting this adapter.
  */
 class JwkFactoryAdapter {
 	/**
@@ -49,6 +47,6 @@ class JwkFactoryAdapter {
 	 * @return JWK
 	 */
 	public function createFromKey(string $key): JWK {
-		return JWKFactory::createFromKey($key);
+		return (new JWKFactory())->fromKey(key: $key);
 	}//end createFromKey()
 }//end class
