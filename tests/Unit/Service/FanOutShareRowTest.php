@@ -77,6 +77,20 @@ class FanOutShareRowTest extends TestCase {
 	}//end testARowMissingAnyRequiredFieldIsIncomplete()
 
 	/**
+	 * An empty source or recipient makes the row incomplete, as a missing one does.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySourceOrRecipientIsIncomplete(): void {
+		foreach (['sourceSecretId', 'targetUserId'] as $field) {
+			$data = self::fullRow();
+			$data[$field] = '';
+
+			$this->assertFalse(condition: (new FanOutShareRow(row: $data))->isComplete(), message: $field . ' empty');
+		}
+	}//end testAnEmptySourceOrRecipientIsIncomplete()
+
+	/**
 	 * Non-string values are cast to strings.
 	 *
 	 * @return void
