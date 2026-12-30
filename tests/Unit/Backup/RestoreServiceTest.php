@@ -31,9 +31,11 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
@@ -44,6 +46,7 @@ use ZipArchive;
 #[CoversClass(RestoreService::class)]
 #[UsesClass(ArchiveCipher::class)]
 #[UsesClass(ArchiveReader::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RestoreServiceTest extends TestCase {
 
 	/**
@@ -54,7 +57,7 @@ class RestoreServiceTest extends TestCase {
 	private string $dir;
 
 	/**
-	 * @var TableStore&MockObject
+	 * @var TableStore&Stub
 	 */
 	private TableStore $tables;
 
@@ -94,7 +97,7 @@ class RestoreServiceTest extends TestCase {
 		$this->tables = $this->createMock(TableStore::class);
 		$this->store = $this->createMock(ArchiveStore::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->userManager = $this->createMock(IUserManager::class);
+		$this->userManager = $this->createStub(IUserManager::class);
 		$this->crypto = $this->createMock(ICrypto::class);
 		$this->audit = $this->createMock(AuditService::class);
 	}//end setUp()
@@ -122,13 +125,13 @@ class RestoreServiceTest extends TestCase {
 			reader: new ArchiveReader(),
 			cipher: new ArchiveCipher(),
 			tables: $this->tables,
-			fingerprint: $this->createMock(SchemaFingerprint::class),
+			fingerprint: $this->createStub(SchemaFingerprint::class),
 			store: $this->store,
 			config: $this->config,
 			userManager: $this->userManager,
 			crypto: $this->crypto,
 			audit: $this->audit,
-			quarantineScan: $this->createMock(ShareQuarantineScanner::class),
+			quarantineScan: $this->createStub(ShareQuarantineScanner::class),
 		);
 	}//end service()
 
@@ -189,7 +192,7 @@ class RestoreServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoreIsRefusedWhileMaintenanceIsOn(): void {
-		$this->config->method('getSystemValue')->with('maintenance', false)->willReturn(true);
+		$this->config->method('getSystemValue')->willReturnMap([['maintenance', false, true]]);
 		$this->config->expects($this->never())->method('setSystemValue');
 		$this->tables->expects($this->never())->method('replaceAll');
 		$this->audit->expects($this->never())->method('record');

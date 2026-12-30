@@ -46,6 +46,7 @@ use OCP\IConfig;
 use OCP\ITempManager;
 use OCP\IUserManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -53,6 +54,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * Backup of a small vault, then verify and restore through the commands.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RestoreCommandTest extends TestCase {
 
 	/** @var array<string,array<int,array<string,mixed>>> The fake database */
@@ -117,7 +119,7 @@ class RestoreCommandTest extends TestCase {
 		$this->db['ca_certs'] = [['id' => 'ca', 'private_key' => 'ICRYPTO-BLOB']];
 		$this->blobs = ['blob-1' => 'ATTACHMENT-CIPHERTEXT'];
 
-		$tables = $this->createMock(TableStore::class);
+		$tables = $this->createStub(TableStore::class);
 		$tables->method('rows')->willReturnCallback(fn (string $t): array => $this->db[$t]);
 		$tables->method('count')->willReturnCallback(fn (string $t): int => count($this->db[$t]));
 		$tables->method('newestAuditEntry')->willReturnCallback(fn (): ?string => $this->newestAudit);
@@ -139,11 +141,11 @@ class RestoreCommandTest extends TestCase {
 		});
 		$this->tables = $tables;
 
-		$fingerprint = $this->createMock(SchemaFingerprint::class);
+		$fingerprint = $this->createStub(SchemaFingerprint::class);
 		$fingerprint->method('current')->willReturnCallback(fn (): string => $this->fingerprint);
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.3.4');
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
 			fn (string $key, $default = '') => ($key === 'maintenance' ? $this->maintenance : $default)
 		);
@@ -158,13 +160,13 @@ class RestoreCommandTest extends TestCase {
 		$this->writer  = new ArchiveWriter(tables: $tables, appDataFactory: $this->blobStore(), appManager: $appManager, config: $config, fingerprint: $fingerprint);
 		$this->writer->write(zipPath: $this->archive, workDir: $this->dir . '/work');
 
-		$temp = $this->createMock(ITempManager::class);
+		$temp = $this->createStub(ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(fn () => tempnam($this->dir, 'kq'));
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'alice');
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willThrowException(new \Exception('HMAC does not match.'));
-		$audit = $this->createMock(AuditService::class);
+		$audit = $this->createStub(AuditService::class);
 		$audit->method('record')->willReturnCallback(function (AuditEvent $event) {
 			$this->events[] = $event;
 			if ($event->getEventType() === AuditEventTypes::BACKUP_RESTORED) {
@@ -172,7 +174,7 @@ class RestoreCommandTest extends TestCase {
 			}
 			return new \OCA\Keepiq\Db\AuditEntry();
 		});
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('reopen')->willReturnCallback(function (): void {
 			$this->scanCalls[] = 'reopen';
 		});
@@ -194,7 +196,7 @@ class RestoreCommandTest extends TestCase {
 			audit: $audit,
 			quarantineScan: $scanner,
 		);
-		$this->backups = $this->createMock(BackupService::class);
+		$this->backups = $this->createStub(BackupService::class);
 		$this->backups->method('localCopy')->willReturnArgument(0);
 	}//end setUp()
 
@@ -219,7 +221,7 @@ class RestoreCommandTest extends TestCase {
 	 * @return IAppDataFactory
 	 */
 	private function blobStore(): IAppDataFactory {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturnCallback(function (): array {
 			$list = [];
 			foreach ($this->blobs as $name => $content) {
@@ -244,7 +246,7 @@ class RestoreCommandTest extends TestCase {
 			});
 			return $file;
 		});
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 		$factory = $this->createMock(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
