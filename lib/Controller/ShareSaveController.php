@@ -106,18 +106,38 @@ class ShareSaveController extends OCSController {
 		}
 
 		try {
-			return $this->answer(id: $id, userId: $user->getUID());
+			return $this->answerRefusingMissing(id: $id, userId: $user->getUID());
 		} catch (ShareSaveRefusal $e) {
 			return new JSONResponse(data: $e->getBody(), statusCode: $e->getStatus());
 		} catch (StaleWriteException $e) {
 			return new JSONResponse(data: $this->staleBody(refusal: $e, userId: $user->getUID()), statusCode: Http::STATUS_CONFLICT);
+		} catch (ForbiddenException $e) {
+			return new JSONResponse(data: $this->forbiddenBody(refusal: $e), statusCode: Http::STATUS_FORBIDDEN);
+		}
+	}//end save()
+
+	/**
+	 * Run the save and answer a missing row, a locked write or an invalid patch as their own status.
+	 *
+	 * @param string $id The caller's row
+	 * @param string $userId The caller
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws ShareSaveRefusal A refusal the save names
+	 * @throws StaleWriteException A write on a row that moved
+	 * @throws ForbiddenException A write the caller may not make
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 */
+	private function answerRefusingMissing(string $id, string $userId): JSONResponse {
+		try {
+			return $this->answer(id: $id, userId: $userId);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(
 				data: ['error' => 'not_found', 'message' => $e->getMessage()],
 				statusCode: Http::STATUS_NOT_FOUND
 			);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: $this->forbiddenBody(refusal: $e), statusCode: Http::STATUS_FORBIDDEN);
 		} catch (WriteLockedException $e) {
 			return new JSONResponse(
 				data: ['error' => 'write_locked', 'message' => $e->getMessage()],
@@ -130,7 +150,7 @@ class ShareSaveController extends OCSController {
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
 		}//end try
-	}//end save()
+	}//end answerRefusingMissing()
 
 	/**
 	 * Parse the body and run the chunk (202) or the save (200).
