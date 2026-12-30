@@ -616,6 +616,29 @@ class SecretServiceTest extends TestCase {
 	}//end testUpdateChangedKeyStampsKeyUpdatedAt()
 
 	/**
+	 * A link share keeps the snapshot it was made from: updating the secret
+	 * never reaches the link share service, so a link serves the old value
+	 * until it is revoked and made again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-snapshot-staleness-by-design
+	 */
+	public function testUpdatingASecretLeavesItsLinkSharesAlone(): void {
+		$this->migrationService->method('isWriteLocked')->willReturn(false);
+		$this->typeService->method('resolveTypeForSecret')->willReturn('login-id');
+		$old = $this->makeSecret();
+		$old->setKey('OLD-CIPHERTEXT');
+		$this->mapper->method('findById')->willReturn($old);
+		$this->mapper->expects($this->once())->method('update');
+		$this->linkShareService->expects($this->never())->method($this->anything());
+
+		$secret = $this->service->update(id: 's-1', data: ['key' => 'NEW-CIPHERTEXT'], userId: 'alice');
+
+		$this->assertSame('NEW-CIPHERTEXT', $secret->getKey());
+	}//end testUpdatingASecretLeavesItsLinkSharesAlone()
+
+	/**
 	 * Replacing the value clears the possibly-compromised warning.
 	 *
 	 * The warning asks the user to replace the exposed value at its source.
