@@ -1025,16 +1025,16 @@ export default {
 			this.sending = true
 			try {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
-				const created = await useLinkShareStore().createLinkShare(
-					this.secretId,
-					linkSnapshot(
+				const created = await useLinkShareStore().createLinkShare({
+					secretId: this.secretId,
+					snapshot: linkSnapshot(
 						secret,
 						this.fields.length > 0 ? this.chosenFields : null,
 					),
-					1,
-					null,
-					this.choices,
-				)
+					usageLimit: 1,
+					expiresAt: null,
+					choices: this.choices,
+				})
 				useLinkShareStore().clearCreatedPassword()
 				this.sentShareId = String(created?.id ?? '')
 				this.sent = true
