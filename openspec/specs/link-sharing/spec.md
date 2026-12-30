@@ -113,7 +113,6 @@ The system MUST rate-limit password attempts by token. After **5 consecutive fai
 A link share captures a snapshot of the secret at the moment of creation. If the original secret is updated after the link is created, the link MUST continue to serve the snapshot value. This is intentional — the owner must revoke and re-create the link to share an updated value.
 
 #### Scenario: Updated secret does not change the snapshot
-@e2e exclude Server-side behaviour with no screen; covered by SecretServiceTest::testUpdatingASecretLeavesItsLinkSharesAlone (an update never reaches the link share service) and LinkShareServiceTest::testServeCountsTheUseBeforeReturningTheBlob (the link serves its stored blob) (phpunit).
 - GIVEN a link share was created from a secret
 - WHEN the original secret is subsequently updated
 - THEN the link MUST continue to serve the original snapshot value until revoked and re-created
