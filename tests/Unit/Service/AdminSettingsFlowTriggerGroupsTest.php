@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\AppLinkSettings;
 use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCA\Keepiq\Service\PasswordPolicyService;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCA\Keepiq\Service\StorageLimitSettings;
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SiteImageSettings::class)]
 #[UsesClass(AppLinkSettings::class)]
 #[UsesClass(TrustedExtensionOrigins::class)]
+#[UsesClass(MachineLeaseSettings::class)]
 class AdminSettingsFlowTriggerGroupsTest extends TestCase {
 	/** @var array<string,string> The stored string values, by key. */
 	private array $stored = [];

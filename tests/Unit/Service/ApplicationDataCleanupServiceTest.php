@@ -26,11 +26,15 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequestMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteMigrationMapper;
 use OCA\Keepiq\Service\ApplicationDataCleanupService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,6 +43,10 @@ use RuntimeException;
  * The data half of the delete-application cascade, on its own.
  */
 #[CoversClass(ApplicationDataCleanupService::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ApplicationDataCleanupServiceTest extends TestCase {
 
 	/**
