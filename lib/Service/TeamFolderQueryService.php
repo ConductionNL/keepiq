@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
@@ -58,6 +57,13 @@ use OCP\IGroupManager;
  */
 class TeamFolderQueryService {
 	/**
+	 * The shared grade and membership rules.
+	 *
+	 * @var TeamFolderGradeRules
+	 */
+	private TeamFolderGradeRules $rules;
+
+	/**
 	 * Constructor for TeamFolderQueryService.
 	 *
 	 * @param TeamFolderMapper $mapper The team-folder mapper
@@ -77,10 +83,11 @@ class TeamFolderQueryService {
 		private TeamFolderMemberMapper $memberMapper,
 		private FolderMapper $folderMapper,
 		private SecretMapper $secretMapper,
-		private IGroupManager $groupManager,
+		IGroupManager $groupManager,
 		private TeamFolderMembershipResolver $memberships,
-		private ISubAdmin $subAdmin,
+		ISubAdmin $subAdmin,
 	) {
+		$this->rules = new TeamFolderGradeRules(groupManager: $groupManager, subAdmin: $subAdmin, memberships: $memberships);
 	}//end __construct()
 
 	/**
@@ -314,7 +321,7 @@ class TeamFolderQueryService {
 		$best = null;
 		$folderId = $secret->getFolderId();
 		$hops = 0;
-		while ($this->isChainLink(folderId: $folderId, hops: $hops, limit: 50) === true) {
+		while ($this->rules->isChainLink(folderId: $folderId, hops: $hops, limit: 50) === true) {
 			++$hops;
 			$best = $this->gradeAtFolder(folderId: $folderId, running: ['userId' => $userId, 'best' => $best]);
 			if ($best === 'manage') {
@@ -327,19 +334,6 @@ class TeamFolderQueryService {
 
 		return $best;
 	}//end resolveGrade()
-
-	/**
-	 * Whether a walk up the folder chain goes on: a folder is named and the hop limit is not reached.
-	 *
-	 * @param string|null $folderId The folder to visit next
-	 * @param int         $hops     The folders visited so far
-	 * @param int         $limit    The most folders to visit
-	 *
-	 * @return bool
-	 */
-	private function isChainLink(?string $folderId, int $hops, int $limit): bool {
-		return $folderId !== null && $folderId !== '' && $hops < $limit;
-	}//end isChainLink()
 
 	/**
 	 * The parent of a folder, or null at the top or when the folder is gone.
@@ -370,11 +364,11 @@ class TeamFolderQueryService {
 		try {
 			$teamFolder = $this->mapper->findByFolder($folderId);
 			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-				if ($this->membershipCovers(membership: $membership, userId: $userId) === false) {
+				if ($this->rules->membershipCovers(membership: $membership, userId: $userId) === false) {
 					continue;
 				}
 
-				$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
+				$best = $this->rules->higherGrade(current: $best, candidate: $membership->effectiveGrade());
 			}
 		} catch (DoesNotExistException) {
 			// Not a team folder — keep climbing.
@@ -382,23 +376,6 @@ class TeamFolderQueryService {
 
 		return $best;
 	}//end gradeAtFolder()
-
-	/**
-	 * The higher of two grades (`read` < `write` < `manage`).
-	 *
-	 * @param string|null $current   The best grade so far
-	 * @param string      $candidate Another grade
-	 *
-	 * @return string
-	 */
-	private function higherGrade(?string $current, string $candidate): string {
-		$ranks = array_flip(TeamFolderMember::GRADES);
-		if ($current === null || ($ranks[$candidate] ?? -1) > ($ranks[$current] ?? -1)) {
-			return $candidate;
-		}
-
-		return $current;
-	}//end higherGrade()
 
 	/**
 	 * The caller's effective grade on a team folder itself: the highest
@@ -416,7 +393,7 @@ class TeamFolderQueryService {
 		$best = null;
 		foreach ($this->ancestorTeamFolders(folderId: $teamFolder->getFolderId()) as $ancestor) {
 			foreach ($this->grantedGrades(teamFolderId: $ancestor->getId(), userId: $userId) as $grade) {
-				$best = $this->higherGrade(current: $best, candidate: $grade);
+				$best = $this->rules->higherGrade(current: $best, candidate: $grade);
 			}
 		}
 
@@ -436,8 +413,8 @@ class TeamFolderQueryService {
 		foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolderId) as $membership) {
 			// Past its end date: it grants nothing, even before
 			// ExpireSharesJob removes it.
-			if ($this->hasExpired(membership: $membership) === false
-				&& $this->membershipCovers(membership: $membership, userId: $userId) === true
+			if ($this->rules->hasExpired(membership: $membership) === false
+				&& $this->rules->membershipCovers(membership: $membership, userId: $userId) === true
 			) {
 				$grades[] = $membership->effectiveGrade();
 			}
@@ -445,17 +422,6 @@ class TeamFolderQueryService {
 
 		return $grades;
 	}//end grantedGrades()
-
-	/**
-	 * Whether a membership row is past its end date.
-	 *
-	 * @param TeamFolderMember $membership The membership row
-	 *
-	 * @return bool
-	 */
-	private function hasExpired(TeamFolderMember $membership): bool {
-		return $membership->getExpiresAt() !== null && $membership->getExpiresAt() <= new DateTime();
-	}//end hasExpired()
 
 	/**
 	 * The `manage` membership rows whose managers a membership of this team
@@ -500,39 +466,6 @@ class TeamFolderQueryService {
 	}//end manageRows()
 
 	/**
-	 * The managers behind `manage` rows, the owner left out. Only a `manage`
-	 * group row is expanded; those groups name who manages, so they stay small.
-	 *
-	 * @param TeamFolderMember[] $manageRows The `manage` rows (see manageRows())
-	 * @param string             $ownerId    The team folder's owner
-	 *
-	 * @return string[] User IDs
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
-	 */
-	private function managersFrom(array $manageRows, string $ownerId): array {
-		$managers = [];
-		foreach ($manageRows as $membership) {
-			$expanded = $this->memberships->expandMember(
-				memberType: $membership->getMemberType(),
-				memberId: $membership->getMemberId()
-			);
-			foreach ($expanded as $managerId) {
-				$managers[(string)$managerId] = true;
-			}
-		}
-
-		$managers = array_keys($managers);
-
-		return array_values(
-			array_filter(
-				array_map('strval', $managers),
-				static fn (string $managerId): bool => mb_strtolower($managerId) !== mb_strtolower($ownerId)
-			)
-		);
-	}//end managersFrom()
-
-	/**
 	 * The managers of a team folder: every user other than the owner whom a
 	 * `manage` row of it, of an ancestor team folder or of a team folder nested
 	 * under it covers.
@@ -544,7 +477,7 @@ class TeamFolderQueryService {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
 	public function managersOf(TeamFolder $teamFolder): array {
-		return $this->managersFrom(manageRows: $this->manageRows(teamFolder: $teamFolder), ownerId: $teamFolder->getOwnerId());
+		return $this->rules->managersFrom(manageRows: $this->manageRows(teamFolder: $teamFolder), ownerId: $teamFolder->getOwnerId());
 	}//end managersOf()
 
 	/**
@@ -563,80 +496,16 @@ class TeamFolderQueryService {
 	 */
 	public function mayCoverAnyOf(string $memberType, string $memberId, array $userIds): bool {
 		if ($memberType === 'user') {
-			return $this->isUserAmong(userId: $memberId, userIds: $userIds);
+			return $this->rules->isUserAmong(userId: $memberId, userIds: $userIds);
 		}
 
 		if ($memberType !== 'group') {
 			return false;
 		}
 
-		return $this->hasMemberAmong(groupId: $memberId, userIds: $userIds)
-			|| $this->hasSubAdminAmong(groupId: $memberId, userIds: $userIds);
+		return $this->rules->hasMemberAmong(groupId: $memberId, userIds: $userIds)
+			|| $this->rules->hasSubAdminAmong(groupId: $memberId, userIds: $userIds);
 	}//end mayCoverAnyOf()
-
-	/**
-	 * Whether a user ID is one of the given users, case-insensitively.
-	 *
-	 * @param string   $userId  The membership's user ID
-	 * @param string[] $userIds The users to look for
-	 *
-	 * @return bool
-	 */
-	private function isUserAmong(string $userId, array $userIds): bool {
-		foreach ($userIds as $candidate) {
-			if (mb_strtolower($userId) === mb_strtolower($candidate)) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isUserAmong()
-
-	/**
-	 * Whether one of the given users is in a group, read through `isInGroup()`.
-	 *
-	 * @param string   $groupId The group ID
-	 * @param string[] $userIds The users to look for
-	 *
-	 * @return bool
-	 */
-	private function hasMemberAmong(string $groupId, array $userIds): bool {
-		foreach ($userIds as $userId) {
-			if ($this->groupManager->isInGroup($userId, $groupId) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasMemberAmong()
-
-	/**
-	 * Whether one of the given users is a subadmin of a group, and so can add
-	 * themselves to it.
-	 *
-	 * @param string   $groupId The group ID
-	 * @param string[] $userIds The users to look for
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
-	 */
-	private function hasSubAdminAmong(string $groupId, array $userIds): bool {
-		$group = $this->groupManager->get($groupId);
-		if ($group === null) {
-			return false;
-		}
-
-		foreach ($this->subAdmin->getGroupsSubAdmins($group) as $subAdmin) {
-			foreach ($userIds as $userId) {
-				if (mb_strtolower($subAdmin->getUID()) === mb_strtolower($userId)) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}//end hasSubAdminAmong()
 
 	/**
 	 * Keep every manager's access with the owner: a caller who is not the
@@ -691,7 +560,7 @@ class TeamFolderQueryService {
 			// group is expanded. The owner is never a member row (see
 			// TeamFolderMembershipResolver::assertMemberAddable()).
 			foreach ($manageRows as $membership) {
-				if ($this->rowNamesUser(membership: $membership, userId: $memberId) === true) {
+				if ($this->rules->rowNamesUser(membership: $membership, userId: $memberId) === true) {
 					return true;
 				}
 			}
@@ -699,28 +568,10 @@ class TeamFolderQueryService {
 			return false;
 		}
 
-		$managers = $this->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId());
+		$managers = $this->rules->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId());
 
 		return $this->mayCoverAnyOf(memberType: $memberType, memberId: $memberId, userIds: $managers);
 	}//end coversAManager()
-
-	/**
-	 * Whether a membership row names this user directly or through one of
-	 * the user's groups.
-	 *
-	 * @param TeamFolderMember $membership The membership row
-	 * @param string           $userId     The user ID
-	 *
-	 * @return bool
-	 */
-	private function rowNamesUser(TeamFolderMember $membership, string $userId): bool {
-		if ($membership->getMemberType() === 'user') {
-			return mb_strtolower($membership->getMemberId()) === mb_strtolower($userId);
-		}
-
-		return $membership->getMemberType() === 'group'
-			&& $this->groupManager->isInGroup($userId, $membership->getMemberId()) === true;
-	}//end rowNamesUser()
 
 	/**
 	 * The ids of the membership rows a caller who is not the owner may not
@@ -811,7 +662,7 @@ class TeamFolderQueryService {
 		$covering = [];
 		foreach ($this->ancestorTeamFolders(folderId: $folderId) as $teamFolder) {
 			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-				if ($this->membershipCovers(membership: $membership, userId: $userId) === true) {
+				if ($this->rules->membershipCovers(membership: $membership, userId: $userId) === true) {
 					$covering[] = $membership;
 				}
 			}
@@ -869,7 +720,7 @@ class TeamFolderQueryService {
 		$found = [];
 		$current = $folderId;
 		$guard = 0;
-		while ($this->isChainLink(folderId: $current, hops: $guard, limit: 100) === true) {
+		while ($this->rules->isChainLink(folderId: $current, hops: $guard, limit: 100) === true) {
 			++$guard;
 			$teamFolder = $this->teamFolderAt(folderId: $current);
 			if ($teamFolder !== null) {
@@ -896,26 +747,4 @@ class TeamFolderQueryService {
 			return null;
 		}
 	}//end teamFolderAt()
-
-	/**
-	 * Whether a membership row covers a user (direct or via group).
-	 *
-	 * @param TeamFolderMember $membership The membership row
-	 * @param string $userId The candidate user
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-effective-grade-is-the-highest-grade-along-the-ancestor-folder-chain
-	 */
-	private function membershipCovers(TeamFolderMember $membership, string $userId): bool {
-		if ($membership->getMemberType() === 'user') {
-			return $membership->getMemberId() === $userId;
-		}
-
-		if ($membership->getMemberType() === 'group') {
-			return $this->groupManager->isInGroup($userId, $membership->getMemberId());
-		}
-
-		return false;
-	}//end membershipCovers()
 }//end class
