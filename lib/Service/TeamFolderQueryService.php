@@ -415,19 +415,36 @@ class TeamFolderQueryService {
 	public function gradeOnTeamFolder(TeamFolder $teamFolder, string $userId): ?string {
 		$best = null;
 		foreach ($this->ancestorTeamFolders(folderId: $teamFolder->getFolderId()) as $ancestor) {
-			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $ancestor->getId()) as $membership) {
-				// Past its end date: it grants nothing, even before
-				// ExpireSharesJob removes it.
-				if ($this->hasExpired(membership: $membership) === false
-					&& $this->membershipCovers(membership: $membership, userId: $userId) === true
-				) {
-					$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
-				}
+			foreach ($this->grantedGrades(teamFolderId: $ancestor->getId(), userId: $userId) as $grade) {
+				$best = $this->higherGrade(current: $best, candidate: $grade);
 			}
 		}
 
 		return $best;
 	}//end gradeOnTeamFolder()
+
+	/**
+	 * The grades the memberships of one team folder give the caller right now.
+	 *
+	 * @param string $teamFolderId The team folder whose memberships are read
+	 * @param string $userId       The caller
+	 *
+	 * @return string[]
+	 */
+	private function grantedGrades(string $teamFolderId, string $userId): array {
+		$grades = [];
+		foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolderId) as $membership) {
+			// Past its end date: it grants nothing, even before
+			// ExpireSharesJob removes it.
+			if ($this->hasExpired(membership: $membership) === false
+				&& $this->membershipCovers(membership: $membership, userId: $userId) === true
+			) {
+				$grades[] = $membership->effectiveGrade();
+			}
+		}
+
+		return $grades;
+	}//end grantedGrades()
 
 	/**
 	 * Whether a membership row is past its end date.
