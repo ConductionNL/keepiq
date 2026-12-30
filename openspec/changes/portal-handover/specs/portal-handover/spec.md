@@ -77,7 +77,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 The system MUST serve the portal endpoints only to a request carrying an `X-Portal-Subject` assertion that verifies (HS256 with portaliq's signing secret, issuer `portaliq`, use `assertion`, unexpired, lifetime at most 60 seconds), MUST take a reveal assertion's `jti` only once, and MUST answer every failure with the same 404. Board: conduction/PtCredentialReveal.
 
 #### Scenario: An assertion presented twice reveals nothing the second time (conduction/PtCredentialReveal)
-@e2e exclude spec first: a replay; covered in PortalAssertionVerifierTest
+@e2e exclude spec first: a replay; covered in PortalRequestGateTest::testAReplayedAssertion
 - **GIVEN** a reveal assertion that was used once
 - **WHEN** it is presented again within its 60 seconds
 - **THEN** keepiq answers 404
@@ -97,7 +97,7 @@ The system MUST answer a portal request only for items of a handover to the clie
 The system MUST refuse a reveal, receipt confirmation or rotation request whose assertion carries trust below `substantial`, and the admin setting `handover_min_trust` MAY raise this floor to `high` but MUST NOT lower it. Board: conduction/PtCredentialReveal.
 
 #### Scenario: A password-only session cannot reveal (conduction/PtCredentialReveal)
-@e2e exclude spec first: depends on portaliq's trust mapping; covered in PortalHandoverControllerTest
+@e2e exclude spec first: depends on portaliq's trust mapping; covered in PortalRequestGateTest::testTrustLowCannotReveal (the refusal is the 404 'trust' check) and PortalHandoverControllerTest::testARefusedRevealIsAudited
 - **GIVEN** Fatima signed in with a password only, at trust `low`
 - **WHEN** she presses Tonen
 - **THEN** keepiq answers 404 and the item stays `sent`
