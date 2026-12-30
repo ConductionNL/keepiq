@@ -41,6 +41,7 @@ use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -60,6 +61,7 @@ use RuntimeException;
 #[UsesClass(MessageResponse::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSecretsControllerMoreTest extends TestCase {
 
 	/**

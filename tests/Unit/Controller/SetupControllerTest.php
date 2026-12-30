@@ -24,6 +24,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * Status, pick and the two actions of the setup contract.
  */
 #[CoversClass(SetupController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SetupControllerTest extends TestCase {
 	/** @var array<string,string> */
 	private array $config = [];
@@ -73,7 +75,7 @@ class SetupControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
 
-		return new SetupController($request, $appConfig, $this->loader, $this->createMock(LoggerInterface::class), $this->locks);
+		return new SetupController($request, $appConfig, $this->loader, $this->createStub(LoggerInterface::class), $this->locks);
 	}//end controller()
 
 	/**

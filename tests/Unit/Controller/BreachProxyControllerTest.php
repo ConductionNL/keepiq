@@ -30,6 +30,7 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for BreachProxyController — the HIBP k-anonymity prefix proxy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class BreachProxyControllerTest extends TestCase {
 
 	/**
@@ -91,7 +93,7 @@ class BreachProxyControllerTest extends TestCase {
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -155,7 +157,7 @@ class BreachProxyControllerTest extends TestCase {
 		$this->cache->method('get')->willReturn(null);
 
 		$body = "0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n00D4F6E8FA6EECAD2A3AA415EEC418D38EC:2";
-		$httpResponse = $this->createMock(IResponse::class);
+		$httpResponse = $this->createStub(IResponse::class);
 		$httpResponse->method('getBody')->willReturn($body);
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())
@@ -206,7 +208,7 @@ class BreachProxyControllerTest extends TestCase {
 		$this->appConfig->method('getValueBool')->willReturn(true);
 		$this->cache->method('get')->willReturn(null);
 
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willThrowException(new \RuntimeException('boom'));
 		$this->clientService->method('newClient')->willReturn($client);
 

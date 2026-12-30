@@ -27,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
  */
 #[CoversClass(FederationController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederationControllerBatchLookupTest extends TestCase {
 	/** @var PartnerCertificateBatchService&MockObject */
 	private PartnerCertificateBatchService $batch;

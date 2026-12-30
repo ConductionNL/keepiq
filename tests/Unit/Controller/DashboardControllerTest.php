@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * asserted explicitly and the anonymous branch is proven to compute nothing.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class DashboardControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -115,16 +117,16 @@ class DashboardControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}
 
 		return new DashboardController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			dashboardPage: new DashboardPage(
 				initialState: $this->initialState,
-				appConfig: $this->createMock(IAppConfig::class),
+				appConfig: $this->createStub(IAppConfig::class),
 				appManager: $this->appManager,
 				setupStatus: new DashboardSetupStatus(userSession: $this->userSession)
 			),

@@ -33,6 +33,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PasskeyController::class)]
 #[UsesClass(PasskeyCredential::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PasskeyControllerManageTest extends TestCase {
 
 	/** @var PasskeyService&MockObject */
@@ -74,7 +76,7 @@ class PasskeyControllerManageTest extends TestCase {
 	private function controller(?string $uid = 'alice'): PasskeyController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -82,10 +84,10 @@ class PasskeyControllerManageTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new PasskeyController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $session,
-			throttler: $this->createMock(IThrottler::class),
+			throttler: $this->createStub(IThrottler::class),
 		);
 	}//end controller()
 

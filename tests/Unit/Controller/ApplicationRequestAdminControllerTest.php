@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
 /**
  * Tests for the admin-scoped application-request surface.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationRequestAdminControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -79,7 +81,7 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -87,7 +89,7 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		return new ApplicationRequestAdminController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $session,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager),

@@ -29,6 +29,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -37,6 +38,7 @@ use OCA\Keepiq\Exception\StaleWriteException;
 /**
  * Status mapping of the trash endpoints.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTrashControllerTest extends TestCase {
 	/** @var SecretTrashService&MockObject */
 	private SecretTrashService $trash;
@@ -50,12 +52,12 @@ class SecretTrashControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->trash = $this->createMock(SecretTrashService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->controller = new SecretTrashController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			trashService: $this->trash,
 			userSession: $session,
 		);
@@ -175,11 +177,11 @@ class SecretTrashControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserEveryActionIs401(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->trash->expects($this->never())->method($this->anything());
 		$controller = new SecretTrashController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			trashService: $this->trash,
 			userSession: $session,
 		);

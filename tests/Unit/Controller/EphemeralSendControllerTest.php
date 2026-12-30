@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EphemeralSendController::class)]
 #[UsesClass(EphemeralSend::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendControllerTest extends TestCase {
 
 	/** @var EphemeralSendService&MockObject */
@@ -79,7 +81,7 @@ class EphemeralSendControllerTest extends TestCase {
 	private function controller(?string $uid = 'alice'): EphemeralSendController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

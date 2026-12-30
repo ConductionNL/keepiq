@@ -31,12 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the read-only AuditController — scope + no-existence-oracle.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuditControllerTest extends TestCase {
 
 	/**
@@ -66,12 +68,12 @@ class AuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->auditService = $this->createMock(AuditService::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession->method('getUser')->willReturn($user);
 
@@ -93,7 +95,7 @@ class AuditControllerTest extends TestCase {
 		$secret = new Secret();
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('alice');
-		$this->secretMapper->method('findById')->with('sec-1')->willReturn($secret);
+		$this->secretMapper->method('findById')->willReturnMap([['sec-1', $secret]]);
 
 		$this->auditService->expects($this->once())
 			->method('listForObject')
@@ -114,7 +116,7 @@ class AuditControllerTest extends TestCase {
 		$secret = new Secret();
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('mallory');
-		$this->secretMapper->method('findById')->with('sec-1')->willReturn($secret);
+		$this->secretMapper->method('findById')->willReturnMap([['sec-1', $secret]]);
 
 		$this->auditService->expects($this->never())->method('listForObject');
 
@@ -196,7 +198,7 @@ class AuditControllerTest extends TestCase {
 		$secret->setName('Mail');
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('alice');
-		$this->secretMapper->method('findById')->with('sec-1')->willReturn($secret);
+		$this->secretMapper->method('findById')->willReturnMap([['sec-1', $secret]]);
 
 		$response = $this->controller->recent();
 

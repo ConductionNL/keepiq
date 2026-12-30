@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(ShareRestriction::class)]
 #[UsesClass(ShareRestrictionRules::class)]
+#[AllowMockObjectsWithoutExpectations]
 class GroupShareControllerAccessTest extends TestCase {
 
 	/** @var GroupShareService&MockObject */
@@ -76,7 +78,7 @@ class GroupShareControllerAccessTest extends TestCase {
 	private function controller(?string $uid = 'alice'): GroupShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -84,7 +86,7 @@ class GroupShareControllerAccessTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new GroupShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			groupShareService: $this->service,
 			userSession: $session
 		);
