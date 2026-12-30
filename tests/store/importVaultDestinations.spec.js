@@ -115,6 +115,28 @@ describe('vaultPasswordCounts', () => {
 describe('destinationOptions', () => {
 	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
 
+	it('asks for the named labels unescaped, so a name keeps its ampersand', () => {
+		const calls = []
+		const escaping = (_app, text, vars = {}, _count, options) => {
+			calls.push(options)
+			const value = (key) =>
+				options?.escape === false
+					? vars[key]
+					: String(vars[key]).replace(/&/g, '&amp;')
+			return text.replace(/\{(\w+)\}/g, (_m, key) => value(key))
+		}
+
+		const options = destinationOptions('R&D', {
+			teamFolders: [{ id: 'a', name: 'Demos & test' }],
+			translate: escaping,
+		})
+
+		expect(options.map((option) => option.label).slice(0, 2)).toEqual([
+			'Existing: Demos & test',
+			'New: R&D',
+		])
+	})
+
 	it('offers every writable team folder, a new one named after the vault and not sharing', () => {
 		const options = destinationOptions('Backoffice', { teamFolders: [{ id: 'a', name: 'Algemeen' }], translate })
 

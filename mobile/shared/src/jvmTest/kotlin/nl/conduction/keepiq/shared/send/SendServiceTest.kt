@@ -112,7 +112,7 @@ class SendServiceTest {
         assertEquals(OpenSendResult.Gone, opener.open(parsed, ""))
     }
 
-    /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */
+    /** @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6 */
     @Test
     fun aSendWithViewsLeftIsConfirmedAndAFailedConfirmKeepsTheText() = runTest {
         val link = assertIs<SendResult.Done<CreatedSend>>(
@@ -149,7 +149,7 @@ class SendServiceTest {
         assertEquals(0, attempts, "the confirm resets the attempts")
     }
 
-    /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */
+    /** @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6 */
     @Test
     fun theFifthWrongPasswordBurnsTheSend() = runTest {
         val made = assertIs<SendResult.Done<CreatedSend>>(
@@ -161,7 +161,7 @@ class SendServiceTest {
         assertEquals(OpenSendResult.Gone, opener.open(parsed, "lang wachtwoord"))
     }
 
-    /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */
+    /** @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6 */
     @Test
     fun thisDeviceCanProtectASendWithAPassword() = runTest {
         assertTrue(sends.passwordAvailable)

@@ -39,11 +39,11 @@ class UserDeletedListenerTest extends TestCase {
 	 */
 	public function testNcUserDeletionTriggersCascade(): void {
 		$service = $this->createMock(AccountDeletionService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$event = $this->createMock(UserDeletedEvent::class);
+		$event = $this->createStub(UserDeletedEvent::class);
 		$event->method('getUser')->willReturn($user);
 
 		$service->expects($this->once())
@@ -61,7 +61,7 @@ class UserDeletedListenerTest extends TestCase {
 	 */
 	public function testIgnoresOtherEvents(): void {
 		$service = $this->createMock(AccountDeletionService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$service->expects($this->never())->method('deleteAllFor');
 
@@ -77,12 +77,12 @@ class UserDeletedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCascadeFailureIsSwallowed(): void {
-		$service = $this->createMock(AccountDeletionService::class);
+		$service = $this->createStub(AccountDeletionService::class);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$event = $this->createMock(UserDeletedEvent::class);
+		$event = $this->createStub(UserDeletedEvent::class);
 		$event->method('getUser')->willReturn($user);
 
 		$service->method('deleteAllFor')->willThrowException(new \RuntimeException('boom'));

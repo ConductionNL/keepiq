@@ -23,6 +23,7 @@ use OCA\Keepiq\Db\SecretUrl;
 use OCA\Keepiq\Db\SecretUrlMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use RuntimeException;
  */
 #[CoversClass(SecretUrlMapper::class)]
 #[UsesClass(SecretUrl::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretUrlMapperTest extends TestCase {
 	use RecordingDatabase;
 

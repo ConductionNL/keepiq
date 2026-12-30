@@ -57,12 +57,12 @@ class BackupAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testListHasNoPathAndNoDownloadRouteExists(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('listArchives')->willReturn([
 			['name' => 'a.zip', 'size' => 3, 'createdAt' => 1, 'encrypted' => false, 'path' => '/data/appdata_x/keepiq/backups/a.zip'],
 		]);
 		$backups->method('status')->willReturn(['lastRunAt' => 1, 'lastStatus' => 'ok', 'lastError' => '', 'runRequested' => false]);
-		$controller = new BackupAdminController(request: $this->createMock(IRequest::class), backups: $backups, settings: $this->settings());
+		$controller = new BackupAdminController(request: $this->createStub(IRequest::class), backups: $backups, settings: $this->settings());
 
 		$data = $controller->index()->getData();
 
@@ -80,7 +80,7 @@ class BackupAdminControllerTest extends TestCase {
 	public function testRunRequestsABackup(): void {
 		$backups = $this->createMock(BackupService::class);
 		$backups->expects($this->once())->method('requestRun');
-		$controller = new BackupAdminController(request: $this->createMock(IRequest::class), backups: $backups, settings: $this->settings());
+		$controller = new BackupAdminController(request: $this->createStub(IRequest::class), backups: $backups, settings: $this->settings());
 
 		$this->assertSame(202, $controller->run()->getStatus());
 	}//end testRunRequestsABackup()
@@ -92,7 +92,7 @@ class BackupAdminControllerTest extends TestCase {
 	 */
 	private function settings(): \OCA\Keepiq\Backup\BackupSettings {
 		$store = [];
-		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig = $this->createStub(\OCP\IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(static function ($a, $k, $d = false) use (&$store) {
 			return (bool)($store[$k] ?? $d);
 		});
@@ -119,10 +119,10 @@ class BackupAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingsSaveAndRefusal(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('listArchives')->willReturn([]);
 		$settings = $this->settings();
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturnOnConsecutiveCalls(
 			['backup_enabled' => true, 'backup_interval_hours' => 6],
 			['backup_interval_hours' => 0]

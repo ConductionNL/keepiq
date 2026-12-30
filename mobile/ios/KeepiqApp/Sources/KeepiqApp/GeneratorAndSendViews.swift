@@ -307,7 +307,7 @@ struct NewSendView: View {
     @State private var created: CreatedSend?
 
     /// Whether a password can protect the Send: the core answers (Argon2id, task 1.3.1).
-    /// @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
     private var passwordAvailable: Bool { model.session.sends.passwordAvailable }
 
     private let expiries: [(SendExpiry, String)] = [

@@ -37,9 +37,11 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -57,10 +59,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SecretRequest::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SeedDevelopmentSecretRequestsTest extends TestCase {
 
-	private SecretRequestMapper&MockObject $requests;
-	private SecretMapper&MockObject $secrets;
+	private SecretRequestMapper&Stub $requests;
+	private SecretMapper&Stub $secrets;
 	private EncryptionSuiteMapper&MockObject $suites;
 	private LoggerInterface&MockObject $logger;
 	private IOutput&MockObject $output;
@@ -80,8 +83,8 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	private array $inserted = [];
 
 	protected function setUp(): void {
-		$this->requests = $this->createMock(SecretRequestMapper::class);
-		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->requests = $this->createStub(SecretRequestMapper::class);
+		$this->secrets = $this->createStub(SecretMapper::class);
 		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->output = $this->createMock(IOutput::class);
@@ -101,9 +104,9 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	 * @return SeedDevelopmentSecretRequests
 	 */
 	private function step(bool $debug = true): SeedDevelopmentSecretRequests {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn($debug);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'installed_version' ? '1.2.3' : $default)
 		);
@@ -133,7 +136,7 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	private function devVault(array $ids): void {
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
-		$this->suites->method('findActiveByOwner')->with('user', 'admin')->willReturn($suite);
+		$this->suites->method('findActiveByOwner')->willReturnMap([['user', 'admin', $suite]]);
 		$secrets = array_map(
 			static function (string $id): Secret {
 				$secret = new Secret();
@@ -142,7 +145,7 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 			},
 			$ids
 		);
-		$this->secrets->method('findByOwner')->with(new SecretListFilter(ownerType: 'user', ownerId: 'admin'))->willReturn($secrets);
+		$this->secrets->method('findByOwner')->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 1) == [new SecretListFilter(ownerType: 'user', ownerId: 'admin')] ? $secrets : null);
 	}//end devVault()
 
 	/**

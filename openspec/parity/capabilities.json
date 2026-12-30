@@ -9307,8 +9307,8 @@
         "evidence": "mobile/shared (Kotlin Multiplatform core: crypto, API client, SQLCipher store, sync), mobile/android/app (Compose app, android/autofill/KeepiqAutofillService.kt, android/passkey/KeepiqCredentialProviderService.kt) and mobile/ios (SwiftUI app, KeepiqAutofill/CredentialProviderViewController.swift); merged in #1154, #1155, #1159, #1160, #1164, #1170 and #1179; emulator and simulator tests in .github/workflows/mobile-e2e.yml (mobile/e2e/android-run.sh, ios-run.sh); Android preview APK published as GitHub pre-release mobile-v0.1.0-preview.2 (2026-10-05)",
         "owner": "ConductionNL/keepiq",
         "reachedOn": "Android: install the preview APK from the mobile-v0.1.0-preview.2 release, connect to the Nextcloud server, unlock -> vault list; Settings -> Autofill service -> Keepiq",
-        "note": "Decision reversed by the product owner on 2026-10-04 (was decided-no on the mobile-pwa record of 2026-09-27). Built and tested in CI: the shared core, the Android app with system autofill and passkeys (Android 14), the iOS app and its AutoFill extension against a replay, offline reading and automatic accessibility audits. Open: the App Store, Google Play and F-Droid listings (6.5, 6.6), a signed iOS build and TestFlight (no Apple account yet), the iOS offline store (1.6.1), and the manual checks: biometrics, clipboard preview and device lock on real phones, browser passkey ceremonies, the extension-to-phone passkey run, and TalkBack and VoiceOver.",
-        "change": "openspec/changes/clients-mobile-apps",
+        "note": "Decision reversed by the product owner on 2026-10-04 (was decided-no on the mobile-pwa record of 2026-09-27). Built and tested in CI: the shared core, the Android app with system autofill and passkeys (Android 14), the iOS app and its AutoFill extension against a replay, offline reading and automatic accessibility audits. The change is archived (2026-12-30) with every automated task done, the biometric emulator tests and the iOS simulator Send run included. Open, so the row stays building: the person-only tasks in ConductionNL/keepiq#2652 (the App Store, Google Play and F-Droid listings, a signed iOS build, and the manual checks of biometrics, clipboard preview and device lock on real phones, browser passkey ceremonies, the extension-to-phone passkey run, and TalkBack and VoiceOver), and the iOS universal links in ConductionNL/keepiq#2909.",
+        "change": "openspec/changes/archive/2026-12-30-clients-mobile-apps",
         "prs": [
           {
             "repo": "ConductionNL/keepiq",
@@ -9340,11 +9340,11 @@
           }
         ],
         "requirement": [
-          "openspec/changes/clients-mobile-apps/specs/mobile-system-autofill :: Keepiq as the system password provider on iOS",
-          "openspec/changes/clients-mobile-apps/specs/mobile-system-autofill :: Keepiq as the autofill service on Android"
+          "openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-system-autofill :: Keepiq as the system password provider on iOS",
+          "openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-system-autofill :: Keepiq as the autofill service on Android"
         ],
         "plan": [
-          "openspec/changes/clients-mobile-apps",
+          "openspec/changes/archive/2026-12-30-clients-mobile-apps",
           "openspec/changes/mobile-login-totp-passkeys"
         ]
       },

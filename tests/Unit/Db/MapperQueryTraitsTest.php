@@ -18,6 +18,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversTrait(RepointsPartners::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MapperQueryTraitsTest extends TestCase {
 
 	/**
@@ -42,7 +44,7 @@ class MapperQueryTraitsTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function builder(array &$calls): IQueryBuilder {
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			static fn ($a, $b) => "eq($a,$b)"
 		);
@@ -78,7 +80,7 @@ class MapperQueryTraitsTest extends TestCase {
 	 * @return object
 	 */
 	private function mapper(IQueryBuilder $qb): object {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		return new class($db) {

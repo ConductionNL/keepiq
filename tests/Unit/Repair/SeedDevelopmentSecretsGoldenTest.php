@@ -74,7 +74,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 		$this->log = [];
 		$this->folderNames = [];
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturnCallback(
 			function (string $key, bool $default) use ($scenario): bool {
 				$this->log[] = ['systemValue', $key, $default];
@@ -82,7 +82,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 			}
 		);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturnCallback(
 			function (string $type, string $owner) use ($scenario): EncryptionSuite {
 				$this->log[] = ['findSuite', $type, $owner];
@@ -97,7 +97,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 			}
 		);
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willReturnCallback(
 			function (...$args) use ($scenario): int {
 				$this->log[] = ['countByOwner', $args[0]->ownerType, $args[0]->ownerId, $args[0]->folderId, $args[0]->typeId, $args[0]->state, $args[0]->favourite, $args[0]->tag];
@@ -111,7 +111,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 			}
 		);
 
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('insert')->willReturnCallback(
 			function (Folder $folder): Folder {
 				$this->folderNames[$folder->getId()] = $folder->getName();
@@ -127,7 +127,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 			}
 		);
 
-		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$typeMapper = $this->createStub(SecretTypeMapper::class);
 		$typeMapper->method('findSystemTypes')->willReturnCallback(
 			function () use ($scenario): array {
 				$types = [];
@@ -142,26 +142,26 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 			}
 		);
 
-		$encrypt = $this->createMock(EncryptService::class);
+		$encrypt = $this->createStub(EncryptService::class);
 		$encrypt->method('rsaEncrypt')->willReturnCallback(
 			fn (string $plain, string $cert): string => 'enc[' . $cert . '](' . $plain . ')'
 		);
 
-		$tags = $this->createMock(SecretTagMapper::class);
+		$tags = $this->createStub(SecretTagMapper::class);
 		$tags->method('replaceForSecret')->willReturnCallback(
 			function (string $secretId, string $owner, array $names): void {
 				$this->log[] = ['tags', $owner, $names];
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->log[] = ['logger', $message];
 			}
 		);
 
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->log[] = ['output', $message];

@@ -58,7 +58,7 @@ class SuiteMigrationStartedListenerTest extends TestCase {
 		);
 
 		$listener = new SuiteMigrationStartedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationStartedEvent('old-suite', 'new-suite', 'mig-1'));
@@ -70,7 +70,7 @@ class SuiteMigrationStartedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLockFailureIsLoggedNotThrown(): void {
-		$mapper = $this->createMock(SecretRequestMapper::class);
+		$mapper = $this->createStub(SecretRequestMapper::class);
 		$mapper->method('lockByEncryptionSuiteId')->willThrowException(new RuntimeException('db down'));
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -81,7 +81,7 @@ class SuiteMigrationStartedListenerTest extends TestCase {
 		);
 
 		$listener = new SuiteMigrationStartedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationStartedEvent('old-suite', 'new-suite', 'mig-1'));
@@ -99,7 +99,7 @@ class SuiteMigrationStartedListenerTest extends TestCase {
 		$logger->expects($this->never())->method($this->anything());
 
 		$listener = new SuiteMigrationStartedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationCompletedEvent('old', 'new', 'mig-1'));

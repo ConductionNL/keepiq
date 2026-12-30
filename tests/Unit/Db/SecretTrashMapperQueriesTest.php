@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretTrashMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SecretTrashMapper::class)]
 #[UsesClass(Secret::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretTrashMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

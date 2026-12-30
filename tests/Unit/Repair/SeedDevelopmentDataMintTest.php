@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\EncryptService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[UsesClass(EncryptionSuite::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteMint::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class SeedDevelopmentDataMintTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -100,7 +102,7 @@ final class SeedDevelopmentDataMintTest extends TestCase {
 	 * @return SeedDevelopmentData
 	 */
 	private function seed(bool $caFails): SeedDevelopmentData {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('signPublicKey')->willReturnCallback(
 			function (string $publicKeyPem, string $commonName, string $privateKeyPem) use ($caFails): string {
 				$this->calls[] = ['sign', $commonName, $publicKeyPem, $privateKeyPem];
@@ -111,12 +113,12 @@ final class SeedDevelopmentDataMintTest extends TestCase {
 				return 'CERT';
 			}
 		);
-		$encrypt = $this->createMock(EncryptService::class);
+		$encrypt = $this->createStub(EncryptService::class);
 		$encrypt->method('encryptPrivateKey')->willReturnCallback(function (string $pem, string $password): string {
 			$this->calls[] = ['encrypt', $pem, $password];
 			return 'ENC';
 		});
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('insert')->willReturnCallback(function (EncryptionSuite $suite): EncryptionSuite {
 			$this->calls[] = [
 				'insert', $suite->getOwnerType(), $suite->getOwnerId(), $suite->getCertificate(),
@@ -124,7 +126,7 @@ final class SeedDevelopmentDataMintTest extends TestCase {
 			];
 			return $suite;
 		});
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function (string $message): void {
 			$this->calls[] = ['log', $message];
 		});
@@ -133,8 +135,8 @@ final class SeedDevelopmentDataMintTest extends TestCase {
 			$suites,
 			$ca,
 			$encrypt,
-			$this->createMock(DevSuiteIntegrityGuard::class),
-			$this->createMock(IConfig::class),
+			$this->createStub(DevSuiteIntegrityGuard::class),
+			$this->createStub(IConfig::class),
 			$logger
 		);
 	}//end seed()
