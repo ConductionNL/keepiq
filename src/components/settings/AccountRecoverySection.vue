@@ -32,12 +32,13 @@
 				</select>
 			</label>
 			<div class="account-recovery__field">
+				<span>{{ t('keepiq', 'Officers') }}</span>
 				<NcSelect
 					v-model="officers"
 					multiple
 					label="displayName"
 					trackBy="userId"
-					:inputLabel="t('keepiq', 'Officers')"
+					:ariaLabelCombobox="t('keepiq', 'Officers')"
 					:options="options"
 					:loading="searching"
 					:filterable="false"
@@ -218,6 +219,8 @@ export default {
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 	 */
 	async created() {
+		// Counts the searches, so an older answer never replaces a newer one.
+		this.searchRun = 0
 		try {
 			const response = await axios.get(generateUrl(API))
 			this.apply(response.data)
@@ -225,6 +228,7 @@ export default {
 		} catch {
 			// The section stays on its defaults.
 		}
+		this.runSearch('')
 	},
 
 	beforeUnmount() {
@@ -289,18 +293,20 @@ export default {
 
 		/**
 		 * @param {string} term The search term.
+		 * @param {string} [status] Vault status filter, '' for all.
 		 * @return {Promise<object[]>} The matching users.
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
-		async fetchMembers(term) {
+		async fetchMembers(term, status = '') {
 			const response = await axios.get(generateUrl(MEMBERS), {
-				params: { search: term, limit: SEARCH_LIMIT },
+				params: { search: term, status, limit: SEARCH_LIMIT },
 			})
 			return response.data?.results ?? []
 		},
 
 		/**
-		 * Search users after a short pause in typing.
+		 * Search users after a short pause in typing; without a term the
+		 * list holds the users who can be picked.
 		 *
 		 * @param {string} term What the administrator typed.
 		 * @return {void}
@@ -310,7 +316,7 @@ export default {
 			clearTimeout(this.searchTimer)
 			const trimmed = term.trim()
 			if (trimmed === '') {
-				this.options = []
+				this.runSearch('')
 				return
 			}
 			this.searchTimer = setTimeout(
@@ -320,17 +326,21 @@ export default {
 		},
 
 		/**
-		 * @param {string} term The trimmed search term.
+		 * @param {string} term The trimmed search term; '' lists the users with a vault.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		async runSearch(term) {
+			const run = ++this.searchRun
 			this.searching = true
+			let rows
 			try {
-				this.options = await this.fetchMembers(term)
+				rows = await this.fetchMembers(term, term === '' ? 'active' : '')
 			} catch {
-				this.options = []
-			} finally {
+				rows = []
+			}
+			if (run === this.searchRun) {
+				this.options = rows
 				this.searching = false
 			}
 		},

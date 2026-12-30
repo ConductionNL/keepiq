@@ -33,10 +33,10 @@ const stubs = {
 			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: {
-		props: ['value', 'options', 'selectable', 'inputLabel'],
+		props: ['value', 'options', 'selectable', 'ariaLabelCombobox'],
 		emits: ['input', 'search'],
 		template:
-			'<div class="select" :data-label="inputLabel"><span v-for="o in options" :key="o.userId" class="opt" :data-uid="o.userId" :data-selectable="selectable(o)"><slot name="option" v-bind="o" /></span></div>',
+			'<div class="select" :data-label="ariaLabelCombobox"><span v-for="o in options" :key="o.userId" class="opt" :data-uid="o.userId" :data-selectable="selectable(o)"><slot name="option" v-bind="o" /></span></div>',
 	},
 	NcNoteCard: {
 		props: ['type'],
@@ -52,11 +52,14 @@ async function mountWith(data, members = []) {
 	vi.spyOn(axios, 'get').mockImplementation(async (url, config) => {
 		if (url === MEMBERS) {
 			const term = config?.params?.search
+			const status = config?.params?.status
 			return {
 				data: {
 					results: members.filter(
 						(m) =>
-							m.userId.includes(term) || m.displayName.includes(term),
+							(!status || m.vaultStatus === status)
+							&& (m.userId.includes(term)
+								|| m.displayName.includes(term)),
 					),
 				},
 			}
@@ -260,6 +263,33 @@ describe('AccountRecoverySection', () => {
 		expect(wrapper.find('.note[data-type="error"]').text()).toBe(
 			'Officers must approve',
 		)
+	})
+
+	it('lists the users with a vault before anything is typed, and again when the search is cleared', async () => {
+		vi.useFakeTimers()
+		try {
+			const olga = { userId: 'olga', displayName: 'Olga', vaultStatus: 'active' }
+			const piet = { userId: 'piet', displayName: 'Piet', vaultStatus: 'none' }
+			const wrapper = await mountWith({ policy: 'optional', officers: [] }, [
+				olga,
+				piet,
+			])
+			const uids = () =>
+				wrapper.findAll('.opt').map((o) => o.attributes('data-uid'))
+
+			expect(uids()).toEqual(['olga'])
+
+			wrapper.vm.search('pi')
+			await vi.advanceTimersByTimeAsync(300)
+			await flushPromises()
+			expect(uids()).toEqual(['piet'])
+
+			wrapper.vm.search(' ')
+			await flushPromises()
+			expect(uids()).toEqual(['olga'])
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 
 	it('searches users by name and only lets users with a vault be picked', async () => {

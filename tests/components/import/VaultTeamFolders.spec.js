@@ -37,7 +37,14 @@ const stubs = {
 	},
 	NcSelect: {
 		name: 'NcSelect',
-		props: ['options', 'modelValue', 'inputLabel', 'multiple', 'loading'],
+		props: [
+			'options',
+			'modelValue',
+			'inputLabel',
+			'ariaLabelCombobox',
+			'multiple',
+			'loading',
+		],
 		emits: ['update:modelValue', 'search'],
 		template: '<div class="select" :aria-label="inputLabel" />',
 	},
@@ -52,7 +59,9 @@ const stubs = {
 function memberPickers(wrapper) {
 	return wrapper
 		.findAllComponents({ name: 'NcSelect' })
-		.filter((p) => String(p.props('inputLabel')).startsWith('Members of'))
+		.filter((p) =>
+			String(p.props('ariaLabelCombobox')).startsWith('Members of'),
+		)
 }
 
 /**
@@ -98,7 +107,7 @@ describe('VaultTeamFolders', () => {
 		const { wrapper } = mountStep()
 		expect(useVaultSharingStore().enabled).toBe(true)
 		const pickers = memberPickers(wrapper)
-		expect(pickers.map((p) => p.props('inputLabel'))).toEqual([
+		expect(pickers.map((p) => p.props('ariaLabelCombobox'))).toEqual([
 			'Members of Ops',
 			'Members of Finance',
 		])
@@ -160,7 +169,38 @@ describe('VaultTeamFolders', () => {
 		await flushPromises()
 		expect(destinationPickers(wrapper)[0].props('modelValue')?.label).toBe('Existing: Ops')
 		expect(wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text()).toBe('Olga')
-		expect(memberPickers(wrapper).map((p) => p.props('inputLabel'))).toEqual(['Members of Finance'])
+		expect(
+			memberPickers(wrapper).map((p) => p.props('ariaLabelCombobox')),
+		).toEqual(['Members of Finance'])
+	})
+
+	it('names a member of an existing team folder by its user or group id', async () => {
+		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockImplementation(async function() {
+			this.owned = [
+				{
+					id: 'tf-ops',
+					name: 'Ops',
+					members: [{ id: 'membership-1', memberType: 'user', memberId: 'olga' }],
+				},
+			]
+		})
+		const { wrapper } = mountStep()
+		await flushPromises()
+		expect(wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text()).toBe('olga')
+	})
+
+	it('asks for the labels unescaped, so a name keeps its ampersand', async () => {
+		const translate = vi.spyOn(globalThis, 't')
+		const { wrapper } = mountStep()
+		await flushPromises()
+		expect(destinationPickers(wrapper)).toHaveLength(2)
+		const named = translate.mock.calls.filter(([, text]) =>
+			/\{(vault|name)\}/.test(text),
+		)
+		expect(named.length).toBeGreaterThan(0)
+		for (const call of named) {
+			expect(call[4]).toEqual({ escape: false })
+		}
 	})
 
 	it('names the vaults that would land in one place', async () => {
