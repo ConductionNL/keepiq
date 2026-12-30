@@ -105,23 +105,34 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 			return null;
 		}
 
-		if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) !== 1) {
-			$url = 'https://' . $url;
-		}
-
-		$host = parse_url($url, PHP_URL_HOST);
-		if (is_string($host) === false || $host === '') {
+		$url = $this->withScheme(url: $url);
+		$host = strtolower((string) parse_url($url, PHP_URL_HOST));
+		if ($host === '') {
 			return null;
 		}
 
 		$port = parse_url($url, PHP_URL_PORT);
-		$host = strtolower($host);
 		if (is_int($port) === true) {
 			$host .= ':' . $port;
 		}
 
 		return $host;
 	}//end hostOf()
+
+	/**
+	 * Give a bare host the https scheme so it parses as a URL.
+	 *
+	 * @param string $url A URL or a bare host
+	 *
+	 * @return string The URL with a scheme
+	 */
+	private function withScheme(string $url): string {
+		if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) !== 1) {
+			return 'https://' . $url;
+		}
+
+		return $url;
+	}//end withScheme()
 
 	/**
 	 * Normalise a partner base URL: https (http only where Nextcloud allows

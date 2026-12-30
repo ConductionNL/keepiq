@@ -116,22 +116,34 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 */
 	public function resolveTypeForSecret(?string $typeId, string $userId): string {
-		if ($typeId === null || $typeId === '') {
+		if (($typeId ?? '') === '') {
 			return $this->getSystemLoginType()->getId();
 		}
 
-		try {
-			$type = $this->mapper->findById($typeId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException('Unknown secret type');
-		}
-
+		$type = $this->requestedType(typeId: $typeId);
 		if ($type->getScope() === 'user' && $type->getOwnerId() !== $userId) {
 			throw new InvalidArgumentException('Secret type is not available to this user');
 		}
 
 		return $type->getId();
 	}//end resolveTypeForSecret()
+
+	/**
+	 * The type asked for by its ID.
+	 *
+	 * @param string $typeId The requested type ID
+	 *
+	 * @return SecretType
+	 *
+	 * @throws InvalidArgumentException When no such type exists
+	 */
+	private function requestedType(string $typeId): SecretType {
+		try {
+			return $this->mapper->findById($typeId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException('Unknown secret type');
+		}
+	}//end requestedType()
 
 	/**
 	 * Create a custom SecretType.

@@ -395,16 +395,28 @@ function unarmour(text) {
 		throw new SshKeyError('not PEM')
 	}
 	const lines = match[2].split(/\r?\n/)
-	const headers = lines.filter((line) => line.includes(':'))
-	const body = lines
-		.filter((line) => !line.includes(':'))
-		.join('')
-		.replace(/\s+/g, '')
-	return {
-		label: match[1],
-		der: fromBase64(body),
-		encrypted: headers.some((line) => /^Proc-Type:.*ENCRYPTED/.test(line)),
-	}
+	return { label: match[1], der: pemDer(lines), encrypted: pemEncrypted(lines) }
+}
+
+/**
+ * The DER bytes of a PEM block's lines: the base64 of every line that is not a header.
+ *
+ * @param {string[]} lines The lines between the armour.
+ * @return {Uint8Array}
+ */
+function pemDer(lines) {
+	const body = lines.filter((line) => !line.includes(':')).join('').replace(/\s+/g, '')
+	return fromBase64(body)
+}
+
+/**
+ * Whether a PEM block's headers mark it encrypted.
+ *
+ * @param {string[]} lines The lines between the armour.
+ * @return {boolean}
+ */
+function pemEncrypted(lines) {
+	return lines.some((line) => line.includes(':') && /^Proc-Type:.*ENCRYPTED/.test(line))
 }
 
 /**
@@ -498,6 +510,16 @@ const PKCS8_ALGORITHMS = [
 ]
 
 /**
+ * The SSH blob per JWK key type: which curves it accepts and how it is built.
+ * The builders it calls are function declarations, so their order does not matter.
+ */
+const JWK_BLOBS = {
+	OKP: { accepts: (jwk) => jwk.crv === 'Ed25519', build: (jwk) => concat([sshString('ssh-ed25519'), sshString(fromBase64Url(jwk.x))]) },
+	RSA: { accepts: () => true, build: (jwk) => rsaBlobOfJwk(jwk) },
+	EC: { accepts: (jwk) => Boolean(EC_CURVES[jwk.crv]), build: (jwk) => ecBlobOfJwk(jwk) },
+}
+
+/**
  * The public key blob of a JWK private (or public) key.
  *
  * @param {object} jwk The JWK.
@@ -505,16 +527,11 @@ const PKCS8_ALGORITHMS = [
  * @throws {SshKeyError} For a key type SSH has no blob for.
  */
 function blobOfJwk(jwk) {
-	if (jwk.kty === 'OKP' && jwk.crv === 'Ed25519') {
-		return concat([sshString('ssh-ed25519'), sshString(fromBase64Url(jwk.x))])
+	const entry = Object.hasOwn(JWK_BLOBS, jwk.kty) ? JWK_BLOBS[jwk.kty] : null
+	if (entry === null || !entry.accepts(jwk)) {
+		throw new SshKeyError('unsupported key type')
 	}
-	if (jwk.kty === 'RSA') {
-		return rsaBlobOfJwk(jwk)
-	}
-	if (jwk.kty === 'EC' && EC_CURVES[jwk.crv]) {
-		return ecBlobOfJwk(jwk)
-	}
-	throw new SshKeyError('unsupported key type')
+	return entry.build(jwk)
 }
 
 /**
