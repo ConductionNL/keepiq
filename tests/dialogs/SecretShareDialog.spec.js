@@ -159,7 +159,7 @@ describe('SecretShareDialog', () => {
 		await wrapper.vm.$nextTick()
 		await wrapper.vm.createLink()
 
-		const snapshot = create.mock.calls[0][1]
+		const snapshot = create.mock.calls[0][0].snapshot
 		expect(snapshot).toMatchObject({ login: 'alice', key: 'pw' })
 		expect('totp' in snapshot).toBe(false)
 		expect('passkeys' in snapshot).toBe(false)
