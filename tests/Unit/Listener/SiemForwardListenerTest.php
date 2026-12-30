@@ -56,12 +56,12 @@ class SiemForwardListenerTest extends TestCase {
 	private function listener(SiemSinkMapper $sinks, LoggerInterface $logger): SiemForwardListener {
 		$service = new SiemService(
 			$sinks,
-			$this->createMock(SiemQueueItemMapper::class),
-			$this->createMock(SiemTransport::class),
-			$this->createMock(SiemSinkService::class),
-			$this->createMock(IGroupManager::class),
+			$this->createStub(SiemQueueItemMapper::class),
+			$this->createStub(SiemTransport::class),
+			$this->createStub(SiemSinkService::class),
+			$this->createStub(IGroupManager::class),
 			null,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(LoggerInterface::class)
 		);
 
 		return new SiemForwardListener($service, $logger);
@@ -101,7 +101,7 @@ class SiemForwardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testForwardFailureIsLoggedNotThrown(): void {
-		$sinks = $this->createMock(SiemSinkMapper::class);
+		$sinks = $this->createStub(SiemSinkMapper::class);
 		$sinks->method('findEnabled')->willThrowException(new RuntimeException('db down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Keepiq: SIEM forward failed: db down', ['app' => 'keepiq']);
@@ -118,7 +118,7 @@ class SiemForwardListenerTest extends TestCase {
 		$sinks = $this->createMock(SiemSinkMapper::class);
 		$sinks->expects($this->never())->method('findEnabled');
 
-		$listener = $this->listener($sinks, $this->createMock(LoggerInterface::class));
+		$listener = $this->listener($sinks, $this->createStub(LoggerInterface::class));
 		$listener->handle(new SuiteMigrationStartedEvent('a', 'b', 'c'));
 		$listener->handle(new Event());
 	}//end testIgnoresNonAuditEvents()
