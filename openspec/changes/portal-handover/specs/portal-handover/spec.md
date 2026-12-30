@@ -12,7 +12,7 @@ The system MUST let handover staff create a handover for one client organisation
 - **AND** the form shows "Keer te bekijken: 1" as fixed
 
 #### Scenario: A reveal count above one is refused (conduction/CnKqHandover)
-@e2e exclude spec first: an API-level refusal the form never sends; covered in HandoverServiceTest
+@e2e exclude covered by tests/Unit/Service/Handover/HandoverDraftTest.php::testARevealCountAboveOneIsRefused (phpunit: a draft with revealCount 2 is refused with 422 and check reveal_count while the request is read, before anything is written). An API-level refusal the form never sends, so there is no browser path
 - **GIVEN** a create request with a reveal count of 2
 - **WHEN** keepiq validates it
 - **THEN** it is refused with 422 and nothing is written
@@ -38,13 +38,13 @@ The system MUST NOT offer the environment's platform administrator account (`adm
 The staff browser MUST encrypt the chosen fields of the vault item version with AES-256-GCM under a fresh 256-bit key and a 96-bit nonce, with additional data binding the item id and the client organisation id, and the server MUST wrap that key with `OCP\Security\ICrypto` before storing it and MUST NOT store, log or audit the unwrapped key or any plaintext. The server MUST refuse a payload over 16 KiB. Board: conduction/CnKqHandover ("Wat wij wel en niet zien").
 
 #### Scenario: Only ciphertext and a wrapped key are stored (conduction/CnKqHandover)
-@e2e exclude spec first: a storage assertion; covered in HandoverSealerTest and a JS/PHP round-trip test
+@e2e exclude covered in part by tests/Unit/Service/Handover/HandoverSealerTest.php::testOnlyAWrappedKeyIsStored and tests/Unit/Service/Handover/HandoverRevealLogScanTest.php::testTheSealersExceptionTraceHoldsNoKey (phpunit: the stored item holds a wrapped key that contains neither the key nor its hex, and a failed open's exception trace holds neither the key nor the value). Not asserted: a read of the real database row and the audit entries after a handover, which needs the stack
 - **GIVEN** Noor hands over "API-sleutel OpenRegister"
 - **WHEN** the item row is read from the database
 - **THEN** it holds ciphertext, nonce and a wrapped key, and no column, log line or audit entry holds the key or the value
 
 #### Scenario: A ciphertext moved to another item does not open (conduction/PtCredentialReveal)
-@e2e exclude spec first: a crypto contract; covered in HandoverSealerTest
+@e2e exclude covered by tests/Unit/Service/Handover/HandoverSealerTest.php::testACiphertextMovedToAnotherItemDoesNotOpen and tests/Unit/Service/Handover/HandoverRevealLogScanTest.php::testAFailedOpenWritesOnlyTheIdAndTheCheck (phpunit: a ciphertext stored on another item's row is refused with open_failed and returns nothing, and the failed open is logged with only the item id and the check). A crypto contract with no browser path
 - **GIVEN** the ciphertext of one item copied onto another item's row
 - **WHEN** the other item is revealed
 - **THEN** opening fails on the additional data, nothing is returned and the item is marked as failed in the audit
@@ -67,7 +67,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 - **THEN** the item reads "Bekeken, nog niet bevestigd" with Fatima's name and time, and offers no reveal
 
 #### Scenario: Two reveals at the same moment (commonground/PtCredentialReveal)
-@e2e exclude spec first: a race; covered in HandoverServiceTest with two parallel claims
+@e2e exclude covered by tests/Unit/Service/Handover/PortalHandoverServiceTest.php::testTwoRevealsAtOnceGiveOneAnswer (phpunit: the first reveal gets the fields, the second finds the item already claimed and is refused with 404 and check race). A race between two browsers cannot be timed reliably in Playwright
 - **GIVEN** Sanne de Vries and Tom Bakker press Tonen on the same item within the same second
 - **WHEN** both requests reach keepiq
 - **THEN** exactly one gets the fields and the other gets 404
@@ -175,7 +175,7 @@ The system MUST let handover staff resend an item as a new handover sealed again
 The system MUST notify recipients of a new handover, a reminder and rotation progress by dispatching `PortalHandoverNoticeEvent` carrying only the kind, the client organisation id, the environment label, the recipients' subject refs, the count of waiting items and the portal path, and MUST NOT put a value, a field label or an item label in it. Board: conduction/CnKqHandover ("De e-mail zegt alleen dat er iets klaarstaat"), conduction/PtCredentials ("nooit via mail").
 
 #### Scenario: Fatima gets a mail without the key (conduction/CnKqHandover)
-@e2e exclude spec first: an event payload assertion; covered in HandoverServiceTest
+@e2e exclude covered by tests/Unit/Service/Handover/HandoverNoticesTest.php::testTheWaitingNoticeSaysThatSomethingWaitsNeverWhat and tests/Unit/Service/Handover/HandoverServiceTest.php::testCreateWritesAuditsAndNotifies (phpunit: creating a handover dispatches one waiting notice; it names Fatima's and Joris's portal refs, the environment and the count 3, and its only getters are kind, client, environment label, recipients, count and portal path, so no label or value can travel on it). The mail itself is portaliq's
 - **GIVEN** Noor hands three items to Fatima and Joris
 - **WHEN** the notice event is dispatched
 - **THEN** it names Fatima and Joris, the environment and the count 3, and holds no label and no value
@@ -195,7 +195,7 @@ The system MUST show the staff note to the client before the reveal as plain tex
 The system MUST accept a handover item only of type `api_key`, `client_secret`, `password` or `login`, MUST refuse a private key, a recovery code or an environment's administrator account, and the handover form MUST offer no other type. Board: conduction/CnKqHandover ("Soort"), conduction/CnKqHandovers (API-sleutel, Client secret, Wachtwoord, Inlog).
 
 #### Scenario: A private key is refused (conduction/CnKqHandover)
-@e2e exclude spec first: an API-level refusal the form never sends; covered in HandoverServiceTest
+@e2e exclude covered by tests/Unit/Service/Handover/HandoverDraftTest.php::testAPrivateKeyIsRefused (phpunit: an item of type private_key, and one of type recovery_code, is refused with 422 and check type while the request is read, before anything is written). An API-level refusal the form never sends, so there is no browser path
 - **GIVEN** a create request with an item of type private key
 - **WHEN** keepiq validates it
 - **THEN** it is refused with 422 and nothing is written
