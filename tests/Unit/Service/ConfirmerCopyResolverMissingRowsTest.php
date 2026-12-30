@@ -27,16 +27,17 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A confirmer has no current write copy when the source or the copy is gone.
- *
- * @covers \OCA\Keepiq\Service\ConfirmerCopyResolver
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(ConfirmerCopyResolver::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(ShareRowVerdict::class)]
 final class ConfirmerCopyResolverMissingRowsTest extends TestCase {
 	/**
 	 * A missing source yields no copy, and no grade is resolved.
@@ -73,7 +74,7 @@ final class ConfirmerCopyResolverMissingRowsTest extends TestCase {
 					return $source;
 				}
 
-				throw new DoesNotExistException('gone: '.$id);
+				throw new DoesNotExistException('gone: ' . $id);
 			}
 		);
 		$queries = $this->createMock(TeamFolderQueryService::class);

@@ -55,7 +55,7 @@ class AuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: AuditEntryMapper::class);
+		$this->mapper = $this->createMock(AuditEntryMapper::class);
 		$this->service = new AuditService(mapper: $this->mapper);
 	}//end setUp()
 

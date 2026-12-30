@@ -113,14 +113,10 @@ test.describe('Keepiq — routed page baselines', () => {
 	// not survive a page. `test.describe.serial` is deliberately NOT used — it
 	// would mask a failure by never running the tests after it.
 
-	test('PersonalActivityView — /my-activity', async ({ page }) => {
+	test('PersonalActivity — /my-activity', async ({ page }) => {
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'my-activity')
-		await shootComponent(
-			page,
-			'personal-activity-view',
-			'personal-activity-view.png',
-		)
+		await shootComponent(page, 'cn-index-page', 'personal-activity-view.png')
 	})
 
 	test('HealthReportView — /password-health', async ({ page }) => {

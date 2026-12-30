@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Backup;
 
-
 use OCA\Keepiq\Backup\BackupTableRegistry;
 use OCA\Keepiq\Backup\SchemaFingerprint;
 use OCP\DB\IResult;
@@ -45,16 +44,16 @@ class SchemaFingerprintTest extends TestCase {
 	 * @return string
 	 */
 	private function fingerprintFor(array $rows, array &$appFilter = []): string {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		$result->expects($this->once())->method('closeCursor');
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			static fn ($column, $value): string => $column . '=' . $value
 		);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->expects($this->once())->method('select')->with('version')->willReturnSelf();
 		$qb->expects($this->once())->method('from')->with('migrations')->willReturnSelf();
 		$qb->method('expr')->willReturn($expr);
@@ -67,7 +66,7 @@ class SchemaFingerprintTest extends TestCase {
 		$qb->expects($this->once())->method('where')->with('app=:app')->willReturnSelf();
 		$qb->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		return (new SchemaFingerprint(db: $db))->current();

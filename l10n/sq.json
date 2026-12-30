@@ -1185,6 +1185,7 @@
         "Encryption suites": "Suita enkriptimi",
         "Failed to force-revoke suite": "Revokimi i detyruar i suitës dështoi",
         "Failed to reinstate suite": "Rivendosja e suitës dështoi",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Fjalëkalimi juaj i Nextcloud nuk u konfirmua, kështu që nuk u ndryshua asgjë.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Revoko me forcë një suitë enkriptimi në pronësi të një përdoruesi ose aplikacioni sipas id-së kur pronari i saj nuk mundet (një fjalëkalim kryesor i harruar, një qasje e revokuar ose një komprometim), dhe rivendos një të revokuar. Revokimi i detyruar kërkon të rikonfirmoni fjalëkalimin tuaj dhe fshin përgjithmonë qasjen e emergjencës të suitës.",
         "Force-revoke suite": "Revoko me forcë suitën",
         "Reinstate suite": "Rivendos suitën",
@@ -1328,6 +1329,7 @@
         "No users match this filter.": "Asnjë përdorues nuk përputhet me këtë filtër.",
         "Not set up": "Pa u konfiguruar",
         "Revoke suite": "Revoko paketën",
+        "Revoke or reinstate a suite by ID": "Revoko ose rivendos një suitë sipas ID-së",
         "Revoked": "E revokuar",
         "Search users": "Kërko përdorues",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Shihni cilët përdorues kanë konfiguruar një kasafortë. Nisni largimin ose revokoni një paketë nga një rresht.",
@@ -1630,7 +1632,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ende nuk ka çelës rikuperimi. Një nga zyrtarët e krijon te cilësimet e veta të Keepiq.",
         "Off": "Joaktiv",
         "Officer {user} has no encryption set up yet.": "Zyrtari {user} nuk ka ende të konfiguruar enkriptimin.",
-        "Officers (user IDs, separated by commas)": "Zyrtarët (ID përdoruesish, të ndara me presje)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publikojeni këtë shenjë gishti brenda organizatës, që përdoruesit ta kontrollojnë para se të regjistrohen.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "U rikuperua me ndihmën e {officer}. Ndërroni tani çelësin e kasafortës te Cilësimet, Siguria: \"Fjalëkalimi im kryesor është komprometuar\".",
@@ -2530,7 +2531,17 @@
         "I did not expect this": "Nuk e prisja këtë",
         "Credential handovers": "Kredenciale të dorëzuara",
         "The administrator account of your environment is yours. We never had its password.": "Llogaria e administratorit të mjedisit tënd është jotja. Nuk e kemi pasur kurrë fjalëkalimin e saj.",
-        "Viewed, not yet confirmed": "Parë, ende pa u konfirmuar"
+        "Viewed, not yet confirmed": "Parë, ende pa u konfirmuar",
+        "Officers": "Përgjegjësit",
+        "Search users by name": "Kërko përdoruesit sipas emrit",
+        "Not available: has not set up a vault yet": "Nuk disponohet: nuk e ka konfiguruar ende kasafortën",
+        "These accounts no longer exist: {ids}": "Këto llogari nuk ekzistojnë më: {ids}",
+        "Enter a number from 1 to {max}.": "Vendos një numër nga 1 deri në {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Një Apple Team ID përbëhet nga 10 shkronja dhe shifra.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Plotësoni Apple Team ID që një iPhone ta hapë lidhjen e Send në aplikacionin Keepiq. Lëreni bosh që lidhjet e Send të vazhdojnë të hapen në shfletues.",
+        "Open Send links in the iOS app": "Hap lidhjet e Send në aplikacionin iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 shkronjat dhe shifrat e ekipit të zhvilluesve të Apple që nënshkruan aplikacionin."
     },
     "plurals": {}
 }

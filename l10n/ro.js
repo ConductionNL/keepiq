@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Suite de criptare",
         "Failed to force-revoke suite": "Revocarea forțată a suitei a eșuat",
         "Failed to reinstate suite": "Restabilirea suitei a eșuat",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Parola ta Nextcloud nu a fost confirmată, așa că nu s-a modificat nimic.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Revocă forțat o suită de criptare deținută de un utilizator sau de o aplicație după id atunci când proprietarul ei nu poate (o parolă principală uitată, un acces revocat sau o compromitere) și restabilește una revocată. Revocarea forțată vă cere să vă reconfirmați propria parolă și șterge definitiv accesul de urgență al suitei.",
         "Force-revoke suite": "Revocă forțat suita",
         "Reinstate suite": "Restabilește suita",
@@ -1341,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Niciun utilizator nu corespunde acestui filtru.",
         "Not set up": "Neconfigurat",
         "Revoke suite": "Revocă suita",
+        "Revoke or reinstate a suite by ID": "Revocă sau restabilește o suită după ID",
         "Revoked": "Revocată",
         "Search users": "Caută utilizatori",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Vedeți ce utilizatori și-au configurat un seif. Începeți offboardingul sau revocați o suită dintr-un rând.",
@@ -1571,7 +1573,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Încă nu există o cheie de recuperare. Unul dintre responsabili o creează în setările sale Keepiq.",
         "Off": "Dezactivat",
         "Officer {user} has no encryption set up yet.": "Responsabilul {user} nu și-a configurat încă criptarea.",
-        "Officers (user IDs, separated by commas)": "Responsabili (ID-uri de utilizator, separate prin virgulă)",
         "Policy": "Politică",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicați această amprentă intern, ca utilizatorii să o poată verifica înainte de înscriere.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperat cu ajutorul lui {officer}. Schimbați acum cheia seifului în Setări, Securitate: \"Parola mea principală a fost compromisă\".",
@@ -2408,7 +2409,17 @@ OC.L10N.register(
         "I did not expect this": "Nu mă așteptam la asta",
         "Credential handovers": "Date de acces predate",
         "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui.",
-        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat"
+        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat",
+        "Officers": "Responsabili",
+        "Search users by name": "Caută utilizatori după nume",
+        "Not available: has not set up a vault yet": "Indisponibil: nu și-a configurat încă seiful",
+        "These accounts no longer exist: {ids}": "Aceste conturi nu mai există: {ids}",
+        "Enter a number from 1 to {max}.": "Introdu un număr de la 1 la {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID are 10 litere și cifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Completați Apple Team ID pentru ca un iPhone să deschidă un link Send în aplicația Keepiq. Lăsați câmpul gol pentru ca linkurile Send să se deschidă în continuare în browser.",
+        "Open Send links in the iOS app": "Deschide linkurile Send în aplicația iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

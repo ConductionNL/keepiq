@@ -39,30 +39,30 @@ final class PassworkSyncStateListenerTest extends TestCase {
 	/**
 	 * Run the listener on one page and return what it provided.
 	 *
-	 * @param string $app      The page's app
-	 * @param bool   $loggedIn Whether a user is logged in
-	 * @param bool   $owner    Whether that user is a sync owner
+	 * @param string $app The page's app
+	 * @param bool $loggedIn Whether a user is logged in
+	 * @param bool $owner Whether that user is a sync owner
 	 *
 	 * @return array<string, mixed> The provided state.
 	 */
 	private function provided(string $app, bool $loggedIn, bool $owner): array {
-		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$settings = $this->createMock(originalClassName: PassworkSyncSettings::class);
+		$settings = $this->createMock(PassworkSyncSettings::class);
 		$settings->method('isSyncOwner')->willReturnCallback(static fn (string $uid): bool => $owner && $uid === 'alice');
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 		$response->method('getTemplateName')->willReturn('index');
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -96,12 +96,12 @@ final class PassworkSyncStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
 		(new PassworkSyncStateListener(
 			initialState: $initialState,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			settings: $this->createMock(originalClassName: PassworkSyncSettings::class)
+			userSession: $this->createMock(IUserSession::class),
+			settings: $this->createMock(PassworkSyncSettings::class)
 		))->handle(event: new Event());
 	}//end testAnotherEventIsIgnored()
 }//end class

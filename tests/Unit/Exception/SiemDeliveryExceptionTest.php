@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\SiemDeliveryException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for SiemDeliveryException.
- *
- * @covers \OCA\Keepiq\Exception\SiemDeliveryException
  */
+#[CoversClass(SiemDeliveryException::class)]
 class SiemDeliveryExceptionTest extends TestCase {
 	/**
 	 * Without a status (e.g. a transport failure) the HTTP status is null.

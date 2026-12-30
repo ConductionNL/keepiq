@@ -24,20 +24,22 @@ use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Orphaned federation rows are found by the partners that still exist, and moved to another partner.
- *
- * @covers \OCA\Keepiq\Db\FederatedInboundMapper
- * @covers \OCA\Keepiq\Db\FederatedShareMapper
- * @covers \OCA\Keepiq\Db\LinkShareMapper
- * @uses   \OCA\Keepiq\Db\FederatedInbound
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\LinkShare
  */
+#[CoversClass(FederatedInboundMapper::class)]
+#[CoversClass(FederatedShareMapper::class)]
+#[CoversClass(LinkShareMapper::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(LinkShare::class)]
 class PartnerAndUnservedLookupsQueriesTest extends TestCase {
 	use RecordingDatabase;
 

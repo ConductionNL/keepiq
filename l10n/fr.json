@@ -1185,6 +1185,7 @@
         "Encryption suites": "Suites de chiffrement",
         "Failed to force-revoke suite": "Échec de la révocation forcée de la suite",
         "Failed to reinstate suite": "Échec du rétablissement de la suite",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Votre mot de passe Nextcloud n'a pas été confirmé, donc rien n'a été modifié.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Révoquer de force une suite de chiffrement appartenant à un utilisateur ou à une application par son id lorsque son propriétaire ne le peut pas (un mot de passe maître oublié, un départ non autorisé ou une compromission), et rétablir une suite révoquée. La révocation forcée vous demande de confirmer à nouveau votre propre mot de passe et supprime définitivement l'accès d'urgence de la suite.",
         "Force-revoke suite": "Révoquer la suite de force",
         "Reinstate suite": "Rétablir la suite",
@@ -1328,6 +1329,7 @@
         "No users match this filter.": "Aucun utilisateur ne correspond à ce filtre.",
         "Not set up": "Non configuré",
         "Revoke suite": "Révoquer la suite",
+        "Revoke or reinstate a suite by ID": "Révoquer ou rétablir une suite par ID",
         "Revoked": "Révoquée",
         "Search users": "Rechercher des utilisateurs",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Voyez quels utilisateurs ont configuré un coffre. Lancez le départ ou révoquez une suite depuis une ligne.",
@@ -1630,7 +1632,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Pas encore de clé de récupération. Un des responsables la crée dans ses paramètres Keepiq.",
         "Off": "Désactivé",
         "Officer {user} has no encryption set up yet.": "Le responsable {user} n'a pas encore configuré le chiffrement.",
-        "Officers (user IDs, separated by commas)": "Responsables (identifiants d'utilisateur, séparés par des virgules)",
         "Policy": "Politique",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiez cette empreinte en interne, pour que les utilisateurs puissent la vérifier avant de s'inscrire.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Récupéré avec l'aide de {officer}. Changez maintenant la clé de votre coffre dans Paramètres, Sécurité : \"Mon mot de passe maître a été compromis\".",
@@ -2530,7 +2531,17 @@
         "I did not expect this": "Je ne m'attendais pas à ceci",
         "Credential handovers": "Identifiants transmis",
         "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe.",
-        "Viewed, not yet confirmed": "Consulté, pas encore confirmé"
+        "Viewed, not yet confirmed": "Consulté, pas encore confirmé",
+        "Officers": "Responsables",
+        "Search users by name": "Rechercher des utilisateurs par nom",
+        "Not available: has not set up a vault yet": "Indisponible : n'a pas encore configuré de coffre",
+        "These accounts no longer exist: {ids}": "Ces comptes n'existent plus : {ids}",
+        "Enter a number from 1 to {max}.": "Saisissez un nombre de 1 à {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID comporte 10 lettres et chiffres.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Renseignez l'Apple Team ID pour qu'un iPhone ouvre un lien Send dans l'application Keepiq. Laissez le champ vide pour que les liens Send continuent de s'ouvrir dans le navigateur.",
+        "Open Send links in the iOS app": "Ouvrir les liens Send dans l'application iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lettres et chiffres de l'équipe de développement Apple qui signe l'application."
     },
     "plurals": {}
 }

@@ -22,19 +22,19 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 use OCA\Keepiq\Repair\SeedVersionGate;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SeedVersionGate.
- *
- * @covers \OCA\Keepiq\Repair\SeedVersionGate
  */
+#[CoversClass(SeedVersionGate::class)]
 class SeedVersionGateTest extends TestCase {
 
 	/**
 	 * A gate over a debug flag and the stored app config values.
 	 *
-	 * @param bool                 $debug  The debug system value
+	 * @param bool $debug The debug system value
 	 * @param array<string,string> $values App config key to value
 	 *
 	 * @return SeedVersionGate

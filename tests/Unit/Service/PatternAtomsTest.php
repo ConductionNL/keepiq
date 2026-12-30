@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\PatternAtoms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lengths PatternAtoms reads at a position, and the 0 it answers for what the dialects read apart.
- *
- * @covers \OCA\Keepiq\Service\PatternAtoms
  */
+#[CoversClass(PatternAtoms::class)]
 class PatternAtomsTest extends TestCase {
 
 	/**

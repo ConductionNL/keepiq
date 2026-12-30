@@ -77,11 +77,11 @@ class SecretVersionServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: SecretVersionMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$this->mapper = $this->createMock(SecretVersionMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$db = $this->createMock(IDBConnection::class);
 		foreach (['beginTransaction' => 'begin', 'commit' => 'commit', 'rollBack' => 'rollback'] as $method => $entry) {
 			$db->method($method)->willReturnCallback(function () use ($entry): void {
 				$this->transaction[] = $entry;
@@ -111,7 +111,7 @@ class SecretVersionServiceTest extends TestCase {
 	 * @return RotationFlagMapper
 	 */
 	private function flagMapper(): RotationFlagMapper {
-		$flags = $this->createMock(originalClassName: RotationFlagMapper::class);
+		$flags = $this->createMock(RotationFlagMapper::class);
 		$find = fn (): RotationFlag => $this->flag ?? throw new DoesNotExistException('none');
 		$flags->method('findBySecret')->willReturnCallback($find);
 		$flags->method('findById')->willReturnCallback($find);
@@ -763,7 +763,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			viewOnlyCopies: $guard,
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -814,7 +814,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $guard,
 		);

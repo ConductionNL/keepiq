@@ -14,21 +14,24 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FindsByColumn;
 use OCA\Keepiq\Db\RepointsPartners;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shared single-column lookup and the partner repoint, run against a
  * recording query builder.
- *
- * @covers \OCA\Keepiq\Db\FindsByColumn
- * @covers \OCA\Keepiq\Db\RepointsPartners
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversTrait(FindsByColumn::class)]
+#[CoversTrait(RepointsPartners::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class MapperQueryTraitsTest extends TestCase {
 
 	/**
@@ -52,7 +55,7 @@ class MapperQueryTraitsTest extends TestCase {
 		$qb->method('createNamedParameter')->willReturnCallback(
 			static function ($value) use (&$calls): string {
 				$calls['param'][] = $value;
-				return ':p'.count($calls['param']);
+				return ':p' . count($calls['param']);
 			}
 		);
 		foreach (['select', 'from', 'where', 'andWhere', 'update', 'set'] as $method) {
@@ -87,7 +90,9 @@ class MapperQueryTraitsTest extends TestCase {
 			 *
 			 * @param IDBConnection $db The connection.
 			 */
-			public function __construct(protected IDBConnection $db) {
+			public function __construct(
+				protected IDBConnection $db,
+			) {
 			}
 
 			/**
@@ -103,7 +108,7 @@ class MapperQueryTraitsTest extends TestCase {
 			 * Expose the lookup query.
 			 *
 			 * @param string $column The column.
-			 * @param string $value  The value.
+			 * @param string $value The value.
 			 *
 			 * @return IQueryBuilder
 			 */
@@ -133,7 +138,7 @@ class MapperQueryTraitsTest extends TestCase {
 		$calls = [];
 		$qb = $this->builder(calls: $calls);
 
-		$result = $this->mapper(qb: $qb)->lookup(column: "secret_id", value: "s-1");
+		$result = $this->mapper(qb: $qb)->lookup(column: 'secret_id', value: 's-1');
 
 		$this->assertSame(expected: $qb, actual: $result);
 		$this->assertSame(expected: [['*']], actual: $calls['select']);
@@ -178,10 +183,10 @@ class MapperQueryTraitsTest extends TestCase {
 		$qb->method('executeStatement')->willReturn(1);
 
 		$row = new FederatedShare();
-		$row->setId("row-1");
-		$row->setPartnerId("old");
+		$row->setId('row-1');
+		$row->setPartnerId('old');
 
-		$changed = $this->mapper(qb: $qb)->repointPartner(row: $row, to: "new");
+		$changed = $this->mapper(qb: $qb)->repointPartner(row: $row, to: 'new');
 
 		$this->assertSame(expected: 1, actual: $changed);
 		$this->assertSame(expected: [['keepiq_shares']], actual: $calls['update']);

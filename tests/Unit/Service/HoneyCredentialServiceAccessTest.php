@@ -56,9 +56,9 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flagMapper = $this->createMock(originalClassName: HoneyFlagMapper::class);
-		$this->alertMapper = $this->createMock(originalClassName: HoneyAlertMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$this->flagMapper = $this->createMock(HoneyFlagMapper::class);
+		$this->alertMapper = $this->createMock(HoneyAlertMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->service = new HoneyCredentialService(
 			flagMapper: $this->flagMapper,
 			alertMapper: $this->alertMapper,

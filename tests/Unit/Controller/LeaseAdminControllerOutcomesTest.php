@@ -37,14 +37,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\LeaseAdminController
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\MachineLease
- */
+#[CoversClass(LeaseAdminController::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(MachineLease::class)]
 class LeaseAdminControllerOutcomesTest extends TestCase {
 
 	/**
@@ -115,8 +115,8 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	/**
 	 * Sign in as the given user, an applications admin or not.
 	 *
-	 * @param string $uid   The user id
-	 * @param bool   $admin Whether the user holds the applications area
+	 * @param string $uid The user id
+	 * @param bool $admin Whether the user holds the applications area
 	 *
 	 * @return void
 	 */

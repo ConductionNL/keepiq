@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 
 use OCA\Keepiq\Service\Handover\HandoverIds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Handover ids are random version-4 UUIDs.
- *
- * @covers \OCA\Keepiq\Service\Handover\HandoverIds
  */
+#[CoversClass(HandoverIds::class)]
 class HandoverIdsTest extends TestCase {
 	/**
 	 * Every id is a lowercase RFC 4122 version-4 UUID, and two calls never give the same id.

@@ -18,32 +18,42 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\ExtensionController;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\ExtensionSettings;
+use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\PasswordPolicyService;
+use OCA\Keepiq\Service\AppLinkSettings;
+use OCA\Keepiq\Service\SiteImageSettings;
+use OCA\Keepiq\Service\StorageLimitSettings;
+use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
-use OCP\IAppConfig;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Keepiq\Controller\ExtensionController
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretRowWindow
- * @uses   \OCA\Keepiq\Service\AdminSettingsService
- * @uses   \OCA\Keepiq\Service\ExtensionSettings
- * @uses   \OCA\Keepiq\Service\StorageLimitSettings
- * @uses   \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
- * @uses   \OCA\Keepiq\Service\PasswordPolicyService
- * @uses   \OCA\Keepiq\Service\SiteImageSettings
- * @uses   \OCA\Keepiq\Service\TrustedExtensionOrigins
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
- */
+#[CoversClass(ExtensionController::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(AdminSettingsService::class)]
+#[UsesClass(VaultFlowTriggerCatalog::class)]
+#[UsesClass(PasswordPolicyService::class)]
+#[UsesClass(AppLinkSettings::class)]
+#[UsesClass(SiteImageSettings::class)]
+#[UsesClass(TrustedExtensionOrigins::class)]
+#[UsesClass(PendingAdditionalFields::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(ExtensionSettings::class)]
+#[UsesClass(StorageLimitSettings::class)]
 class ExtensionControllerTest extends TestCase {
 	/**
 	 * Build the controller + collaborators.

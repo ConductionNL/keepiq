@@ -30,16 +30,17 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A membership the folder cannot accept is refused with a message naming why,
  * and an unknown group expands to nobody.
- *
- * @covers \OCA\Keepiq\Service\TeamFolderMembershipResolver
- * @uses   \OCA\Keepiq\Db\TeamFolder
  */
+#[CoversClass(TeamFolderMembershipResolver::class)]
+#[UsesClass(TeamFolder::class)]
 final class TeamFolderMembershipResolverRefusalsTest extends TestCase {
 
 	/**
@@ -71,8 +72,8 @@ final class TeamFolderMembershipResolverRefusalsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->userManager  = $this->createMock(IUserManager::class);
-		$this->resolver     = new TeamFolderMembershipResolver(
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->resolver = new TeamFolderMembershipResolver(
 			memberMapper: $this->createMock(TeamFolderMemberMapper::class),
 			folderMapper: $this->createMock(FolderMapper::class),
 			secretMapper: $this->createMock(SecretMapper::class),
@@ -96,8 +97,8 @@ final class TeamFolderMembershipResolverRefusalsTest extends TestCase {
 	/**
 	 * Assert the call is refused with the given message.
 	 *
-	 * @param string $type    The member type
-	 * @param string $id      The member id
+	 * @param string $type The member type
+	 * @param string $id The member id
 	 * @param string $message The expected message
 	 *
 	 * @return void
@@ -105,7 +106,7 @@ final class TeamFolderMembershipResolverRefusalsTest extends TestCase {
 	private function assertRefused(string $type, string $id, string $message): void {
 		try {
 			$this->resolver->assertMemberAddable(teamFolder: $this->folder(), memberType: $type, memberId: $id);
-			$this->fail('Expected a refusal: '.$message);
+			$this->fail('Expected a refusal: ' . $message);
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame(expected: $message, actual: $e->getMessage());
 		}

@@ -27,11 +27,10 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\SiteImageSettings
- */
+#[CoversClass(SiteImageSettings::class)]
 class SiteImageSettingsTest extends TestCase {
 
 	/**
@@ -48,7 +47,7 @@ class SiteImageSettingsTest extends TestCase {
 	 *
 	 * @return SiteImageSettings
 	 */
-	private function settings(array $stored=[]): SiteImageSettings {
+	private function settings(array $stored = []): SiteImageSettings {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)

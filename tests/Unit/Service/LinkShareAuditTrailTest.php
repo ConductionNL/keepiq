@@ -46,7 +46,7 @@ class LinkShareAuditTrailTest extends TestCase {
 	 * @return LinkShareAuditTrail
 	 */
 	private function trail(): LinkShareAuditTrail {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->events[] = $event;

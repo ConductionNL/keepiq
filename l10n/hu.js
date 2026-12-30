@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Titkosítási csomagok",
         "Failed to force-revoke suite": "A csomag kényszerített visszavonása nem sikerült",
         "Failed to reinstate suite": "A csomag visszaállítása nem sikerült",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "A Nextcloud-jelszavad megerősítése nem történt meg, ezért semmi sem változott.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Egy felhasználó vagy alkalmazás tulajdonában lévő titkosítási csomag kényszerített visszavonása azonosító alapján, amikor a tulajdonosa nem tudja (elfelejtett mesterjelszó, visszavont hozzáférés vagy kompromittálódás), és egy visszavont visszaállítása. A kényszerített visszavonás a saját jelszavának újbóli megerősítését kéri, és véglegesen törli a csomag vészhozzáférését.",
         "Force-revoke suite": "Csomag kényszerített visszavonása",
         "Reinstate suite": "Csomag visszaállítása",
@@ -1341,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Egy felhasználó sem felel meg ennek a szűrőnek.",
         "Not set up": "Nincs beállítva",
         "Revoke suite": "Csomag visszavonása",
+        "Revoke or reinstate a suite by ID": "Csomag visszavonása vagy visszaállítása azonosító alapján",
         "Revoked": "Visszavonva",
         "Search users": "Felhasználók keresése",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Nézze meg, mely felhasználók állítottak be széfet. Indítsa el a kiléptetést vagy vonjon vissza egy csomagot egy sorból.",
@@ -1571,7 +1573,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Még nincs helyreállítási kulcs. Az egyik felelős hozza létre a Keepiq-beállításaiban.",
         "Off": "Ki",
         "Officer {user} has no encryption set up yet.": "{user} felelősnek még nincs beállítva titkosítás.",
-        "Officers (user IDs, separated by commas)": "Felelősök (felhasználói azonosítók, vesszővel elválasztva)",
         "Policy": "Szabályzat",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Tegye közzé ezt az ujjlenyomatot a szervezeten belül, hogy a felhasználók jelentkezés előtt ellenőrizhessék.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Helyreállítva {officer} segítségével. Cserélje le most a széfkulcsát: Beállítások, Biztonság: \"A mesterjelszavam kiszivárgott\".",
@@ -2408,7 +2409,17 @@ OC.L10N.register(
         "I did not expect this": "Nem számítottam erre",
         "Credential handovers": "Átadott hozzáférési adatok",
         "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük.",
-        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve"
+        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve",
+        "Officers": "Felelősök",
+        "Search users by name": "Felhasználók keresése név szerint",
+        "Not available: has not set up a vault yet": "Nem érhető el: még nem állított be széfet",
+        "These accounts no longer exist: {ids}": "Ezek a fiókok már nem léteznek: {ids}",
+        "Enter a number from 1 to {max}.": "Adjon meg egy számot 1 és {max} között.",
+        "An Apple Team ID is 10 letters and digits.": "Az Apple Team ID 10 betűből és számjegyből áll.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Adja meg az Apple Team ID-t, hogy az iPhone a Keepiq alkalmazásban nyissa meg a Send-hivatkozást. Hagyja üresen, hogy a Send-hivatkozások továbbra is a böngészőben nyíljanak meg.",
+        "Open Send links in the iOS app": "Send-hivatkozások megnyitása az iOS-alkalmazásban",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Az alkalmazást aláíró Apple-fejlesztőcsapat 10 betűje és számjegye."
     },
     "nplurals=2; plural=(n != 1);"
 )

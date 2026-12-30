@@ -156,6 +156,31 @@ Open a Send link on an Android phone and Keepiq shows its content. Opening it us
 
 On iOS you cannot make a Send with a password yet. A Send link there opens in the browser.
 
+#### Open Send links in the iOS app (administrators)
+
+A Send link opens in the Keepiq app on an iPhone once your server tells Apple which links the app owns. Two steps make that work.
+
+1. In **Administration settings**, under Keepiq, **General**, fill in **Apple Team ID**. It is the 10 characters of the Apple developer team that signs your build of the app. While it is empty, Keepiq publishes nothing and iOS opens Send links in the browser.
+2. Map `/.well-known/apple-app-site-association` to Keepiq's route in your web server. Nextcloud apps cannot claim that path themselves.
+
+Apache:
+
+```apache
+RewriteRule ^\.well-known/apple-app-site-association$ /index.php/apps/keepiq/.well-known/apple-app-site-association [L,QSA]
+```
+
+nginx:
+
+```nginx
+location = /.well-known/apple-app-site-association {
+    rewrite ^ /index.php/apps/keepiq/.well-known/apple-app-site-association last;
+}
+```
+
+Apple fetches the file over HTTPS without a redirect. Check it with `curl -i https://<your domain>/.well-known/apple-app-site-association`: you should see status 200 and JSON that names `<Team ID>.nl.conduction.keepiq`.
+
+Your organisation can add its own server domain to the app through MDM. The app declares the managed associated domains entitlement, so a configuration profile with an `applinks:<your domain>` entry is enough.
+
 ## Fill in logins in other apps
 
 Keepiq for Android can fill in your logins in other apps and in your browser.

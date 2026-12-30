@@ -1208,6 +1208,7 @@ OC.L10N.register(
         "Encryption suites": "Verschlüsselungs-Suites",
         "Failed to force-revoke suite": "Zwangsweiser Widerruf der Suite fehlgeschlagen",
         "Failed to reinstate suite": "Wiederherstellung der Suite fehlgeschlagen",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Dein Nextcloud-Passwort wurde nicht bestätigt, daher wurde nichts geändert.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Eine benutzer- oder anwendungseigene Verschlüsselungs-Suite anhand der ID zwangsweise widerrufen, wenn deren Eigentümer es nicht kann (ein vergessenes Hauptpasswort, ein entzogener Zugang oder eine Kompromittierung), und eine widerrufene wiederherstellen. Der zwangsweise Widerruf verlangt die erneute Bestätigung Ihres eigenen Passworts und löscht den Notfallzugang der Suite dauerhaft.",
         "Force-revoke suite": "Suite zwangsweise widerrufen",
         "Reinstate suite": "Suite wiederherstellen",
@@ -1351,6 +1352,7 @@ OC.L10N.register(
         "No users match this filter.": "Keine Benutzer für diesen Filter.",
         "Not set up": "Nicht eingerichtet",
         "Revoke suite": "Suite widerrufen",
+        "Revoke or reinstate a suite by ID": "Suite per ID widerrufen oder wiederherstellen",
         "Revoked": "Widerrufen",
         "Search users": "Benutzer suchen",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Sehen Sie, welche Benutzer einen Tresor eingerichtet haben. Starten Sie das Offboarding oder widerrufen Sie eine Suite aus einer Zeile.",
@@ -1581,7 +1583,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Noch kein Wiederherstellungsschlüssel. Eine der beauftragten Personen erstellt ihn in ihren Keepiq-Einstellungen.",
         "Off": "Aus",
         "Officer {user} has no encryption set up yet.": "Die beauftragte Person {user} hat noch keine Verschlüsselung eingerichtet.",
-        "Officers (user IDs, separated by commas)": "Beauftragte (Benutzer-IDs, durch Kommas getrennt)",
         "Policy": "Richtlinie",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Veröffentlichen Sie diesen Fingerabdruck intern, damit Benutzer ihn vor der Anmeldung prüfen können.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Mit Hilfe von {officer} wiederhergestellt. Ändern Sie jetzt Ihren Tresorschlüssel unter Einstellungen, Sicherheit: \"Mein Master-Passwort wurde kompromittiert\".",
@@ -2418,7 +2419,17 @@ OC.L10N.register(
         "I did not expect this": "Das habe ich nicht erwartet",
         "Credential handovers": "Übergebene Zugangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "Das Administratorkonto Ihrer Umgebung gehört Ihnen. Wir hatten nie sein Passwort.",
-        "Viewed, not yet confirmed": "Angesehen, noch nicht bestätigt"
+        "Viewed, not yet confirmed": "Angesehen, noch nicht bestätigt",
+        "Officers": "Beauftragte",
+        "Search users by name": "Benutzer nach Namen suchen",
+        "Not available: has not set up a vault yet": "Nicht verfügbar: hat noch keinen Tresor eingerichtet",
+        "These accounts no longer exist: {ids}": "Diese Konten existieren nicht mehr: {ids}",
+        "Enter a number from 1 to {max}.": "Gib eine Zahl von 1 bis {max} ein.",
+        "An Apple Team ID is 10 letters and digits.": "Eine Apple Team ID besteht aus 10 Buchstaben und Ziffern.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Tragen Sie die Apple Team ID ein, damit ein iPhone einen Send-Link in der Keepiq-App öffnet. Lassen Sie das Feld leer, damit Send-Links weiterhin im Browser geöffnet werden.",
+        "Open Send links in the iOS app": "Send-Links in der iOS-App öffnen",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Die 10 Buchstaben und Ziffern des Apple-Entwicklerteams, das die App signiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -16,14 +16,7 @@
   @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
 -->
 <template>
-	<CnSettingsSection
-		:name="t('keepiq', 'Team offboarding')"
-		:description="
-			t(
-				'keepiq',
-				'Revoke a leaving employee\'s team-folder access and transfer their owned team secrets to a successor.',
-			)
-		">
+	<component :is="bare ? 'div' : 'CnSettingsSection'" v-bind="wrapperProps">
 		<div class="offboarding" data-testid="offboarding-section">
 			<NcNoteCard v-if="error" type="error" data-testid="offboarding-error">
 				{{ error }}
@@ -87,7 +80,7 @@
 				@update:open="confirmOpen = $event"
 				@confirm="run" />
 		</div>
-	</CnSettingsSection>
+	</component>
 </template>
 
 <script>
@@ -110,9 +103,22 @@ export default {
 
 	mixins: [busyRequest],
 
+	props: {
+		/** Render only the form, without the settings section frame (inside a dialog). */
+		bare: { type: Boolean, default: false },
+		/** The leaving user handed over by a Members row. */
+		initialLeavingUser: { type: Object, default: null },
+	},
+
+	/**
+	 * The form and dialog state.
+	 *
+	 * @return {object}
+	 * @spec openspec/changes/team-folder-sharing/tasks.md#5.3
+	 */
 	data() {
 		return {
-			leavingUser: null,
+			leavingUser: this.initialLeavingUser,
 			successorUser: null,
 			userOptions: [],
 			searching: false,
@@ -132,6 +138,25 @@ export default {
 		 */
 		memberStore() {
 			return useMemberOverviewStore()
+		},
+
+		/**
+		 * The section frame's name and description; none when rendered bare.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/team-folder-sharing/tasks.md#5.3
+		 */
+		wrapperProps() {
+			if (this.bare) {
+				return {}
+			}
+			return {
+				name: this.t('keepiq', 'Team offboarding'),
+				description: this.t(
+					'keepiq',
+					"Revoke a leaving employee's team-folder access and transfer their owned team secrets to a successor.",
+				),
+			}
 		},
 
 		/**
@@ -244,24 +269,6 @@ export default {
 				'%n secrets were skipped because the successor holds no copy yet. Add the successor to the folder and re-run.',
 				this.summary.skipped.length,
 			)
-		},
-	},
-
-	watch: {
-		/**
-		 * A Members row chose "Offboard": put that user in the leaving field.
-		 *
-		 * @param {string} userId The user handed over by the list.
-		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
-		 */
-		'memberStore.offboardUserId': function (userId) {
-			if (!userId) {
-				return
-			}
-			const row = this.memberStore.members.find(
-				(member) => member.userId === userId,
-			)
-			this.leavingUser = { userId, displayName: row?.displayName || userId }
 		},
 	},
 

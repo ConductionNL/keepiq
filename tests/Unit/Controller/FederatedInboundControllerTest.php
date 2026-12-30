@@ -27,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,9 +35,8 @@ use RuntimeException;
 /**
  * The inbound share routes act on the session user and map the receiving
  * side's refusals to HTTP statuses.
- *
- * @covers \OCA\Keepiq\Controller\FederatedInboundController
  */
+#[CoversClass(FederatedInboundController::class)]
 class FederatedInboundControllerTest extends TestCase {
 
 	private FederatedInboundServiceInterface&MockObject $inbound;
@@ -47,16 +47,16 @@ class FederatedInboundControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->inbound     = $this->createMock(FederatedInboundServiceInterface::class);
+		$this->inbound = $this->createMock(FederatedInboundServiceInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->controller  = new FederatedInboundController(
+		$this->controller = new FederatedInboundController(
 			$this->createMock(IRequest::class),
 			$this->inbound,
 			$this->userSession,
 		);
 	}//end setUp()
 
-	private function signIn(string $uid='bob'): void {
+	private function signIn(string $uid = 'bob'): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);

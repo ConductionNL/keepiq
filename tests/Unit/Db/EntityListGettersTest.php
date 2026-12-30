@@ -22,15 +22,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\RotationRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stored list column that does not decode to a list reads back as an empty list.
- *
- * @covers \OCA\Keepiq\Db\Handover
- * @covers \OCA\Keepiq\Db\HandoverItem
- * @covers \OCA\Keepiq\Db\RotationRequest
  */
+#[CoversClass(Handover::class)]
+#[CoversClass(HandoverItem::class)]
+#[CoversClass(RotationRequest::class)]
 class EntityListGettersTest extends TestCase {
 
 	/**

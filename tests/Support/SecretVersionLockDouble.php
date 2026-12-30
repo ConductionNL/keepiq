@@ -61,15 +61,15 @@ trait SecretVersionLockDouble {
 	 */
 	private function versionQuery(array $versions): IQueryBuilder {
 		$id = null;
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		foreach (['update', 'set', 'where', 'select', 'from'] as $chained) {
 			$qb->method($chained)->willReturnSelf();
 		}
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('eq');
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('createFunction')->willReturn($this->createMock(originalClassName: IQueryFunction::class));
+		$qb->method('createFunction')->willReturn($this->createMock(IQueryFunction::class));
 		$qb->method('createNamedParameter')->willReturnCallback(
 			static function (mixed $value) use (&$id): string {
 				$id = (string)$value;
@@ -84,7 +84,7 @@ trait SecretVersionLockDouble {
 		);
 		$qb->method('executeQuery')->willReturnCallback(
 			function () use (&$id, $versions): IResult {
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$result->method('fetchOne')->willReturn(($versions[(string)$id] ?? false));
 				return $result;
 			}

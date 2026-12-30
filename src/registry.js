@@ -126,10 +126,6 @@ const LinkShareAccess = lazyComponent(
 	() => import('./views/LinkShareAccess.vue'),
 	'LinkShareAccess',
 )
-const PersonalActivityView = lazyComponent(
-	() => import('./views/PersonalActivityView.vue'),
-	'PersonalActivityView',
-)
 const SecretRequestFill = lazyComponent(
 	() => import('./views/SecretRequestFill.vue'),
 	'SecretRequestFill',
@@ -154,7 +150,6 @@ export default {
 	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
 	ApplicationDetail: { kind: 'page', component: ApplicationDetail },
 	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
-	PersonalActivityView: { kind: 'page', component: PersonalActivityView },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
 	EmergencyAccessView: { kind: 'page', component: EmergencyAccessView },

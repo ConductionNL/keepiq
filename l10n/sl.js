@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Šifrirni kompleti",
         "Failed to force-revoke suite": "Prisilni preklic kompleta ni uspel",
         "Failed to reinstate suite": "Ponovna vzpostavitev kompleta ni uspela",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Vaše geslo za Nextcloud ni bilo potrjeno, zato ni bilo spremenjeno nič.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Prisilno prekliči šifrirni komplet v lasti uporabnika ali aplikacije po id-ju, kadar njegov lastnik tega ne more (pozabljeno glavno geslo, preklican dostop ali ogroženost), in ponovno vzpostavi preklicanega. Prisilni preklic zahteva ponovno potrditev vašega gesla in trajno izbriše zasilni dostop kompleta.",
         "Force-revoke suite": "Prisilno prekliči komplet",
         "Reinstate suite": "Ponovno vzpostavi komplet",
@@ -1341,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Temu filtru ne ustreza noben uporabnik.",
         "Not set up": "Ni nastavljeno",
         "Revoke suite": "Prekliči zbirko",
+        "Revoke or reinstate a suite by ID": "Prekliči ali ponovno vzpostavi zbirko po ID-ju",
         "Revoked": "Preklicana",
         "Search users": "Iskanje uporabnikov",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Oglejte si, kateri uporabniki so nastavili trezor. Začnite odjavo ali prekličite zbirko iz vrstice.",
@@ -1571,7 +1573,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Obnovitvenega ključa še ni. Eden od pooblaščencev ga ustvari v svojih nastavitvah Keepiq.",
         "Off": "Izklopljeno",
         "Officer {user} has no encryption set up yet.": "Pooblaščenec {user} še nima nastavljenega šifriranja.",
-        "Officers (user IDs, separated by commas)": "Pooblaščenci (ID-ji uporabnikov, ločeni z vejicami)",
         "Policy": "Pravilnik",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Objavite ta prstni odtis interno, da ga uporabniki lahko preverijo pred prijavo.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Obnovljeno s pomočjo {officer}. Zdaj zamenjajte ključ trezorja v Nastavitve, Varnost: \"Moje glavno geslo je bilo ogroženo\".",
@@ -2408,7 +2409,17 @@ OC.L10N.register(
         "I did not expect this": "Tega ne pričakujem",
         "Credential handovers": "Predani dostopni podatki",
         "The administrator account of your environment is yours. We never had its password.": "Skrbniški račun vašega okolja je vaš. Njegovega gesla nismo nikoli imeli.",
-        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno"
+        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno",
+        "Officers": "Odgovorne osebe",
+        "Search users by name": "Poišči uporabnike po imenu",
+        "Not available: has not set up a vault yet": "Ni na voljo: še ni nastavil sefa",
+        "These accounts no longer exist: {ids}": "Teh računov ni več: {ids}",
+        "Enter a number from 1 to {max}.": "Vnesite število od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID ima 10 črk in števk.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vnesite Apple Team ID, da iPhone odpre povezavo do Send v aplikaciji Keepiq. Pustite prazno, da se povezave do Send še naprej odpirajo v brskalniku.",
+        "Open Send links in the iOS app": "Odpri povezave do Send v aplikaciji za iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 črk in števk Applove razvojne ekipe, ki podpisuje aplikacijo."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

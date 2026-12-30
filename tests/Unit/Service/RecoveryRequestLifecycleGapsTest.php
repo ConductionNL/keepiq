@@ -61,29 +61,29 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 	 * @return RecoveryRequestService
 	 */
 	private function service(): RecoveryRequestService {
-		$this->requests  = $this->createMock(originalClassName: RecoveryRequestMapper::class);
-		$this->enrolment = $this->createMock(originalClassName: RecoveryEnrolmentService::class);
-		$policy          = $this->createMock(originalClassName: RecoveryPolicyService::class);
+		$this->requests = $this->createMock(RecoveryRequestMapper::class);
+		$this->enrolment = $this->createMock(RecoveryEnrolmentService::class);
+		$policy = $this->createMock(RecoveryPolicyService::class);
 		$policy->method('policy')->willReturn('optional');
 		$policy->method('officers')->willReturn([]);
 
 		return new RecoveryRequestService(
 			requests: $this->requests,
-			approvals: $this->createMock(originalClassName: RecoveryApprovalMapper::class),
-			enrolments: $this->createMock(originalClassName: RecoveryEnrolmentMapper::class),
+			approvals: $this->createMock(RecoveryApprovalMapper::class),
+			enrolments: $this->createMock(RecoveryEnrolmentMapper::class),
 			enrolment: $this->enrolment,
-			keys: $this->createMock(originalClassName: RecoveryKeyService::class),
+			keys: $this->createMock(RecoveryKeyService::class),
 			policy: $policy,
-			notifications: $this->createMock(originalClassName: NotificationService::class),
-			audit: $this->createMock(originalClassName: RecoveryAudit::class),
+			notifications: $this->createMock(NotificationService::class),
+			audit: $this->createMock(RecoveryAudit::class),
 		);
 	}//end service()
 
 	/**
 	 * A request row.
 	 *
-	 * @param string        $id      The request id
-	 * @param string        $status  Its status
+	 * @param string $id The request id
+	 * @param string $status Its status
 	 * @param DateTime|null $expires When it lapses
 	 *
 	 * @return RecoveryRequest
@@ -111,7 +111,7 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		$enrolment = new RecoveryEnrolment();
 		$enrolment->setSuiteId('suite-1');
 		$this->enrolment->method('current')->with(userId: 'alice')->willReturn($enrolment);
-		$open   = $this->request(id: 'r-open', status: RecoveryRequestService::STATUS_APPROVED, expires: new DateTime('+1 day'));
+		$open = $this->request(id: 'r-open', status: RecoveryRequestService::STATUS_APPROVED, expires: new DateTime('+1 day'));
 		$closed = $this->request(id: 'r-closed', status: RecoveryRequestService::STATUS_DECLINED, expires: null);
 		$this->requests->method('findByUser')->with('alice')->willReturn([$open, $closed]);
 		$this->requests->expects($this->once())->method('update')->with($open);
@@ -141,11 +141,11 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		$this->requests->method('findByUser')->willReturn([]);
 		$this->requests->method('insert')->willReturnArgument(0);
 
-		$policy = $this->createMock(originalClassName: RecoveryPolicyService::class);
+		$policy = $this->createMock(RecoveryPolicyService::class);
 		$policy->method('policy')->willReturn('optional');
 		$policy->method('officers')->willReturn(['olga', 'omar']);
 		$told = [];
-		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications = $this->createMock(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId) use (&$told): bool {
 				$told[] = $subject . ':' . $recipientId;
@@ -154,16 +154,16 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		);
 		$service = new RecoveryRequestService(
 			requests: $this->requests,
-			approvals: $this->createMock(originalClassName: RecoveryApprovalMapper::class),
-			enrolments: $this->createMock(originalClassName: RecoveryEnrolmentMapper::class),
+			approvals: $this->createMock(RecoveryApprovalMapper::class),
+			enrolments: $this->createMock(RecoveryEnrolmentMapper::class),
 			enrolment: $this->enrolment,
-			keys: $this->createMock(originalClassName: RecoveryKeyService::class),
+			keys: $this->createMock(RecoveryKeyService::class),
 			policy: $policy,
 			notifications: $notifications,
-			audit: $this->createMock(originalClassName: RecoveryAudit::class),
+			audit: $this->createMock(RecoveryAudit::class),
 		);
 
-		$before  = time();
+		$before = time();
 		$created = $service->create(userId: 'alice', publicKey: base64_encode(str_repeat('k', 32)));
 
 		$this->assertSame(expected: RecoveryRequestService::STATUS_PENDING, actual: $created->getStatus());

@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Наборы шыфравання",
         "Failed to force-revoke suite": "Не ўдалося прымусова адклікаць набор",
         "Failed to reinstate suite": "Не ўдалося аднавіць набор",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Ваш пароль Nextcloud не пацверджаны, таму нічога не зменена.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Прымусова адклікаць набор шыфравання, які належыць карыстальніку або дадатку, па id, калі яго ўладальнік не можа (забыты галоўны пароль, адкліканы доступ або кампраметацыя), і аднавіць адкліканы. Прымусовае адкліканне просіць паўторна пацвердзіць ваш уласны пароль і назаўжды выдаляе аварыйны доступ набору.",
         "Force-revoke suite": "Прымусова адклікаць набор",
         "Reinstate suite": "Аднавіць набор",
@@ -1341,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Ніводзін карыстальнік не адпавядае гэтаму фільтру.",
         "Not set up": "Не наладжана",
         "Revoke suite": "Адклікаць набор",
+        "Revoke or reinstate a suite by ID": "Адклікаць або аднавіць набор па ID",
         "Revoked": "Адкліканы",
         "Search users": "Шукаць карыстальнікаў",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Паглядзіце, хто з карыстальнікаў наладзіў сховішча. Пачніце звальненне або адклічце набор з радка.",
@@ -1571,7 +1573,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ключа аднаўлення яшчэ няма. Адзін з супрацоўнікаў стварае яго ў сваіх наладах Keepiq.",
         "Off": "Выключана",
         "Officer {user} has no encryption set up yet.": "Супрацоўнік {user} яшчэ не наладзіў шыфраванне.",
-        "Officers (user IDs, separated by commas)": "Супрацоўнікі (ID карыстальнікаў праз коску)",
         "Policy": "Палітыка",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Апублікуйце гэты адбітак унутры арганізацыі, каб карыстальнікі маглі праверыць яго перад запісам.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Адноўлена з дапамогай {officer}. Зараз змяніце ключ сховішча ў Наладах, Бяспека: \"Мой галоўны пароль скампраметаваны\".",
@@ -2408,7 +2409,17 @@ OC.L10N.register(
         "I did not expect this": "Я гэтага не чакаю",
         "Credential handovers": "Перададзеныя доступы",
         "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля.",
-        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана"
+        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана",
+        "Officers": "Адказныя асобы",
+        "Search users by name": "Шукаць карыстальнікаў па імені",
+        "Not available: has not set up a vault yet": "Недаступна: яшчэ не наладзіў сховішча",
+        "These accounts no longer exist: {ids}": "Гэтых уліковых запісаў больш няма: {ids}",
+        "Enter a number from 1 to {max}.": "Увядзіце лік ад 1 да {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID складаецца з 10 літар і лічбаў.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Укажыце Apple Team ID, каб iPhone адкрываў спасылку на Send у праграме Keepiq. Пакіньце поле пустым, каб спасылкі на Send і далей адкрываліся ў браўзеры.",
+        "Open Send links in the iOS app": "Адкрываць спасылкі на Send у праграме для iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 літар і лічбаў каманды распрацоўшчыкаў Apple, якая падпісвае праграму."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
