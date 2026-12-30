@@ -147,28 +147,41 @@ export default {
 		 * @spec openspec/specs/secret-requests/spec.md#requirement-optional-expiry
 		 */
 		async onSubmit() {
-			this.error = null
-			if (this.selectedFields.length === 0) {
-				this.error = t('keepiq', 'Pick at least one field')
+			this.error = this.selectedFields.length === 0 ? t('keepiq', 'Pick at least one field') : null
+			if (this.error !== null) {
 				return
 			}
 
-			const store = useSecretRequestStore()
 			this.busy = true
 			try {
-				const row = await store.createRequest(this.requestPayload())
-				if (row && row.token) {
-					this.createdLink = `${this.linkBaseUrl}/${row.token}`
-				}
-				this.$emit('created', row)
+				this.onCreated(await useSecretRequestStore().createRequest(this.requestPayload()))
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e?.message
-					|| t('keepiq', 'Failed to create request')
+				this.error = this.failureText(e)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Show the fill-in link of a created request and tell the parent.
+		 *
+		 * @param {object|null} row The created request.
+		 */
+		onCreated(row) {
+			if (row && row.token) {
+				this.createdLink = `${this.linkBaseUrl}/${row.token}`
+			}
+			this.$emit('created', row)
+		},
+
+		/**
+		 * The message of a failed create: the server's, the error's, or a general one.
+		 *
+		 * @param {Error} e The error.
+		 * @return {string}
+		 */
+		failureText(e) {
+			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to create request')
 		},
 
 		/**
