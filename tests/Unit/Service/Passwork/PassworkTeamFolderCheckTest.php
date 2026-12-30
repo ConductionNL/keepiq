@@ -63,8 +63,8 @@ class PassworkTeamFolderCheckTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->teamFolders = $this->createMock(originalClassName: TeamFolderMapper::class);
-		$this->grades      = $this->createMock(originalClassName: TeamFolderQueryService::class);
+		$this->teamFolders = $this->createMock(TeamFolderMapper::class);
+		$this->grades      = $this->createMock(TeamFolderQueryService::class);
 		$this->check       = new PassworkTeamFolderCheck(teamFolders: $this->teamFolders, grades: $this->grades);
 	}//end setUp()
 

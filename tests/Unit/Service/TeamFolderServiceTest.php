@@ -1171,7 +1171,7 @@ class TeamFolderServiceTest extends TestCase {
 		$ops = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-ops');
 		$ops->setId('m-carol-ops');
 		$this->memberMapper->method('findUserMemberships')->with('carol')->willReturn([$finance, $ops]);
-		$carol = $this->createMock(originalClassName: IUser::class);
+		$carol = $this->createMock(IUser::class);
 		$carol->method('getUID')->willReturn('carol');
 		$this->userManager->method('get')->willReturn($carol);
 		$this->groupManager->method('getUserGroupIds')->willReturn([]);
