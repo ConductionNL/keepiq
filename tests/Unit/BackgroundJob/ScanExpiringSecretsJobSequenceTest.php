@@ -133,13 +133,13 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @return ScanExpiringSecretsJob
 	 */
 	private function job(DateTime $now, string $reminderDays): ScanExpiringSecretsJob {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($now);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'expiry_reminder_days' ? $reminderDays : $default
 		);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findAllUserOwnedPaged')->willReturnCallback(function (int $limit, int $offset): array {
 			$this->calls[] = ['page', $limit, $offset];
 			return array_map(static function (string $id): Secret {
@@ -168,7 +168,7 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @return RotationFlagMapper
 	 */
 	private function flags(): RotationFlagMapper {
-		$flags = $this->createMock(RotationFlagMapper::class);
+		$flags = $this->createStub(RotationFlagMapper::class);
 		$flags->method('findBySecret')->willReturnCallback(function (string $secretId): RotationFlag {
 			$this->calls[] = ['findBySecret', $secretId];
 			if ($secretId === 'late-new') {
@@ -190,7 +190,7 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @return RotationPolicyService
 	 */
 	private function rotation(DateTime $now): RotationPolicyService {
-		$rotation = $this->createMock(RotationPolicyService::class);
+		$rotation = $this->createStub(RotationPolicyService::class);
 		$rotation->method('resolveEffectiveExpiry')->willReturnCallback(function (Secret $secret) use ($now): ?DateTime {
 			$this->calls[] = ['resolve', $secret->getId()];
 			$days = self::DAYS[$secret->getId()];
@@ -217,7 +217,7 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @return NotificationService
 	 */
 	private function notifications(): NotificationService {
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId, array $params, string $objectType, string $objectId): bool {
 				$this->calls[] = ['notify', $subject, $recipientId, $params, $objectType, $objectId];
@@ -233,7 +233,7 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->calls[] = ['warning', $message, $context];
 		});

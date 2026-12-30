@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Service\SecretRequestService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use RuntimeException;
 /**
  * Tests for the hourly lapsed-request sweep.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExpireSecretRequestsJobTest extends TestCase {
 	/**
 	 * The mapper that selects lapsed rows.
@@ -82,7 +84,7 @@ class ExpireSecretRequestsJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-08-19T12:00:00Z'));
 		$time->method('getTime')->willReturn((new DateTime('2026-08-19T12:00:00Z'))->getTimestamp());
 

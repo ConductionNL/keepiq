@@ -46,11 +46,11 @@ class PartnerRootRenewalRemindersJobTest extends TestCase {
 	 */
 	public function testRunsHourlyWithTheClocksTime(): void {
 		$now = new DateTime('2026-12-18T09:00:00Z');
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($now);
 		$renewals = $this->createMock(PartnerRootRenewalOffers::class);
 		$renewals->expects($this->once())->method('remindAndExpire')->with($now);
-		$job = new PartnerRootRenewalRemindersJob($time, $renewals, $this->createMock(LoggerInterface::class));
+		$job = new PartnerRootRenewalRemindersJob($time, $renewals, $this->createStub(LoggerInterface::class));
 
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 
@@ -63,9 +63,9 @@ class PartnerRootRenewalRemindersJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPassIsLoggedNotThrown(): void {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime());
-		$renewals = $this->createMock(PartnerRootRenewalOffers::class);
+		$renewals = $this->createStub(PartnerRootRenewalOffers::class);
 		$renewals->method('remindAndExpire')->willThrowException(new RuntimeException('database gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Keepiq: partner root renewal reminders failed: database gone');

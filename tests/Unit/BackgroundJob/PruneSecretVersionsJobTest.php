@@ -24,8 +24,10 @@ use OCA\Keepiq\BackgroundJob\PruneSecretVersionsJob;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,11 +37,12 @@ use RuntimeException;
  * Tests for PruneSecretVersionsJob.
  */
 #[CoversClass(PruneSecretVersionsJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PruneSecretVersionsJobTest extends TestCase {
 	/**
 	 * The version mapper.
 	 *
-	 * @var SecretVersionMapper&MockObject
+	 * @var SecretVersionMapper&Stub
 	 */
 	private SecretVersionMapper&MockObject $mapper;
 
@@ -48,7 +51,7 @@ class PruneSecretVersionsJobTest extends TestCase {
 	 *
 	 * @var IAppConfig&MockObject
 	 */
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 
 	/**
 	 * The logger.
@@ -73,9 +76,9 @@ class PruneSecretVersionsJobTest extends TestCase {
 		parent::setUp();
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->mapper = $this->createMock(SecretVersionMapper::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->job = new PruneSecretVersionsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			mapper: $this->mapper,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
