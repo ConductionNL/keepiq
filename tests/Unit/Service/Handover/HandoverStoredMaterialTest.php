@@ -76,16 +76,16 @@ class HandoverStoredMaterialTest extends TestCase {
 		$nonce = random_bytes(12);
 		$ciphertext = $this->seal(rawKey: $rawKey, nonce: $nonce, itemId: $itemId);
 
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'wrapped:' . strrev($plain));
-		$versions = $this->createMock(SecretVersionMapper::class);
+		$versions = $this->createStub(SecretVersionMapper::class);
 		$versions->method('nextVersionNumber')->willReturn(1);
 		$writer = new HandoverWriter(
 			new HandoverSealer($crypto),
-			$this->createMock(HandoverMapper::class),
-			$this->createMock(HandoverItemMapper::class),
+			$this->createStub(HandoverMapper::class),
+			$this->createStub(HandoverItemMapper::class),
 			$versions,
-			$this->createMock(IDBConnection::class)
+			$this->createStub(IDBConnection::class)
 		);
 
 		$draft = new HandoverDraft(
