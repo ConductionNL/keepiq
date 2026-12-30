@@ -52,6 +52,7 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - AND return the fill-in link to the requester
 
 #### Scenario: Create a fresh request without naming an existing Secret
+@e2e exclude Server-side creation, driven from the request dialog whose browser flow is covered elsewhere; covered by SecretRequestServiceTest::testFreshRequestCreatesItsOwnPlaceholder (a keyless Secret is created and linked) (phpunit).
 - GIVEN a user has an active EncryptionSuite and no Secret prepared for the credential
 - WHEN they create a SecretRequest supplying only the requested fields, and optionally a name, folder and expiry
 - THEN the system MUST create the unfilled Secret itself and link the request to it
@@ -257,6 +258,7 @@ Notification content:
 All fields listed in `requested_fields` MUST be submitted with a non-empty value. The system MUST reject submissions where any requested field is empty or missing.
 
 #### Scenario: Empty field submitted
+@e2e exclude Server-side validation of the public fill-in route; covered by SecretRequestServiceTest::testFillRejectsEmptyValue and ::testFillRejectsMissingField (the submission is refused with the field named) (phpunit).
 - GIVEN a SecretRequest requesting fields `[username, password]`
 - WHEN the submitter sends values with `password` empty
 - THEN the system MUST return a validation error and MUST NOT store any submitted values
@@ -265,6 +267,7 @@ All fields listed in `requested_fields` MUST be submitted with a non-empty value
 Once a SecretRequest is fulfilled, the fill-in link MUST be invalidated and no further submissions accepted. Write-once applies per SecretRequest — a re-request (see below) creates a new SecretRequest with its own lifecycle.
 
 #### Scenario: No second submission after fulfilment
+@e2e exclude Server-side refusal on the public fill-in route; covered by SecretRequestServiceTest::testGetByTokenThrows410OnFulfilled (a fulfilled token answers 410) (phpunit).
 - GIVEN a SecretRequest that has already been fulfilled
 - WHEN a further submission is attempted on the same fill-in link
 - THEN the system MUST reject it and accept no further values for that SecretRequest
@@ -295,11 +298,13 @@ The requester MUST be able to revoke a pending SecretRequest before it is fulfil
 Revocation MAY also be performed by the system when a request expires, per the Optional Expiry requirement. The two MUST be distinguishable: a requester-initiated revocation and an automatic expiry MUST NOT be recorded as the same terminal state, so that a vault row disappearing can always be explained.
 
 #### Scenario: Revoke pending request (new secret)
+@e2e exclude Server-side revocation; covered by SecretRequestServiceTest::testRevokeDeletesTheUnfilledPlaceholder (the request is declined and the empty placeholder deleted) (phpunit).
 - GIVEN a SecretRequest with status `pending` that created a new unfilled Secret
 - WHEN the requester revokes it
 - THEN the token MUST be invalidated and the unfilled Secret MUST be deleted
 
 #### Scenario: Revoke pending re-request
+@e2e exclude Server-side revocation; covered by SecretRequestServiceTest::testRevokeNeverDeletesAFilledSecret (the request is declined and the Secret that holds values is kept) (phpunit).
 - GIVEN a re-request with status `pending` (existing Secret with current values)
 - WHEN the requester revokes it
 - THEN the token MUST be invalidated
