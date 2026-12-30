@@ -244,12 +244,23 @@ class PartnerShareRevoker {
 		}
 
 		// The recipient took it back meanwhile: decide on the share as it is now.
+		return $this->currentShare(id: $row->getId());
+	}//end endUntold()
+
+	/**
+	 * The share as it is stored now.
+	 *
+	 * @param string $id The share id
+	 *
+	 * @return FederatedShare|null Null when the share is gone
+	 */
+	private function currentShare(string $id): ?FederatedShare {
 		try {
-			return $this->shareMapper->findById(id: $row->getId());
+			return $this->shareMapper->findById(id: $id);
 		} catch (DoesNotExistException) {
 			return null;
 		}
-	}//end endUntold()
+	}//end currentShare()
 
 	/**
 	 * Whether a share of a deleted secret ends without a notification: it is declined, or its partner is no longer one, whatever its

@@ -543,13 +543,13 @@ export default {
 		 */
 		async runExport(scope) {
 			if (this.mode === 'encrypted-backup') {
-				await this.exportStore.exportBackup(
-					this.secrets,
-					this.folders,
-					this.passphrase,
+				await this.exportStore.exportBackup({
+					secrets: this.secrets,
+					folders: this.folders,
+					passphrase: this.passphrase,
 					scope,
-					this.exportOptions,
-				)
+					options: this.exportOptions,
+				})
 				return true
 			}
 			if (!(await this.masterPasswordVerified())) {
