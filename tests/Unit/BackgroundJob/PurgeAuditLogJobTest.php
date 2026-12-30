@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,7 @@ use RuntimeException;
  * Tests for PurgeAuditLogJob.
  */
 #[CoversClass(PurgeAuditLogJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PurgeAuditLogJobTest extends TestCase {
 	/**
 	 * The audit service that purges.
@@ -75,7 +77,7 @@ class PurgeAuditLogJobTest extends TestCase {
 		$this->auditService = $this->createMock(AuditService::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->job = new PurgeAuditLogJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			auditService: $this->auditService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,

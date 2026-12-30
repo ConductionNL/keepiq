@@ -27,6 +27,7 @@ use OCA\Keepiq\BackgroundJob\HourlyJob;
 use OCA\Keepiq\BackgroundJob\PurgeBurntLinkSharesJob;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use RuntimeException;
  */
 #[CoversClass(PurgeBurntLinkSharesJob::class)]
 #[CoversClass(HourlyJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PurgeBurntLinkSharesJobTest extends TestCase {
 	/**
 	 * The mapper the job deletes through.
@@ -77,7 +79,7 @@ class PurgeBurntLinkSharesJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->now = new DateTime('2026-12-24T09:00:00Z');
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($this->now);
 		$this->mapper = $this->createMock(LinkShareMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
