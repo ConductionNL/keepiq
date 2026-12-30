@@ -41,11 +41,14 @@ use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Db\SuiteMigrationMapper;
+use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
+use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Event\AccountDataDeletedEvent;
 use OCA\Keepiq\Service\AccountDeletionService;
 use OCA\Keepiq\Service\AccountShareCleanupService;
 use OCA\Keepiq\Service\AccountSuiteCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\ExpiredGrantRemover;
@@ -156,6 +159,10 @@ class AccountDeletionServiceTest extends TestCase {
 					grants: $this->grants,
 					secretMapper: $this->m['secret'],
 					shareMapper: $this->m['share'],
+				),
+				teamFolders: new AccountTeamFolderCleanup(
+					teamFolderMapper: $this->createStub(TeamFolderMapper::class),
+					memberMapper: $this->createStub(TeamFolderMemberMapper::class),
 				),
 			),
 			suiteCleanup: new AccountSuiteCleanupService(

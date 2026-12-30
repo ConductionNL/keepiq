@@ -53,6 +53,7 @@ use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Service\AccountDeletionService;
 use OCA\Keepiq\Service\AccountShareCleanupService;
 use OCA\Keepiq\Service\AccountSuiteCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\AttachmentService;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
@@ -372,6 +373,7 @@ class FederatedSourceDeletedTest extends TestCase {
 					secretMapper: $secretMapper,
 					shareMapper: $this->createStub(ShareTargetMapper::class),
 				),
+				teamFolders: $this->createStub(AccountTeamFolderCleanup::class),
 			),
 			suiteCleanup: new AccountSuiteCleanupService(
 				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
