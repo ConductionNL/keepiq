@@ -353,7 +353,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	public function testTheRetentionIsClamped(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->exactly(3))->method('getValueInt')->with('keepiq', 'trash_retention_days', 30)->willReturnOnConsecutiveCalls(0, 400, 45);
-		$job = new PurgeTrashedSecretsJob($this->now(), $this->createStub(SecretTrashMapper::class), $this->createMock(SecretService::class), $appConfig, $this->logger());
+		$job = new PurgeTrashedSecretsJob($this->now(), $this->createStub(SecretTrashMapper::class), $this->createStub(SecretService::class), $appConfig, $this->logger());
 
 		$this->assertSame([1, 365, 45], [$job->retentionDays(), $job->retentionDays(), $job->retentionDays()]);
 	}//end testTheRetentionIsClamped()
