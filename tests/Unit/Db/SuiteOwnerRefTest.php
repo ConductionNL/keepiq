@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * The suite, owner type and owner id each become one condition, in that order.
  */
 #[CoversClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SuiteOwnerRefTest extends TestCase {
 	use RecordingDatabase;
 

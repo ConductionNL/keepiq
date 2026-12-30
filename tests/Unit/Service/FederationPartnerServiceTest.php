@@ -75,6 +75,8 @@ class FederationPartnerServiceTest extends TestCase {
 		$this->assertNull($this->service->hostOf('http:///no-host'));
 		$this->assertSame('cloud.example.org', $this->service->hostOf('Cloud.Example.org/index.php'));
 		$this->assertSame('cloud.example.org:8443', $this->service->hostOf('https://cloud.example.org:8443/x'));
+		$this->assertSame('cloud.example.org:8443', $this->service->hostOf('Cloud.Example.org:8443'));
+		$this->assertSame('cloud.example.org', $this->service->hostOf('HTTP://Cloud.Example.org'));
 	}//end testHostOf()
 
 	/**

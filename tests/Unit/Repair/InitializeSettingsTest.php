@@ -42,7 +42,7 @@ class InitializeSettingsTest extends TestCase {
 	 */
 	private function runStep(array $stored, array &$infos = []): array {
 		$written = [];
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default) use ($stored): string {
 				TestCase::assertSame('keepiq', $app);
@@ -56,9 +56,9 @@ class InitializeSettingsTest extends TestCase {
 				return true;
 			}
 		);
-		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('keepiq')->willReturn('2.4.1');
-		$output = $this->createMock(IOutput::class);
+		$apps = $this->createStub(IAppManager::class);
+		$apps->method('getAppVersion')->willReturnMap([['keepiq', '2.4.1']]);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $m) use (&$infos): void {
 			$infos[] = $m;
 		});
@@ -74,7 +74,7 @@ class InitializeSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testName(): void {
-		$step = new InitializeSettings($this->createMock(IAppConfig::class), $this->createMock(IAppManager::class));
+		$step = new InitializeSettings($this->createStub(IAppConfig::class), $this->createStub(IAppManager::class));
 
 		$this->assertSame('Initialize Keepiq default configuration', $step->getName());
 	}//end testName()

@@ -187,11 +187,7 @@ class FolderTreeService {
 		}
 
 		if ($newParentId !== null) {
-			$this->ownership->requireOwned(id: $newParentId, userId: $userId);
-
-			if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
-				throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
-			}
+			$this->assertMovableInto(id: $id, newParentId: $newParentId, userId: $userId);
 		}
 
 		$this->nameGuard->assertNameUnique(
@@ -206,4 +202,25 @@ class FolderTreeService {
 
 		return $folder;
 	}//end move()
+
+	/**
+	 * Refuse a move into a parent the user does not own, or into the folder itself or its own subtree.
+	 *
+	 * @param string $id The folder being moved
+	 * @param string $newParentId The target parent ID
+	 * @param string $userId The requesting Nextcloud user ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the move would create a cycle
+	 * @throws NotFoundException When the target does not exist
+	 * @throws ForbiddenException When the target is not owned
+	 */
+	private function assertMovableInto(string $id, string $newParentId, string $userId): void {
+		$this->ownership->requireOwned(id: $newParentId, userId: $userId);
+
+		if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
+			throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
+		}
+	}//end assertMovableInto()
 }//end class

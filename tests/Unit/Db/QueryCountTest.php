@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\QueryCount;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A count query's cnt column as an int, zero when the query returns no row.
  */
 #[CoversClass(QueryCount::class)]
+#[AllowMockObjectsWithoutExpectations]
 class QueryCountTest extends TestCase {
 	use RecordingDatabase;
 

@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretStateFilter;
 use OCA\Keepiq\Db\SecretTypeMatch;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretStateFilter::class)]
 #[UsesClass(SecretListOrganisation::class)]
 #[UsesClass(SecretTypeMatch::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretListFilterTest extends TestCase {
 	use RecordingDatabase;
 

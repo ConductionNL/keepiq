@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(HandoverItemMapper::class)]
 #[UsesClass(HandoverItem::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HandoverItemMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

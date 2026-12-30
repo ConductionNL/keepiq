@@ -16,6 +16,9 @@ export const DESTINATION_NEW = 'new'
 /** A vault that is not shared. */
 export const DESTINATION_NONE = 'none'
 
+/** The labels are rendered as text, so a name keeps its "&". */
+const UNESCAPED = { escape: false }
+
 /**
  * The display name of a team folder row.
  *
@@ -169,10 +172,10 @@ export function vaultPasswordCounts(rows) {
 export function destinationOptions(vault, { teamFolders, translate }) {
 	const existing = (teamFolders ?? []).map((tf) => ({
 		key: `existing:${tf.id}`,
-		label: translate('keepiq', 'Existing: {name}', { name: teamFolderName(tf) }),
+		label: translate('keepiq', 'Existing: {name}', { name: teamFolderName(tf) }, undefined, UNESCAPED),
 		destination: existingDestination(tf),
 	}))
-	const fresh = { key: 'new', label: translate('keepiq', 'New: {name}', { name: vault }), destination: { kind: DESTINATION_NEW, name: vault } }
+	const fresh = { key: 'new', label: translate('keepiq', 'New: {name}', { name: vault }, undefined, UNESCAPED), destination: { kind: DESTINATION_NEW, name: vault } }
 	const none = { key: 'none', label: translate('keepiq', 'Do not share (stays in my vault)'), destination: { kind: DESTINATION_NONE, name: vault } }
 	return [...existing, fresh, none]
 }
