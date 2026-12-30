@@ -192,6 +192,13 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	private StorageLimitSettings $storageLimits;
 
 	/**
+	 * The machine lease policy.
+	 *
+	 * @var MachineLeaseSettings
+	 */
+	private MachineLeaseSettings $leaseConfig;
+
+	/**
 	 * Constructor for the AdminSettingsService.
 	 *
 	 * @param IAppConfig $appConfig The app config interface
@@ -218,6 +225,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		$this->extensionOrigins = ($extensionOrigins ?? new TrustedExtensionOrigins(appConfig: $appConfig));
 		$this->extensionSettings = new ExtensionSettings(appConfig: $appConfig, origins: $this->extensionOrigins);
 		$this->storageLimits = new StorageLimitSettings(appConfig: $appConfig);
+		$this->leaseConfig = new MachineLeaseSettings(appConfig: $appConfig);
 		$this->policyService = ($policyService ?? $this->defaultPolicyService(userSession: $userSession, eventDispatcher: $eventDispatcher));
 	}//end __construct()
 
@@ -344,24 +352,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function leaseAndDeviceSettings(): array {
-		return [...$this->leaseSettings(), ...$this->deviceSettings()];
+		return [...$this->leaseConfig->read(), ...$this->deviceSettings()];
 	}//end leaseAndDeviceSettings()
-
-	/**
-	 * The machine lease settings.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function leaseSettings(): array {
-		$appId = AppIdentity::APP_ID;
-		return [
-			// Machine leases (machine-secret-leases §2.4).
-			'lease_default_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_default_ttl_seconds', 900),
-			'lease_max_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_max_ttl_seconds', 86400),
-			'lease_renewable' => $this->appConfig->getValueBool($appId, 'lease_renewable', true),
-			'lease_revocation_blocks_refetch' => $this->appConfig->getValueBool($appId, 'lease_revocation_blocks_refetch', false),
-		];
-	}//end leaseSettings()
 
 	/**
 	 * The extension idle, extension passkey and new device approval settings.
@@ -551,7 +543,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				$this->extensionSettings->update(data: $data);
 				return;
 			case 'applications':
-				$this->updateLeaseSettings(data: $data);
+				$this->leaseConfig->update(data: $data);
 				return;
 			case 'audit':
 				$this->updateAuditSettings(data: $data);
@@ -803,58 +795,6 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueString($appId, 'expiry_reminder_days', (string)json_encode($thresholds));
 		}
 	}//end updateExpirySettings()
-
-	/**
-	 * Machine-lease policy (machine-secret-leases §2.4): a 60-second floor
-	 * keeps a lease meaningful; max must not undercut default.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On out-of-bounds values.
-	 */
-	private function updateLeaseSettings(array $data): void {
-		$this->updateLeaseTtls(data: $data);
-		$this->updateLeaseFlags(data: $data);
-	}//end updateLeaseSettings()
-
-	/**
-	 * The two lease TTLs, each at least 60 seconds.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a TTL is below 60 seconds.
-	 */
-	private function updateLeaseTtls(array $data): void {
-		foreach (['lease_default_ttl_seconds', 'lease_max_ttl_seconds'] as $leaseKey) {
-			if (isset($data[$leaseKey]) === true) {
-				$ttl = (int)$data[$leaseKey];
-				if ($ttl < 60) {
-					throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
-				}
-
-				$this->appConfig->setValueInt(AppIdentity::APP_ID, $leaseKey, $ttl);
-			}
-		}
-	}//end updateLeaseTtls()
-
-	/**
-	 * The two lease on/off flags.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 */
-	private function updateLeaseFlags(array $data): void {
-		foreach (['lease_renewable', 'lease_revocation_blocks_refetch'] as $flagKey) {
-			if (isset($data[$flagKey]) === true) {
-				$this->appConfig->setValueBool(AppIdentity::APP_ID, $flagKey, (bool)$data[$flagKey]);
-			}
-		}
-	}//end updateLeaseFlags()
 
 	/**
 	 * Version retention (secret-version-history §4.1). A floor of 1 kept
