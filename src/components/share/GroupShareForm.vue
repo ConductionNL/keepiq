@@ -114,28 +114,38 @@ export default {
 		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		async onSubmit() {
-			this.error = null
-			if (this.selected === null) {
-				this.error = t('keepiq', 'Group is required')
+			this.error = this.selected === null ? t('keepiq', 'Group is required') : null
+			if (this.error !== null) {
 				return
 			}
-
 			this.busy = true
 			try {
-				const result = await this.store.shareWithGroup(
-					this.secretId,
-					this.selected.id,
-					restrictionPayload(this.restriction),
-				)
+				const result = await this.shareWithSelected()
 				this.$emit('shared', { group: this.selected, ...result })
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e?.message
-					|| t('keepiq', 'Failed to share')
+				this.error = this.failureText(e)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Ask the store to share the secret with the picked group and its restriction.
+		 *
+		 * @return {Promise<object>}
+		 */
+		shareWithSelected() {
+			return this.store.shareWithGroup(this.secretId, this.selected.id, restrictionPayload(this.restriction))
+		},
+
+		/**
+		 * The message of a failed share: the server's, the error's, or a general one.
+		 *
+		 * @param {Error} e The error.
+		 * @return {string}
+		 */
+		failureText(e) {
+			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to share')
 		},
 	},
 }
