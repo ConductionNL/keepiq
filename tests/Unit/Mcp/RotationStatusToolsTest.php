@@ -65,11 +65,11 @@ class RotationStatusToolsTest extends TestCase {
 		$service = $this->createMock(RotationFlagService::class);
 		$service->expects($this->once())->method('openFlags')->with('alice')->willReturn($flags);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->audits[] = $event;
 		});
@@ -143,7 +143,7 @@ class RotationStatusToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsSplitOverdueFromCompromised(): void {
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findById')->willReturn(new Secret());
 		$flags = [
 			self::flag(secretId: 'a', reason: 'suite_compromise'),
