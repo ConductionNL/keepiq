@@ -243,6 +243,7 @@ The web app MUST read the copy's write-context to tell a view-only copy apart. O
 - THEN the system MUST answer 428 with `error` `view_only` and leave Bob's copy, Alice's secret and every other copy unchanged
 
 #### Scenario: A view-only holder still files their copy
+@e2e exclude API-only: an HTTP endpoint contract that no screen exposes. Covered by PHPUnit: SecretServiceTest::testAViewOnlyCopyIsStillFiledRenamedAndResentUnchanged (the folder and the rename are stored, the resent value is no change) and SecretTrashServiceTest::testAViewOnlyCopyIsArchivedWithItsValueUntouched (the archive date is set, the value stays).
 - GIVEN a secret Alice shared directly with Bob, and a folder of Bob's
 - WHEN Bob moves his copy to that folder and archives it
 - THEN the system MUST store the new folder and the archive, and the value MUST stay as Alice saved it
