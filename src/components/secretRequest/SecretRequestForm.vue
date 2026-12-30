@@ -166,6 +166,8 @@ export default {
 		 * Show the fill-in link of a created request and tell the parent.
 		 *
 		 * @param {object|null} row The created request.
+		 *
+		 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 		 */
 		onCreated(row) {
 			if (row && row.token) {
@@ -179,6 +181,8 @@ export default {
 		 *
 		 * @param {Error} e The error.
 		 * @return {string}
+		 *
+		 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 		 */
 		failureText(e) {
 			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to create request')

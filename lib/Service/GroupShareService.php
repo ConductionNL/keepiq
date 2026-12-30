@@ -477,13 +477,8 @@ class GroupShareService implements GroupShareServiceInterface {
 				continue;
 			}
 
-			$subject = 'group_member_added';
-			$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
-			if ($copyGrade !== null) {
-				$subject = $this->gainedWriteSubject(groupShare: $groupShare, secret: $secret, userId: $userId, copyGrade: $copyGrade);
-			}
-
-			if ($subject === null) {
+			$subject = $this->memberSubject(secret: $secret, userId: $userId);
+			if ($subject === null || ($subject === 'group_member_gained_write' && $groupShare->isFullAndLive() === false)) {
 				continue;
 			}
 
@@ -507,26 +502,26 @@ class GroupShareService implements GroupShareServiceInterface {
 	}//end handleNewGroupMember()
 
 	/**
-	 * The notification subject for a new member who already holds a live copy, null when the owner is not told.
+	 * The notification subject for a new member: added when the member holds no copy, gained write
+	 * for a write copy (sent only through a full and live group share), null when the owner is not told.
 	 *
-	 * @param GroupShare $groupShare The group share
-	 * @param Secret     $secret     The shared secret
-	 * @param string     $userId     The new group member
-	 * @param string     $copyGrade  The grade the member's copy gives them
+	 * @param Secret $secret The shared secret
+	 * @param string $userId The new group member
 	 *
 	 * @return string|null
 	 */
-	private function gainedWriteSubject(GroupShare $groupShare, Secret $secret, string $userId, string $copyGrade): ?string {
-		if ($copyGrade !== 'write' || $groupShare->isFullAndLive() === false) {
-			return null;
+	private function memberSubject(Secret $secret, string $userId): ?string {
+		$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
+		if ($copyGrade === null) {
+			return 'group_member_added';
 		}
 
-		if ($this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true) {
+		if ($copyGrade !== 'write' || $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true) {
 			return null;
 		}
 
 		return 'group_member_gained_write';
-	}//end gainedWriteSubject()
+	}//end memberSubject()
 
 	/**
 	 * The secret a group share shares, or null when it no longer exists or the user owns it.
