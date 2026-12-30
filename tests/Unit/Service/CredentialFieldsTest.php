@@ -90,6 +90,8 @@ class CredentialFieldsTest extends TestCase {
 
 		$this->assertEquals(self::day(9), $this->fields->lastChangedAt($secret));
 		$this->assertNull($this->fields->lastChangedAt(self::secret()));
+		$this->assertEquals(self::day(4), $this->fields->lastChangedAt(self::secret(['passkeysUpdatedAt' => self::day(4)])));
+		$this->assertEquals(self::day(6), $this->fields->lastChangedAt(self::secret(['keyUpdatedAt' => self::day(6), 'passkeysUpdatedAt' => self::day(2)])));
 	}//end testTheLastChangeIsTheLatestOfTheThreeTimes()
 
 	/**
