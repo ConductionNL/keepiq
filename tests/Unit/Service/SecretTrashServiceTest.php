@@ -328,7 +328,7 @@ class SecretTrashServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-received-copy-is-view-only-for-its-holder-unless-they-may-write-its-source
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-view-only-copies
 	 */
 	public function testAViewOnlyCopyIsArchivedWithItsValueUntouched(): void {
 		$secret = $this->secret();
