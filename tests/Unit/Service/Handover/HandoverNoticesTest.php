@@ -135,4 +135,47 @@ class HandoverNoticesTest extends TestCase {
 		$notices->staff(uid: 'alice', subject: 'shown', params: [], object: new NoticeObject(id: 'i-1'));
 		$this->assertTrue(true);
 	}//end testStaffIsFailSoft()
+
+	/**
+	 * The waiting notice for a handover to Fatima and Joris names them, the
+	 * environment and the count, and carries nothing else: no item label and
+	 * no value can travel on it (REQ-PHO-010, "Fatima gets a mail without the key").
+	 *
+	 * @return void
+	 */
+	public function testTheWaitingNoticeSaysThatSomethingWaitsNeverWhat(): void {
+		$handover = new Handover();
+		$handover->setId('h-2');
+		$handover->setClientOrganisationId('zuiddrecht');
+		$handover->setEnvironmentRef('zuiddrecht.conduction.cloud');
+		$handover->setEnvironmentLabel('zuiddrecht.conduction.cloud');
+		$handover->setRecipients(json_encode([['subjectRef' => 'portal:fatima', 'name' => 'Fatima el Idrissi'], ['subjectRef' => 'portal:joris', 'name' => 'Joris Smit']]));
+
+		$seen = null;
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			function (PortalHandoverNoticeEvent $event) use (&$seen): void {
+				$seen = $event;
+				$event->acknowledge();
+			}
+		);
+		$notices = new HandoverNotices($dispatcher, $this->createMock(IManager::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertTrue($notices->portal(kind: PortalHandoverNoticeEvent::KIND_WAITING, handover: $handover, waiting: 3));
+		$this->assertSame(PortalHandoverNoticeEvent::KIND_WAITING, $seen->getKind());
+		$this->assertSame(['portal:fatima', 'portal:joris'], $seen->getRecipientRefs());
+		$this->assertSame('zuiddrecht.conduction.cloud', $seen->getEnvironmentLabel());
+		$this->assertSame(3, $seen->getWaitingCount());
+
+		// The event's whole payload: a new getter (an item label, a value) fails here.
+		$getters = [];
+		foreach ((new \ReflectionClass($seen))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->getDeclaringClass()->getName() === PortalHandoverNoticeEvent::class && str_starts_with($method->getName(), 'get') === true) {
+				$getters[] = $method->getName();
+			}
+		}
+
+		sort($getters);
+		$this->assertSame(['getClientOrganisationId', 'getEnvironmentLabel', 'getKind', 'getPortalPath', 'getRecipientRefs', 'getWaitingCount'], $getters);
+	}//end testTheWaitingNoticeSaysThatSomethingWaitsNeverWhat()
 }//end class

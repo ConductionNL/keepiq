@@ -55,6 +55,10 @@ use Throwable;
  * (DateTime, Uuid) —
  * none of them indirection worth adding a class to hide.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) 51 against a threshold of 50.
+ * Class complexity is the sum of its methods' complexity, so splitting create()
+ * into checkedSchemas() and pending() to keep each unit small added one point
+ * without adding a branch.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) 11 against a threshold of 10.
  * The public surface IS the request state machine — create (plain / fresh /
  * application / re-request), fill, approve, decline, and the read paths. The
@@ -442,39 +446,14 @@ class SecretRequestService implements SecretRequestServiceInterface {
 		// be born locked, so refuse it with an explanation instead.
 		$this->writeLockService->assertNotWriteLocked(ownerId: $userId);
 
-		$arguments = new SecretRequestArguments();
-		$arguments->requireComplete(
+		(new SecretRequestArguments())->requireComplete(
 			secretId: $request->secretId,
 			encryptionSuiteId: $request->encryptionSuiteId,
 			requestedFields: $request->requestedFields,
 			userId: $userId
 		);
 
-		$names   = $request->requestedFields->names;
-		$target  = $this->requireRequestableSecret(secretId: $request->secretId, userId: $userId);
-		$shape   = new FieldSchemaShape();
-		$schemas = $shape->normalize(schemas: $request->requestedFields->schemas, requestedFields: $names);
-		$this->refuseSchemasForAnApplication(secret: $target, schemas: $schemas);
-
-		$entity = new SecretRequest();
-		$entity->setId(Uuid::uuid4()->toString());
-		$entity->setSecretId($request->secretId);
-		$entity->setEncryptionSuiteId($request->encryptionSuiteId);
-		$entity->setToken(bin2hex(random_bytes(16)));
-		$encodedFields = json_encode(array_values($names));
-		if ($encodedFields === false) {
-			$encodedFields = '[]';
-		}
-
-		$entity->setRequestedFields($encodedFields);
-		$entity->setFieldSchemas($shape->encode(schemas: $schemas));
-		$entity->setStatus(SecretRequest::STATUS_PENDING);
-		$entity->setIsReRequest($request->isReRequest());
-		$entity->setExpiresAt($request->expiresAt);
-		$entity->setCreatedBy($userId);
-		$entity->setCreatedAt(new DateTime());
-
-		$persisted = $this->mapper->insert($entity);
+		$persisted = $this->mapper->insert($this->pending(request: $request, userId: $userId));
 
 		// Re-requests dispatch their own REQUEST_RE_REQUESTED event from
 		// createReRequest(); a plain create dispatches REQUEST_CREATED.
@@ -484,6 +463,70 @@ class SecretRequestService implements SecretRequestServiceInterface {
 
 		return $persisted;
 	}//end create()
+
+	/**
+	 * Normalise the field schemas of a new request, refusing them for an application.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return array<string,mixed> The normalised schemas, keyed by field name
+	 *
+	 * @throws InvalidArgumentException
+	 */
+	private function checkedSchemas(NewSecretRequest $request, string $userId): array {
+		$target  = $this->requireRequestableSecret(secretId: $request->secretId, userId: $userId);
+		$schemas = (new FieldSchemaShape())->normalize(
+			schemas: $request->requestedFields->schemas,
+			requestedFields: $request->requestedFields->names
+		);
+		$this->refuseSchemasForAnApplication(secret: $target, schemas: $schemas);
+
+		return $schemas;
+	}//end checkedSchemas()
+
+	/**
+	 * Build the pending entity of a new request, with its checked field schemas.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return SecretRequest The entity, not yet inserted
+	 *
+	 * @throws InvalidArgumentException When the Secret or its schemas may not be requested
+	 */
+	private function pending(NewSecretRequest $request, string $userId): SecretRequest {
+		$entity = new SecretRequest();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setSecretId($request->secretId);
+		$entity->setEncryptionSuiteId($request->encryptionSuiteId);
+		$entity->setToken(bin2hex(random_bytes(16)));
+		$entity->setRequestedFields($this->encodedFieldNames(request: $request));
+		$entity->setFieldSchemas((new FieldSchemaShape())->encode(schemas: $this->checkedSchemas(request: $request, userId: $userId)));
+		$entity->setStatus(SecretRequest::STATUS_PENDING);
+		$entity->setIsReRequest($request->isReRequest());
+		$entity->setExpiresAt($request->expiresAt);
+		$entity->setCreatedBy($userId);
+		$entity->setCreatedAt(new DateTime());
+
+		return $entity;
+	}//end pending()
+
+	/**
+	 * The requested field names as stored: a JSON list.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 *
+	 * @return string
+	 */
+	private function encodedFieldNames(NewSecretRequest $request): string {
+		$encodedFields = json_encode(array_values($request->requestedFields->names));
+		if ($encodedFields === false) {
+			return '[]';
+		}
+
+		return $encodedFields;
+	}//end encodedFieldNames()
 
 	/**
 	 * Refuse a request for a Secret whose type may not be requested.

@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Tests\Unit\Listener;
 use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Event\AccountDataDeletedEvent;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\GdprExportPerformedEvent;
 use OCA\Keepiq\Event\SecretExportedEvent;
@@ -31,22 +32,23 @@ use OCA\Keepiq\Listener\AuditListener;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\DeletionReport;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the vault event family of AuditListener.
- *
- * @covers \OCA\Keepiq\Listener\AuditListener
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\AccountDataDeletedEvent
- * @uses   \OCA\Keepiq\Event\GdprExportPerformedEvent
- * @uses   \OCA\Keepiq\Event\SecretExportedEvent
- * @uses   \OCA\Keepiq\Service\DeletionReport
- * @uses   \OCA\Keepiq\Db\AuditEntry
  */
+#[CoversClass(AuditListener::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AccountDataDeletedEvent::class)]
+#[UsesClass(GdprExportPerformedEvent::class)]
+#[UsesClass(SecretExportedEvent::class)]
+#[UsesClass(DeletionReport::class)]
+#[UsesClass(AuditEntry::class)]
 class AuditListenerVaultEventsTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ class AuditListenerVaultEventsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->auditService = $this->createMock(originalClassName: AuditService::class);
+		$this->auditService = $this->createMock(AuditService::class);
 		$this->auditService->method('record')->willReturnCallback(
 			function (AuditEvent $event): AuditEntry {
 				$this->recorded[] = $event;
@@ -84,7 +86,7 @@ class AuditListenerVaultEventsTest extends TestCase {
 				return new AuditEntry();
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$this->listener = new AuditListener(auditService: $this->auditService, logger: $logger);
 	}//end setUp()
@@ -129,11 +131,11 @@ class AuditListenerVaultEventsTest extends TestCase {
 	 */
 	public function testADeletedAccountIsRecordedThenAnonymised(): void {
 		$report = new DeletionReport();
-		$report->secretsDeleted     = 2;
+		$report->secretsDeleted = 2;
 		$report->secretsTransferred = 1;
-		$report->sharesRemoved      = 3;
-		$report->requestsDeleted    = 1;
-		$report->suitesDeleted      = 1;
+		$report->sharesRemoved = 3;
+		$report->requestsDeleted = 1;
+		$report->suitesDeleted = 1;
 		$this->auditService->expects($this->once())->method('anonymizeUser')->with('carol');
 
 		$this->listener->handle(new AccountDataDeletedEvent(userId: 'carol', trigger: 'user-deleted', report: $report));

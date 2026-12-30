@@ -163,11 +163,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// The named suite is revoked from here on, so a failure to end the
 		// migration must not stop its containment. A retry collects after the
 		// revoke and would no longer find what this radius holds (keepiq#864).
-		$ended = null;
-		if ($end !== null) {
-			$ended = $this->tryEndMigrationForCompromise(end: $end);
-		}
-
+		$ended = $this->endMigrationAfterRevoke(end: $end);
 		$migrationEndFailed = $end !== null && $ended === null;
 		$cleared = $emergencyCount + ($ended['alsoRevokedEmergencyContactsDestroyed'] ?? 0);
 		$data += $ended ?? [];
@@ -188,6 +184,21 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 
 		return $data + $this->cascadeBody(tally: $tally, migrationEndFailed: $migrationEndFailed);
 	}//end revokeAsCompromise()
+
+	/**
+	 * Ends the migration after the named suite was revoked; null without a migration end or when ending it failed.
+	 *
+	 * @param CompromiseMigrationEnd|null $end The migration end, when there is one
+	 *
+	 * @return array{terminatedMigration: string, alsoRevokedSuite: string, alsoRevokedEmergencyContactsDestroyed: int}|null
+	 */
+	private function endMigrationAfterRevoke(?CompromiseMigrationEnd $end): ?array {
+		if ($end === null) {
+			return null;
+		}
+
+		return $this->tryEndMigrationForCompromise(end: $end);
+	}//end endMigrationAfterRevoke()
 
 	/**
 	 * The migration end of a compromise revoke, when there is one to end.
@@ -239,16 +250,29 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// Without a start the lookup would match a containment from any
 		// earlier migration: the column is NOT NULL, but the skip must not
 		// rest on that.
-		if ($migration === null || $migration->getStartedAt() === null) {
+		$found = $this->containmentRecordOrNull(suiteId: $suiteId, migration: $this->startedMigration(migration: $migration));
+		if ($found === null || $this->isCompleteContainment(entry: $found[1]) === false) {
+			return null;
+		}
+
+		return $found[0];
+	}//end alreadyContained()
+
+	/**
+	 * The containment record for the suite, or null when the lookup fails (so the containment runs again).
+	 *
+	 * @param string         $suiteId   The named suite
+	 * @param SuiteMigration|null $migration Its in-progress migration, null when there is none
+	 *
+	 * @return array{0: EncryptionSuite, 1: AuditEntry|null}|null
+	 */
+	private function containmentRecordOrNull(string $suiteId, ?SuiteMigration $migration): ?array {
+		if ($migration === null) {
 			return null;
 		}
 
 		try {
-			$named = $this->suiteService->getSuite($suiteId);
-			$entry = null;
-			if ($named->getStatus() === 'revoked') {
-				$entry = $this->containmentEntry(suiteId: $suiteId, migration: $migration);
-			}
+			return $this->containmentRecord(suiteId: $suiteId, migration: $migration);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: could not tell whether suite ' . $suiteId . ' was contained; containing it again: ' . $exception->getMessage(),
@@ -256,13 +280,51 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 			);
 			return null;
 		}
+	}//end containmentRecordOrNull()
 
-		if ($entry === null || $this->containmentComplete(entry: $entry) === false) {
+	/**
+	 * The migration when it has a start time, else null.
+	 *
+	 * @param SuiteMigration|null $migration Its in-progress migration
+	 *
+	 * @return SuiteMigration|null
+	 */
+	private function startedMigration(?SuiteMigration $migration): ?SuiteMigration {
+		if ($migration?->getStartedAt() === null) {
 			return null;
 		}
 
-		return $named;
-	}//end alreadyContained()
+		return $migration;
+	}//end startedMigration()
+
+	/**
+	 * The named suite and, when it is revoked, its containment record since the migration started.
+	 *
+	 * @param string         $suiteId   The named suite
+	 * @param SuiteMigration $migration Its in-progress migration, with a start
+	 *
+	 * @return array{0: EncryptionSuite, 1: AuditEntry|null}
+	 */
+	private function containmentRecord(string $suiteId, SuiteMigration $migration): array {
+		$named = $this->suiteService->getSuite($suiteId);
+		$entry = null;
+		if ($named->getStatus() === 'revoked') {
+			$entry = $this->containmentEntry(suiteId: $suiteId, migration: $migration);
+		}
+
+		return [$named, $entry];
+	}//end containmentRecord()
+
+	/**
+	 * Whether there is a containment record and it shows every step done.
+	 *
+	 * @param AuditEntry|null $entry The containment record, if any
+	 *
+	 * @return bool
+	 */
+	private function isCompleteContainment(?AuditEntry $entry): bool {
+		return $entry !== null && $this->containmentComplete(entry: $entry) === true;
+	}//end isCompleteContainment()
 
 	/**
 	 * The latest containment record of a suite since its migration started.

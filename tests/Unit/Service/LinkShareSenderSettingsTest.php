@@ -36,12 +36,12 @@ class LinkShareSenderSettingsTest extends TestCase {
 	 * @return LinkShareSenderSettings The settings.
 	 */
 	private function settings(array $values): LinkShareSenderSettings {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => (string) ($values[$key] ?? $default)
+			static fn (string $app, string $key, string $default = ''): string => (string)($values[$key] ?? $default)
 		);
 		$config->method('getValueInt')->willReturnCallback(
-			static fn (string $app, string $key, int $default = 0): int => (int) ($values[$key] ?? $default)
+			static fn (string $app, string $key, int $default = 0): int => (int)($values[$key] ?? $default)
 		);
 		return new LinkShareSenderSettings(appConfig: $config);
 	}//end settings()
@@ -54,9 +54,9 @@ class LinkShareSenderSettingsTest extends TestCase {
 	public function testDefaultsWithoutConfig(): void {
 		$this->assertSame(
 			expected: [
-				'defaultExpiry'   => '7d',
-				'expiryChoices'   => ['24h', '7d', '30d'],
-				'reminderHours'   => 48,
+				'defaultExpiry' => '7d',
+				'expiryChoices' => ['24h', '7d', '30d'],
+				'reminderHours' => 48,
 				'passphraseWords' => LinkShareSenderSettings::BUILT_IN_WORDS,
 			],
 			actual: $this->settings(values: [])->forDialog(),
@@ -82,8 +82,8 @@ class LinkShareSenderSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testConfiguredWords(): void {
-		$own   = array_map(static fn (int $i): string => 'woord'.str_repeat('a', $i % 5).chr(97 + ($i % 26)).chr(97 + intdiv($i, 26)), range(0, 39));
-		$raw   = implode("\n", $own)."\nEXTRAWOORD, x, met-streep, 123, ".$own[0];
+		$own = array_map(static fn (int $i): string => 'woord' . str_repeat('a', $i % 5) . chr(97 + ($i % 26)) . chr(97 + intdiv($i, 26)), range(0, 39));
+		$raw = implode("\n", $own) . "\nEXTRAWOORD, x, met-streep, 123, " . $own[0];
 		$words = $this->settings(values: ['share_passphrase_words' => $raw])->passphraseWords();
 
 		$this->assertSame(expected: count(array_unique($own)) + 1, actual: count($words));

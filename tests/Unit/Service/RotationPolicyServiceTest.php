@@ -54,10 +54,10 @@ class RotationPolicyServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->policyMapper = $this->createMock(originalClassName: ExpiryPolicyMapper::class);
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->policyMapper = $this->createMock(ExpiryPolicyMapper::class);
+		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);

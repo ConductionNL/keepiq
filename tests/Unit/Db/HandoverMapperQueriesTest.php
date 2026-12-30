@@ -20,20 +20,24 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each HandoverMapper query builds, and what it hands back.
- *
- * @covers \OCA\Keepiq\Db\HandoverMapper
- * @uses   \OCA\Keepiq\Db\Handover
- * @uses   \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(HandoverMapper::class)]
+#[UsesClass(Handover::class)]
+#[UsesTrait(FindsByStringId::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class HandoverMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

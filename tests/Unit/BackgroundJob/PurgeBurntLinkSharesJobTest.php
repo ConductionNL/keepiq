@@ -23,9 +23,11 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\Keepiq\BackgroundJob\HourlyJob;
 use OCA\Keepiq\BackgroundJob\PurgeBurntLinkSharesJob;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +37,9 @@ use RuntimeException;
 /**
  * The hourly job removes the burnt link shares past their window with its
  * clock's time, logs a productive sweep and keeps a failure inside the job.
- *
- * @covers \OCA\Keepiq\BackgroundJob\PurgeBurntLinkSharesJob
- * @covers \OCA\Keepiq\BackgroundJob\HourlyJob
  */
+#[CoversClass(PurgeBurntLinkSharesJob::class)]
+#[CoversClass(HourlyJob::class)]
 class PurgeBurntLinkSharesJobTest extends TestCase {
 	/**
 	 * The mapper the job deletes through.

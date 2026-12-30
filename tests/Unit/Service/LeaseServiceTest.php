@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\Keepiq\Db\ApplicationLeasePolicy;
 use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
 use OCA\Keepiq\Db\MachineLease;
@@ -50,11 +49,11 @@ class LeaseServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->leaseMapper = $this->createMock(originalClassName: MachineLeaseMapper::class);
-		$this->policyMapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$this->leaseMapper = $this->createMock(MachineLeaseMapper::class);
+		$this->policyMapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$this->policyMapper->method('findByApplication')->willThrowException(new DoesNotExistException('none'));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -274,11 +273,11 @@ class LeaseServiceTest extends TestCase {
 		$row->setMaxTtlSeconds(1800);
 		$row->setRenewable(false);
 
-		$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$mapper->method('findByApplication')->with('app-1')->willReturn($row);
 		$service = new LeasePolicyService(
 			policyMapper: $mapper,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 		);
 
 		$this->assertSame(

@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\SuiteMint;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A suite mint starts with its owner, password and output, and no keys yet.
- *
- * @covers \OCA\Keepiq\Repair\SuiteMint
  */
+#[CoversClass(SuiteMint::class)]
 class SuiteMintTest extends TestCase {
 	/**
 	 * The constructor keeps what it is given and leaves the key material empty.
@@ -35,7 +35,7 @@ class SuiteMintTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartsWithItsOwnerAndNoKeys(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$mint = new SuiteMint(userId: 'pieter', masterPassword: 'demo', output: $output);
 

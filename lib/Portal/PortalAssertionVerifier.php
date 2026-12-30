@@ -104,28 +104,69 @@ class PortalAssertionVerifier {
 	 */
 	private function signedClaims(string $jwt, string $secret): array|string {
 		$parts = explode('.', $jwt);
-		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
-			return 'malformed structure';
+		$refusal = $this->structureRefusal(parts: $parts)
+			?? $this->algorithmRefusal(head: $parts[0])
+			?? $this->signatureRefusal(parts: $parts, secret: $secret);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		[$head, $body, $signature] = $parts;
-		$header = json_decode($this->b64UrlDecode(encoded: $head), true);
-		if (is_array($header) === false || ($header['alg'] ?? '') !== self::ALG) {
-			return 'unexpected algorithm';
-		}
-
-		$expected = $this->b64UrlEncode(bytes: hash_hmac('sha256', $head . '.' . $body, $secret, true));
-		if (hash_equals($expected, $signature) === false) {
-			return 'signature mismatch';
-		}
-
-		$claims = json_decode($this->b64UrlDecode(encoded: $body), true);
+		$claims = json_decode($this->b64UrlDecode(encoded: $parts[1]), true);
 		if (is_array($claims) === false) {
 			return 'malformed claims';
 		}
 
 		return $claims;
 	}//end signedClaims()
+
+	/**
+	 * Why the token is not three non-empty dot-separated parts, or null.
+	 *
+	 * @param array<int,string> $parts The token split on dots
+	 *
+	 * @return string|null
+	 */
+	private function structureRefusal(array $parts): ?string {
+		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
+			return 'malformed structure';
+		}
+
+		return null;
+	}//end structureRefusal()
+
+	/**
+	 * Why the token header does not name the one accepted algorithm, or null.
+	 *
+	 * @param string $head The encoded header part
+	 *
+	 * @return string|null
+	 */
+	private function algorithmRefusal(string $head): ?string {
+		$header = json_decode($this->b64UrlDecode(encoded: $head), true);
+		if (is_array($header) === false || ($header['alg'] ?? '') !== self::ALG) {
+			return 'unexpected algorithm';
+		}
+
+		return null;
+	}//end algorithmRefusal()
+
+	/**
+	 * Why the signature does not match the header and body under the secret, or null.
+	 *
+	 * @param array<int,string> $parts The three token parts
+	 * @param string $secret The shared secret
+	 *
+	 * @return string|null
+	 */
+	private function signatureRefusal(array $parts, string $secret): ?string {
+		[$head, $body, $signature] = $parts;
+		$expected = $this->b64UrlEncode(bytes: hash_hmac('sha256', $head . '.' . $body, $secret, true));
+		if (hash_equals($expected, $signature) === false) {
+			return 'signature mismatch';
+		}
+
+		return null;
+	}//end signatureRefusal()
 
 	/**
 	 * Use, issuer, lifetime and subject.
@@ -143,12 +184,23 @@ class PortalAssertionVerifier {
 			return 'unexpected issuer';
 		}
 
+		return $this->subjectRefusal(claims: $claims) ?? $this->timeRefusal(claims: $claims);
+	}//end claimsRefusal()
+
+	/**
+	 * Why the claims name no subject, or null.
+	 *
+	 * @param array<string,mixed> $claims The signed claims
+	 *
+	 * @return string|null
+	 */
+	private function subjectRefusal(array $claims): ?string {
 		if (is_string($claims['sub'] ?? null) === false || $claims['sub'] === '') {
 			return 'missing subject';
 		}
 
-		return $this->timeRefusal(claims: $claims);
-	}//end claimsRefusal()
+		return null;
+	}//end subjectRefusal()
 
 	/**
 	 * Why the assertion's times are refused: expired, or an implausible
@@ -159,14 +211,13 @@ class PortalAssertionVerifier {
 	 * @return string|null
 	 */
 	private function timeRefusal(array $claims): ?string {
-		$now = ($this->now ?? time());
-		$exp = ($claims['exp'] ?? null);
-		$iat = ($claims['iat'] ?? null);
-		if (is_int($exp) === false || $exp <= $now) {
+		$now     = ($this->now ?? time());
+		$claims += ['exp' => null, 'iat' => null];
+		if (is_int($claims['exp']) === false || $claims['exp'] <= $now) {
 			return 'expired or missing exp';
 		}
 
-		if (is_int($iat) === false || $iat > ($now + self::IAT_LEEWAY) || $iat > $exp || ($exp - $iat) > self::MAX_LIFETIME) {
+		if ($this->isPlausibleIssue(claims: $claims, now: $now) === false) {
 			return 'implausible iat or lifetime';
 		}
 
@@ -174,22 +225,50 @@ class PortalAssertionVerifier {
 	}//end timeRefusal()
 
 	/**
+	 * Whether the issue time is plausible for an unexpired assertion: an integer,
+	 * not ahead of now beyond the leeway, not after the expiry, and at most
+	 * MAX_LIFETIME seconds before it.
+	 *
+	 * @param array{exp: int, iat: mixed} $claims The claims, with an integer expiry
+	 * @param int                         $now    The current time
+	 *
+	 * @return bool
+	 */
+	private function isPlausibleIssue(array $claims, int $now): bool {
+		$iat = $claims['iat'];
+
+		return is_int($iat) === true
+			&& $iat <= ($now + self::IAT_LEEWAY)
+			&& $iat <= $claims['exp']
+			&& ($claims['exp'] - $iat) <= self::MAX_LIFETIME;
+	}//end isPlausibleIssue()
+
+	/**
 	 * Portaliq's dedicated secret, or null when it is missing or short.
 	 *
 	 * @return string|null
 	 */
 	private function secret(): ?string {
-		$secret = $this->secretOverride;
-		if ($secret === null && $this->appConfig !== null) {
-			$secret = $this->appConfig->getValueString(self::PORTALIQ_APP_ID, self::SECRET_KEY, '', lazy: false);
-		}
-
+		$secret = $this->configuredSecret();
 		if ($secret === null || strlen($secret) < self::MIN_SECRET_LENGTH) {
 			return null;
 		}
 
 		return $secret;
 	}//end secret()
+
+	/**
+	 * The secret as configured: the override when set, else portaliq's app setting, else null.
+	 *
+	 * @return string|null
+	 */
+	private function configuredSecret(): ?string {
+		if ($this->secretOverride !== null || $this->appConfig === null) {
+			return $this->secretOverride;
+		}
+
+		return $this->appConfig->getValueString(self::PORTALIQ_APP_ID, self::SECRET_KEY, '', lazy: false);
+	}//end configuredSecret()
 
 	/**
 	 * Fail closed with the reason in the debug log only.

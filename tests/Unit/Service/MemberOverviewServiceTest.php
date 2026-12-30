@@ -56,11 +56,11 @@ class MemberOverviewServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->memberMapper = $this->createMock(originalClassName: TeamFolderMemberMapper::class);
-		$this->contactMapper = $this->createMock(originalClassName: EmergencyContactMapper::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->memberMapper = $this->createMock(TeamFolderMemberMapper::class);
+		$this->contactMapper = $this->createMock(EmergencyContactMapper::class);
 
 		$this->service = new MemberOverviewService(
 			userManager: $this->userManager,
@@ -80,7 +80,7 @@ class MemberOverviewServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid, bool $enabled = true): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getDisplayName')->willReturn(ucfirst($uid));
 		$user->method('isEnabled')->willReturn($enabled);

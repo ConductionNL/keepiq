@@ -65,13 +65,7 @@ class EphemeralSendPurgeJob extends TimedJob {
 	 */
 	protected function run($argument): void {
 		try {
-			$purged = $this->service->purge();
-			if ($purged > 0) {
-				$this->logger->info(
-					'Keepiq: purged ' . $purged . ' dead ephemeral sends',
-					['app' => AppIdentity::APP_ID]
-				);
-			}
+			$this->logPurged(purged: $this->service->purge());
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: ephemeral-send purge failed: ' . $exception->getMessage(),
@@ -79,4 +73,20 @@ class EphemeralSendPurgeJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Log how many dead sends were purged, when any were.
+	 *
+	 * @param int $purged The number purged.
+	 *
+	 * @return void
+	 */
+	private function logPurged(int $purged): void {
+		if ($purged > 0) {
+			$this->logger->info(
+				'Keepiq: purged ' . $purged . ' dead ephemeral sends',
+				['app' => AppIdentity::APP_ID]
+			);
+		}
+	}//end logPurged()
 }//end class

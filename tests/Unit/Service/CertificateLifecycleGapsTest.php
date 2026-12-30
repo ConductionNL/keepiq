@@ -36,8 +36,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The keyType and keyBits of parseCaCertificate for the less common keys.
- *
- * @covers \OCA\Keepiq\Service\CertificateLifecycleService
  */
 #[CoversClass(CertificateLifecycleService::class)]
 #[UsesClass(CertificateMetadataService::class)]
@@ -81,21 +79,21 @@ class CertificateLifecycleGapsTest extends TestCase {
 	 * @return CertificateLifecycleService
 	 */
 	private function service(): CertificateLifecycleService {
-		$metadataMapper = $this->createMock(originalClassName: CertificateMetadataMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$metadataMapper = $this->createMock(CertificateMetadataMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 
 		return new CertificateLifecycleService(
 			metadataMapper: $metadataMapper,
 			secretMapper: $secretMapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
-			caMapper: $this->createMock(originalClassName: CACertificateMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			caMapper: $this->createMock(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $metadataMapper,
 				secretMapper: $secretMapper,
-				typeMapper: $this->createMock(originalClassName: SecretTypeMapper::class),
-				secretService: $this->createMock(originalClassName: SecretService::class),
+				typeMapper: $this->createMock(SecretTypeMapper::class),
+				secretService: $this->createMock(SecretService::class),
 			),
-			issuanceService: $this->createMock(originalClassName: CertificateIssuanceService::class),
+			issuanceService: $this->createMock(CertificateIssuanceService::class),
 			eventDispatcher: null,
 		);
 	}//end service()

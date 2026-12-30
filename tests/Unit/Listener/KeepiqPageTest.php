@@ -23,13 +23,13 @@ use OCA\Keepiq\Listener\KeepiqPage;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * KeepiqPage recognises the logged-in render of keepiq's own index page and nothing else.
- *
- * @covers \OCA\Keepiq\Listener\KeepiqPage
  */
+#[CoversClass(KeepiqPage::class)]
 class KeepiqPageTest extends TestCase {
 	/**
 	 * Build a template event.

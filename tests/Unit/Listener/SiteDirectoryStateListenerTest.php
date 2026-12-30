@@ -37,26 +37,26 @@ final class SiteDirectoryStateListenerTest extends TestCase {
 	/**
 	 * Run the listener on one page and return what it provided.
 	 *
-	 * @param string $app      The page's app
-	 * @param bool   $loggedIn Whether a user is logged in
-	 * @param bool   $enabled  Whether the site directory is switched on
+	 * @param string $app The page's app
+	 * @param bool $loggedIn Whether a user is logged in
+	 * @param bool $enabled Whether the site directory is switched on
 	 *
 	 * @return array<string, mixed> The provided state.
 	 */
 	private function provided(string $app, bool $loggedIn, bool $enabled): array {
-		$provided     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
 			}
 		);
-		$directory = $this->createMock(originalClassName: SiteDirectoryService::class);
+		$directory = $this->createMock(SiteDirectoryService::class);
 		$directory->method('isEnabled')->willReturn($enabled);
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 		$response->method('getTemplateName')->willReturn('index');
-		$event = $this->createMock(originalClassName: BeforeTemplateRenderedEvent::class);
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -90,11 +90,11 @@ final class SiteDirectoryStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideInitialState');
 		(new SiteDirectoryStateListener(
 			initialState: $initialState,
-			directory: $this->createMock(originalClassName: SiteDirectoryService::class)
+			directory: $this->createMock(SiteDirectoryService::class)
 		))->handle(event: new Event());
 	}//end testAnotherEventIsIgnored()
 }//end class

@@ -81,7 +81,7 @@ class ServiceWorkerControllerTest extends TestCase {
 		$this->appPath = sys_get_temp_dir() . '/keepiq-sw-' . bin2hex(random_bytes(8));
 		mkdir($this->appPath . '/js', 0777, true);
 
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 	}//end setUp()
 
 	/**
@@ -118,7 +118,7 @@ class ServiceWorkerControllerTest extends TestCase {
 			->willReturn($this->appPath);
 
 		return new ServiceWorkerController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			appManager: $this->appManager,
 		);
 	}//end controller()

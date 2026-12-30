@@ -102,14 +102,14 @@ class ShareQuarantineScanPendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameAndSuccessTextAreTranslated(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
 				['keepiq', ShareQuarantineScanner::COMPLETED_KEY, '', ShareQuarantineScanner::INITIAL_GENERATION],
 				['keepiq', ShareQuarantineScanner::GENERATION_KEY, ShareQuarantineScanner::INITIAL_GENERATION, ShareQuarantineScanner::INITIAL_GENERATION],
 			]
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnMap(
 			[
 				['Keepiq share quarantine scan', [], 'Keepiq-scan op quarantaine van shares'],
@@ -119,11 +119,11 @@ class ShareQuarantineScanPendingTest extends TestCase {
 
 		$check = new ShareQuarantineScanPending(
 			scanner: new ShareQuarantineScanner(
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(IDBConnection::class),
 				appConfig: $appConfig,
 				logger: new NullLogger(),
-				auditService: $this->createMock(originalClassName: AuditService::class),
-				siem: $this->createMock(originalClassName: SiemService::class),
+				auditService: $this->createMock(AuditService::class),
+				siem: $this->createMock(SiemService::class),
 			),
 			l10n: $l10n,
 		);

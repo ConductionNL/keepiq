@@ -62,6 +62,13 @@ After filling a login that has a matched `totp` secret, the extension MUST keep 
 - **THEN** the extension MUST fill that field with the current code
 - **AND** a code field on any later page MUST NOT be filled
 
+#### Scenario: The code field appears without a navigation
+@e2e exclude covered by browser-extension/src/autofill/code-field-watch.test.ts and browser-extension/src/autofill/code-after-login.test.ts::fills a code field that appears without a navigation once, on the same checks as a page load (extension vitest, run with npm test in browser-extension)
+- **GIVEN** an unlocked extension, a pending intent for `example.com` and a page on that site that shows a one-time-code field without loading a new page
+- **WHEN** the field becomes visible within five minutes
+- **THEN** the extension MUST fill it with the current code once and delete the intent
+- **AND** the content script MUST tell the background only that a code field appeared, with no secret in the message
+
 #### Scenario: Another site cannot collect the code
 @e2e exclude covered by browser-extension/src/autofill/code-after-login.test.ts::computes and fills nothing on another site, and deletes the intent (extension vitest, run with npm test in browser-extension)
 - **GIVEN** a pending intent for `example.com` in a tab

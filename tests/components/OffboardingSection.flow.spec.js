@@ -169,9 +169,8 @@ describe('OffboardingSection flow', () => {
 	})
 
 	it('offers the users a search finds, and none when the search fails', async () => {
-		const store = useMemberOverviewStore()
 		const search = vi
-			.spyOn(store, 'searchUsers')
+			.spyOn(useMemberOverviewStore(), 'searchUsers')
 			.mockResolvedValueOnce([ALICE, BOB])
 		const wrapper = mountSection()
 
@@ -189,22 +188,22 @@ describe('OffboardingSection flow', () => {
 		expect(pickers(wrapper)[0].props('loading')).toBe(false)
 	})
 
-	it('ignores a cleared prefill and falls back to the id when the row is unknown', async () => {
-		const store = useMemberOverviewStore()
-		const wrapper = mountSection()
-
-		store.prefillOffboarding('carol')
+	it('starts with the leaving user a Members row handed over, bare inside a dialog', async () => {
+		const wrapper = mount(OffboardingSection, {
+			props: {
+				bare: true,
+				initialLeavingUser: { userId: 'carol', displayName: 'Carol' },
+			},
+			global: { stubs },
+		})
 		await flushPromises()
+
 		expect(pickers(wrapper)[0].props('modelValue')).toEqual({
 			userId: 'carol',
-			displayName: 'carol',
+			displayName: 'Carol',
 		})
-
-		store.prefillOffboarding('')
-		await flushPromises()
-		expect(pickers(wrapper)[0].props('modelValue')).toEqual({
-			userId: 'carol',
-			displayName: 'carol',
-		})
+		expect(wrapper.vm.leavingUserId).toBe('carol')
+		expect(pickers(wrapper)[1].props('modelValue')).toBeNull()
+		expect(wrapper.find('section').exists()).toBe(false)
 	})
 })

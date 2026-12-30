@@ -27,7 +27,9 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\LegacyRegisterPlanner;
+use OCA\Keepiq\Repair\LegacyRegisterSweep;
 use OCA\Keepiq\Repair\RemoveLegacyRegisterRows;
+use OCA\Keepiq\Repair\StoredIdList;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -36,18 +38,19 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for RemoveLegacyRegisterRows.
- *
- * @covers \OCA\Keepiq\Repair\RemoveLegacyRegisterRows
- * @covers \OCA\Keepiq\Repair\LegacyRegisterPlanner
- * @uses   \OCA\Keepiq\Repair\LegacyRegisterSweep
- * @uses   \OCA\Keepiq\Repair\StoredIdList
  */
+#[CoversClass(RemoveLegacyRegisterRows::class)]
+#[CoversClass(LegacyRegisterPlanner::class)]
+#[UsesClass(LegacyRegisterSweep::class)]
+#[UsesClass(StoredIdList::class)]
 final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * The plan testPlansAMixedInstanceExactly expects.
@@ -55,20 +58,20 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	 * @var array<string,array>
 	 */
 	private const MIXED_PLAN = [
-		'schemas'        => [
+		'schemas' => [
 			66 => ['id' => '66', 'slug' => 'example', 'application' => 'keepiq', 'tables' => ['openregister_table_20_66']],
 		],
-		'registers'      => [
+		'registers' => [
 			31 => ['slug' => 'orphan', 'application' => 'keepiq', 'list' => [99], 'ids' => [99]],
 		],
-		'rewrites'       => [
+		'rewrites' => [
 			20 => [67, 'x'],
 			40 => [70],
 		],
 		'configurations' => [
 			16 => ['id' => '16', 'app' => 'keepiq', 'registers' => '[31]', 'schemas' => '[66]'],
 		],
-		'dropTables'     => ['openregister_table_20_66', 'openregister_table_31_99'],
+		'dropTables' => ['openregister_table_20_66', 'openregister_table_31_99'],
 	];
 
 	/**
@@ -253,7 +256,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->configurationsTable = false;
 		$configurations = $this->configurations;
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: '1 schema(s), 2 register(s) and 0 configuration(s) removed'));
 		$this->step()->run($output);
 

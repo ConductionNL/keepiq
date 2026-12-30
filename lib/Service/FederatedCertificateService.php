@@ -38,6 +38,7 @@ use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedCertificateServiceInterface;
+use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
@@ -128,11 +129,23 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			return null;
 		}
 
-		$optedIn = $this->config->getUserValue($userId, AppIdentity::APP_ID, self::RECEIVE_PREFERENCE, '0');
-		if ($optedIn !== '1') {
+		if ($this->config->getUserValue($userId, AppIdentity::APP_ID, self::RECEIVE_PREFERENCE, '0') !== '1') {
 			return null;
 		}
 
+		return $this->certificateAnswer(userId: $userId, cloudId: (string)$payload['cloudId']);
+	}//end answer()
+
+	/**
+	 * The answer for an opted-in local user, or null while the user has no
+	 * certificate or this instance has no chain.
+	 *
+	 * @param string $userId The local user the cloud id names
+	 * @param string $cloudId The cloud id from the payload
+	 *
+	 * @return array{cloudId:string,certificate:string,chain:array<int,string>,valueFields:string[],rootRenewal?:array<string,string>}|null
+	 */
+	private function certificateAnswer(string $userId, string $cloudId): ?array {
 		$certificate = ($this->shareService->recipientCertificates(targetUserIds: [$userId])[$userId] ?? null);
 		$chain = $this->root->localChain();
 		if ($certificate === null || $chain === []) {
@@ -140,19 +153,28 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 		}
 
 		$answer = [
-			'cloudId' => (string)$payload['cloudId'],
+			'cloudId' => $cloudId,
 			'certificate' => $certificate,
 			'chain' => $chain,
 			'valueFields' => FederatedValueFields::VALUE_FIELDS,
 		];
-		// After a root renewal, the announcement goes next to the chain, so a partner that missed the notice finds it.
+
+		return $answer + $this->renewalAnnouncement();
+	}//end certificateAnswer()
+
+	/**
+	 * After a root renewal, the announcement that goes next to the chain, so a partner that missed the notice finds it.
+	 *
+	 * @return array{rootRenewal?:array<string,string>} The announcement, or nothing without a renewal.
+	 */
+	private function renewalAnnouncement(): array {
 		$renewal = $this->root->localRootRenewal();
-		if ($renewal !== null) {
-			$answer['rootRenewal'] = $renewal;
+		if ($renewal === null) {
+			return [];
 		}
 
-		return $answer;
-	}//end answer()
+		return ['rootRenewal' => $renewal];
+	}//end renewalAnnouncement()
 
 	/**
 	 * Whether users here can share with another organisation at all: this
@@ -351,13 +373,8 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 	 * @return string|null
 	 */
 	private function localUserOf(mixed $cloudId): ?string {
-		if (is_string($cloudId) === false || $this->cloudIdManager->isValidCloudId($cloudId) === false) {
-			return null;
-		}
-
-		try {
-			$resolved = $this->cloudIdManager->resolveCloudId($cloudId);
-		} catch (InvalidArgumentException) {
+		$resolved = $this->resolveCloudId(cloudId: $cloudId);
+		if ($resolved === null) {
 			return null;
 		}
 
@@ -366,16 +383,47 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			return null;
 		}
 
-		// Ours only when it names this user on this instance. Compared by host,
-		// because an http instance writes its own cloud id with the scheme.
-		$own = $this->cloudIdManager->getCloudId($userId, null);
-		$ownHost = $this->partners->hostOf(url: $own->getRemote());
-		if ($own->getUser() !== $userId || $ownHost === null || $ownHost !== $this->partners->hostOf(url: $resolved->getRemote())) {
+		if ($this->isOwnCloudId(userId: $userId, remote: $resolved->getRemote()) === false) {
 			return null;
 		}
 
 		return $userId;
 	}//end localUserOf()
+
+	/**
+	 * The parsed cloud id, or null when the payload value is not a valid one.
+	 *
+	 * @param mixed $cloudId The cloud id from the payload
+	 *
+	 * @return ICloudId|null
+	 */
+	private function resolveCloudId(mixed $cloudId): ?ICloudId {
+		if (is_string($cloudId) === false || $this->cloudIdManager->isValidCloudId($cloudId) === false) {
+			return null;
+		}
+
+		try {
+			return $this->cloudIdManager->resolveCloudId($cloudId);
+		} catch (InvalidArgumentException) {
+			return null;
+		}
+	}//end resolveCloudId()
+
+	/**
+	 * Whether a remote names this user on this instance. Compared by host,
+	 * because an http instance writes its own cloud id with the scheme.
+	 *
+	 * @param string $userId The user a cloud id names
+	 * @param string $remote The remote part of that cloud id
+	 *
+	 * @return bool
+	 */
+	private function isOwnCloudId(string $userId, string $remote): bool {
+		$own = $this->cloudIdManager->getCloudId($userId, null);
+		$ownHost = $this->partners->hostOf(url: $own->getRemote());
+
+		return $own->getUser() === $userId && $ownHost !== null && $ownHost === $this->partners->hostOf(url: $remote);
+	}//end isOwnCloudId()
 
 	/**
 	 * The HTTP status a failed partner request carried, or 0.

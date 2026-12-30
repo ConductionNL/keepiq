@@ -35,17 +35,17 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Service\GroupShareService;
 use OCA\Keepiq\Service\NotificationService;
-use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareGrantReader;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\TeamFolderQueryService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Share\IManager as IShareManager;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -146,19 +146,19 @@ class GroupShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: GroupShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->bulkGrantMapper = $this->createMock(originalClassName: BulkGrantShareTargetMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->delegationMapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+		$this->mapper = $this->createMock(GroupShareMapper::class);
+		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->bulkGrantMapper = $this->createMock(BulkGrantShareTargetMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->delegationMapper = $this->createMock(SecretDelegationMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$this->shareManager = $this->createMock(IShareManager::class);
 		$this->shareManager->method('allowGroupSharing')->willReturnCallback(fn (): bool => $this->groupSharingAllowed);
 		$this->shareManager->method('shareWithGroupMembersOnly')->willReturnCallback(fn (): bool => $this->membersOnly);
-		$this->revocationService = $this->createMock(originalClassName: ShareRevocationService::class);
+		$this->revocationService = $this->createMock(ShareRevocationService::class);
 
 		// By default a source is an original: the reverse copy lookup finds no
 		// row. A test that shares a received copy flips the flag.
@@ -187,8 +187,7 @@ class GroupShareServiceTest extends TestCase {
 			notificationService: $this->notificationService,
 			logger: $logger,
 			shareManager: $this->shareManager,
-			revocationService: $this->revocationService
-		,
+			revocationService: $this->revocationService,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 			quarantineScan: $this->clearedQuarantineScan()
 		);
@@ -400,7 +399,7 @@ class GroupShareServiceTest extends TestCase {
 	 */
 	private function delegateDaveWithCopy(int $copies = 1): void {
 		$source = $this->makeOwnerSecret('src-1', 'alice');
-		$copy   = $this->makeOwnerSecret('dave-copy', 'dave');
+		$copy = $this->makeOwnerSecret('dave-copy', 'dave');
 		$this->secretMapper->method('findById')->willReturnCallback(
 			static fn (string $id): Secret => ($id === 'dave-copy' ? $copy : $source)
 		);
@@ -904,7 +903,7 @@ class GroupShareServiceTest extends TestCase {
 		);
 		$this->secretMapper->expects($this->once())->method('delete')->willReturnCallback(
 			static function (Secret $copy) use (&$steps): Secret {
-				$steps[] = 'delete '.$copy->getId();
+				$steps[] = 'delete ' . $copy->getId();
 				return $copy;
 			}
 		);

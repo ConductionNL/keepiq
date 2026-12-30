@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\RetryRootRenewalNoticesJob;
 use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Tests for RetryRootRenewalNoticesJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\RetryRootRenewalNoticesJob
  */
+#[CoversClass(RetryRootRenewalNoticesJob::class)]
 class RetryRootRenewalNoticesJobTest extends TestCase {
 	/**
 	 * The service the job delegates to.
@@ -55,9 +55,9 @@ class RetryRootRenewalNoticesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->notices = $this->createMock(originalClassName: RootRenewalNoticeDelivery::class);
+		$this->notices = $this->createMock(RootRenewalNoticeDelivery::class);
 		$this->job = new RetryRootRenewalNoticesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			notices: $this->notices,
 		);
 	}//end setUp()

@@ -13,13 +13,13 @@ Keepiq is web-first with no mobile story of its own — every mobile client for 
 ## Requirements
 
 ### Requirement: Installable Web App Manifest
-The system MUST serve and link a Keepiq web app manifest (distinct from the internal page/router manifest) declaring `display: standalone`, themed NL Design System colours, a `start_url`/`scope` targeting the vault, maskable + any-purpose icons, and a vault shortcut, together with `theme-color` and `apple-mobile-web-app-*` meta on the app page. It MUST NOT register a service worker of its own; installability relies on Nextcloud's instance service worker.
+The system MUST serve and link a Keepiq web app manifest (distinct from the internal page/router manifest) declaring `display: standalone`, themed NL Design System colours, a `start_url`/`scope` targeting the vault, maskable + any-purpose icons, and a vault shortcut, together with `theme-color` and `apple-mobile-web-app-*` meta on the app page. This feature MUST NOT register a service worker. The offline app-shell service worker that `src/App.vue` registers (served at `/apps/keepiq/serviceworker.js`) belongs to the `offline-readonly-cache` feature, not to this one; installability relies on that worker and on Nextcloud's instance service worker.
 
 #### Scenario: The app is installable and launches standalone
 @e2e exclude A real home-screen install cannot be driven headless; the manifest it reads is asserted by tests/Unit/Controller/WebManifestControllerTest.php::testManifestShape (standalone display, themed colours, vault start_url and scope, icons at 192 and 512, a vault shortcut; phpunit). The clause that Keepiq registers no service worker of its own is superseded by offline-readonly-cache, whose app-shell worker App.vue registers.
 - GIVEN the app is served over HTTPS on a mobile browser
 - WHEN the user adds Keepiq to the home screen and launches it
-- THEN it MUST open in a standalone window using the themed manifest, with no service worker registered by Keepiq itself
+- THEN it MUST open in a standalone window using the themed manifest, with no service worker registered by this feature (the app-shell worker is the `offline-readonly-cache` feature's)
 
 ### Requirement: Maskable and Themed App Icons
 The system MUST provide a maskable icon with an adequate safe zone, an any-purpose icon (192×192 and 512×512), and an iOS `apple-touch-icon`, all derived from the Keepiq app icon.
@@ -50,7 +50,7 @@ The unlock → decrypt → reveal → copy path MUST work on iOS Safari and Andr
 - AND in a non-secure context where `crypto.subtle` is unavailable, the unlock flow MUST show an explicit secure-context error instead of a fabricated success
 
 ### Requirement: Offline and Native Boundaries
-The feature MUST NOT introduce offline caching, offline vault access, an app-shell service worker, a Web Share Target, push notifications, a native app, or an app-store listing. Offline read caching is the `offline-readonly-cache` feature's responsibility.
+The feature MUST NOT introduce offline caching, offline vault access, an app-shell service worker (the one `src/App.vue` registers is the `offline-readonly-cache` feature's), a Web Share Target, push notifications, a native app, or an app-store listing. Offline read caching is the `offline-readonly-cache` feature's responsibility.
 
 #### Scenario: No offline caching is introduced
 - GIVEN the installed PWA without connectivity
@@ -75,7 +75,7 @@ The feature MUST NOT introduce offline caching, offline vault access, an app-she
 - [ ] Vault list, secret detail, search, TOTP, and lock/unlock are single-column, overflow-free, and meet the 44px touch-target minimum on a narrow viewport
 - [ ] Unlock → decrypt → reveal → copy works on iOS Safari and Android Chrome, with copy inside the tap gesture
 - [ ] A non-secure context surfaces an honest secure-context error, never a fabricated success
-- [ ] No offline caching, service worker, share-target, push, native app, or app-store listing is introduced
+- [ ] No offline caching, service worker of its own, share-target, push, native app, or app-store listing is introduced
 
 ## Notes
 

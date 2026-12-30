@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for FieldsNotReencryptedException.
- *
- * @covers \OCA\Keepiq\Exception\FieldsNotReencryptedException
  */
+#[CoversClass(FieldsNotReencryptedException::class)]
 class FieldsNotReencryptedExceptionTest extends TestCase {
 	/**
 	 * A fresh exception names no fields.

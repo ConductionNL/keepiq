@@ -83,20 +83,41 @@ final class NewLinkShare {
 	 * @spec openspec/changes/archive/2026-11-17-capability-requirements-from-the-matrix/tasks.md#task-2.2
 	 */
 	public function assertValid(): void {
-		if ($this->secretId === '' || $this->encryptedSnapshot === '' || $this->salt === '') {
-			throw new InvalidArgumentException('Missing required link share fields');
-		}
-
+		$this->assertRequiredFields();
 		$this->assertUsageLimit();
 		$this->assertPassphraseDelivery();
 		$this->assertRecipientEmail();
+		$this->assertNotExpired();
+	}//end assertValid()
 
-		// The dialog's date picker only hints at a future date; the server is
-		// where a past end date is refused, so a link is never created already expired.
+	/**
+	 * Refuse a link share without its secret, snapshot or salt.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of them is empty
+	 */
+	private function assertRequiredFields(): void {
+		if ($this->secretId === '' || $this->encryptedSnapshot === '' || $this->salt === '') {
+			throw new InvalidArgumentException('Missing required link share fields');
+		}
+	}//end assertRequiredFields()
+
+	/**
+	 * Refuse an end date that has already passed.
+	 *
+	 * The dialog's date picker only hints at a future date; the server is
+	 * where a past end date is refused, so a link is never created already expired.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the end date is not in the future
+	 */
+	private function assertNotExpired(): void {
 		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
 			throw new InvalidArgumentException('The end date must lie in the future');
 		}
-	}//end assertValid()
+	}//end assertNotExpired()
 
 	/**
 	 * Refuse a usage limit outside 1-10.

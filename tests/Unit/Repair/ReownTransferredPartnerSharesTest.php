@@ -30,15 +30,15 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for ReownTransferredPartnerShares.
- *
- * @covers \OCA\Keepiq\Repair\ReownTransferredPartnerShares
  */
+#[CoversClass(ReownTransferredPartnerShares::class)]
 final class ReownTransferredPartnerSharesTest extends TestCase {
 	/**
 	 * A database error is logged as a warning and does not stop the upgrade.

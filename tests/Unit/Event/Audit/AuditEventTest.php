@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Event\Audit;
 
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AuditEvent.
- *
- * @covers \OCA\Keepiq\Event\Audit\AuditEvent
  */
+#[CoversClass(AuditEvent::class)]
 class AuditEventTest extends TestCase {
 	/**
 	 * Builds an event through the named constructor with every optional argument set.
@@ -93,7 +93,7 @@ class AuditEventTest extends TestCase {
 	 */
 	public function testSystemAndLinkVisitorHaveNoActorId(): void {
 		$system = AuditEvent::forSystem('secret.purged', 'secret', 's-2', 'Old', ['reason' => 'retention']);
-		$link   = AuditEvent::forLinkVisitor('link.viewed', 'link_share', 'l-1', 'Shared', ['ip' => 'x']);
+		$link = AuditEvent::forLinkVisitor('link.viewed', 'link_share', 'l-1', 'Shared', ['ip' => 'x']);
 
 		$this->assertSame('system', $system->getActorType());
 		$this->assertNull($system->getActorId());

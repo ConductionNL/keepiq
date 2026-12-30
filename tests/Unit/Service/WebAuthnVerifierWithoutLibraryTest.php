@@ -24,10 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\WebAuthnVerifier;
@@ -51,7 +51,7 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->verifier = new WebAuthnVerifier(extensionSteps: $this->createMock(originalClassName: ExtensionCeremonySteps::class));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: $this->createMock(ExtensionCeremonySteps::class));
 	}//end setUp()
 
 	/**

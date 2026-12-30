@@ -34,6 +34,31 @@ const FAN_OUT_CHUNK_SIZE = 20
 /** The reason the server skips a pair whose copy would lack the source's one-time code or passkeys. */
 const COPY_FIELDS_MISMATCH = 'copy_fields_mismatch'
 
+/**
+ * The shared state of one fan-out run.
+ *
+ * @param {object} state The reconcile answer.
+ * @param {{secretStore: object, shareStore: object}} stores The secret and share stores.
+ * @return {object} The context `fanOutCopy` and `postFanOutChunk` take.
+ */
+function fanOutContext(state, { secretStore, shareStore }) {
+	return {
+		// The copy this browser decrypts for each source secret: the
+		// owner's own row, or a manager's recipient copy (or none).
+		refs: Object.fromEntries((state.secrets ?? []).map((ref) => [ref.id, ref])),
+		certByUser: Object.fromEntries(
+			(state.recipients ?? []).map((r) => [r.userId, r.certificate]),
+		),
+		// Decrypt each distinct source secret once, not per recipient.
+		plaintextCache: {},
+		skipped: new Set(),
+		// Secrets the server refused a copy of, as `skipped` in its answer.
+		refused: new Set(),
+		secretStore,
+		shareStore,
+	}
+}
+
 /** How often an unlocked vault confirms waiting members (admin-auto-confirm-members D5). */
 export const AUTO_CONFIRM_INTERVAL_MS = 15 * 60 * 1000
 
@@ -622,6 +647,64 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 		},
 
 		/**
+		 * Build, chunk and post the missing copies; the loop of `runFanOut`.
+		 *
+		 * @param {string} teamFolderId The team folder to fan out.
+		 * @param {{missing: Array<object>, ctx: object}} plan The member and secret pairs still to copy, and the fan-out context (`fanOutContext`).
+		 * @return {Promise<number>} How many copies the server created.
+		 */
+		async postFanOutCopies(teamFolderId, { missing, ctx }) {
+			const run = { teamFolderId, chunk: [], ctx }
+			let created = 0
+
+			for (const pair of missing) {
+				if (this.fanOutCancelled) {
+					break
+				}
+				created += await this.fanOutStep(pair, run)
+			}
+
+			if (run.chunk.length > 0 && !this.fanOutCancelled) {
+				created += await this.flushFanOut(run)
+			}
+			return created
+		},
+
+		/**
+		 * Build the copy for one pair, and post the chunk when it is full.
+		 *
+		 * @param {object} pair The member and secret pair.
+		 * @param {{teamFolderId: string, chunk: Array<object>, ctx: object}} run The running chunk of the fan-out.
+		 * @return {Promise<number>} How many copies the server created for it.
+		 */
+		async fanOutStep(pair, run) {
+			const row = await fanOutCopy(pair, run.ctx)
+			if (row === null) {
+				this.fanOut.done++
+				return 0
+			}
+			run.chunk.push(row)
+			if (run.chunk.length < FAN_OUT_CHUNK_SIZE) {
+				return 0
+			}
+			return this.flushFanOut(run)
+		},
+
+		/**
+		 * Post the running chunk, count what the server created and
+		 * re-grant the attachments of the rows it wrote.
+		 *
+		 * @param {{teamFolderId: string, chunk: Array<object>, ctx: object}} run The running chunk of the fan-out.
+		 * @return {Promise<number>} How many copies the server created.
+		 */
+		async flushFanOut(run) {
+			const rows = run.chunk.splice(0)
+			const created = await postFanOutChunk(this, run.teamFolderId, rows, run.ctx)
+			this.fanOut.done += rows.length
+			return created
+		},
+
+		/**
 		 * The client fan-out runner (§5.1): reconcile → decrypt each
 		 * missing secret with the in-memory CryptoKey → RSA-encrypt per
 		 * recipient certificate → POST in idempotent chunks.
@@ -656,56 +739,8 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 					return { created: 0, cancelled: false, skipped: [], refused: [] }
 				}
 
-				const ctx = {
-					// The copy this browser decrypts for each source secret: the
-					// owner's own row, or a manager's recipient copy (or none).
-					refs: Object.fromEntries(
-						(state.secrets ?? []).map((ref) => [ref.id, ref]),
-					),
-					certByUser: Object.fromEntries(
-						(state.recipients ?? []).map((r) => [
-							r.userId,
-							r.certificate,
-						]),
-					),
-					// Decrypt each distinct source secret once, not per recipient.
-					plaintextCache: {},
-					skipped: new Set(),
-					// Secrets the server refused a copy of, as `skipped` in its answer.
-					refused: new Set(),
-					secretStore,
-					shareStore,
-				}
-				let created = 0
-				let chunk = []
-				// Post one chunk of copies, count what the server created and
-				// re-grant the attachments of the rows it wrote.
-				const flush = async () => {
-					created += await postFanOutChunk(this, teamFolderId, chunk, ctx)
-					this.fanOut.done += chunk.length
-				}
-
-				for (const pair of missing) {
-					if (this.fanOutCancelled) {
-						break
-					}
-
-					const row = await fanOutCopy(pair, ctx)
-					if (row === null) {
-						this.fanOut.done++
-						continue
-					}
-					chunk.push(row)
-
-					if (chunk.length >= FAN_OUT_CHUNK_SIZE) {
-						await flush()
-						chunk = []
-					}
-				}
-
-				if (chunk.length > 0 && !this.fanOutCancelled) {
-					await flush()
-				}
+				const ctx = fanOutContext(state, { secretStore, shareStore })
+				const created = await this.postFanOutCopies(teamFolderId, { missing, ctx })
 
 				return {
 					created,

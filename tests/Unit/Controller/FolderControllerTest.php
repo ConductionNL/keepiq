@@ -81,9 +81,9 @@ class FolderControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->folderService = $this->createMock(originalClassName: FolderService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->folderService = $this->createMock(FolderService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->controller = new FolderController(
 			request: $this->request,
 			folderService: $this->folderService,
@@ -99,7 +99,7 @@ class FolderControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid = 'alice'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

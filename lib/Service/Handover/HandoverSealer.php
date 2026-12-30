@@ -189,10 +189,7 @@ class HandoverSealer {
 	private function assertShape(#[SensitiveParameter] string $rawKey, string $nonceB64, string $ciphertextB64): void {
 		$nonce  = base64_decode($nonceB64, true);
 		$sealed = base64_decode($ciphertextB64, true);
-		if (strlen($rawKey) !== self::KEY_BYTES
-			|| $nonce === false || strlen($nonce) !== self::NONCE_BYTES
-			|| $sealed === false || strlen($sealed) <= self::TAG_BYTES
-		) {
+		if (self::keyAndNonceFit(rawKey: $rawKey, nonce: $nonce) === false || $sealed === false || strlen($sealed) <= self::TAG_BYTES) {
 			throw new HandoverException(message: 'The sealed item is malformed', status: 422, check: 'shape');
 		}
 
@@ -200,6 +197,18 @@ class HandoverSealer {
 			throw new HandoverException(message: 'The sealed item is larger than 16 KiB', status: 422, check: 'size');
 		}
 	}//end assertShape()
+
+	/**
+	 * Whether the raw key and the decoded nonce have the sizes the cipher needs.
+	 *
+	 * @param string       $rawKey The raw key
+	 * @param string|false $nonce  The decoded nonce, false when it was not base64
+	 *
+	 * @return bool
+	 */
+	private static function keyAndNonceFit(#[SensitiveParameter] string $rawKey, string|false $nonce): bool {
+		return strlen($rawKey) === self::KEY_BYTES && $nonce !== false && strlen($nonce) === self::NONCE_BYTES;
+	}//end keyAndNonceFit()
 
 	/**
 	 * The fields of an opened payload: `{"fields": [{"label", "value"}]}`.
@@ -218,7 +227,7 @@ class HandoverSealer {
 
 		$fields = [];
 		foreach ($decoded['fields'] as $field) {
-			if (is_array($field) === false || is_string($field['label'] ?? null) === false || is_string($field['value'] ?? null) === false) {
+			if (self::isField(field: $field) === false) {
 				throw new HandoverException(message: 'Not found', check: 'open_failed');
 			}
 
@@ -227,4 +236,15 @@ class HandoverSealer {
 
 		return $fields;
 	}//end fields()
+
+	/**
+	 * Whether a decoded payload entry is a `{label, value}` pair of strings.
+	 *
+	 * @param mixed $field The decoded entry
+	 *
+	 * @return bool
+	 */
+	private static function isField(mixed $field): bool {
+		return is_array($field) === true && is_string($field['label'] ?? null) === true && is_string($field['value'] ?? null) === true;
+	}//end isField()
 }//end class

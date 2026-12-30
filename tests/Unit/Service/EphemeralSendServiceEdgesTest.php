@@ -99,6 +99,41 @@ class EphemeralSendServiceEdgesTest extends TestCase {
 	}//end testCreateNamesEachInvalidField()
 
 	/**
+	 * The password fields travel together: a protected send needs both the wrapped key and the salt,
+	 * an unprotected one may carry neither, and each mismatch names its own problem.
+	 *
+	 * @return void
+	 */
+	public function testThePasswordFieldsMustAgreeWithHasPassword(): void {
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$required = 'A password-protected send requires wrappedKey and argon2idSalt';
+		$onlyValid = 'wrappedKey/argon2idSalt are only valid with hasPassword';
+		$cases = [
+			'protected, no fields' => [['hasPassword' => true], $required],
+			'protected, only the wrapped key' => [['hasPassword' => true, 'wrappedKey' => 'W'], $required],
+			'protected, only the salt' => [['hasPassword' => true, 'argon2idSalt' => 'S'], $required],
+			'unprotected, only the salt' => [['argon2idSalt' => 'S'], $onlyValid],
+			'unprotected, both fields' => [['wrappedKey' => 'W', 'argon2idSalt' => 'S'], $onlyValid],
+		];
+		foreach ($cases as $name => [$params, $message]) {
+			try {
+				$this->service->create(ownerId: 'alice', params: ['encryptedPayload' => 'CT'] + $params);
+				$this->fail('Expected a refusal: '.$name);
+			} catch (InvalidArgumentException $exception) {
+				$this->assertSame($message, $exception->getMessage(), $name);
+			}
+		}
+
+		$protected = $this->service->create(
+			ownerId: 'alice',
+			params: ['encryptedPayload' => 'CT', 'hasPassword' => true, 'wrappedKey' => 'W', 'argon2idSalt' => 'S']
+		);
+		$this->assertTrue($protected->getHasPassword());
+		$this->assertSame('S', $protected->getArgon2idSalt());
+	}//end testThePasswordFieldsMustAgreeWithHasPassword()
+
+	/**
 	 * A TTL within the cap becomes an absolute expiry that many seconds ahead.
 	 *
 	 * @return void

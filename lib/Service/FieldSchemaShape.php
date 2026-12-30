@@ -171,6 +171,23 @@ class FieldSchemaShape {
 			throw new InvalidArgumentException(message: 'The schema of ' . $name . ' needs a known type');
 		}
 
+		$this->assertKeys(name: $name, schema: $schema);
+		$this->assertRanges(name: $name, schema: $schema);
+
+		return $schema;
+	}//end checkSchema()
+
+	/**
+	 * Refuse a key the schema's type does not allow, or a value the key does not allow.
+	 *
+	 * @param string       $name   The field name, for the message
+	 * @param array<mixed> $schema The schema, with a known type
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a key or value is not allowed.
+	 */
+	private function assertKeys(string $name, array $schema): void {
 		$keys = ['type', 'hidden', ...self::KEYS_BY_TYPE[$schema['type']]];
 		foreach ($schema as $key => $value) {
 			$key = (string)$key;
@@ -178,15 +195,25 @@ class FieldSchemaShape {
 				throw new InvalidArgumentException(message: 'The schema of ' . $name . ' has an invalid ' . $key);
 			}
 		}
+	}//end assertKeys()
 
+	/**
+	 * Refuse a range whose lower bound lies above its upper bound.
+	 *
+	 * @param string       $name   The field name, for the message
+	 * @param array<mixed> $schema The schema
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a range is inverted.
+	 */
+	private function assertRanges(string $name, array $schema): void {
 		foreach (self::RANGES as [$low, $high]) {
 			if (isset($schema[$low], $schema[$high]) === true && $schema[$low] > $schema[$high]) {
 				throw new InvalidArgumentException(message: 'The schema of ' . $name . ' has a ' . $low . ' above its ' . $high);
 			}
 		}
-
-		return $schema;
-	}//end checkSchema()
+	}//end assertRanges()
 
 	/**
 	 * Whether a schema may carry this key with this value.
@@ -199,17 +226,55 @@ class FieldSchemaShape {
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
 	private function allows(string $key, mixed $value): bool {
-		$finite = (is_int($value) === true || is_float($value) === true) && is_finite((float)$value) === true;
-
 		return match ($key) {
 			'type' => true,
-			'format' => in_array($value, self::FORMATS, true),
-			'pattern' => is_string($value) === true && (new SafePattern())->isSafe(pattern: $value),
+			'format', 'pattern' => $this->allowsText(key: $key, value: $value),
 			'hidden' => is_bool($value),
-			'minLength', 'maxLength' => is_int($value) === true && $value >= 0,
-			'minimum', 'maximum' => $finite,
-			'multipleOf' => $finite === true && $value > 0,
+			'minLength', 'maxLength', 'minimum', 'maximum', 'multipleOf' => $this->allowsLimit(key: $key, value: $value),
 			default => false,
 		};
 	}//end allows()
+
+	/**
+	 * Whether a `format` or `pattern` value is allowed.
+	 *
+	 * @param string $key   Either `format` or `pattern`
+	 * @param mixed  $value Its value
+	 *
+	 * @return bool
+	 */
+	private function allowsText(string $key, mixed $value): bool {
+		if ($key === 'format') {
+			return in_array($value, self::FORMATS, true);
+		}
+
+		return is_string($value) === true && (new SafePattern())->isSafe(pattern: $value);
+	}//end allowsText()
+
+	/**
+	 * Whether a length or numeric limit value is allowed.
+	 *
+	 * @param string $key   One of the length or limit keys
+	 * @param mixed  $value Its value
+	 *
+	 * @return bool
+	 */
+	private function allowsLimit(string $key, mixed $value): bool {
+		return match ($key) {
+			'minLength', 'maxLength' => is_int($value) === true && $value >= 0,
+			'multipleOf' => $this->isFiniteNumber(value: $value) === true && $value > 0,
+			default => $this->isFiniteNumber(value: $value),
+		};
+	}//end allowsLimit()
+
+	/**
+	 * Whether a value is an int or a float that is not infinite or NaN.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return bool
+	 */
+	private function isFiniteNumber(mixed $value): bool {
+		return (is_int($value) === true || is_float($value) === true) && is_finite((float)$value) === true;
+	}//end isFiniteNumber()
 }//end class
