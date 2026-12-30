@@ -139,17 +139,7 @@ class AudiencePolicy implements AudiencePolicyInterface {
 	 */
 	private function presentedValues(mixed $claim): array {
 		if (is_array($claim) === true) {
-			$values = [];
-			foreach ($claim as $value) {
-				if (is_string($value) === false || $value === '') {
-					// One malformed member makes the whole claim malformed.
-					return [];
-				}
-
-				$values[] = $value;
-			}
-
-			return $values;
+			return $this->presentedList(claim: $claim);
 		}
 
 		if (is_string($claim) === true && $claim !== '') {
@@ -158,4 +148,25 @@ class AudiencePolicy implements AudiencePolicyInterface {
 
 		return [];
 	}//end presentedValues()
+
+	/**
+	 * The audience values of an array claim, or none when any member is malformed.
+	 *
+	 * @param array<array-key,mixed> $claim The raw `aud` array.
+	 *
+	 * @return string[] The values, empty when one member is not a non-empty string.
+	 */
+	private function presentedList(array $claim): array {
+		$values = [];
+		foreach ($claim as $value) {
+			if (is_string($value) === false || $value === '') {
+				// One malformed member makes the whole claim malformed.
+				return [];
+			}
+
+			$values[] = $value;
+		}
+
+		return $values;
+	}//end presentedList()
 }//end class

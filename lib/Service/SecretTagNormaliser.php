@@ -54,20 +54,10 @@ class SecretTagNormaliser {
 	public function normalise(array $tags): array {
 		$normalised = [];
 		foreach ($tags as $tag) {
-			if (is_string($tag) === false) {
-				throw new InvalidArgumentException('A tag must be text');
+			$tag = $this->normaliseOne(tag: $tag);
+			if ($tag !== '') {
+				$normalised[$tag] = $tag;
 			}
-
-			$tag = mb_strtolower(trim($tag));
-			if ($tag === '') {
-				continue;
-			}
-
-			if (mb_strlen($tag) > self::MAX_LENGTH) {
-				throw new InvalidArgumentException('A tag can be at most '.self::MAX_LENGTH.' characters');
-			}
-
-			$normalised[$tag] = $tag;
 		}
 
 		if (count($normalised) > self::MAX_TAGS) {
@@ -76,4 +66,26 @@ class SecretTagNormaliser {
 
 		return array_values($normalised);
 	}//end normalise()
+
+	/**
+	 * Trim and lowercase one tag, checking it is text of an allowed length.
+	 *
+	 * @param mixed $tag The tag as sent
+	 *
+	 * @return string The stored form, empty when nothing is left of it
+	 *
+	 * @throws InvalidArgumentException When the tag is not text or is too long
+	 */
+	private function normaliseOne(mixed $tag): string {
+		if (is_string($tag) === false) {
+			throw new InvalidArgumentException('A tag must be text');
+		}
+
+		$tag = mb_strtolower(trim($tag));
+		if (mb_strlen($tag) > self::MAX_LENGTH) {
+			throw new InvalidArgumentException('A tag can be at most '.self::MAX_LENGTH.' characters');
+		}
+
+		return $tag;
+	}//end normaliseOne()
 }//end class
