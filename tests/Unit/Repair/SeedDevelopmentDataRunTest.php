@@ -35,10 +35,12 @@ use OCA\Keepiq\Service\EncryptService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,6 +53,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(EncryptionSuite::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class SeedDevelopmentDataRunTest extends TestCase {
 
 	private EncryptionSuiteMapper&MockObject $suites;
@@ -60,7 +63,7 @@ final class SeedDevelopmentDataRunTest extends TestCase {
 	private CertificateAuthorityService&MockObject $ca;
 	private EncryptService&MockObject $encrypt;
 	private IConfig&MockObject $config;
-	private IOutput&MockObject $output;
+	private IOutput&Stub $output;
 
 	/**
 	 * Every info and warning the output received, in order.
@@ -83,7 +86,7 @@ final class SeedDevelopmentDataRunTest extends TestCase {
 		$this->ca = $this->createMock(CertificateAuthorityService::class);
 		$this->encrypt = $this->createMock(EncryptService::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->output = $this->createMock(IOutput::class);
+		$this->output = $this->createStub(IOutput::class);
 		$this->said = [];
 		$this->output->method('info')->willReturnCallback(function (string $m): void {
 			$this->said[] = ['info', $m];
@@ -99,7 +102,7 @@ final class SeedDevelopmentDataRunTest extends TestCase {
 	 * @return SeedDevelopmentData
 	 */
 	private function seed(): SeedDevelopmentData {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$guard = new DevSuiteIntegrityGuard($this->suites, $this->secrets, $this->folders, $this->decrypt, $logger);
 
 		return new SeedDevelopmentData($this->suites, $this->ca, $this->encrypt, $guard, $this->config, $logger);

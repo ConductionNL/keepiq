@@ -30,9 +30,11 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -42,6 +44,7 @@ use RuntimeException;
 #[CoversClass(MoveAttachmentBlobs::class)]
 #[UsesClass(BlobRelocation::class)]
 #[UsesClass(SourceBlob::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class MoveAttachmentBlobsEdgeTest extends TestCase {
 
 	/**
@@ -51,7 +54,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	 */
 	private array $said = [];
 
-	private IAppData&MockObject $old;
+	private IAppData&Stub $old;
 	private IAppData&MockObject $new;
 
 	/**
@@ -62,7 +65,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->said = [];
-		$this->old = $this->createMock(IAppData::class);
+		$this->old = $this->createStub(IAppData::class);
 		$this->new = $this->createMock(IAppData::class);
 	}//end setUp()
 
@@ -89,7 +92,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	 * @return MoveAttachmentBlobs
 	 */
 	private function step(): MoveAttachmentBlobs {
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturnCallback(
 			fn (string $ns): IAppData => ($ns === 'doriath') ? $this->old : $this->new
 		);
@@ -148,7 +151,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$source = $this->createMock(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn([]);
 		$source->expects($this->once())->method('delete');
-		$this->old->method('getFolder')->with('attachments')->willReturn($source);
+		$this->old->method('getFolder')->willReturnMap([['attachments', $source]]);
 		$this->new->expects($this->never())->method('getFolder');
 		$this->new->expects($this->never())->method('newFolder');
 
@@ -188,7 +191,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 	public function testAMissingTargetFolderIsCreated(): void {
 		$file = $this->blob('b.bin', 3);
 		$file->expects($this->once())->method('delete');
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$file], []);
 		$this->old->method('getFolder')->willReturn($source);
 		$this->old->method('getDirectoryListing')->willReturn([]);
@@ -196,7 +199,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$target = $this->createMock(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->expects($this->once())->method('newFile')->with('b.bin', 'xxx')->willReturn($this->written(3));
-		$this->new->method('getFolder')->with('attachments')->willThrowException(new NotFoundException());
+		$this->new->expects($this->once())->method('getFolder')->with('attachments')->willThrowException(new NotFoundException());
 		$this->new->expects($this->once())->method('newFolder')->with('attachments')->willReturn($target);
 
 		$this->step()->run($this->recorder());
@@ -239,7 +242,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$file = $this->blob('s.bin', 4, $handle);
 		$file->expects($this->never())->method('getContent');
 		$file->expects($this->once())->method('delete');
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$file], []);
 		$this->old->method('getFolder')->willReturn($source);
 		$this->old->method('getDirectoryListing')->willReturn([]);
@@ -269,7 +272,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$source->expects($this->never())->method('delete');
 		$this->old->method('getFolder')->willReturn($source);
 
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->method('newFile')->willThrowException(new RuntimeException('quota'));
 		$this->new->method('getFolder')->willReturn($target);
@@ -300,7 +303,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$this->old->method('getFolder')->willReturn($source);
 		$this->old->method('getDirectoryListing')->willReturn(['attachments' => $source]);
 
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->method('newFile')->willReturn($this->written(3));
 		$this->new->method('getFolder')->willReturn($target);
@@ -323,7 +326,7 @@ final class MoveAttachmentBlobsEdgeTest extends TestCase {
 		$this->old->method('getFolder')->willReturn($source);
 		$this->old->method('getDirectoryListing')->willReturn([]);
 
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->method('newFile')->willReturn($this->written(3));
 		$this->new->method('getFolder')->willReturn($target);
