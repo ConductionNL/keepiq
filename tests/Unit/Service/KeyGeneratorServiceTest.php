@@ -21,12 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\KeyGeneratorService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for KeyGeneratorService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class KeyGeneratorServiceTest extends TestCase {
 
 	/**

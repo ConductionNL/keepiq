@@ -42,7 +42,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 */
 	private function service(CertificateAuthorityService $caService, ?LoggerInterface $logger = null): DashboardSummaryService {
 		return new DashboardSummaryService(
-			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			logger: $logger ?? $this->createStub(LoggerInterface::class),
 			caService: $caService,
 		);
 	}//end service()
@@ -53,7 +53,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdminCardMirrorsTheCaStatus(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn([
 			'status' => 'healthy',
 			'root' => ['expiresAt' => '2040-01-01T00:00:00+00:00', 'subject' => 'ignored'],
@@ -80,7 +80,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingCaPartsAreNull(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn(['status' => 'uninitialised']);
 
 		$summary = $this->service(caService: $ca)->fetchSummary(userId: 'root', isAdmin: true);
@@ -102,7 +102,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingCaDegradesToNullWithAWarning(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willThrowException(new RuntimeException('disk gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

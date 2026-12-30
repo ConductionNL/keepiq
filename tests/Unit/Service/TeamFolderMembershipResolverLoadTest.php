@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Service\TeamFolderMembershipResolver
  */
+#[AllowMockObjectsWithoutExpectations]
 final class TeamFolderMembershipResolverLoadTest extends TestCase {
 
 	/**
@@ -63,11 +65,11 @@ final class TeamFolderMembershipResolverLoadTest extends TestCase {
 		$this->memberMapper = $this->createMock(TeamFolderMemberMapper::class);
 		$this->resolver     = new TeamFolderMembershipResolver(
 			memberMapper: $this->memberMapper,
-			folderMapper: $this->createMock(FolderMapper::class),
-			secretMapper: $this->createMock(SecretMapper::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
+			folderMapper: $this->createStub(FolderMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userManager: $this->createStub(IUserManager::class),
 		);
 	}//end setUp()
 
@@ -79,7 +81,7 @@ final class TeamFolderMembershipResolverLoadTest extends TestCase {
 	public function testAMembershipOfTheFolderIsReturned(): void {
 		$member = new TeamFolderMember();
 		$member->setTeamFolderId('tf-1');
-		$this->memberMapper->method('findById')->with('m-1')->willReturn($member);
+		$this->memberMapper->method('findById')->willReturnMap([['m-1', $member]]);
 
 		$this->assertSame($member, $this->resolver->loadMembership(teamFolderId: 'tf-1', memberId: 'm-1'));
 	}//end testAMembershipOfTheFolderIsReturned()

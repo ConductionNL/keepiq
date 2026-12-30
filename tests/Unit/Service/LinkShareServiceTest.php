@@ -41,6 +41,7 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
 /**
  * Tests for LinkShareService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -72,7 +74,7 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(LinkShareMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		// The REAL authorization service over mocked mappers (keepiq#214):
 		// every secret is alice's own unless a test says otherwise.
@@ -134,7 +136,7 @@ class LinkShareServiceTest extends TestCase {
 		$this->service = new LinkShareService(
 			mapper: $this->mapper,
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,
@@ -347,8 +349,8 @@ class LinkShareServiceTest extends TestCase {
 
 		return new LinkShareService(
 			mapper: $this->mapper,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,
@@ -453,12 +455,12 @@ class LinkShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSecretIsRefusedTheSameWay(): void {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$service = new LinkShareService(
 			mapper: $this->mapper,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $secrets,
 				delegationMapper: $this->delegations,
@@ -665,7 +667,7 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testGetByTokenReturnsValidShare(): void {
 		$share = $this->makeShare(['token' => 'good', 'usageCount' => 1, 'usageLimit' => 3]);
-		$this->mapper->method('findByToken')->with('good')->willReturn($share);
+		$this->mapper->method('findByToken')->willReturnMap([['good', $share]]);
 
 		$result = $this->service->getByToken('good');
 
@@ -1002,7 +1004,7 @@ class LinkShareServiceTest extends TestCase {
 	public function testListBySecretFiltersByOwner(): void {
 		$mine = $this->makeShare(['id' => 'a', 'createdBy' => 'alice']);
 		$theirs = $this->makeShare(['id' => 'b', 'createdBy' => 'bob']);
-		$this->mapper->method('findBySecretId')->with('secret-1')->willReturn([$mine, $theirs]);
+		$this->mapper->method('findBySecretId')->willReturnMap([['secret-1', [$mine, $theirs]]]);
 
 		$result = $this->service->listBySecret('secret-1', 'alice');
 
@@ -1017,7 +1019,7 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testDeleteByOwnerSucceeds(): void {
 		$share = $this->makeShare(['id' => 'ls-7', 'createdBy' => 'alice']);
-		$this->mapper->method('findById')->with('ls-7')->willReturn($share);
+		$this->mapper->method('findById')->willReturnMap([['ls-7', $share]]);
 		$this->mapper->expects($this->once())->method('delete')->with($share);
 
 		$this->service->delete('ls-7', 'alice');
@@ -1079,11 +1081,11 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testCreateStoresLogsAndAuditsTheLinkShare(): void {
 		$calls = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = ['info', $message];
 		});
-		$events = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$events = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$calls): void {
 			$calls[] = ['audit', $event->getActorId(), $event->getEventType(), $event->getObjectId() !== null, $event->getMetadata()];
 		});
@@ -1094,7 +1096,7 @@ class LinkShareServiceTest extends TestCase {
 		$service = new LinkShareService(
 			mapper: $this->mapper,
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,

@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,7 @@ use ReflectionMethod;
 #[CoversClass(RecoveryKitController::class)]
 #[UsesClass(RecoveryKit::class)]
 #[UsesClass(EncryptionSuite::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKitServiceTest extends TestCase {
 
 	/**
@@ -283,13 +285,13 @@ class RecoveryKitServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		return new RecoveryKitController(request: $this->createMock(IRequest::class), kits: $this->service(), userSession: $session);
+		return new RecoveryKitController(request: $this->createStub(IRequest::class), kits: $this->service(), userSession: $session);
 	}//end controllerFor()
 
 	/**

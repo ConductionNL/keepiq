@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AuditService::class)]
 #[UsesClass(AuditEntry::class)]
 #[UsesClass(AuditEvent::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncWriteScopeTest extends TestCase {
 	/**
 	 * A scope for a request with this header value, signed in as this user.
@@ -59,7 +61,7 @@ class PassworkSyncWriteScopeTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -113,7 +115,7 @@ class PassworkSyncWriteScopeTest extends TestCase {
 	 * @return string|null
 	 */
 	private function recordedName(?PassworkSyncWriteScope $scope): ?string {
-		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper = $this->createStub(AuditEntryMapper::class);
 		$mapper->method('insert')->willReturnArgument(0);
 		$service = new AuditService(mapper: $mapper, syncWrites: $scope);
 

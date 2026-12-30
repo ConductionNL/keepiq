@@ -65,7 +65,7 @@ class WebAuthnVerifierTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createStub(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->challenge = random_bytes(32);
 		$this->assertionChallenge = random_bytes(32);

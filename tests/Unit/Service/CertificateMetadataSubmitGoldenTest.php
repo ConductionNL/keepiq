@@ -31,6 +31,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretType::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

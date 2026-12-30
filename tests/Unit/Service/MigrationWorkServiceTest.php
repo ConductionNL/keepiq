@@ -51,6 +51,7 @@ use OCA\Keepiq\Service\ResealedFields;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,6 +59,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for MigrationWorkService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationWorkServiceTest extends TestCase {
 
 	/**
@@ -102,7 +104,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->versionMapper = $this->createMock(SecretVersionMapper::class);
 		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -117,9 +119,9 @@ class MigrationWorkServiceTest extends TestCase {
 			versionMapper: $this->versionMapper,
 			grantMapper: $this->grantMapper,
 			failureMapper: $this->failureMapper,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			emergencyService: $this->emergencyService
 		);
 	}//end setUp()
@@ -626,7 +628,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->grantMapper->method('findById')->willReturn($grant);
 		$this->grantMapper->expects($this->once())->method('update')->willReturnArgument(0);
-		$this->secretMapper->method('findById')->with('secret-gone')->willThrowException(new DoesNotExistException('gone'));
+		$this->secretMapper->expects($this->once())->method('findById')->with('secret-gone')->willThrowException(new DoesNotExistException('gone'));
 		$this->secretMapper->expects($this->never())->method('update');
 
 		$result = $this->service->commitAttachmentGrant(
@@ -1066,11 +1068,11 @@ class MigrationWorkServiceTest extends TestCase {
 		$migration->setNewSuiteId('new-suite');
 
 		$this->secretMapper->method('countBySuiteForOwner')
-			->with('new-suite', 'user', 'alice')->willReturn(2);
+			->willReturnMap([['new-suite', 'user', 'alice', 2]]);
 		$this->versionMapper->method('countBySuiteForOwner')
-			->with('new-suite', 'user', 'alice')->willReturn(1);
+			->willReturnMap([['new-suite', 'user', 'alice', 1]]);
 		$this->grantMapper->method('countBySuiteForRecipient')
-			->with('new-suite', 'user', 'alice')->willReturn(3);
+			->willReturnMap([['new-suite', 'user', 'alice', 3]]);
 
 		$this->assertSame(6, $this->service->countCommitted($migration, 'alice'));
 	}//end testCountCommittedSumsNewSuiteRowsAcrossStores()
@@ -1114,7 +1116,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->grantMapper->method('countBySuiteForRecipient')->willReturn(0);
 		// Two contacts have been re-enveloped onto the new suite.
 		$this->emergencyService->method('countUsableForGrantorSuite')
-			->with('new-suite')->willReturn(2);
+			->willReturnMap([['new-suite', 2]]);
 
 		$this->assertSame(2, $this->service->countCommitted($migration, 'alice'));
 	}//end testCountCommittedCountsReEnvelopedEmergencyContacts()
@@ -1221,7 +1223,7 @@ class MigrationWorkServiceTest extends TestCase {
 			versionMapper: $this->versionMapper,
 			grantMapper: $this->grantMapper,
 			failureMapper: $this->failureMapper,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			appConfig: $appConfig,
 			logger: $logger,
 			emergencyService: $this->emergencyService

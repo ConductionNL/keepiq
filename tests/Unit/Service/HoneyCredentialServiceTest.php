@@ -38,6 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
 /**
  * Tests for the honey tripwire service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HoneyCredentialServiceTest extends TestCase {
 	private HoneyCredentialService $service;
 
@@ -73,12 +75,12 @@ class HoneyCredentialServiceTest extends TestCase {
 		$this->notificationService = $this->createMock(NotificationService::class);
 		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('get')->willReturn(null);
 
 		$this->service = new HoneyCredentialService(

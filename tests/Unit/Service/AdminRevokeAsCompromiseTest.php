@@ -70,9 +70,9 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 				$order[] = 'revoke';
 				return $suite;
 			});
-		$migrations = $this->createMock(MigrationService::class);
+		$migrations = $this->createStub(MigrationService::class);
 		$migrations->method('findInProgressForSuite')->willReturn(null);
-		$emergency = $this->createMock(EmergencyEnvelopeInvalidationService::class);
+		$emergency = $this->createStub(EmergencyEnvelopeInvalidationService::class);
 		$emergency->method('countUsableForGrantorSuite')->willReturn(0);
 
 		$radius = new CompromiseBlastRadius();
@@ -94,7 +94,7 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 			migrationService: $migrations,
 			emergencyService: $emergency,
 			containment: $containment,
-			auditEntries: $this->createMock(AuditEntryMapper::class),
+			auditEntries: $this->createStub(AuditEntryMapper::class),
 			logger: new NullLogger(),
 		);
 
@@ -148,12 +148,12 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 			$entries = [$entry];
 		}
 
-		$suites = $this->createMock(EncryptionSuiteService::class);
+		$suites = $this->createStub(EncryptionSuiteService::class);
 		$suites->method('getSuite')->willReturn($suite);
 		$suites->method('revokeSuite')->willReturn($suite);
-		$migrations = $this->createMock(MigrationService::class);
+		$migrations = $this->createStub(MigrationService::class);
 		$migrations->method('findInProgressForSuite')->willReturn($migration);
-		$audit = $this->createMock(AuditEntryMapper::class);
+		$audit = $this->createStub(AuditEntryMapper::class);
 		$audit->method('findFiltered')->willReturn($entries);
 		$containment = $this->createMock(CompromiseContainmentService::class);
 		$containment->expects($skipped === true ? $this->never() : $this->once())->method('collect')
@@ -163,7 +163,7 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 		$service = new AdminSuiteRevocationService(
 			suiteService: $suites,
 			migrationService: $migrations,
-			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class),
+			emergencyService: $this->createStub(EmergencyEnvelopeInvalidationService::class),
 			containment: $containment,
 			auditEntries: $audit,
 			logger: new NullLogger(),

@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\SiemAuditTrail;
 use OCA\Keepiq\Service\SiemSinkService;
 use OCA\Keepiq\Service\SiemTransport;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SiemSinkService::class)]
 #[UsesClass(SiemSink::class)]
 #[UsesClass(SinkConnectorSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkServiceUpdateTest extends TestCase {
 
 	/**
@@ -82,17 +84,17 @@ class SiemSinkServiceUpdateTest extends TestCase {
 		$this->sink->setHmacSecretEnc('ENC(old)');
 
 		$this->sinks = $this->createMock(SiemSinkMapper::class);
-		$this->sinks->method('findById')->with('sink-1')->willReturn($this->sink);
+		$this->sinks->method('findById')->willReturnMap([['sink-1', $this->sink]]);
 		$this->sinks->method('update')->willReturnArgument(0);
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $value): string => 'ENC(' . $value . ')');
 
 		$this->service = new SiemSinkService(
 			sinkMapper: $this->sinks,
-			queueMapper: $this->createMock(SiemQueueItemMapper::class),
+			queueMapper: $this->createStub(SiemQueueItemMapper::class),
 			crypto: $crypto,
-			transport: $this->createMock(SiemTransport::class),
-			auditTrail: $this->createMock(SiemAuditTrail::class),
+			transport: $this->createStub(SiemTransport::class),
+			auditTrail: $this->createStub(SiemAuditTrail::class),
 		);
 	}//end setUp()
 

@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\NewFolder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -44,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Folder::class)]
 #[UsesClass(FolderPlace::class)]
 #[UsesClass(NewFolder::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FolderTreeServiceTest extends TestCase {
 
 	/**
@@ -109,7 +111,7 @@ class FolderTreeServiceTest extends TestCase {
 			mapper: $this->mapper,
 			ownership: $this->ownership,
 			nameGuard: $this->names,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

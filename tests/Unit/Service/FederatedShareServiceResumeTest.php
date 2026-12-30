@@ -37,9 +37,11 @@ use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareServiceResumeTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 
@@ -87,12 +89,12 @@ class FederatedShareServiceResumeTest extends TestCase {
 
 		return new FederatedShareService(
 			shareMapper: $this->mapper,
-			sources: $this->createMock(FederatedShareSources::class),
-			partners: $this->createMock(FederationPartnerService::class),
-			root: $this->createMock(FederationRootService::class),
-			cloudIdManager: $this->createMock(ICloudIdManager::class),
-			messenger: $this->createMock(FederatedShareMessenger::class),
-			random: $this->createMock(ISecureRandom::class),
+			sources: $this->createStub(FederatedShareSources::class),
+			partners: $this->createStub(FederationPartnerService::class),
+			root: $this->createStub(FederationRootService::class),
+			cloudIdManager: $this->createStub(ICloudIdManager::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
 			delivery: $delivery,
 			audit: $audit,
 		);

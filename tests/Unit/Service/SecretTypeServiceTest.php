@@ -30,6 +30,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -37,6 +38,7 @@ use Throwable;
 /**
  * Tests for SecretTypeService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeServiceTest extends TestCase {
 
 	/**
@@ -62,7 +64,7 @@ class SecretTypeServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretTypeMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->service = new SecretTypeService(
 			mapper: $this->mapper,

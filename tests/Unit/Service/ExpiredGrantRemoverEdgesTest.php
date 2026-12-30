@@ -89,7 +89,7 @@ class ExpiredGrantRemoverEdgesTest extends TestCase {
 			'teamFolderService' => TeamFolderService::class,
 		];
 		foreach ($classes as $name => $class) {
-			$this->doubles[$name] = $this->createMock($class);
+			$this->doubles[$name] = $this->createStub($class);
 		}
 
 		foreach (['targets', 'groupShares', 'members'] as $name) {

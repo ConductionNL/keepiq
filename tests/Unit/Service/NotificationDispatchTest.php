@@ -25,6 +25,7 @@ use OCA\Keepiq\Service\NotificationService;
 use OCP\IConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Notification dispatch outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class NotificationDispatchTest extends TestCase {
 
 	/**

@@ -36,12 +36,14 @@ use OCA\Keepiq\Service\RecipientSecretCopyService;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the copy both create paths insert.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RecipientSecretCopyCreateTest extends TestCase {
 
 	/**

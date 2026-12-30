@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the password-health-related settings.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SettingsServiceHealthTest extends TestCase {
 
 	/**
@@ -66,10 +68,10 @@ class SettingsServiceHealthTest extends TestCase {
 		$this->service = new SettingsService(
 			$this->appConfig,
 			$this->config,
-			$this->createMock(ContainerInterface::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(ContainerInterface::class),
+			$this->createStub(IGroupManager::class),
+			$this->createStub(IUserSession::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

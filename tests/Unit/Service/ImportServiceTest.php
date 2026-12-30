@@ -110,8 +110,8 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPartialFailureReturnsPerIndexResults(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 
 		// The first item creates; the second has a missing name -> rejected.
@@ -120,7 +120,7 @@ class ImportServiceTest extends TestCase {
 			fn (array $data, string $userId) => $this->secret('s-' . $data['name'])
 		);
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		$items = [$this->item('Good'), ['key' => self::CIPHER, 'name' => '']];
 		$result = $service->commitChunk($items, 'alice');
@@ -140,7 +140,7 @@ class ImportServiceTest extends TestCase {
 	 */
 	public function testExtraAddressesReachTheCreatedLoginAndAMalformedListFailsTheItem(): void {
 		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->expects($this->once())->method('create')->willReturnCallback(
 			function (array $data, string $userId): Secret {
@@ -157,7 +157,7 @@ class ImportServiceTest extends TestCase {
 		$service = new ImportService(
 			$secretService,
 			$folderService,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			new SecretUrlService($urlMapper)
 		);
 
@@ -177,7 +177,7 @@ class ImportServiceTest extends TestCase {
 	 */
 	public function testOwnerDerivedFromSessionUser(): void {
 		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->method('assertActiveSuite');
 
@@ -186,7 +186,7 @@ class ImportServiceTest extends TestCase {
 			->with($this->anything(), 'alice')
 			->willReturn($this->secret('s1'));
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 		// An attacker-supplied ownerId in the item must be ignored.
 		$item = $this->item('Thing');
 		$item['ownerId'] = 'mallory';
@@ -199,12 +199,12 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoActiveSuiteThrows(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$secretService->method('assertActiveSuite')
 			->willThrowException(new SuiteBlockedException('No active encryption suite'));
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		$this->expectException(SuiteBlockedException::class);
 		$service->commitChunk([$this->item('X')], 'alice');
@@ -217,9 +217,9 @@ class ImportServiceTest extends TestCase {
 	 */
 	public function testChunkOverCapThrows(): void {
 		$service = new ImportService(
-			$this->createMock(SecretService::class),
-			$this->createMock(FolderService::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(SecretService::class),
+			$this->createStub(FolderService::class),
+			$this->createStub(LoggerInterface::class)
 		);
 
 		$items = array_fill(0, (ImportService::MAX_ITEMS + 1), $this->item('X'));
@@ -236,13 +236,13 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameLongerThanTheColumnIsRefused(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->method('assertActiveSuite');
 		$secretService->method('create')->willReturn($this->secret('s'));
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		$fits   = str_repeat('é', 255);
 		$result = $service->commitChunk([$this->item($fits), $this->item($fits.'x')], 'alice');
@@ -257,13 +257,13 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlaintextSensitiveFieldRejected(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->method('assertActiveSuite');
 		$secretService->method('create')->willReturn($this->secret('s'));
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		// 'hunter2' is short/plaintext -> not a ciphertext envelope.
 		$result = $service->commitChunk([['name' => 'X', 'key' => 'hunter2']], 'alice');
@@ -278,8 +278,8 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTotpAndPasskeysReachTheCreatedSecret(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->method('assertActiveSuite');
 
@@ -291,7 +291,7 @@ class ImportServiceTest extends TestCase {
 			}
 		);
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		$withBoth = $this->item('Both') + ['totp' => self::rsaCiphertext(0), 'passkeys' => self::rsaCiphertext(1)];
 		$cleared  = $this->item('Cleared') + ['totp' => '', 'passkeys' => ''];
@@ -313,12 +313,12 @@ class ImportServiceTest extends TestCase {
 	 */
 	public function testPlaintextTotpOrPasskeysRejected(): void {
 		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$folderService->method('listForUser')->willReturn([]);
 		$secretService->method('assertActiveSuite');
 		$secretService->expects($this->never())->method('create');
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		// A bare base32 seed and base64 that is no RSA chunk list pass the
 		// charset check the older fields get, and are still refused.
@@ -345,8 +345,8 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdempotentNestedFolderEnsuring(): void {
-		$secretService = $this->createMock(SecretService::class);
-		$folderService = $this->createMock(FolderService::class);
+		$secretService = $this->createStub(SecretService::class);
+		$folderService = $this->createStub(FolderService::class);
 		$secretService->method('assertActiveSuite');
 		$secretService->method('create')->willReturn($this->secret('s'));
 
@@ -362,7 +362,7 @@ class ImportServiceTest extends TestCase {
 			}
 		);
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 
 		// Two items both in Work/CI: CI created once, Work never (it exists).
 		$result = $service->commitChunk(
@@ -380,14 +380,14 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRootLevelItemCreatesNoFolders(): void {
-		$secretService = $this->createMock(SecretService::class);
+		$secretService = $this->createStub(SecretService::class);
 		$folderService = $this->createMock(FolderService::class);
 		$secretService->method('assertActiveSuite');
 		$secretService->method('create')->willReturn($this->secret('s'));
 		$folderService->expects($this->never())->method('create');
 		$folderService->method('listForUser')->willReturn([]);
 
-		$service = new ImportService($secretService, $folderService, $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $folderService, $this->createStub(LoggerInterface::class));
 		$result = $service->commitChunk([$this->item('Root')], 'alice');
 		$this->assertSame([], $result['foldersCreated']);
 	}//end testRootLevelItemCreatesNoFolders()
@@ -398,9 +398,9 @@ class ImportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuiteBlockedWhileCreatingAnItemFailsTheChunk(): void {
-		$secretService = $this->createMock(SecretService::class);
+		$secretService = $this->createStub(SecretService::class);
 		$secretService->method('create')->willThrowException(new SuiteBlockedException('Suite revoked'));
-		$service = new ImportService($secretService, $this->createMock(FolderService::class), $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $this->createStub(FolderService::class), $this->createStub(LoggerInterface::class));
 
 		$this->expectException(SuiteBlockedException::class);
 		$this->expectExceptionMessage('Suite revoked');
@@ -416,7 +416,7 @@ class ImportServiceTest extends TestCase {
 	public function testOversizedFieldsFailTheirItem(): void {
 		$secretService = $this->createMock(SecretService::class);
 		$secretService->expects($this->never())->method('create');
-		$service = new ImportService($secretService, $this->createMock(FolderService::class), $this->createMock(LoggerInterface::class));
+		$service = new ImportService($secretService, $this->createStub(FolderService::class), $this->createStub(LoggerInterface::class));
 
 		$items = [
 			$this->item(str_repeat('n', ImportService::MAX_NAME_LENGTH + 1)),

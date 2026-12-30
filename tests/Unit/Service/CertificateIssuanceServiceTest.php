@@ -27,7 +27,9 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\CertificateIssuanceService;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -65,25 +67,26 @@ use Psr\Log\LoggerInterface;
  * than mocks, because a mock of OpenSSL cannot reproduce the behaviour under
  * test — the bug IS in what OpenSSL does with a public-only key.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateIssuanceServiceTest extends TestCase {
 	/**
 	 * The CA certificate mapper mock.
 	 *
-	 * @var CACertificateMapper&MockObject
+	 * @var CACertificateMapper&Stub
 	 */
 	private $caCertificateMapper;
 
 	/**
 	 * The encryption suite mapper mock.
 	 *
-	 * @var EncryptionSuiteMapper&MockObject
+	 * @var EncryptionSuiteMapper&Stub
 	 */
 	private $suiteMapper;
 
 	/**
 	 * The crypto service mock.
 	 *
-	 * @var ICrypto&MockObject
+	 * @var ICrypto&Stub
 	 */
 	private $crypto;
 
@@ -129,10 +132,10 @@ class CertificateIssuanceServiceTest extends TestCase {
 
 		[$this->intermediateCertPem, $this->intermediatePrivPem] = $this->makeSelfSignedCa();
 
-		$this->caCertificateMapper = $this->createMock(CACertificateMapper::class);
+		$this->caCertificateMapper = $this->createStub(CACertificateMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$this->crypto = $this->createMock(ICrypto::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->crypto = $this->createStub(ICrypto::class);
+		$this->logger = $this->createStub(LoggerInterface::class);
 
 		$intermediate = new CACertificate();
 		$intermediate->setCertificate($this->intermediateCertPem);

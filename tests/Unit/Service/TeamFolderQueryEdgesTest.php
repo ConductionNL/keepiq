@@ -36,6 +36,7 @@ use OCP\Group\ISubAdmin;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(TeamFolder::class)]
 #[UsesClass(TeamFolderMember::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderQueryEdgesTest extends TestCase {
 	/**
 	 * Folder parent ids by folder id; a missing id has vanished.

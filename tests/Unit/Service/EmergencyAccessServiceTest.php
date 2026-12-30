@@ -41,12 +41,14 @@ use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the emergency-access lifecycle service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessServiceTest extends TestCase {
 
 	/**
@@ -93,7 +95,7 @@ class EmergencyAccessServiceTest extends TestCase {
 		$this->mapper = $this->createMock(EmergencyContactMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
-		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->dispatcher = $this->createStub(IEventDispatcher::class);
 		$this->dispatched = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
@@ -110,7 +112,7 @@ class EmergencyAccessServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			notificationService: $this->notificationService,
 			auditTrail: $auditTrail,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->invalidationService = new EmergencyEnvelopeInvalidationService(

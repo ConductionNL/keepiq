@@ -115,11 +115,11 @@ class HandoverJobsTest extends TestCase {
 		$fine = $this->item(id: 'item-fine', status: 'shown');
 		$fine->setRevealedAt(new DateTime('-3 hours'));
 
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findCreatedSince')->willReturn([$this->handover()]);
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findByHandoverIds')->willReturn([$shown, $fine]);
-		$audit = $this->createMock(AuditServiceInterface::class);
+		$audit = $this->createStub(AuditServiceInterface::class);
 		$audit->method('listForObject')->willReturnCallback(
 			fn (string $type): array => ($type === 'handover'
 				? [$this->entry(eventType: AuditEventTypes::HANDOVER_CREATED)]
@@ -136,11 +136,11 @@ class HandoverJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCreateEntryIsFound(): void {
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findCreatedSince')->willReturn([$this->handover()]);
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findByHandoverIds')->willReturn([]);
-		$audit = $this->createMock(AuditServiceInterface::class);
+		$audit = $this->createStub(AuditServiceInterface::class);
 		$audit->method('listForObject')->willReturn([]);
 
 		$missing = (new HandoverReconciler(handovers: $handovers, items: $items, audit: $audit))->missing(now: new DateTime());
@@ -154,9 +154,9 @@ class HandoverJobsTest extends TestCase {
 	 */
 	public function testTheClientIsRemindedOnce(): void {
 		$item      = $this->item();
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover(created: '-5 days', expires: '+2 days'));
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$item]);
 		$notices = $this->createMock(HandoverNotices::class);
 		$notices->expects($this->once())->method('portal')->with(PortalHandoverNoticeEvent::KIND_REMINDER, $this->anything(), 1);
@@ -173,9 +173,9 @@ class HandoverJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testA24HourHandoverIsNotReminded(): void {
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover(created: '-2 hours', expires: '+22 hours'));
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$this->item()]);
 		$notices = $this->createMock(HandoverNotices::class);
 		$notices->expects($this->never())->method('portal');
@@ -192,9 +192,9 @@ class HandoverJobsTest extends TestCase {
 		$item = $this->item(status: 'shown');
 		$item->setRevealedAt(new DateTime('-49 hours'));
 		$item->setRevealedByName('Ruben Vermeulen');
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($this->handover());
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findShownBefore')->willReturn([$item]);
 		$notices = $this->createMock(HandoverNotices::class);
 		$notices->expects($this->once())->method('staff')->with('noor', 'handover_unconfirmed', $this->callback(static fn (array $p): bool => $p['contact'] === 'Ruben Vermeulen' && isset($p['value']) === false));
@@ -218,16 +218,16 @@ class HandoverJobsTest extends TestCase {
 		$items->expects($this->once())->method('deleteByHandover')->with('handover-1');
 		$requests = $this->createMock(RotationRequestMapper::class);
 		$requests->expects($this->once())->method('deleteByItemIds')->with(['item-1']);
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueInt')->willReturn(365);
 
 		$retention = new HandoverRetention(
 			handovers: $handovers,
 			items: $items,
 			requests: $requests,
-			expiry: $this->createMock(HandoverExpiry::class),
+			expiry: $this->createStub(HandoverExpiry::class),
 			appConfig: $config,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 		);
 		$this->assertSame(1, $retention->purge(now: new DateTime()));
 	}//end testAYearOldHandoverIsPurged()
@@ -239,29 +239,29 @@ class HandoverJobsTest extends TestCase {
 	 */
 	public function testAForgottenSubjectIsAnonymised(): void {
 		$handover  = $this->handover();
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findNamingSubject')->willReturn([$handover]);
 		$item = $this->item(status: 'confirmed');
 		$item->setRevealedBy('portal:fatima');
 		$item->setRevealedByName('Fatima el Idrissi');
 		$item->setConfirmedBy('portal:fatima');
 		$item->setConfirmedByName('Fatima el Idrissi');
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findBySubject')->willReturn([$item]);
 		$request = new RotationRequest();
 		$request->setRequestedBy('portal:fatima');
 		$request->setRequestedByName('Fatima el Idrissi');
 		$request->setNotify((string)json_encode([['subjectRef' => 'portal:joris', 'name' => 'Joris Smit']]));
-		$requests = $this->createMock(RotationRequestMapper::class);
+		$requests = $this->createStub(RotationRequestMapper::class);
 		$requests->method('findNamingSubject')->willReturn([$request]);
 
 		$retention = new HandoverRetention(
 			handovers: $handovers,
 			items: $items,
 			requests: $requests,
-			expiry: $this->createMock(HandoverExpiry::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			db: $this->createMock(IDBConnection::class),
+			expiry: $this->createStub(HandoverExpiry::class),
+			appConfig: $this->createStub(IAppConfig::class),
+			db: $this->createStub(IDBConnection::class),
 		);
 		$this->assertSame(3, $retention->anonymise(subjectRef: 'portal:fatima'));
 		$this->assertSame(['Verwijderd portaalaccount', 'Joris Smit'], array_column($handover->getRecipientsList(), 'name'));

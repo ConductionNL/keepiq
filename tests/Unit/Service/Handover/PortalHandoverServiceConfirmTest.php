@@ -36,12 +36,14 @@ use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Confirming receipt and recording a refused or throttled reveal.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalHandoverServiceConfirmTest extends TestCase {
 	/**
 	 * @var PortalItemScope&MockObject
@@ -82,8 +84,8 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		return new PortalHandoverService(
 			scope: $this->scope,
 			items: $this->items,
-			sealer: new HandoverSealer(crypto: $this->createMock(ICrypto::class)),
-			expiry: $this->createMock(HandoverExpiry::class),
+			sealer: new HandoverSealer(crypto: $this->createStub(ICrypto::class)),
+			expiry: $this->createStub(HandoverExpiry::class),
 			audit: $this->audit,
 			notices: $this->notices,
 			rotation: $this->rotation,

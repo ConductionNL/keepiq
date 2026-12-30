@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\DashboardSetting;
 use OCA\Keepiq\Db\DashboardSettingMapper;
 use OCA\Keepiq\Service\DashboardService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(DashboardService::class)]
 #[UsesClass(DashboardSetting::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DashboardServiceEdgesTest extends TestCase {
 
 	/**
@@ -90,7 +92,7 @@ class DashboardServiceEdgesTest extends TestCase {
 		$this->mapper->method('insert')->willReturnCallback($store);
 		$this->mapper->method('update')->willReturnCallback($store);
 
-		$this->service = new DashboardService(mapper: $this->mapper, logger: $this->createMock(LoggerInterface::class));
+		$this->service = new DashboardService(mapper: $this->mapper, logger: $this->createStub(LoggerInterface::class));
 	}//end setUp()
 
 	/**

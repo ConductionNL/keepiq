@@ -34,6 +34,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[CoversClass(FederatedCertificateService::class)]
 #[UsesClass(FederationPartner::class)]
 #[UsesClass(FederationPartnerAuditTrail::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCertificateServiceGapsTest extends TestCase {
 	/**
 	 * The partner registry.
@@ -87,13 +89,13 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 		return new FederatedCertificateService(
 			partners: $this->partners,
 			root: $this->root,
-			shareService: $this->createMock(ShareService::class),
+			shareService: $this->createStub(ShareService::class),
 			cloudIdManager: $this->cloudIds,
-			userManager: $this->createMock(IUserManager::class),
-			config: $this->createMock(IConfig::class),
+			userManager: $this->createStub(IUserManager::class),
+			config: $this->createStub(IConfig::class),
 			ocmDiscovery: $this->ocm,
-			logger: $this->createMock(LoggerInterface::class),
-			partnerMapper: $this->createMock(FederationPartnerMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
+			partnerMapper: $this->createStub(FederationPartnerMapper::class),
 		);
 	}//end service()
 
@@ -148,14 +150,14 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 	public function testLookupReadsTheStatusOfAFailedRequest(): void {
 		$service = $this->service();
 		$this->root->method('isSupported')->willReturn(true);
-		$resolved = $this->createMock(ICloudId::class);
+		$resolved = $this->createStub(ICloudId::class);
 		$resolved->method('getRemote')->willReturn('b.example');
 		$resolved->method('getId')->willReturn('bob@b.example');
 		$this->cloudIds->method('resolveCloudId')->willReturn($resolved);
 		$this->cloudIds->method('getCloudId')->willReturn($resolved);
 		$partner = new FederationPartner();
 		$partner->setBaseUrl('https://b.example');
-		$this->partners->method('requireOutboundPartner')->with(remote: 'b.example')->willReturn($partner);
+		$this->partners->method('requireOutboundPartner')->willReturnMap([['b.example', $partner]]);
 		$this->ocm->method('requestRemoteOcmEndpoint')->willThrowException(
 			new class('not found') extends RuntimeException {
 				/**

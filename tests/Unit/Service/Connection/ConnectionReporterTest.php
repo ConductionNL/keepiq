@@ -40,6 +40,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -54,6 +55,7 @@ use RuntimeException;
 #[CoversClass(ConnectionReporter::class)]
 #[UsesClass(ConnectionObservations::class)]
 #[UsesClass(SiemSink::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ConnectionReporterTest extends TestCase {
 
 	/**
@@ -163,7 +165,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return ConnectionReporter
 	 */
 	private function reporterWithoutIntegriq(): ConnectionReporter {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 
 		return new class($this->dispatcher, $this->appConfig, $time, $this->logger) extends ConnectionReporter {
 			/**
@@ -561,7 +563,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->exactly(count: 2))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
@@ -579,7 +581,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAppConfigNeverEscapes(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('type conflict'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not report'), $this->arrayHasKey(key: 'exception'));
@@ -594,7 +596,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReportLogsOnlyTheKeyAndTheExceptionClass(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('type conflict'));
 		$this->logger->expects($this->once())->method('warning')
 			->with(

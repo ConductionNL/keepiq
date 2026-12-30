@@ -35,12 +35,14 @@ use OCA\Keepiq\Tests\Support\AdminAreaFixture;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DelegationService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DelegationServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 	use AdminAreaFixture;
@@ -304,16 +306,16 @@ class DelegationServiceTest extends TestCase {
 	 */
 	private function buildOverBobsCopy(?string $heldBack = null): array {
 		$mapper = $this->createMock(SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findById')->willReturn($this->buildSecret(ownerId: 'bob', id: 'copy-of-bob'));
 		$row = new ShareTarget();
 		$row->setSourceSecretId('sec-1');
 		$row->setTargetUserId('bob');
 		$row->setSecretId('copy-of-bob');
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findByRecipientSecret')->willReturn($row);
 		$targets->method('findBySourceSecretAndTargetUser')->willReturn($row);
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn($heldBack);
 
 		$service = new DelegationService(
@@ -321,7 +323,7 @@ class DelegationServiceTest extends TestCase {
 			authorizer: new DelegationAuthorizer(
 				secretMapper: $secretMapper,
 				rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secretMapper, scanner: $scanner),
-				areas: $this->areaAuthorizer(groupManager: $this->createMock(IGroupManager::class), delegated: [PeopleAdminSettings::class]),
+				areas: $this->areaAuthorizer(groupManager: $this->createStub(IGroupManager::class), delegated: [PeopleAdminSettings::class]),
 			),
 		);
 

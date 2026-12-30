@@ -27,12 +27,14 @@ use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Portal\PortalSubject;
 use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Scoping of portal item access to the named client and recipient.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalItemScopeTest extends TestCase {
 	/**
 	 * @var HandoverItemMapper&MockObject

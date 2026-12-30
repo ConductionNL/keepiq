@@ -27,10 +27,12 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SiteImageSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiteImageSettingsTest extends TestCase {
 
 	/**

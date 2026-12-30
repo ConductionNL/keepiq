@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for FolderService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FolderServiceTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ class FolderServiceTest extends TestCase {
 		$this->mapper = $this->createMock(FolderMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$nameGuard = new FolderNameGuard(mapper: $this->mapper);
 		$childData = new SecretChildDataCleaner(secretMapper: $this->secretMapper);
@@ -379,8 +381,7 @@ class FolderServiceTest extends TestCase {
 
 		$this->mapper->method('findById')->willReturn($folder);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'New Name', 'f-1')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'New Name', 'f-1'] ? true : null);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->expectException(DuplicateFolderNameException::class);
@@ -405,8 +406,7 @@ class FolderServiceTest extends TestCase {
 		);
 		$this->mapper->method('getSubtreeIds')->willReturn(['f-1']);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-folder-id'), 'Folder f-1', 'f-1')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-folder-id'), 'Folder f-1', 'f-1'] ? true : null);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->expectException(DuplicateFolderNameException::class);
@@ -560,8 +560,7 @@ class FolderServiceTest extends TestCase {
 		$this->mapper->method('findChildren')->willReturn([$sub]);
 		$this->secretMapper->method('countByFolder')->willReturn(0);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'grandparent-1'), 'Folder sub', 'sub')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'grandparent-1'), 'Folder sub', 'sub'] ? true : null);
 
 		$this->expectException(DuplicateFolderNameException::class);
 

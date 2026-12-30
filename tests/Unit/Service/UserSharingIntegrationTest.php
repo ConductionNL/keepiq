@@ -74,6 +74,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -94,6 +95,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/implement-user-sharing/tasks.md#task-15.8
  * @spec openspec/changes/implement-user-sharing/tasks.md#task-15.9
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserSharingIntegrationTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -153,7 +155,7 @@ class UserSharingIntegrationTest extends TestCase {
 		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
 		$db = $this->createMock(IDBConnection::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$auth = new ShareAuthorizationService(
 			secretMapper: $secretMapper,
@@ -181,7 +183,7 @@ class UserSharingIntegrationTest extends TestCase {
 				secretMapper: $secretMapper,
 				db: $db,
 				auth: $auth,
-				versionService: $this->createMock(SecretVersionService::class),
+				versionService: $this->createStub(SecretVersionService::class),
 				guards: new ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper), secrets: $secretMapper, suites: $suiteMapper, auth: $auth),
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $shareTargetMapper), suites: $suiteMapper, auth: $auth),
 			),
@@ -274,12 +276,12 @@ class UserSharingIntegrationTest extends TestCase {
 
 		$service = new SecretService(
 			mapper: $secretMapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
 			linkShareService: $linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: null,
@@ -312,7 +314,7 @@ class UserSharingIntegrationTest extends TestCase {
 	 */
 	public function testDelegationLifecycleReclaimAndMakePermanent(): void {
 		$mapper = $this->createMock(SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 
 		$service = new DelegationService(
 			mapper: $mapper,
@@ -353,9 +355,9 @@ class UserSharingIntegrationTest extends TestCase {
 	 */
 	public function testDelegationAdminHandoverHardenedPath(): void {
 		$mapper = $this->createMock(SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 
 		$service = new DelegationService(
 			mapper: $mapper,

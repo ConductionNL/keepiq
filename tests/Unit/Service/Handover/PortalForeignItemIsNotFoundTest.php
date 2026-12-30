@@ -72,7 +72,7 @@ class PortalForeignItemIsNotFoundTest extends TestCase {
 		$handover->setClientOrganisationName('Gemeente Westerhaven');
 		$handover->setRecipients((string)json_encode([['subjectRef' => 'portal:fatima', 'name' => 'Fatima']]));
 
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findById')->willReturnCallback(
 			static function (string $id) use ($item): HandoverItem {
 				if ($id !== 'i-west') {
@@ -82,7 +82,7 @@ class PortalForeignItemIsNotFoundTest extends TestCase {
 				return $item;
 			}
 		);
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($handover);
 		$scope = new PortalItemScope($items, $handovers);
 

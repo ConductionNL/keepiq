@@ -28,18 +28,21 @@ use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ComplianceReportService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ComplianceReportServiceTest extends TestCase {
 	use ShareTargetDatabase;
 
 	private ComplianceReportService $service;
 
-	private ComplianceReportMapper&MockObject $mapper;
+	private ComplianceReportMapper&Stub $mapper;
 
 	/**
 	 * Build the service over a stubbed zero-count database.
@@ -48,15 +51,15 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(ComplianceReportMapper::class);
+		$this->mapper = $this->createStub(ComplianceReportMapper::class);
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturn($result);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -67,7 +70,7 @@ class ComplianceReportServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.2.99-test');
 
 		$this->service = new ComplianceReportService(
@@ -142,7 +145,7 @@ class ComplianceReportServiceTest extends TestCase {
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use ($result) {
 				if (str_contains($sql, 'rotation_flags') === true || str_contains($sql, 'expiry_policies') === true) {
@@ -153,10 +156,10 @@ class ComplianceReportServiceTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		$appConfig->method('getValueBool')->willReturn(false);
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('x');
 
 		$service = new ComplianceReportService(
@@ -183,20 +186,20 @@ class ComplianceReportServiceTest extends TestCase {
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use (&$queries, $result) {
 				$queries[] = $sql;
 				return $result;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		(new ComplianceReportService(
 			mapper: $this->mapper,
 			db: $db,
 			appConfig: $appConfig,
-			appManager: $this->createMock(IAppManager::class),
+			appManager: $this->createStub(IAppManager::class),
 		))->aggregate();
 		$shareQueries = array_values(array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'keepiq_share_targets')));
 		$this->assertCount(1, $shareQueries);
@@ -235,20 +238,20 @@ class ComplianceReportServiceTest extends TestCase {
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use (&$queries, $result) {
 				$queries[] = $sql;
 				return $result;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		(new ComplianceReportService(
 			mapper: $this->mapper,
 			db: $db,
 			appConfig: $appConfig,
-			appManager: $this->createMock(IAppManager::class),
+			appManager: $this->createStub(IAppManager::class),
 		))->aggregate();
 
 		$all = implode("\n", $queries);
