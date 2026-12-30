@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCA\Keepiq\Service\PasswordPolicyService;
 use OCA\Keepiq\Service\AppLinkSettings;
 use OCA\Keepiq\Service\SiteImageSettings;
@@ -50,6 +51,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(ExtensionSettings::class)]
 #[UsesClass(StorageLimitSettings::class)]
+#[UsesClass(MachineLeaseSettings::class)]
 #[AllowMockObjectsWithoutExpectations]
 final class AdminSettingsValidationTest extends TestCase {
 

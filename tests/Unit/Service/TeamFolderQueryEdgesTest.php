@@ -25,10 +25,12 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
+use OCA\Keepiq\Service\TeamFolderGradeRules;
 use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -47,8 +49,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TeamFolderQueryService::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(TeamFolder::class)]
 #[UsesClass(TeamFolderMember::class)]
+#[UsesClass(TeamFolderGradeRules::class)]
 #[AllowMockObjectsWithoutExpectations]
 class TeamFolderQueryEdgesTest extends TestCase {
 	/**

@@ -24,11 +24,13 @@ namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareSave\ShareSavePartners;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +41,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ShareSavePartners::class)]
 #[UsesClass(ShareSavePath::class)]
 #[UsesClass(ShareSaveRefusal::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareSavePartnersTest extends TestCase {
 
 	/**
