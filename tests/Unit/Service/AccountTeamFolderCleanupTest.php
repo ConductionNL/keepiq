@@ -19,18 +19,24 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The team-folder step of the account-deletion cascade.
  */
 #[CoversClass(AccountTeamFolderCleanup::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(TeamFolder::class)]
+#[UsesClass(TeamFolderMember::class)]
 final class AccountTeamFolderCleanupTest extends TestCase {
 	/**
 	 * Every team folder the user owned goes with its member rows, and the user's memberships elsewhere go too.
