@@ -37,7 +37,7 @@ class SettingsSectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testItIsAnIconSection(): void {
-		self::assertInstanceOf(IIconSection::class, new SettingsSection($this->createMock(IURLGenerator::class)));
+		self::assertInstanceOf(IIconSection::class, new SettingsSection($this->createStub(IURLGenerator::class)));
 	}//end testItIsAnIconSection()
 
 	/**
@@ -46,7 +46,7 @@ class SettingsSectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdNameAndPriority(): void {
-		$section = new SettingsSection($this->createMock(IURLGenerator::class));
+		$section = new SettingsSection($this->createStub(IURLGenerator::class));
 
 		self::assertSame('keepiq', $section->getID());
 		self::assertSame('Keepiq', $section->getName());
