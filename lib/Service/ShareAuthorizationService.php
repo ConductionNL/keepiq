@@ -340,6 +340,30 @@ class ShareAuthorizationService {
 	}//end assertMayShareOnward()
 
 	/**
+	 * The reason sharing a copy onward is refused, or null when it is allowed:
+	 * assertMayShareOnward() answered as a refusal code.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The sharing owner or delegate
+	 *
+	 * @return string|null `restricted`, `share_scan_pending` or null
+	 *
+	 * @spec openspec/specs/expiring-shares/spec.md#requirement-an-expiring-copy-cannot-be-shared-onward
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function onwardRefusal(Secret $source, string $userId): ?string {
+		try {
+			$this->assertMayShareOnward(source: $source, userId: $userId);
+		} catch (ShareScanPendingException) {
+			return 'share_scan_pending';
+		} catch (InvalidArgumentException|ForbiddenException) {
+			return 'restricted';
+		}
+
+		return null;
+	}//end onwardRefusal()
+
+	/**
 	 * Make the caller wait when the pending quarantine scan cannot judge their share row.
 	 *
 	 * @param ShareRowVerdict $verdict The judge's verdict on the caller's row
@@ -460,12 +484,7 @@ class ShareAuthorizationService {
 	 * @spec openspec/specs/sharing-group/spec.md#requirement-a-group-member-saves-for-everyone-it-is-shared-with
 	 */
 	public function copyGrade(Secret $source, string $userId): ?string {
-		$target = $this->rowJudge->forPair(sourceId: $source->getId(), targetUserId: $userId)->trustedRow();
-		if ($target === null) {
-			return null;
-		}
-
-		$copy = $this->liveCopyOfRow(row: $target);
+		$copy = $this->trustedLiveCopy(source: $source, userId: $userId);
 		if ($copy === null) {
 			return null;
 		}
@@ -474,12 +493,41 @@ class ShareAuthorizationService {
 			return 'none';
 		}
 
-		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
-			return 'none';
+		return $this->sharedGroupGrade(source: $source, userId: $userId);
+	}//end copyGrade()
+
+	/**
+	 * The caller's copy of a source secret, when their share row of it is trusted and its access has not ended.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The candidate user
+	 *
+	 * @return Secret|null
+	 */
+	private function trustedLiveCopy(Secret $source, string $userId): ?Secret {
+		$target = $this->rowJudge->forPair(sourceId: $source->getId(), targetUserId: $userId)->trustedRow();
+		if ($target === null) {
+			return null;
 		}
 
-		return 'write';
-	}//end copyGrade()
+		return $this->liveCopyOfRow(row: $target);
+	}//end trustedLiveCopy()
+
+	/**
+	 * `write` for the holder of an unrestricted copy who is a member of a group the source is shared with, `none` otherwise.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The holder of an unrestricted live copy
+	 *
+	 * @return string
+	 */
+	private function sharedGroupGrade(Secret $source, string $userId): string {
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === true) {
+			return 'write';
+		}
+
+		return 'none';
+	}//end sharedGroupGrade()
 
 	/**
 	 * The secret a trusted share row points at, unless its access has ended.

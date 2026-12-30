@@ -331,6 +331,50 @@ class AuditServiceTest extends TestCase {
 	}//end testAnonymizeUserScrubsTheUserOutOfAList()
 
 	/**
+	 * anonymizeUser() rewrites nothing for an entry whose user-referencing fields name someone else,
+	 * and leaves a field outside the whitelist alone even when it holds the user id.
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeUserLeavesAnEntryThatDoesNotNameTheUser(): void {
+		$other = new AuditEntry();
+		$other->setId(9);
+		$other->setEventType(AuditEventTypes::SHARE_GRANTED);
+		$other->setMetadata((string)json_encode(['recipientId' => 'carol', 'note' => 'bob']));
+		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$other]);
+		$this->mapper->expects($this->never())->method('rewriteMetadata');
+
+		$this->service->anonymizeUser('bob');
+	}//end testAnonymizeUserLeavesAnEntryThatDoesNotNameTheUser()
+
+	/**
+	 * anonymizeUser() keeps the rest of the metadata when it scrubs one field, and a field outside the whitelist as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeUserKeepsTheOtherFieldsOfTheEntry(): void {
+		$entry = new AuditEntry();
+		$entry->setId(10);
+		$entry->setEventType(AuditEventTypes::SHARE_GRANTED);
+		$entry->setMetadata((string)json_encode(['recipientId' => 'bob', 'note' => 'bob', 'level' => 3]));
+		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$entry]);
+
+		$rewritten = null;
+		$this->mapper->expects($this->once())
+			->method('rewriteMetadata')
+			->with(10)
+			->willReturnCallback(
+				function (int $id, ?string $json) use (&$rewritten): void {
+					$rewritten = json_decode((string)$json, true);
+				}
+			);
+
+		$this->service->anonymizeUser('bob');
+
+		$this->assertSame(['recipientId' => 'deleted-account', 'note' => 'bob', 'level' => 3], $rewritten);
+	}//end testAnonymizeUserKeepsTheOtherFieldsOfTheEntry()
+
+	/**
 	 * adminQuery() returns entries + total + clamps page/limit.
 	 *
 	 * @return void
