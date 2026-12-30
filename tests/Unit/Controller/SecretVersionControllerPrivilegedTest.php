@@ -46,9 +46,9 @@ class SecretVersionControllerPrivilegedTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowOfAPrivilegedCopyOutsideItsWindowCarriesTheCode(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$service = $this->createMock(SecretVersionService::class);
 		$service->expects($this->once())
@@ -57,7 +57,7 @@ class SecretVersionControllerPrivilegedTest extends TestCase {
 			->willThrowException(new PrivilegedAccessRequiredException(message: 'Access window required'));
 
 		$controller = new SecretVersionController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			versionService: $service,
 			userSession: $session,
 		);

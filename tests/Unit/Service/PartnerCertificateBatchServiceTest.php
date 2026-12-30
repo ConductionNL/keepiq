@@ -26,6 +26,7 @@ use OCA\Keepiq\Kernel\Contracts\FederatedCertificateServiceInterface;
 use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use RuntimeException;
 #[CoversClass(PartnerCertificateBatchService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\BrokerMint::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\FederatedShare::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PartnerCertificateBatchServiceTest extends TestCase {
 	/** @var FederatedShareMapper&MockObject */
 	private FederatedShareMapper $mapper;

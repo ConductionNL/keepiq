@@ -29,6 +29,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -36,6 +37,7 @@ use ReflectionMethod;
 /**
  * The calling application gets its own certificate and nothing else.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationCertificateControllerTest extends TestCase {
 	/** @var EncryptionSuiteMapper&MockObject */
 	private EncryptionSuiteMapper $suites;

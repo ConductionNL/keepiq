@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\EmergencyDesignation;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -39,6 +40,7 @@ use Throwable;
 /**
  * Every refusal and write of designating an emergency contact.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessDesignateTest extends TestCase {
 
 	/**
@@ -110,7 +112,7 @@ class EmergencyAccessDesignateTest extends TestCase {
 		return new EmergencyAccessService(
 			mapper: $contacts,
 			suiteMapper: $suites,
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			auditTrail: new EmergencyAccessAuditTrail(eventDispatcher: $events),
 			logger: $logger,
 		);

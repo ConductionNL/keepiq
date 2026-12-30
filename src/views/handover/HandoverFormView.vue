@@ -987,16 +987,10 @@ export default {
 			}
 			const names = item.recipients ?? []
 			this.recipients = this.contacts
-				.filter(
-					(contact) =>
-						contact.isAdministrator && names.includes(contact.name),
-				)
-				.map((contact) => contact.subjectRef)
+				.filter((c) => c.isAdministrator && names.includes(c.name))
+				.map((c) => c.subjectRef)
 			this.confirmationRequired = item.confirmationRequired !== false
-			await this.addSecret(item.secretId, {
-				label: item.label,
-				type: item.type,
-			})
+			await this.addSecret(item.secretId, item)
 		},
 
 		/**
@@ -1236,19 +1230,28 @@ export default {
 					name: item.name,
 				})
 			}
-			if (
-				item.type === ENVIRONMENT_LOGIN
-				&& (!item.secret?.login
-					|| !item.secret?.url
-					|| String(item.secret.login).toLowerCase() === 'admin')
-			) {
-				return t(
-					'keepiq',
-					'An environment login needs a user name other than admin and a URL: {name}.',
-					{ name: item.name },
-				)
+			return item.type === ENVIRONMENT_LOGIN ? this.loginProblem(item) : ''
+		},
+
+		/**
+		 * What is wrong with an environment login item, or '' for a valid one.
+		 *
+		 * @param {object} item The item.
+		 * @return {string}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		loginProblem(item) {
+			const login = String(item.secret?.login ?? '')
+			const valid =
+				login !== '' && item.secret?.url && login.toLowerCase() !== 'admin'
+			if (valid) {
+				return ''
 			}
-			return ''
+			return t(
+				'keepiq',
+				'An environment login needs a user name other than admin and a URL: {name}.',
+				{ name: item.name },
+			)
 		},
 
 		/**
@@ -1310,14 +1313,8 @@ export default {
 		async sealItem(item) {
 			const id = newItemId()
 			const chosen = item.fields.filter((field) => field.include)
-			const sealed = await sealFields(
-				chosen.map((field) => ({
-					label: field.label,
-					value: field.value,
-				})),
-				id,
-				this.clientId,
-			)
+			const values = chosen.map(({ label, value }) => ({ label, value }))
+			const sealed = await sealFields(values, id, this.clientId)
 			return {
 				...this.clearFieldsOf(item),
 				id,
@@ -1337,28 +1334,19 @@ export default {
 		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
 		 */
 		handoverBody(sealedItems) {
-			const body = {
+			const login = this.hasEnvironmentLogin
+			return {
 				clientOrganisationId: this.clientId,
 				environmentRef: this.environmentRef,
 				recipients: [...this.recipients],
 				items: sealedItems,
-				expiryHours: this.hasEnvironmentLogin
-					? Math.min(this.expiryHours, 168)
-					: this.expiryHours,
-
-				confirmationRequired:
-					this.hasEnvironmentLogin || this.confirmationRequired,
-
+				expiryHours: Math.min(this.expiryHours, login ? 168 : Infinity),
+				confirmationRequired: login || this.confirmationRequired,
 				rotationAllowed: this.rotationAllowed,
 				note: this.note.trim(),
+				resendOf: this.resendOf || undefined,
+				rotationRequestId: this.rotationRequestId || undefined,
 			}
-			if (this.resendOf) {
-				body.resendOf = this.resendOf
-			}
-			if (this.rotationRequestId) {
-				body.rotationRequestId = this.rotationRequestId
-			}
-			return body
 		},
 
 		/**

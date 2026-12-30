@@ -40,6 +40,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -56,6 +57,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class AttachmentDeleteAndListTest extends TestCase {
 
 	/**
@@ -136,7 +138,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 				return $attachment;
 			}
 		);
-		$mapper->method('findBySourceSecret')->with('sec-1')->willReturn([$this->attachment, self::attachment(id: 'att-2'), self::attachment(id: 'att-3')]);
+		$mapper->method('findBySourceSecret')->willReturnMap([['sec-1', [$this->attachment, self::attachment(id: 'att-2'), self::attachment(id: 'att-3')]]]);
 
 		$grants = $this->createMock(AttachmentGrantMapper::class);
 		$grants->method('findByAttachment')->willReturn([self::grant(id: 'g-1', attachmentId: 'att-1'), self::grant(id: 'g-2', attachmentId: 'att-1')]);
@@ -163,7 +165,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			fn (string $id): Secret => $id === 'sec-1' ? $secret : throw new DoesNotExistException('none')
 		);
 
-		$file = $this->createMock(ISimpleFile::class);
+		$file = $this->createStub(ISimpleFile::class);
 		$file->method('getContent')->willReturn('ciphertext');
 		$file->method('delete')->willReturnCallback(
 			function (): void {
@@ -177,7 +179,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			$folder->method('getFile')->willReturn($file);
 		}
 
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		if ($folderMissing === true) {
 			$appData->method('getFolder')->willThrowException(new NotFoundException('no folder yet'));
 			$appData->method('newFolder')->willReturnCallback(
@@ -203,10 +205,10 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			mapper: $mapper,
 			grantMapper: $grants,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			appDataFactory: $appDataFactory,
-			appConfig: $this->createMock(IAppConfig::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			appConfig: $this->createStub(IAppConfig::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: $events,
 		);
 	}//end service()

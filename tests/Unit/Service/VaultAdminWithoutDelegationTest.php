@@ -57,8 +57,8 @@ class VaultAdminWithoutDelegationTest extends TestCase {
 		$areas = $this->areaAuthorizer(groupManager: $groups, delegated: []);
 
 		$delegation = new DelegationAuthorizer(
-			secretMapper: $this->createMock(SecretMapper::class),
-			rowJudge: $this->createMock(ShareRowJudge::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			rowJudge: $this->createStub(ShareRowJudge::class),
 			areas: $areas,
 		);
 		$this->assertFalse($delegation->canHandover(userId: 'legacy'));
@@ -78,9 +78,9 @@ class VaultAdminWithoutDelegationTest extends TestCase {
 			transfers: $transfers,
 			areas: $areas,
 			logger: new NullLogger(),
-			audit: $this->createMock(TeamFolderAuditor::class),
-			memberMapper: $this->createMock(TeamFolderMemberMapper::class),
-			memberships: $this->createMock(TeamFolderMembershipResolver::class),
+			audit: $this->createStub(TeamFolderAuditor::class),
+			memberMapper: $this->createStub(TeamFolderMemberMapper::class),
+			memberships: $this->createStub(TeamFolderMembershipResolver::class),
 		);
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Offboarding requires the People and offboarding admin area');

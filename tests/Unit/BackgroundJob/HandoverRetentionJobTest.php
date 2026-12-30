@@ -54,10 +54,10 @@ class HandoverRetentionJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->retention = $this->createMock(HandoverRetention::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->retention = $this->createMock(type: HandoverRetention::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->job = new HandoverRetentionJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			retention: $this->retention,
 			logger: $this->logger,
 		);

@@ -15,6 +15,7 @@ use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -23,6 +24,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/user-sharing/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -46,10 +48,10 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 			copyCleanup: ($cleanup ?? $this->createStub(RecipientCopyCleanup::class)),
 			mapper: $mapper,
 			secretMapper: $secrets,
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
-			quarantined: $this->createMock(QuarantinedShareTargetMapper::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
+			quarantined: $this->createStub(QuarantinedShareTargetMapper::class),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 	}
@@ -58,7 +60,7 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 		$mapper = $this->createMock(ShareTargetMapper::class);
 		$mapper->expects($this->once())->method('findByTargetUserAndSuite')->with('bob', 'suite-1')
 			->willReturn([$this->share('copy-1', 'bob'), $this->share('copy-2', 'bob')]);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(fn (string $id): Secret => $this->copy($id, 'bob'));
 		$deleted = [];
 		$secrets->method('delete')->willReturnCallback(function (Secret $secret) use (&$deleted): Secret {
@@ -73,7 +75,7 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 	}
 
 	public function testASecretTheTargetDoesNotHoldIsKept(): void {
-		$mapper = $this->createMock(ShareTargetMapper::class);
+		$mapper = $this->createStub(ShareTargetMapper::class);
 		$mapper->method('findByTargetUserAndSuite')->willReturn([$this->share('src-9', 'bob')]);
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturn($this->copy('src-9', 'alice'));
@@ -86,7 +88,7 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 	}
 
 	public function testACopyThatIsAlreadyGoneIsNotAnError(): void {
-		$mapper = $this->createMock(ShareTargetMapper::class);
+		$mapper = $this->createStub(ShareTargetMapper::class);
 		$mapper->method('findByTargetUserAndSuite')->willReturn([$this->share('copy-1', 'bob')]);
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));

@@ -81,10 +81,10 @@ class FederatedCopyServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->puller  = $this->createMock(FederatedSharePuller::class);
-		$this->secrets = $this->createMock(SecretMapper::class);
-		$this->suites  = $this->createMock(EncryptionSuiteMapper::class);
-		$this->types   = $this->createMock(SecretTypeService::class);
+		$this->puller  = $this->createMock(type: FederatedSharePuller::class);
+		$this->secrets = $this->createMock(type: SecretMapper::class);
+		$this->suites  = $this->createMock(type: EncryptionSuiteMapper::class);
+		$this->types   = $this->createMock(type: SecretTypeService::class);
 		$this->service = new FederatedCopyService(
 			puller: $this->puller,
 			secretMapper: $this->secrets,

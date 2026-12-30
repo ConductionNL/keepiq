@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -43,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * ciphertext it gets back, and it must turn the service's refusal into a 403.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentControllerDownloadTest extends TestCase {
 
 	/**
@@ -82,13 +84,13 @@ class AttachmentControllerDownloadTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}
 
 		return new AttachmentController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			attachmentService: $this->attachmentService,
 			userSession: $this->userSession
 		);

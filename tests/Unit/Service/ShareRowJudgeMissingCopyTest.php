@@ -46,7 +46,7 @@ final class ShareRowJudgeMissingCopyTest extends TestCase {
 		$targets = $this->createMock(ShareTargetMapper::class);
 		$targets->expects($this->never())->method('findByRecipientSecret');
 
-		$judge = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: $this->createMock(ShareQuarantineScanner::class));
+		$judge = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: $this->createStub(ShareQuarantineScanner::class));
 
 		$verdict = $judge->forCopyId(copyId: 'copy-gone');
 		$this->assertSame(expected: ShareRowVerdict::NONE, actual: $verdict->state);

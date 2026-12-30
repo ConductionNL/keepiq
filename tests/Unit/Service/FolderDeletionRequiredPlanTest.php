@@ -22,12 +22,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Service\FolderDeletionService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The plan must be present, an array, and name every direct subfolder.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FolderDeletionRequiredPlanTest extends TestCase {
 
 	/**

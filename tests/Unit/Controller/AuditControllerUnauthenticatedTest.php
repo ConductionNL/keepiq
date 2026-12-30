@@ -26,6 +26,7 @@ use OCA\Keepiq\Kernel\Contracts\RecentlyUsedServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Every user-scoped audit endpoint answers 401 and reads nothing when no user is signed in.
  */
 #[CoversClass(AuditController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AuditControllerUnauthenticatedTest extends TestCase {
 
 	/**

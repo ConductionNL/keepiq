@@ -25,12 +25,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A template is trimmed and stored, '' clears it, and anything else must be an https address holding its placeholder.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiteImageSettingsRefusalTest extends TestCase {
 
 	/**

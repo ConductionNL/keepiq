@@ -30,12 +30,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SecretController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretControllerTest extends TestCase {
 
 	/**
@@ -44,14 +47,14 @@ class SecretControllerTest extends TestCase {
 	private SecretController $controller;
 
 	/**
-	 * @var SecretService&MockObject
+	 * @var SecretService&Stub
 	 */
 	private SecretService&MockObject $secretService;
 
 	/**
 	 * @var IRequest&MockObject
 	 */
-	private IRequest&MockObject $request;
+	private IRequest&Stub $request;
 
 	/**
 	 * The signed-in session (alice).
@@ -68,12 +71,12 @@ class SecretControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(IRequest::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->secretService = $this->createMock(SecretService::class);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		$this->userSession = $userSession;
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession->method('getUser')->willReturn($user);
 

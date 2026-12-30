@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service\Siem;
 
 use OCA\Keepiq\Service\Siem\SiemSinkRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-named-siem-connectors-on-a-sink
  */
 #[CoversClass(SiemSinkRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkRequestTest extends TestCase {
 
 	/**

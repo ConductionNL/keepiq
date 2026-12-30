@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeFieldsTest extends TestCase {
 
 	/**
@@ -61,8 +63,8 @@ class SecretTypeFieldsTest extends TestCase {
 		$this->mapper->method('countByName')->willReturn(0);
 		$this->service = new SecretTypeService(
 			mapper: $this->mapper,
-			secretMapper: $this->createMock(SecretMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

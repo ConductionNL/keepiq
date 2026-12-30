@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\Handover\PortalHandoverList;
 use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Answers are hardened, and refusals reveal as little as possible.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalHandoverControllerAnswerTest extends TestCase {
 	/**
 	 * @var PortalRequestGate&MockObject
@@ -69,12 +71,12 @@ class PortalHandoverControllerAnswerTest extends TestCase {
 		$this->service = $this->createMock(PortalHandoverService::class);
 		$this->rotation = $this->createMock(RotationRequestService::class);
 		return new PortalHandoverController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->gate,
 			$this->list,
 			$this->service,
 			$this->rotation,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(LoggerInterface::class)
 		);
 	}//end controller()
 

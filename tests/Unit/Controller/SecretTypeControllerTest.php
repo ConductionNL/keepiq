@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -52,15 +54,15 @@ class SecretTypeControllerTest extends TestCase {
 	 * @return SecretTypeController
 	 */
 	private function controllerFor(bool $isAdmin): SecretTypeController {
-		$mapper = $this->createMock(SecretTypeMapper::class);
+		$mapper = $this->createStub(SecretTypeMapper::class);
 		$mapper->method('countByName')->willReturn(0);
 		$service = new SecretTypeService(
 			mapper: $mapper,
-			secretMapper: $this->createMock(SecretMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($isAdmin === true ? 'admin' : 'bob');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -68,7 +70,7 @@ class SecretTypeControllerTest extends TestCase {
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
 		return new SecretTypeController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			typeService: $service,
 			userSession: $session,
 			areas: $this->areaAuthorizer(groupManager: $groups),

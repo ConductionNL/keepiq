@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(LeaseAdminController::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(MachineLease::class)]
+#[AllowMockObjectsWithoutExpectations]
 class LeaseAdminControllerOutcomesTest extends TestCase {
 
 	/**
@@ -103,7 +105,7 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	 */
 	private function controller(): LeaseAdminController {
 		return new LeaseAdminController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			leaseService: $this->leases,
 			leaseMapper: $this->leaseMapper,
 			applicationMapper: $this->applications,
@@ -121,10 +123,10 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid, bool $admin): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with($uid, AdminAreaAuthorizer::APPLICATIONS)->willReturn($admin);
+		$this->areas->method('holds')->willReturnMap([[$uid, AdminAreaAuthorizer::APPLICATIONS, $admin]]);
 	}//end signIn()
 
 	/**
@@ -180,7 +182,7 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	 */
 	public function testTheRegisteringUserSeesTheLeases(): void {
 		$this->signIn('alice', false);
-		$this->applications->method('findById')->with('app-1')->willReturn($this->application('alice'));
+		$this->applications->method('findById')->willReturnMap([['app-1', $this->application('alice')]]);
 		$this->leases->expects($this->once())->method('listForApplication')->with('app-1')
 			->willReturn([$this->lease('app-1'), $this->lease('app-1')]);
 
@@ -222,7 +224,7 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 		$lease = $this->lease('app-1');
 		$revoked = $this->lease('app-1');
 		$revoked->setRevokedBy('admin');
-		$this->leaseMapper->method('findById')->with('l-1')->willReturn($lease);
+		$this->leaseMapper->method('findById')->willReturnMap([['l-1', $lease]]);
 		$this->applications->expects($this->never())->method('findById');
 		$this->leases->expects($this->once())->method('revoke')->with($lease, 'admin')->willReturn($revoked);
 
@@ -257,8 +259,8 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	 */
 	public function testThePolicyViewTellsTheOwnerItMayNotEdit(): void {
 		$this->signIn('alice', false);
-		$this->applications->method('findById')->with('app-1')->willReturn($this->application('alice'));
-		$this->leases->method('policyView')->with('app-1')->willReturn(['defaultTtl' => 60]);
+		$this->applications->method('findById')->willReturnMap([['app-1', $this->application('alice')]]);
+		$this->leases->method('policyView')->willReturnMap([['app-1', ['defaultTtl' => 60]]]);
 
 		$response = $this->controller()->getPolicy(id: 'app-1');
 
@@ -304,9 +306,9 @@ class LeaseAdminControllerOutcomesTest extends TestCase {
 	 */
 	public function testAnAdminSetsTheOverrideAndGetsTheEffectivePolicy(): void {
 		$this->signIn('admin', true);
-		$this->applications->method('findById')->with('app-1')->willReturn($this->application('alice'));
+		$this->applications->method('findById')->willReturnMap([['app-1', $this->application('alice')]]);
 		$this->leases->expects($this->once())->method('setPolicyOverride')->with('app-1', 60, 3600, false);
-		$this->leases->method('effectivePolicy')->with('app-1')->willReturn(['defaultTtl' => 60, 'maxTtl' => 3600]);
+		$this->leases->method('effectivePolicy')->willReturnMap([['app-1', ['defaultTtl' => 60, 'maxTtl' => 3600]]]);
 
 		$response = $this->controller()->setPolicy(id: 'app-1', defaultTtl: 60, maxTtl: 3600, renewable: false);
 

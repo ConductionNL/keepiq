@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ExpiryPolicy::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(RotationFlag::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RotationPolicyServiceEdgesTest extends TestCase {
 
 	/**

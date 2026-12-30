@@ -27,6 +27,7 @@ use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Only a signed-in user who holds the Audit admin area gets a uid back.
  */
 #[CoversTrait(AuditAdminCaller::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AuditAdminCallerTest extends TestCase {
 
 	/**

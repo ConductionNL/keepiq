@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\AppLinkSettings;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AppSiteAssociationController::class)]
 #[UsesClass(AppLinkSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AppSiteAssociationControllerTest extends TestCase {
 
 	/**
@@ -49,7 +51,7 @@ class AppSiteAssociationControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'ios_team_id') ? $teamId : $default
 		);
 
-		return new AppSiteAssociationController(request: $this->createMock(IRequest::class), appConfig: $config);
+		return new AppSiteAssociationController(request: $this->createStub(IRequest::class), appConfig: $config);
 	}//end controller()
 
 	/**

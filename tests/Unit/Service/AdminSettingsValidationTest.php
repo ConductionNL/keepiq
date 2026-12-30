@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(ExtensionSettings::class)]
 #[UsesClass(StorageLimitSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class AdminSettingsValidationTest extends TestCase {
 
 	/**
@@ -79,9 +81,9 @@ final class AdminSettingsValidationTest extends TestCase {
 
 		return new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 

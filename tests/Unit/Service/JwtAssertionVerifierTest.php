@@ -72,7 +72,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return JwtAssertionVerifier
 	 */
 	private function verifier(): JwtAssertionVerifier {
-		return new JwtAssertionVerifier(logger: $this->createMock(LoggerInterface::class));
+		return new JwtAssertionVerifier(logger: $this->createStub(LoggerInterface::class));
 	}//end verifier()
 
 	/**

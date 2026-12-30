@@ -36,11 +36,13 @@ use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AccountShareCleanupService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AccountShareCleanupServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -75,22 +77,22 @@ class AccountShareCleanupServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->shareMapper = $this->createMock(ShareTargetMapper::class);
-		$this->groupShareMapper = $this->createMock(GroupShareMapper::class);
+		$this->groupShareMapper = $this->createStub(GroupShareMapper::class);
 		$this->groupShareMapper->method('findBySecret')->willReturn([]);
 
 		$this->service = new AccountShareCleanupService(
 			secretMapper: $this->secretMapper,
 			shareMapper: $this->shareMapper,
 			groupShareMapper: $this->groupShareMapper,
-			stageMapper: $this->createMock(ShareSaveStageMapper::class),
+			stageMapper: $this->createStub(ShareSaveStageMapper::class),
 			delegatedTransfer: new DelegatedSecretTransfer(
-				delegationMapper: $this->createMock(SecretDelegationMapper::class),
-				ownerTransfer: $this->createMock(SecretOwnerTransferService::class),
+				delegationMapper: $this->createStub(SecretDelegationMapper::class),
+				ownerTransfer: $this->createStub(SecretOwnerTransferService::class),
 			),
 			quarantineScan: $this->clearedQuarantineScan(),
 			delegateCopies: new DelegateCopyKeeper(
 				rowJudge: $this->shareRowJudge(targets: $this->shareMapper, secrets: $this->secretMapper),
-				grants: $this->createMock(ShareGrantReader::class),
+				grants: $this->createStub(ShareGrantReader::class),
 				secretMapper: $this->secretMapper,
 				shareMapper: $this->shareMapper,
 			),

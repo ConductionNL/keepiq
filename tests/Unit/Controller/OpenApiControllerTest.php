@@ -24,6 +24,7 @@ use OCA\Keepiq\Controller\OpenApiController;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Tests the OpenAPI controller.
  */
 #[CoversClass(OpenApiController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class OpenApiControllerTest extends TestCase {
 
 	/**
@@ -77,10 +79,10 @@ class OpenApiControllerTest extends TestCase {
 	 */
 	private function controller(): OpenApiController {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppPath')->with('keepiq')->willReturn($this->appPath);
-		$appManager->method('getAppVersion')->with('keepiq')->willReturn('1.4.2');
+		$appManager->method('getAppPath')->willReturnMap([['keepiq', $this->appPath]]);
+		$appManager->method('getAppVersion')->willReturnMap([['keepiq', '1.4.2']]);
 
-		return new OpenApiController(request: $this->createMock(IRequest::class), appManager: $appManager);
+		return new OpenApiController(request: $this->createStub(IRequest::class), appManager: $appManager);
 	}//end controller()
 
 	/**
