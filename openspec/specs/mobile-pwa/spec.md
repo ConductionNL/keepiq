@@ -4,7 +4,7 @@
 
 **Feature tier**: V1
 
-**OpenSpec changes:** [mobile-pwa](../../changes/archive/2026-07-20-mobile-pwa/)
+**OpenSpec changes:** [mobile-pwa](../../changes/archive/2026-07-20-mobile-pwa/), [clients-mobile-apps](../../changes/archive/2026-12-30-clients-mobile-apps/)
 
 ## Purpose
 
@@ -47,12 +47,17 @@ The unlock → decrypt → reveal → copy path MUST work on iOS Safari and Andr
 - AND in a non-secure context where `crypto.subtle` is unavailable, the unlock flow MUST show an explicit secure-context error instead of a fabricated success
 
 ### Requirement: Offline and Native Boundaries
-The feature MUST NOT introduce offline caching, offline vault access, an app-shell service worker (the one `src/App.vue` registers is the `offline-readonly-cache` feature's), a Web Share Target, push notifications, a native app, or an app-store listing. Offline read caching is the `offline-readonly-cache` feature's responsibility.
+The feature MUST NOT introduce offline caching, offline vault access, an app-shell service worker (the one `src/App.vue` registers is the `offline-readonly-cache` feature's), a Web Share Target or push notifications. Offline read caching is the `offline-readonly-cache` feature's responsibility. The native iOS and Android apps and their store listings are the `mobile-*` capabilities' responsibility, so this web app MUST NOT duplicate them, for example by registering as a system autofill provider.
 
 #### Scenario: No offline caching is introduced
 - GIVEN the installed PWA without connectivity
 - WHEN the user opens it
 - THEN it MUST behave like the live-fetch web app with no cached secrets, offline caching remaining with `offline-readonly-cache`
+
+#### Scenario: The web app stays a web app next to the native apps
+- GIVEN a phone with the Keepiq app installed from a store and the web app added to the home screen
+- WHEN the user opens the web app
+- THEN it MUST work as before, without offering system autofill or a store install of its own
 
 ## User Stories
 

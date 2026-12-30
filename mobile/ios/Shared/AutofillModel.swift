@@ -19,7 +19,7 @@ func AL(_ key: String, _ args: CVarArg...) -> String {
 /// organisation's maximum the app read, and never past a lock of the app or
 /// the phone (`SharedLockState`).
 ///
-/// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+/// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
 enum ExtensionSession {
     private static var keys: VaultKeys?
     private static var accountId: String?
@@ -115,7 +115,7 @@ final class AutofillModel: ObservableObject {
     private var keys: VaultKeys?
     private var gate: UnlockGate?
 
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
     init(
         serviceIdentifiers: [String],
         record: String? = nil,
@@ -163,7 +163,7 @@ final class AutofillModel: ObservableObject {
         }
     }
 
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
     private func open(_ unlock: @escaping (String, Suite) async throws -> UnlockedVault) {
         guard let accountId else { return }
         busy = true
