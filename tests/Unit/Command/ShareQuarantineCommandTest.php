@@ -118,7 +118,7 @@ class ShareQuarantineCommandTest extends TestCase {
 	 * @return CommandTester
 	 */
 	private function command(): CommandTester {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function ($event): void {
 			$this->events[] = $event;
 		});
@@ -131,7 +131,7 @@ class ShareQuarantineCommandTest extends TestCase {
 				groupShareMapper: new GroupShareMapper(db: $this->db),
 				eventDispatcher: $dispatcher,
 				teamFolders: new \OCA\Keepiq\Db\TeamFolderMapper(db: $this->db),
-				memberships: $this->createMock(\OCA\Keepiq\Service\TeamFolderMembershipResolver::class),
+				memberships: $this->createStub(\OCA\Keepiq\Service\TeamFolderMembershipResolver::class),
 			)
 		));
 	}//end command()
@@ -171,7 +171,7 @@ class ShareQuarantineCommandTest extends TestCase {
 	 * @return list<string>
 	 */
 	private function ownersListing(): array {
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willThrowException(new DoesNotExistException('none'));
 		$mapper  = new ShareTargetMapper(db: $this->db);
 		$service = new ShareService(
@@ -181,9 +181,9 @@ class ShareQuarantineCommandTest extends TestCase {
 				delegationMapper: $delegations,
 				rowJudge: $this->shareRowJudge(targets: $mapper, secrets: new SecretMapper(db: $this->db)),
 			),
-			directRegistrar: $this->createMock(DirectShareRegistrar::class),
-			syncService: $this->createMock(ShareSyncService::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			directRegistrar: $this->createStub(DirectShareRegistrar::class),
+			syncService: $this->createStub(ShareSyncService::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 
