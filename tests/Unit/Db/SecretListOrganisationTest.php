@@ -75,7 +75,7 @@ class SecretListOrganisationTest extends TestCase {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-sort-by-date-last-used
 	 */
 	public function testOrderAppliesTheTermsToTheQuery(): void {
-		$neverUsedLast = $this->createMock(IQueryFunction::class);
+		$neverUsedLast = $this->createStub(IQueryFunction::class);
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->expects($this->once())->method('createFunction')
 			->with(SecretListOrganisation::NEVER_USED_LAST)

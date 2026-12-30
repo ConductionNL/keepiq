@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(FederatedInbound::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(LinkShare::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PartnerAndUnservedLookupsQueriesTest extends TestCase {
 	use RecordingDatabase;
 
