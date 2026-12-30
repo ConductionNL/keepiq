@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCA\Keepiq\Controller\ExtensionController;
 use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
@@ -44,6 +45,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(ExtensionController::class)]
+#[UsesClass(MachineLeaseSettings::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(AdminSettingsService::class)]
 #[UsesClass(VaultFlowTriggerCatalog::class)]
