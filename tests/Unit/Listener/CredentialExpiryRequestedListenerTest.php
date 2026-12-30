@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Listener;
 
 use DateTime;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\BrokerMint;
 use OCA\Keepiq\Db\BrokerMintMapper;
 use OCA\Keepiq\Db\Secret;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/integration-boundary/spec.md#requirement-integriq-may-learn-when-its-own-connection-certificate-expires
  */
 #[CoversClass(CredentialExpiryRequestedListener::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[CoversClass(CredentialExpiryRequestedEvent::class)]
 #[UsesClass(BrokerMint::class)]
 #[UsesClass(Secret::class)]
