@@ -306,30 +306,44 @@ class SettingsService {
 				continue;
 			}
 
-			if (is_bool($value) === true) {
-				$encoded = '0';
-				if ($value === true) {
-					$encoded = '1';
-				}
-
-				$value = $encoded;
-			}
-
-			// Reject an out-of-set staleness threshold so the client cannot store
-			// an arbitrary "never-stale" sentinel (password-health §1.6).
-			if ($key === 'health_staleness_days'
-				&& in_array((string)$value, self::VALID_STALENESS_DAYS, true) === false
-			) {
-				throw new InvalidArgumentException(
-					'health_staleness_days must be one of: ' . implode(', ', self::VALID_STALENESS_DAYS)
-				);
-			}
-
-			$this->config->setUserValue($userId, $appId, $key, (string)$value);
+			$this->config->setUserValue($userId, $appId, $key, $this->preferenceValue(key: (string)$key, value: $value));
 		}//end foreach
 
 		return $this->getUserPreferences(userId: $userId);
 	}//end updateUserPreferences()
+
+	/**
+	 * The stored text of a user preference: a boolean as `1` or `0`, anything else as a string.
+	 *
+	 * @param string $key The preference key
+	 * @param mixed $value The value the client sent
+	 *
+	 * @return string The value to store
+	 *
+	 * @throws InvalidArgumentException When a staleness threshold is not one of the allowed values
+	 */
+	private function preferenceValue(string $key, mixed $value): string {
+		if (is_bool($value) === true) {
+			$encoded = '0';
+			if ($value === true) {
+				$encoded = '1';
+			}
+
+			$value = $encoded;
+		}
+
+		// Reject an out-of-set staleness threshold so the client cannot store
+		// an arbitrary "never-stale" sentinel (password-health §1.6).
+		if ($key === 'health_staleness_days'
+			&& in_array((string)$value, self::VALID_STALENESS_DAYS, true) === false
+		) {
+			throw new InvalidArgumentException(
+				'health_staleness_days must be one of: ' . implode(', ', self::VALID_STALENESS_DAYS)
+			);
+		}
+
+		return (string)$value;
+	}//end preferenceValue()
 
 	/**
 	 * Retrieve all current settings.
