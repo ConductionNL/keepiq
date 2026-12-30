@@ -167,23 +167,42 @@ class SecretVersionController extends OCSController {
 
 		try {
 			$secret = $this->versionService->restore(versionId: $id, userId: $userId, baseUpdatedAt: $baseUpdatedAt);
-		} catch (StaleWriteException $exception) {
-			return new JSONResponse(
-				data: ['message' => $exception->getMessage(), 'current' => $exception->getCurrent()->jsonSerialize()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (ShareSaveRequiredException $exception) {
-			return $this->shareSaveRequiredAnswer(exception: $exception);
-		} catch (ForbiddenException $exception) {
-			return $this->forbiddenAnswer(exception: $exception);
-		} catch (NotFoundException $exception) {
-			return new MessageResponse(error: $exception, status: Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $exception) {
-			return new MessageResponse(error: $exception, status: Http::STATUS_BAD_REQUEST);
+		} catch (StaleWriteException | ShareSaveRequiredException | ForbiddenException $exception) {
+			return $this->refusedWriteAnswer(exception: $exception);
+		} catch (NotFoundException | InvalidArgumentException $exception) {
+			$status = Http::STATUS_BAD_REQUEST;
+			if ($exception instanceof NotFoundException) {
+				$status = Http::STATUS_NOT_FOUND;
+			}
+
+			return new MessageResponse(error: $exception, status: $status);
 		}//end try
 
 		return new JSONResponse(data: $secret->jsonSerialize());
 	}//end restore()
+
+	/**
+	 * The answer for a restore the write rules refused: 409 for a stale head or a value change that
+	 * must go through the share save, 403 for a forbidden one.
+	 *
+	 * @param StaleWriteException|ShareSaveRequiredException|ForbiddenException $exception What the restore refused with.
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedWriteAnswer(StaleWriteException|ShareSaveRequiredException|ForbiddenException $exception): JSONResponse {
+		if ($exception instanceof StaleWriteException) {
+			return new JSONResponse(
+				data: ['message' => $exception->getMessage(), 'current' => $exception->getCurrent()->jsonSerialize()],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		if ($exception instanceof ShareSaveRequiredException) {
+			return $this->shareSaveRequiredAnswer(exception: $exception);
+		}
+
+		return $this->forbiddenAnswer(exception: $exception);
+	}//end refusedWriteAnswer()
 
 	/**
 	 * The 409 answer that sends a shared secret's value change through the share save.
