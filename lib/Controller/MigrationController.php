@@ -140,6 +140,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $hasErrors is outcome DATA carried
 	 *   in the POST body and bound by name by the Nextcloud router, not a mode switch
 	 *   the caller picks: it only selects which terminal status string is recorded.
@@ -245,6 +247,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-migration-can-be-aborted-before-any-record-moves
 	 */
