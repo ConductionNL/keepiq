@@ -487,7 +487,7 @@ class SecretController extends OCSController {
 		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
-	}//end assertCreatable()
+	}//end assertApplicationOwner()
 
 	/**
 	 * Whether a request value is absent or an empty string.
