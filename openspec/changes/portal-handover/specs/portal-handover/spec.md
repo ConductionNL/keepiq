@@ -149,7 +149,7 @@ The system MUST let handover staff revoke an item while its status is `sent`, MU
 The system MUST treat an item whose `expires_at` has passed while `sent` as expired at access time, MUST set it to `expired` and delete its ciphertext and wrapped key at the first access or by an hourly background job, whichever comes first, and MUST answer a reveal of it with 404. Board: conduction/CnKqHandovers ("Verlopen"), conduction/PtCredentials ("Verlopen", "niet bekeken binnen 7 dagen").
 
 #### Scenario: The test login for Waterschap Rijnmonden expires (conduction/CnKqHandovers)
-@e2e exclude spec first: needs time to pass; covered in ExpireHandoversJobTest
+@e2e exclude spec first: needs time to pass; covered in HandoverUnseenExpiryResendTest (the job expires it, the list offers a resend) and ExpireHandoversJobTest
 - **GIVEN** "Inlog testaccount portaal" sent on 4 December with 7 days, never shown
 - **WHEN** the job runs on 11 December
 - **THEN** the item is `expired`, its ciphertext is gone, and the staff list offers Opnieuw
