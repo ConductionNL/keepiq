@@ -401,13 +401,13 @@
 						: t('keepiq', 'Cancel')
 				}}
 			</NcButton>
-			<NcButton v-if="canGoBack" :disabled="store.loading" @click="back">
+			<NcButton v-if="canGoBack" :disabled="store.loading || store.checkingDuplicates" @click="back">
 				{{ t('keepiq', 'Back') }}
 			</NcButton>
 			<NcButton
 				v-if="store.step !== 'commit' && store.step !== 'summary'"
 				variant="primary"
-				:disabled="!canProceed || store.loading"
+				:disabled="!canProceed || store.loading || store.checkingDuplicates"
 				@click="next">
 				{{ nextLabel }}
 			</NcButton>
@@ -607,6 +607,9 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-field-mapping-preview
 		 */
 		nextLabel() {
+			if (this.store.checkingDuplicates) {
+				return t('keepiq', 'Checking your vault…')
+			}
 			return this.store.step === 'duplicates'
 				? t('keepiq', 'Import')
 				: t('keepiq', 'Next')
@@ -734,8 +737,10 @@ export default {
 			if (this.store.step === 'mapping') {
 				this.store.goToStep('folders')
 			} else if (this.store.step === 'folders') {
-				await this.store.detectDuplicates()
-				this.store.goToStep('duplicates')
+				const checked = await this.store.detectDuplicates()
+				if (checked) {
+					this.store.goToStep('duplicates')
+				}
 			} else if (this.store.step === 'duplicates') {
 				try {
 					await this.store.commit({

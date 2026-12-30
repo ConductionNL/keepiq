@@ -835,6 +835,10 @@ export const useImportStore = defineStore('import', {
 		loading: false,
 		/** @type {string|null} The last surfaced error. */
 		error: null,
+		/** @type {boolean} Whether the duplicate check is comparing against the vault. */
+		checkingDuplicates: false,
+		/** @type {number} Bumped by reset(), so a check that was cancelled can tell. */
+		duplicateRun: 0,
 	}),
 
 	getters: {
@@ -913,14 +917,26 @@ export const useImportStore = defineStore('import', {
 		 * on normalized name + url. Uses only the plaintext list metadata the
 		 * secret list API already returns — never decrypts the vault (design D6).
 		 *
-		 * @return {Promise<void>}
+		 * @return {Promise<boolean>} False when the wizard was reset while the
+		 *   check ran, so the caller must not move on to the duplicates step.
 		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
 		 */
 		async detectDuplicates() {
 			const secretStore = useSecretStore()
-			// Pull the full vault metadata (names/urls are plaintext), paged
-			// within the server's per-request cap.
-			await secretStore.fetchAllSecrets()
+			const run = this.duplicateRun
+			this.checkingDuplicates = true
+			try {
+				// Pull the full vault metadata (names/urls are plaintext), paged
+				// within the server's per-request cap.
+				await secretStore.fetchAllSecrets()
+			} finally {
+				if (run === this.duplicateRun) {
+					this.checkingDuplicates = false
+				}
+			}
+			if (run !== this.duplicateRun) {
+				return false
+			}
 			const existing = new Set(secretStore.secrets.map((s) => dedupeKey(s)))
 
 			this.duplicates = this.rows.filter((row) => existing.has(dedupeKey(row)))
@@ -931,6 +947,7 @@ export const useImportStore = defineStore('import', {
 					this.duplicateResolutions[dup.sourceRow] ?? 'skip'
 			}
 			this.duplicateResolutions = resolutions
+			return true
 		},
 
 		/**
@@ -1346,6 +1363,8 @@ export const useImportStore = defineStore('import', {
 			this.summary = null
 			this.loading = false
 			this.error = null
+			this.checkingDuplicates = false
+			this.duplicateRun += 1
 		},
 	},
 })
