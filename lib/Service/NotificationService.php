@@ -79,19 +79,11 @@ class NotificationService implements NotificationServiceInterface {
 		?string $objectType = null,
 		?string $objectId = null,
 	): bool {
-		if ($this->isKnownSubject(subject: $subject) === false
-			|| $recipientId === ''
-			|| $this->optedOutOf(subject: $subject, recipientId: $recipientId) === true
-		) {
+		if ($this->isSuppressed(subject: $subject, recipientId: $recipientId) === true) {
 			return false;
 		}
 
-		// Nextcloud refuses an empty object id (InvalidValueException), so a
-		// notification about no particular object names its subject instead
-		// (found live on Nextcloud 35, keepiq#788).
-		if ($objectId === null || $objectId === '') {
-			$objectId = $subject;
-		}
+		$objectId = $this->objectIdOrSubject(objectId: $objectId, subject: $subject);
 
 		$notification = $this->notificationManager->createNotification();
 		$notification->setApp(AppIdentity::APP_ID)
@@ -104,6 +96,40 @@ class NotificationService implements NotificationServiceInterface {
 
 		return true;
 	}//end notify()
+
+	/**
+	 * Whether no notification is sent: an unknown subject, no recipient, or a recipient who opted out.
+	 *
+	 * @param string $subject The subject key
+	 * @param string $recipientId The recipient Nextcloud user ID
+	 *
+	 * @return bool
+	 */
+	private function isSuppressed(string $subject, string $recipientId): bool {
+		if ($this->isKnownSubject(subject: $subject) === false || $recipientId === '') {
+			return true;
+		}
+
+		return $this->optedOutOf(subject: $subject, recipientId: $recipientId) === true;
+	}//end isSuppressed()
+
+	/**
+	 * The object id to notify with: Nextcloud refuses an empty one
+	 * (InvalidValueException), so a notification about no particular object
+	 * names its subject instead (found live on Nextcloud 35, keepiq#788).
+	 *
+	 * @param string|null $objectId The object ID, if any
+	 * @param string $subject The subject key
+	 *
+	 * @return string
+	 */
+	private function objectIdOrSubject(?string $objectId, string $subject): string {
+		if ($objectId === null || $objectId === '') {
+			return $subject;
+		}
+
+		return $objectId;
+	}//end objectIdOrSubject()
 
 	/**
 	 * Remove every recipient's Keepiq notifications about one object.
