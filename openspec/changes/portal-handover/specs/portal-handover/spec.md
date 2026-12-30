@@ -123,7 +123,7 @@ The system MUST answer the portal list with, per item of the subject's client an
 The system MUST NOT answer in the portal list a value, a field value, the vault name, a folder, the secret id or the version of an item. Board: conduction/PtCredentials, commonground/PtCredentials.
 
 #### Scenario: The list holds labels, not values (commonground/PtCredentials)
-@e2e exclude spec first: an answer-shape assertion; covered in PortalHandoverControllerTest
+@e2e exclude spec first: an answer-shape assertion; covered in PortalHandoverListLabelsOnlyTest (the portal row) and PortalHandoverControllerTest
 - **GIVEN** an API key handed over from the vault "Omgevingen klanten", version 3
 - **WHEN** Sanne's list is answered
 - **THEN** the row holds the label "API-sleutel OpenRegister" and its status, and no key, vault name, secret id or version
