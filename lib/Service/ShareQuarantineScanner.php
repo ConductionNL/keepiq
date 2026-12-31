@@ -67,6 +67,7 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\ShareQuarantineScannerInterface;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -558,25 +559,11 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 */
 	private function candidateQuery(): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('st.id', 'st.source_secret_id', 'st.target_user_id', 'st.secret_id', 'st.created_by')
-			->selectAlias('st.created_at', 'row_created_at')
-			->selectAlias('s.created_at', 'copy_created_at')
-			->selectAlias('s.use_only', 'copy_use_only')
-			->selectAlias('s.access_expires_at', 'copy_access_expires_at')
-			->selectAlias('c.id', 'created_entry_id')
-			->from(self::TABLE, 'st')
+		$this->selectCandidateColumns(qb: $qb);
+		$qb->from(self::TABLE, 'st')
 			->innerJoin('st', self::SECRETS_TABLE, 's', $qb->expr()->eq('s.id', 'st.secret_id'))
 			// The copy's `secret.created` entry, which no server-minted copy has.
-			->leftJoin(
-				'st',
-				self::AUDIT_TABLE,
-				'c',
-				$qb->expr()->andX(
-					$qb->expr()->eq('c.object_type', $qb->createNamedParameter('secret')),
-					$qb->expr()->eq('c.object_id', 'st.secret_id'),
-					$qb->expr()->eq('c.event_type', $qb->createNamedParameter(AuditEventTypes::SECRET_CREATED))
-				)
-			)
+			->leftJoin('st', self::AUDIT_TABLE, 'c', $this->createdEntryCondition(qb: $qb))
 			->where($qb->expr()->isNull('st.quarantined_at'))
 			->andWhere($qb->expr()->isNull('st.quarantine_reason'))
 			->andWhere(
@@ -588,6 +575,38 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return $qb;
 	}//end candidateQuery()
+
+	/**
+	 * Select the row's columns and, under their aliases, the copy's dates and
+	 * use-only flag and the id of its `secret.created` entry.
+	 *
+	 * @param IQueryBuilder $qb The candidate query
+	 *
+	 * @return void
+	 */
+	private function selectCandidateColumns(IQueryBuilder $qb): void {
+		$qb->select('st.id', 'st.source_secret_id', 'st.target_user_id', 'st.secret_id', 'st.created_by')
+			->selectAlias('st.created_at', 'row_created_at')
+			->selectAlias('s.created_at', 'copy_created_at')
+			->selectAlias('s.use_only', 'copy_use_only')
+			->selectAlias('s.access_expires_at', 'copy_access_expires_at')
+			->selectAlias('c.id', 'created_entry_id');
+	}//end selectCandidateColumns()
+
+	/**
+	 * The join condition for the copy's `secret.created` audit entry.
+	 *
+	 * @param IQueryBuilder $qb The candidate query
+	 *
+	 * @return ICompositeExpression
+	 */
+	private function createdEntryCondition(IQueryBuilder $qb): ICompositeExpression {
+		return $qb->expr()->andX(
+			$qb->expr()->eq('c.object_type', $qb->createNamedParameter('secret')),
+			$qb->expr()->eq('c.object_id', 'st.secret_id'),
+			$qb->expr()->eq('c.event_type', $qb->createNamedParameter(AuditEventTypes::SECRET_CREATED))
+		);
+	}//end createdEntryCondition()
 
 	/**
 	 * Quarantine one candidate row when a signal holds.
