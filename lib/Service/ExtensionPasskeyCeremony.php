@@ -168,11 +168,7 @@ class ExtensionPasskeyCeremony {
 			$this->refuse(uid: $uid, action: 'enrol', reason: 'no app password, or no pending or an expired enrolment challenge');
 		}
 
-		$attestation = $dto['attestation'] ?? null;
-		$assertion = $dto['assertion'] ?? null;
-		if (is_array($attestation) === false || is_array($assertion) === false) {
-			$this->refuse(uid: $uid, action: 'enrol', reason: 'attestation or assertion missing');
-		}
+		['attestation' => $attestation, 'assertion' => $assertion] = $this->enrolmentProofs(uid: $uid, dto: $dto);
 
 		$userHandle = self::userHandle(challenge: $pending['challenge']);
 		try {
@@ -332,6 +328,26 @@ class ExtensionPasskeyCeremony {
 			$this->refuse(uid: $unlock['uid'], action: 'unlock', reason: $exception->getMessage());
 		}
 	}//end verifiedCounter()
+
+	/**
+	 * The attestation and assertion of an enrolment request, refusing a request that lacks either.
+	 *
+	 * @param string $uid The calling owner
+	 * @param array<string,mixed> $dto The enrolment request
+	 *
+	 * @return array{attestation: array<string,mixed>, assertion: array<string,mixed>}
+	 *
+	 * @throws InvalidArgumentException When either is missing
+	 */
+	private function enrolmentProofs(string $uid, array $dto): array {
+		$attestation = $dto['attestation'] ?? null;
+		$assertion = $dto['assertion'] ?? null;
+		if (is_array($attestation) === false || is_array($assertion) === false) {
+			$this->refuse(uid: $uid, action: 'enrol', reason: 'attestation or assertion missing');
+		}
+
+		return ['attestation' => $attestation, 'assertion' => $assertion];
+	}//end enrolmentProofs()
 
 	/**
 	 * Suspend a credential whose signature counter did not increase.

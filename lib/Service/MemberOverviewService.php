@@ -221,34 +221,63 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 			return [];
 		}
 
-		$active = $this->suiteMapper->findActiveByOwners(ownerType: 'user', ownerIds: $userIds);
-		$inactive = $this->suiteMapper->latestInactiveStatusByOwners(
-			ownerType: 'user',
-			ownerIds: array_values(array_diff($userIds, array_keys($active)))
-		);
-		$secretCounts = $this->secretMapper->countByUserOwners(ownerIds: $userIds);
-		$memberships = $this->memberMapper->countUserMemberships(userIds: $userIds);
-		$withContact = array_flip($this->contactMapper->grantorsWithContact(userIds: $userIds));
-
-		$rows = [];
+		$lookups = $this->lookups(userIds: $userIds);
+		$rows    = [];
 		foreach ($users as $user) {
-			$uid = $user->getUID();
-			$suite = ($active[$uid] ?? null);
-			$rows[] = [
-				'userId' => $uid,
-				'displayName' => $user->getDisplayName(),
-				'enabled' => $user->isEnabled(),
-				'vaultStatus' => $this->vaultStatus(hasActive: $suite !== null, inactiveStatus: ($inactive[$uid] ?? null)),
-				'activeSuiteId' => $suite?->getId(),
-				'suiteCreatedAt' => $suite?->getCreatedAt()?->format('c'),
-				'secretCount' => ($secretCounts[$uid] ?? 0),
-				'teamFolderMemberships' => ($memberships[$uid] ?? 0),
-				'hasEmergencyContact' => isset($withContact[$uid]),
-			];
+			$rows[] = $this->row(user: $user, lookups: $lookups);
 		}
 
 		return $rows;
 	}//end resolve()
+
+	/**
+	 * Read every data source once for a page of users: active suites, the
+	 * newest inactive status, secret counts, team folder memberships and who
+	 * has an emergency contact.
+	 *
+	 * @param string[] $userIds The user IDs of this page
+	 *
+	 * @return array<string,array<string,mixed>> The lookups keyed active, inactive, secretCounts, memberships and withContact
+	 */
+	private function lookups(array $userIds): array {
+		$active = $this->suiteMapper->findActiveByOwners(ownerType: 'user', ownerIds: $userIds);
+
+		return [
+			'active'       => $active,
+			'inactive'     => $this->suiteMapper->latestInactiveStatusByOwners(
+				ownerType: 'user',
+				ownerIds: array_values(array_diff($userIds, array_keys($active)))
+			),
+			'secretCounts' => $this->secretMapper->countByUserOwners(ownerIds: $userIds),
+			'memberships'  => $this->memberMapper->countUserMemberships(userIds: $userIds),
+			'withContact'  => array_flip($this->contactMapper->grantorsWithContact(userIds: $userIds)),
+		];
+	}//end lookups()
+
+	/**
+	 * One overview row for a user from the page's lookups.
+	 *
+	 * @param IUser                              $user    The user
+	 * @param array<string,array<string,mixed>> $lookups What lookups() read for the page
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function row(IUser $user, array $lookups): array {
+		$uid   = $user->getUID();
+		$suite = ($lookups['active'][$uid] ?? null);
+
+		return [
+			'userId'                => $uid,
+			'displayName'           => $user->getDisplayName(),
+			'enabled'               => $user->isEnabled(),
+			'vaultStatus'           => $this->vaultStatus(hasActive: $suite !== null, inactiveStatus: ($lookups['inactive'][$uid] ?? null)),
+			'activeSuiteId'         => $suite?->getId(),
+			'suiteCreatedAt'        => $suite?->getCreatedAt()?->format('c'),
+			'secretCount'           => ($lookups['secretCounts'][$uid] ?? 0),
+			'teamFolderMemberships' => ($lookups['memberships'][$uid] ?? 0),
+			'hasEmergencyContact'   => isset($lookups['withContact'][$uid]),
+		];
+	}//end row()
 
 	/**
 	 * Map the suite lookups to one vault status.
