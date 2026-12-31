@@ -117,10 +117,6 @@ const HealthReportView = lazyComponent(
 	() => import('./views/HealthReportView.vue'),
 	'HealthReportView',
 )
-const IncomingSharesView = lazyComponent(
-	() => import('./views/IncomingSharesView.vue'),
-	'IncomingSharesView',
-)
 const LinkShareAccess = lazyComponent(
 	() => import('./views/LinkShareAccess.vue'),
 	'LinkShareAccess',
@@ -148,7 +144,6 @@ export default {
 	EphemeralSendAccess: { kind: 'page', component: EphemeralSendAccess },
 	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
 	ApplicationDetail: { kind: 'page', component: ApplicationDetail },
-	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
 	EmergencyAccessView: { kind: 'page', component: EmergencyAccessView },

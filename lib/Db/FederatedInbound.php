@@ -197,6 +197,27 @@ class FederatedInbound extends Entity implements JsonSerializable {
 			'status' => $this->status,
 			'receivedAt' => $this->receivedAt?->format(DATE_ATOM),
 			'updatedAt' => $this->updatedAt?->format(DATE_ATOM),
+			'actions' => $this->allowedActions(),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The actions this share allows, by id: a pending share is accepted or
+	 * declined, an accepted one with a local copy opens in the vault.
+	 *
+	 * @return string[]
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-accepts-a-shared-login
+	 */
+	private function allowedActions(): array {
+		if ($this->status === self::STATUS_PENDING) {
+			return ['accept', 'decline'];
+		}
+
+		if ($this->status === self::STATUS_ACCEPTED && $this->secretId !== null) {
+			return ['open'];
+		}
+
+		return [];
+	}//end allowedActions()
 }//end class

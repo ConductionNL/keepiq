@@ -693,10 +693,55 @@
 		{
 			"id": "IncomingShares",
 			"route": "/incoming",
-			"type": "custom",
+			"type": "index",
 			"title": "Incoming from other organisations",
-			"component": "IncomingSharesView",
-			"_note": "Secrets that users of partner instances shared with this user (sharing-federated-recipients task 3.2). type:\"custom\" because accepting asks the server to pull ciphertext from the partner over OCM, which no built-in page type does."
+			"config": {
+				"_note": "keepiq#2978: secrets that users of partner instances shared with this user (sharing-federated-recipients task 3.2), read from GET /api/v1/federation/incoming. The server lists, per row, the actions that row allows under `actions` (rowActionField), so Accept and Decline show for a pending share and Open in vault for an accepted one. Accept asks the server to pull the ciphertext from the partner over OCM.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/federation/incoming"
+				},
+				"rowKey": "id",
+				"rowActionField": "actions",
+				"showAdd": false,
+				"selectable": false,
+				"emptyText": "Nothing shared with you yet",
+				"columns": [
+					{ "key": "name", "label": "Name" },
+					{ "key": "senderCloudId", "label": "From" },
+					{ "key": "status", "label": "Status" },
+					{ "key": "receivedAt", "label": "Received" }
+				],
+				"actions": [
+					{
+						"id": "accept",
+						"label": "Accept",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/keepiq/api/v1/federation/incoming/{objectId}/accept",
+						"successMessage": "The share is in your vault",
+						"errorMessage": "Something went wrong. Try again."
+					},
+					{
+						"id": "decline",
+						"label": "Decline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/keepiq/api/v1/federation/incoming/{objectId}/decline",
+						"confirm": true,
+						"confirmMessage": "Decline this share?",
+						"errorMessage": "Something went wrong. Try again."
+					},
+					{
+						"id": "open",
+						"label": "Open in vault",
+						"type": "handler",
+						"handler": "navigate",
+						"route": "SecretList",
+						"params": { "id": "{secretId}" }
+					}
+				]
+			}
 		},
 		{
 			"id": "Handovers",
