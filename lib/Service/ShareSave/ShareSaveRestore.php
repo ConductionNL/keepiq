@@ -119,11 +119,10 @@ final class ShareSaveRestore {
 	 * @throws ShareSaveRefusal `invalid_body` naming the field the patch gets wrong
 	 */
 	private function sortFields(array $patch, array $values): array {
-		$kept    = [];
-		$cleared = [];
+		[$kept, $cleared] = [[], []];
 		foreach ($values as $field => [$value, $headValue]) {
-			$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
-			$outcome    = $this->outcome(field: $field, state: ['value' => $value, 'head' => $headValue, 'patchHolds' => $patchHolds]);
+			$holds   = $this->patchHolds(patch: $patch, field: $field);
+			$outcome = $this->outcome(field: $field, state: ['value' => $value, 'head' => $headValue, 'patchHolds' => $holds]);
 			if ($outcome === self::KEEP_HEAD) {
 				$kept[$field] = $headValue;
 			} else if ($outcome === self::KEEP_EMPTY) {
@@ -135,6 +134,18 @@ final class ShareSaveRestore {
 
 		return [$kept, $cleared];
 	}//end sortFields()
+
+	/**
+	 * Whether the patch carries a value for the field.
+	 *
+	 * @param array<string,mixed> $patch The patch as sent
+	 * @param string              $field The field, `totp` or `passkeys`
+	 *
+	 * @return bool
+	 */
+	private function patchHolds(array $patch, string $field): bool {
+		return in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
+	}//end patchHolds()
 
 	/**
 	 * What a restore does with one field.
