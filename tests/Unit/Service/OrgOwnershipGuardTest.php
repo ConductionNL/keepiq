@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\VaultPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OrgOwnershipGuard::class)]
 #[UsesClass(Secret::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class OrgOwnershipGuardTest extends TestCase {
 
 	/** @var VaultPolicyService&MockObject */
@@ -72,7 +74,7 @@ class OrgOwnershipGuardTest extends TestCase {
 			policies: $this->policies,
 			teamFolders: $this->teamFolders,
 			typeMapper: $this->types,
-			rowJudge: $this->createMock(ShareRowJudge::class),
+			rowJudge: $this->createStub(ShareRowJudge::class),
 		);
 	}//end guard()
 
@@ -113,7 +115,7 @@ class OrgOwnershipGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTypeIsNotCovered(): void {
-		$this->policies->method('appliesTo')->with(VaultPolicyService::ORG_OWNERSHIP, 'gina')->willReturn(true);
+		$this->policies->method('appliesTo')->willReturnMap([[VaultPolicyService::ORG_OWNERSHIP, 'gina', true]]);
 		$this->policies->method('ownershipTypes')->willReturn(['login']);
 		$this->types->expects($this->once())->method('findById')->with('type-gone')
 			->willThrowException(new DoesNotExistException('gone'));

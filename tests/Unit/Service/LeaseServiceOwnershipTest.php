@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\MachineLeaseMapper;
 use OCA\Keepiq\Service\LeasePolicyService;
 use OCA\Keepiq\Service\LeaseService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * fetches only under the block-on-revoke policy, and policy writes go to the
  * policy service unchanged.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeaseServiceOwnershipTest extends TestCase {
 	/** @var MachineLeaseMapper&MockObject */
 	private MachineLeaseMapper $leases;
@@ -105,7 +107,7 @@ class LeaseServiceOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoBlockWithoutTheBlockOnRevokePolicy(): void {
-		$this->policies->method('effectivePolicy')->with('app-1')->willReturn(['blockOnRevoke' => false]);
+		$this->policies->method('effectivePolicy')->willReturnMap([['app-1', ['blockOnRevoke' => false]]]);
 		$this->leases->expects($this->never())->method('findLatest');
 
 		$this->assertFalse($this->service()->fetchBlocked(applicationId: 'app-1', secretId: 's1'));

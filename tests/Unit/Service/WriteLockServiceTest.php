@@ -28,17 +28,20 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\SuiteMigrationMapper;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Service\WriteLockService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for WriteLockService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class WriteLockServiceTest extends TestCase {
 
 	private WriteLockService $service;
 
-	private SuiteMigrationMapper&MockObject $migrationMapper;
+	private SuiteMigrationMapper&Stub $migrationMapper;
 
 	private EncryptionSuiteMapper&MockObject $suiteMapper;
 
@@ -50,7 +53,7 @@ class WriteLockServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->migrationMapper = $this->createMock(SuiteMigrationMapper::class);
+		$this->migrationMapper = $this->createStub(SuiteMigrationMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 
 		$this->service = new WriteLockService(

@@ -27,7 +27,12 @@ describe('createPromptSlot', () => {
 		const waiting = slot.open(store)
 		expect(store).toEqual({ open: true, error: '', checking: false })
 
-		const accepted = await slot.check(store, 'pw', async (password) => password === 'pw', 'proof')
+		const accepted = await slot.check(
+			store,
+			'pw',
+			async (password) => password === 'pw',
+			'proof',
+		)
 
 		expect(accepted).toBe(true)
 		expect(store.open).toBe(false)
@@ -68,7 +73,11 @@ describe('createPromptSlot', () => {
 		const store = state()
 		slot.open(store)
 
-		await expect(slot.check(store, 'pw', async () => { throw new Error('offline') })).rejects.toThrow('offline')
+		await expect(
+			slot.check(store, 'pw', async () => {
+				throw new Error('offline')
+			}),
+		).rejects.toThrow('offline')
 
 		expect(store.checking).toBe(false)
 		expect(store.open).toBe(true)

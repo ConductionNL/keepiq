@@ -28,18 +28,21 @@ use OCA\Keepiq\Service\LinkShareAboutService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-KSR-002: the metadata of a live share, never the value, no use counted.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareAboutServiceTest extends TestCase {
 
 	private LinkShareService&MockObject $linkShareService;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	private IUserManager&MockObject $userManager;
 
@@ -48,7 +51,7 @@ class LinkShareAboutServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->linkShareService = $this->createMock(LinkShareService::class);
-		$this->secretMapper     = $this->createMock(SecretMapper::class);
+		$this->secretMapper     = $this->createStub(SecretMapper::class);
 		$this->userManager      = $this->createMock(IUserManager::class);
 		$this->service          = new LinkShareAboutService(
 			linkShareService: $this->linkShareService,
@@ -72,13 +75,13 @@ class LinkShareAboutServiceTest extends TestCase {
 	}//end share()
 
 	public function testALiveShareAnswersItsMetadataAndNeverTheValue(): void {
-		$this->linkShareService->method('getByToken')->with('tok')->willReturn($this->share());
+		$this->linkShareService->method('getByToken')->willReturnMap([['tok', $this->share()]]);
 		$this->linkShareService->expects($this->never())->method('serve');
 		$secret = new Secret();
 		$secret->setName('Beheeraccount Nextcloud');
 		$secret->setTypeId('login');
-		$this->secretMapper->method('findById')->with('s-1')->willReturn($secret);
-		$this->userManager->method('getDisplayName')->with('noor')->willReturn('Noor de Vries');
+		$this->secretMapper->method('findById')->willReturnMap([['s-1', $secret]]);
+		$this->userManager->method('getDisplayName')->willReturnMap([['noor', 'Noor de Vries']]);
 
 		$about = $this->service->about(token: 'tok');
 
@@ -116,10 +119,10 @@ class LinkShareAboutServiceTest extends TestCase {
 	}//end testADeletedSecretAndADeletedSenderLeaveTheirFieldsEmpty()
 
 	public function testTheAnswerNamesTheTypeForThePublicPage(): void {
-		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$typeMapper = $this->createStub(SecretTypeMapper::class);
 		$type       = new SecretType();
 		$type->setLabel('API key');
-		$typeMapper->method('findById')->with('t-api')->willReturn($type);
+		$typeMapper->method('findById')->willReturnMap([['t-api', $type]]);
 		$service = new LinkShareAboutService(
 			linkShareService: $this->linkShareService,
 			secretMapper: $this->secretMapper,
@@ -139,7 +142,7 @@ class LinkShareAboutServiceTest extends TestCase {
 	}//end testTheAnswerNamesTheTypeForThePublicPage()
 
 	public function testAnUnknownTypeHasNoName(): void {
-		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$typeMapper = $this->createStub(SecretTypeMapper::class);
 		$typeMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$service = new LinkShareAboutService(
 			linkShareService: $this->linkShareService,

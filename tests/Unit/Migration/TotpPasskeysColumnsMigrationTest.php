@@ -28,11 +28,13 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Migration step for totp, passkeys and value_fields.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TotpPasskeysColumnsMigrationTest extends TestCase {
 
 	/**
@@ -44,7 +46,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$added = [];
 		$wrapper = $this->schemaDouble(added: $added);
 
-		$result = (new Version001016Date20261028120000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$result = (new Version001016Date20261028120000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 		$this->assertSame($wrapper, $result);
 
 		foreach (['keepiq_secrets', 'keepiq_secret_versions', 'keepiq_federated_shares'] as $table) {
@@ -66,7 +68,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$added = [];
 		$wrapper = $this->schemaDouble(added: $added, exists: true);
 
-		$this->assertNull((new Version001016Date20261028120000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001016Date20261028120000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame([], $added);
 	}//end testIsANoopWhenTheColumnsExist()
 
@@ -80,14 +82,14 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$wrapper = $this->schemaDouble(added: $added);
 
 		$step = new Version001017Date20261028130000();
-		$this->assertSame($wrapper, $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertSame($wrapper, $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame(
 			['keepiq_secrets' => ['totp_updated_at' => ['notnull' => false], 'passkeys_updated_at' => ['notnull' => false]]],
 			$added
 		);
 
 		$added = [];
-		$this->assertNull($step->changeSchema($this->createMock(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
+		$this->assertNull($step->changeSchema($this->createStub(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
 		$this->assertSame([], $added);
 	}//end testAddsTheChangeTimesToTheSecrets()
 
@@ -101,14 +103,14 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$wrapper = $this->schemaDouble(added: $added);
 
 		$step = new Version001018Date20261111120000();
-		$this->assertSame($wrapper, $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertSame($wrapper, $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame(
 			['keepiq_passkey_credentials' => ['sign_count' => ['notnull' => true, 'default' => 0, 'unsigned' => true]]],
 			$added
 		);
 
 		$added = [];
-		$this->assertNull($step->changeSchema($this->createMock(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
+		$this->assertNull($step->changeSchema($this->createStub(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
 		$this->assertSame([], $added);
 	}//end testAddsTheSignCounterToThePasskeys()
 
@@ -120,7 +122,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 	 */
 	public function testAddsTheExtensionChallengeTableAndBinding(): void {
 		$added = [];
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => $name === Version001019Date20261111130000::CREDENTIALS
 		);
@@ -130,8 +132,8 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$wrapper->method('getTable')->willReturnCallback($table);
 		$wrapper->method('createTable')->willReturnCallback($table);
 
-		$step = new Version001019Date20261111130000(db: $this->createMock(IDBConnection::class));
-		$this->assertSame($wrapper, $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$step = new Version001019Date20261111130000(db: $this->createStub(IDBConnection::class));
+		$this->assertSame($wrapper, $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame(
 			['token_id' => ['notnull' => false], 'user_handle' => ['notnull' => false, 'length' => 128]],
 			$added[Version001019Date20261111130000::CREDENTIALS]
@@ -150,7 +152,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 	 */
 	public function testMarksUnboundExtensionCredentialsStale(): void {
 		$conditions = [];
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(static function (string $column, mixed $value) use (&$conditions): string {
 			$conditions[] = $column . '=' . $value;
 			return $column;
@@ -167,11 +169,11 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$qb->method('where')->willReturnSelf();
 		$qb->method('andWhere')->willReturnSelf();
 		$qb->expects($this->once())->method('executeStatement')->willReturn(0);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('tableExists')->willReturn(true);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		(new Version001019Date20261111130000(db: $db))->postSchemaChange($this->createMock(IOutput::class), fn () => null, []);
+		(new Version001019Date20261111130000(db: $db))->postSchemaChange($this->createStub(IOutput::class), fn () => null, []);
 
 		$this->assertSame(['client_kind=extension', 'status=active', 'token_id IS NULL'], $conditions);
 	}//end testMarksUnboundExtensionCredentialsStale()
@@ -186,7 +188,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 		$wrapper->method('hasTable')->willReturn(false);
 		$wrapper->expects($this->never())->method('getTable');
 
-		$this->assertNull((new Version001016Date20261028120000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001016Date20261028120000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 	}//end testSkipsMissingTables()
 
 	/**
@@ -198,7 +200,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function schemaDouble(array &$added, bool $exists = false): ISchemaWrapper {
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(true);
 		$wrapper->method('getTable')->willReturnCallback(
 			function (string $name) use (&$added, $exists): object {
@@ -236,7 +238,7 @@ class TotpPasskeysColumnsMigrationTest extends TestCase {
 			function (string $column, mixed $colType, array $options = []) use (&$added, $name, $addReturn): mixed {
 				$added[$name][$column] = $options;
 				if ($addReturn instanceof \ReflectionNamedType && $addReturn->isBuiltin() === false) {
-					return $this->createMock($addReturn->getName());
+					return $this->createStub($addReturn->getName());
 				}
 
 				return null;

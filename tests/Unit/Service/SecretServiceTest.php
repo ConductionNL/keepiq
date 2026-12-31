@@ -50,12 +50,14 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for SecretService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceTest extends TestCase {
 
 	/**
@@ -104,11 +106,11 @@ class SecretServiceTest extends TestCase {
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->migrationService = $this->createMock(MigrationService::class);
 		$this->linkShareService = $this->createMock(LinkShareService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		// Keepiq#795: a folder move is checked against the owner. In these
 		// tests alice owns every folder, through the real guard.
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('findById')->willReturnCallback(
 			static function (string $id): Folder {
 				$folder = new Folder();
@@ -127,7 +129,7 @@ class SecretServiceTest extends TestCase {
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
 			logger: $logger,
-			db: $this->createMock(\OCP\IDBConnection::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $this->folderOwnership,
@@ -390,8 +392,8 @@ class SecretServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			versionService: $versionService,
@@ -874,7 +876,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($head);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 		$versionService = $this->createPartialMock(SecretVersionService::class, ['snapshot', 'compromiseFlagOpen']);
-		$versionService->method('compromiseFlagOpen')->with('s-1')->willReturn(true);
+		$versionService->method('compromiseFlagOpen')->willReturnMap([['s-1', true]]);
 
 		$restored = $this->serviceWithVersions($versionService)->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'PRE-FLAG-KEY'], userId: 'alice', restoring: true));
 
@@ -1017,7 +1019,7 @@ class SecretServiceTest extends TestCase {
 	public function testDeleteCascadesToGroupSharesAndDelegations(): void {
 		$groupShareMapper = $this->createMock(\OCA\Keepiq\Db\GroupShareMapper::class);
 		$delegationMapper = $this->createMock(\OCA\Keepiq\Db\SecretDelegationMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$service = new SecretService(
 			mapper: $this->mapper,
@@ -1026,7 +1028,7 @@ class SecretServiceTest extends TestCase {
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
 			logger: $logger,
-			db: $this->createMock(\OCP\IDBConnection::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: null,
@@ -1243,8 +1245,7 @@ class SecretServiceTest extends TestCase {
 			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
 		]);
 		$this->mapper->method('countByOwner')
-			->with(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'))
-			->willReturn(2);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 1) == [new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work')] ? 2 : null);
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (SecretListFilter $filter, SecretRowWindow $window): array {
 				if ($filter->typeId === null) {
@@ -1542,7 +1543,7 @@ class SecretServiceTest extends TestCase {
 		$versions = $this->createPartialMock(SecretVersionService::class, ['snapshot']);
 		$versions->expects($this->never())->method('snapshot');
 		$transaction = [];
-		$db = $this->createMock(\OCP\IDBConnection::class);
+		$db = $this->createStub(\OCP\IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(static function () use (&$transaction): void {
 			$transaction[] = 'begin';
 		});
@@ -1555,7 +1556,7 @@ class SecretServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			versionService: $versions,
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
@@ -1731,8 +1732,8 @@ class SecretServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			folderOwnership: $this->folderOwnership,
 			viewOnlyCopies: $guard,
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
@@ -1874,8 +1875,8 @@ class SecretServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			migrationService: $this->migrationService,
 			linkShareService: $this->linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $this->folderOwnership,

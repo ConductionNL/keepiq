@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Service\SecretVersionAccessGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -127,9 +128,7 @@ class SecretVersionAccessGuardTest extends TestCase {
 		];
 	}//end suiteStatuses()
 
-	/**
-	 * @dataProvider suiteStatuses
-	 */
+	#[DataProvider('suiteStatuses')]
 	public function testLocksAVersionWhoseSuiteWasRevokedOrCompromised(string $status, bool $locked): void {
 		$suite = new EncryptionSuite();
 		$suite->setStatus($status);

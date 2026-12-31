@@ -27,8 +27,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,27 +38,28 @@ use PHPUnit\Framework\TestCase;
  * service's refusals to HTTP statuses.
  */
 #[CoversClass(RecoveryKitController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKitControllerTest extends TestCase {
 
 	private RecoveryKitServiceInterface&MockObject $kits;
 
-	private IUserSession&MockObject $userSession;
+	private IUserSession&Stub $userSession;
 
 	private RecoveryKitController $controller;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->kits = $this->createMock(RecoveryKitServiceInterface::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 		$this->controller = new RecoveryKitController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->kits,
 			$this->userSession,
 		);
 	}//end setUp()
 
 	private function signIn(string $uid = 'alice'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

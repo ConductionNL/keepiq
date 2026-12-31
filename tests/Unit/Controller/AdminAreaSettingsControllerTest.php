@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\SettingsService;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AdminAreaSettingsController::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AdminAreaSettingsControllerTest extends TestCase {
 
 	/**

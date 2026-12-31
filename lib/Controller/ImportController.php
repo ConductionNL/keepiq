@@ -92,7 +92,7 @@ class ImportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 412 413
+	 * @openapi-status 400 412 413
 	 *
 	 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
 	 */

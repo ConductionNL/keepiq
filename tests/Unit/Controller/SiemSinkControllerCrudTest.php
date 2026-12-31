@@ -40,10 +40,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkControllerCrudTest extends TestCase {
 
 	/**
@@ -88,7 +90,7 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($this->params[$key] ?? null));
 		$this->service = $this->createMock(SiemService::class);
 		$this->session = $this->createMock(IUserSession::class);
@@ -109,10 +111,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);
+		$this->areas->method('holds')->willReturnMap([['alice', AuditAdminSettings::class, $isAdmin]]);
 	}//end signIn()
 
 	/**

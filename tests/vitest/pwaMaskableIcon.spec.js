@@ -21,8 +21,12 @@ const side = Number(/viewBox="0 0 (\d+) \1"/.exec(svg)?.[1])
 
 /** The glyph group's box in icon units: translate, then the 24-unit glyph scaled. */
 function glyphBox() {
-	const transform = /<g transform="translate\(([\d.]+),([\d.]+)\) scale\(([\d.]+)\)"/.exec(svg)
-	expect(transform, 'the glyph group carries a translate and a scale').not.toBeNull()
+	const transform =
+		/<g transform="translate\(([\d.]+),([\d.]+)\) scale\(([\d.]+)\)"/.exec(svg)
+	expect(
+		transform,
+		'the glyph group carries a translate and a scale',
+	).not.toBeNull()
 	const [x, y, scale] = transform.slice(1).map(Number)
 	return { x, y, size: 24 * scale }
 }
@@ -36,14 +40,23 @@ function pngSize(name) {
 describe('maskable app icon', () => {
 	it('is a full-bleed square, so a mask never shows a gap', () => {
 		expect(side).toBeGreaterThan(0)
-		expect(svg).toMatch(new RegExp(`<rect width="${side}" height="${side}" fill="#[0-9A-Fa-f]{6}"/>`))
+		expect(svg).toMatch(
+			new RegExp(
+				`<rect width="${side}" height="${side}" fill="#[0-9A-Fa-f]{6}"/>`,
+			),
+		)
 	})
 
 	it('keeps every corner of the glyph box inside the safe-zone circle', () => {
 		const { x, y, size } = glyphBox()
 		const centre = side / 2
 		const radius = side * 0.4
-		for (const [cx, cy] of [[x, y], [x + size, y], [x, y + size], [x + size, y + size]]) {
+		for (const [cx, cy] of [
+			[x, y],
+			[x + size, y],
+			[x, y + size],
+			[x + size, y + size],
+		]) {
 			expect(Math.hypot(cx - centre, cy - centre)).toBeLessThanOrEqual(radius)
 		}
 	})

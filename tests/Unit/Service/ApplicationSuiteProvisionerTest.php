@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Provisioning never fails an approval, and reading the certificate never throws.
  */
 #[CoversClass(ApplicationSuiteProvisioner::class)]
+#[UsesClass(EncryptionSuite::class)]
 class ApplicationSuiteProvisionerTest extends TestCase {
 
 	/**

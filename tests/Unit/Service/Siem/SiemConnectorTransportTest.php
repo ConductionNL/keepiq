@@ -34,6 +34,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -42,6 +43,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/siem-vendor-connectors/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemConnectorTransportTest extends TestCase {
 
 	/** @var array<int,array{string,array<string,mixed>}> */
@@ -62,7 +64,7 @@ class SiemConnectorTransportTest extends TestCase {
 	protected function setUp(): void {
 		$this->crypto = $this->createMock(ICrypto::class);
 		$this->crypto->method('decrypt')->willReturnCallback(static fn (string $v): string => substr($v, 4));
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('post')->willReturnCallback(function (string $url, array $options): IResponse {
 			$this->posts[] = [$url, $options];
 			[$status, $body] = array_shift($this->answers) ?? [500, ''];
@@ -71,9 +73,9 @@ class SiemConnectorTransportTest extends TestCase {
 			$response->method('getBody')->willReturn($body);
 			return $response;
 		});
-		$service = $this->createMock(IClientService::class);
+		$service = $this->createStub(IClientService::class);
 		$service->method('newClient')->willReturn($client);
-		$apps = $this->createMock(IAppManager::class);
+		$apps = $this->createStub(IAppManager::class);
 		$apps->method('getAppVersion')->willReturn('0.3.4');
 		$this->transport = new SiemTransport(crypto: $this->crypto, clientService: $service, appManager: $apps);
 	}//end setUp()
@@ -199,14 +201,14 @@ class SiemConnectorTransportTest extends TestCase {
 		$item = new SiemQueueItem();
 		$item->setPayload(self::payload());
 		$item->setAttempts(0);
-		$sinkMapper = $this->createMock(SiemSinkMapper::class);
-		$queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$sinkMapper = $this->createStub(SiemSinkMapper::class);
+		$queueMapper = $this->createStub(SiemQueueItemMapper::class);
 		$service = new SiemService(
 			sinkMapper: $sinkMapper,
 			queueMapper: $queueMapper,
 			transport: $this->transport,
 			sinkService: new SiemSinkService(sinkMapper: $sinkMapper, queueMapper: $queueMapper, crypto: $this->crypto, transport: $this->transport),
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 		);
@@ -235,14 +237,14 @@ class SiemConnectorTransportTest extends TestCase {
 		$item->setPayload(self::payload());
 		$item->setStatus('pending');
 		$item->setAttempts(0);
-		$sinkMapper = $this->createMock(SiemSinkMapper::class);
-		$queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$sinkMapper = $this->createStub(SiemSinkMapper::class);
+		$queueMapper = $this->createStub(SiemQueueItemMapper::class);
 		$service = new SiemService(
 			sinkMapper: $sinkMapper,
 			queueMapper: $queueMapper,
 			transport: $this->transport,
 			sinkService: new SiemSinkService(sinkMapper: $sinkMapper, queueMapper: $queueMapper, crypto: $this->crypto, transport: $this->transport),
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 		);
@@ -328,9 +330,9 @@ class SiemConnectorTransportTest extends TestCase {
 		$sinks = ['splunk_hec' => self::sink('splunk_hec', 'https://splunk.example.org:8088/services/collector/event'), 'sentinel' => self::sentinel()];
 		$sinks['splunk_hec']->setCredentialEnc('ENC:hec-token-1');
 		foreach ($sinks as $type => $sink) {
-			$mapper = $this->createMock(SiemSinkMapper::class);
+			$mapper = $this->createStub(SiemSinkMapper::class);
 			$mapper->method('findById')->willReturn($sink);
-			$service = new SiemSinkService(sinkMapper: $mapper, queueMapper: $this->createMock(SiemQueueItemMapper::class), crypto: $this->crypto, transport: $this->transport);
+			$service = new SiemSinkService(sinkMapper: $mapper, queueMapper: $this->createStub(SiemQueueItemMapper::class), crypto: $this->crypto, transport: $this->transport);
 
 			$this->answers = ($type === 'splunk_hec') ? [[200, '{"code":0}']] : [[200, '{"access_token":"t"}'], [204, '']];
 			$this->assertSame(['ok' => true, 'error' => null], $service->testSink(adminUid: 'admin', sinkId: 'sink-1'), $type);
@@ -410,7 +412,7 @@ class SiemConnectorTransportTest extends TestCase {
 	 * @return void
 	 */
 	public function testCefWithoutAnAppManagerNamesAnUnknownVersion(): void {
-		$this->transport = new SiemTransport(crypto: $this->crypto, clientService: $this->createMock(IClientService::class));
+		$this->transport = new SiemTransport(crypto: $this->crypto, clientService: $this->createStub(IClientService::class));
 		$sink = self::sink('syslog', '');
 		$sink->setFormat('cef');
 

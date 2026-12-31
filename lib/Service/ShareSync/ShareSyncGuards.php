@@ -156,8 +156,8 @@ class ShareSyncGuards {
 		$required = [$source->getId() => ['secretId' => $source->getId(), 'holder' => 'owner', 'targetUserId' => null]] + $live['copies'];
 
 		[$named, $valueless] = $this->namedRows(updates: $locked->updates);
-		$this->assertNamesEveryCopy(required: $required, named: $named, ignored: $live['ignored']);
-		$required = $this->withoutValuelessCopies(source: $source, required: $required, valueless: $valueless);
+		$this->assertNamesExactly(missing: array_diff_key($required, $named), unexpected: array_diff_key($named, $required, $live['ignored']));
+		$required = array_diff_key($required, $this->valuelessCopiesToLeave(source: $source, copies: array_intersect_key($required, $valueless)));
 
 		return [$writesOn, array_fill_keys(array_keys($required), true)];
 	}//end assertGroupWrite()
@@ -452,43 +452,41 @@ class ShareSyncGuards {
 	/**
 	 * Refuse a sync that does not name the source and every live copy, and nothing else.
 	 *
-	 * @param array<int|string,mixed> $required The source and every copy whose access has not ended
-	 * @param array<int|string,mixed> $named The rows the sync names
-	 * @param array<int|string,mixed> $ignored The rows that may be named without being required
+	 * @param array<int|string,mixed> $missing The required rows the sync does not name
+	 * @param array<int|string,mixed> $unexpected The named rows that are neither required nor ignored
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a required row is missing or an unexpected one is named
 	 */
-	private function assertNamesEveryCopy(array $required, array $named, array $ignored): void {
-		if (array_diff_key($required, $named) !== [] || array_diff_key($named, $required, $ignored) !== []) {
+	private function assertNamesExactly(array $missing, array $unexpected): void {
+		if ($missing !== [] || $unexpected !== []) {
 			throw new InvalidArgumentException(
 				message: 'Name the source and every copy whose access has not ended, and nothing else'
 			);
 		}
-	}//end assertNamesEveryCopy()
+	}//end assertNamesExactly()
 
 	/**
-	 * Drop the copies a sync names without a value, once their holder is shown to have no vault key.
+	 * The copies a sync names without a value that are left out of the write,
+	 * once their holder is shown to have no vault key.
 	 *
 	 * @param Secret $source The source secret
-	 * @param array<int|string,array<string,mixed>> $required The source and every live copy
-	 * @param array<int|string,mixed> $valueless The named rows that carry no value
+	 * @param array<int|string,array<string,mixed>> $copies The required rows the sync names without a value
 	 *
-	 * @return array<int|string,array<string,mixed>> The rows left to write
+	 * @return array<int|string,array<string,mixed>> The rows to leave out of the write
 	 *
 	 * @throws InvalidArgumentException When a valueless copy's holder has a vault key
 	 */
-	private function withoutValuelessCopies(Secret $source, array $required, array $valueless): array {
-		foreach (array_keys(array_intersect_key($valueless, $required)) as $copyId) {
-			$this->assertHolderHasNoVaultKey(source: $source, copy: $required[$copyId]);
-			// No vault key to encrypt for: the row keeps its value. A copy keeps
-			// its version too; the source's version already moved with the lock.
-			unset($required[$copyId]);
+	private function valuelessCopiesToLeave(Secret $source, array $copies): array {
+		foreach ($copies as $copy) {
+			$this->assertHolderHasNoVaultKey(source: $source, copy: $copy);
 		}
 
-		return $required;
-	}//end withoutValuelessCopies()
+		// No vault key to encrypt for: the row keeps its value. A copy keeps
+		// its version too; the source's version already moved with the lock.
+		return $copies;
+	}//end valuelessCopiesToLeave()
 
 	/**
 	 * Whether an update row carries a value blob for a field.

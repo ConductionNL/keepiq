@@ -61,7 +61,9 @@ describe('PasswordStrengthMeter', () => {
 
 	// @spec openspec/specs/encryption-suites/spec.md#scenario-weak-password-rejected
 	it('rejects a long but guessable password and says why', async () => {
-		const wrapper = mount(PasswordStrengthMeter, { props: { password: 'passwordpassword' } })
+		const wrapper = mount(PasswordStrengthMeter, {
+			props: { password: 'passwordpassword' },
+		})
 		await flush()
 		await wrapper.vm.$nextTick()
 		const events = wrapper.emitted('strength-change') || []
@@ -69,7 +71,9 @@ describe('PasswordStrengthMeter', () => {
 
 		expect(zxcvbn('passwordpassword').score).toBeLessThan(3)
 		expect(verdict.isValid).toBe(false)
-		expect(wrapper.find('.password-strength-meter__feedback').text()).toBe(zxcvbn('passwordpassword').feedback.warning)
+		expect(wrapper.find('.password-strength-meter__feedback').text()).toBe(
+			zxcvbn('passwordpassword').feedback.warning,
+		)
 	})
 
 	it('falls back to the app floor of 12 characters when no policy is available', async () => {

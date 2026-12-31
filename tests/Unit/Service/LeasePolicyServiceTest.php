@@ -27,11 +27,13 @@ use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
 use OCA\Keepiq\Service\LeasePolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lease policy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeasePolicyServiceTest extends TestCase {
 	/**
 	 * A service over the given instance settings and application override.

@@ -35,12 +35,14 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the live copies a save writes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LiveCopiesTest extends TestCase {
 	/**
 	 * The secret mapper mock.
@@ -74,8 +76,8 @@ class LiveCopiesTest extends TestCase {
 		$this->guards   = new ShareSyncGuards(
 			$this->rowJudge,
 			$this->secrets,
-			$this->createMock(EncryptionSuiteMapper::class),
-			$this->createMock(ShareAuthorizationService::class)
+			$this->createStub(EncryptionSuiteMapper::class),
+			$this->createStub(ShareAuthorizationService::class)
 		);
 	}//end setUp()
 

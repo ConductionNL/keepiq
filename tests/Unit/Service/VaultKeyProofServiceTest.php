@@ -32,12 +32,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\Exception as DbException;
 use OCP\IConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for VaultKeyProofService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class VaultKeyProofServiceTest extends TestCase {
 	private VaultKeyProofService $service;
 	private int $now = 1000;
@@ -59,13 +61,13 @@ class VaultKeyProofServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('the-instance-secret');
 
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturn('deterministic-random');
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
 
 		$this->service = new VaultKeyProofService(
@@ -73,7 +75,7 @@ class VaultKeyProofServiceTest extends TestCase {
 			secureRandom: $random,
 			timeFactory: $time,
 			usedNonces: $this->usedNonces(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		[$this->privateKeyPem, $this->publicKeyPem] = $this->makeKeypair();
@@ -194,14 +196,14 @@ class VaultKeyProofServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsetInstanceSecretRefusesToComputeAMac(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('');
 		$service = new VaultKeyProofService(
 			config: $config,
-			secureRandom: $this->createMock(ISecureRandom::class),
-			timeFactory: $this->createMock(ITimeFactory::class),
+			secureRandom: $this->createStub(ISecureRandom::class),
+			timeFactory: $this->createStub(ITimeFactory::class),
 			usedNonces: $this->usedNonces(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->expectException(\RuntimeException::class);
@@ -298,7 +300,7 @@ class VaultKeyProofServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoreFailureRefusesTheProof(): void {
-		$store = $this->createMock(UsedProofNonceMapper::class);
+		$store = $this->createStub(UsedProofNonceMapper::class);
 		$store->method('claim')->willThrowException(new DbException('connection lost'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');

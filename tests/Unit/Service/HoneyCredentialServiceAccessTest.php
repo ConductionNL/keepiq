@@ -28,9 +28,11 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\HoneyCredentialService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(HoneyFlag::class)]
 #[UsesClass(HoneyAlert::class)]
 #[UsesClass(Secret::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HoneyCredentialServiceAccessTest extends TestCase {
 	private HoneyCredentialService $service;
 
@@ -47,7 +50,7 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 
 	private HoneyAlertMapper&MockObject $alertMapper;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	/**
 	 * Build the service over mocked mappers.
@@ -58,7 +61,7 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 		parent::setUp();
 		$this->flagMapper = $this->createMock(HoneyFlagMapper::class);
 		$this->alertMapper = $this->createMock(HoneyAlertMapper::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
 		$this->service = new HoneyCredentialService(
 			flagMapper: $this->flagMapper,
 			alertMapper: $this->alertMapper,
@@ -107,7 +110,7 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 		$secret->setOwnerId('alice');
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$existing = $this->flagOf(ownerId: 'alice');
-		$this->flagMapper->method('findBySecretId')->with('secret-1')->willReturn($existing);
+		$this->flagMapper->method('findBySecretId')->willReturnMap([['secret-1', $existing]]);
 		$this->flagMapper->expects($this->never())->method('insert');
 		$this->flagMapper->expects($this->once())->method('update')->with($existing)->willReturnArgument(0);
 
@@ -164,7 +167,7 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 	 */
 	public function testOwnerUnflagDeletesTheFlag(): void {
 		$flag = $this->flagOf(ownerId: 'alice');
-		$this->flagMapper->method('findBySecretId')->with('secret-1')->willReturn($flag);
+		$this->flagMapper->method('findBySecretId')->willReturnMap([['secret-1', $flag]]);
 		$this->flagMapper->expects($this->once())->method('delete')->with($flag);
 
 		$this->service->unflag(secretId: 'secret-1', actorId: 'alice', isAdmin: false);
@@ -260,7 +263,7 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 	public function testOwnerListsAlertsOfTheirFlags(): void {
 		$second = $this->flagOf(ownerId: 'alice');
 		$second->setId('flag-2');
-		$this->flagMapper->method('findByOwner')->with('alice')->willReturn([$this->flagOf(ownerId: 'alice'), $second]);
+		$this->flagMapper->method('findByOwner')->willReturnMap([['alice', [$this->flagOf(ownerId: 'alice'), $second]]]);
 		$alerts = [$this->alert()];
 		$this->alertMapper->expects($this->never())->method('findAll');
 		$this->alertMapper->expects($this->once())->method('findByFlagIds')
@@ -277,8 +280,8 @@ class HoneyCredentialServiceAccessTest extends TestCase {
 	 */
 	public function testOwnerAcknowledgeStampsTheAlert(): void {
 		$alert = $this->alert();
-		$this->alertMapper->method('findById')->with('alert-1')->willReturn($alert);
-		$this->flagMapper->method('findBySecretId')->with('secret-1')->willReturn($this->flagOf(ownerId: 'alice'));
+		$this->alertMapper->method('findById')->willReturnMap([['alert-1', $alert]]);
+		$this->flagMapper->method('findBySecretId')->willReturnMap([['secret-1', $this->flagOf(ownerId: 'alice')]]);
 		$this->alertMapper->expects($this->once())->method('update')->with($alert)->willReturnArgument(0);
 
 		$result = $this->service->acknowledge(alertId: 'alert-1', actorId: 'alice', isAdmin: false);

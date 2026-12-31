@@ -27,11 +27,13 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
 use OCA\Keepiq\Service\ShareSave\StagedBase;
 use OCA\Keepiq\Service\ShareSave\StageKey;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Share-save stage loading outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveStagesTest extends TestCase {
 
 	private const BASE = '2026-10-01T10:00:00+00:00';

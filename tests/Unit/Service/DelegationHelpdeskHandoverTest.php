@@ -54,8 +54,8 @@ class DelegationHelpdeskHandoverTest extends TestCase {
 	 */
 	private function authorizerFor(array $delegated): DelegationAuthorizer {
 		return new DelegationAuthorizer(
-			secretMapper: $this->createMock(SecretMapper::class),
-			rowJudge: $this->createMock(ShareRowJudge::class),
+			secretMapper: $this->createMock(type: SecretMapper::class),
+			rowJudge: $this->createMock(type: ShareRowJudge::class),
 			areas: $this->areaAuthorizer(delegated: $delegated),
 		);
 	}//end authorizerFor()

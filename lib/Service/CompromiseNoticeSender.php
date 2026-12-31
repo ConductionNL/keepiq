@@ -158,17 +158,9 @@ class CompromiseNoticeSender {
 	 * @return void
 	 */
 	private function send(array $notice, array &$tally): void {
-		['subject' => $subject, 'recipientId' => $recipientId, 'first' => $first, 'count' => $count, 'extra' => $extra] = $notice;
+		['subject' => $subject, 'recipientId' => $recipientId] = $notice;
 		try {
-			$params = $extra + ['secret_id' => $first->getId(), 'secret_name' => $first->getName(), 'other_count' => $count - 1];
-			$sent = $this->notificationService->notify(
-				subject: $subject,
-				recipientId: $recipientId,
-				params: $params,
-				objectType: 'secret',
-				objectId: $first->getId(),
-			);
-			$tally['notified'] += (int)$sent;
+			$tally['notified'] += (int)$this->deliver(notice: $notice);
 		} catch (Throwable $exception) {
 			$tally['failed']++;
 			$this->logger->warning(
@@ -177,4 +169,23 @@ class CompromiseNoticeSender {
 			);
 		}
 	}//end send()
+
+	/**
+	 * Dispatch one aggregated secret warning.
+	 *
+	 * @param array{subject: string, recipientId: string, first: Secret, count: int, extra: array<string,string>} $notice The notice
+	 *
+	 * @return bool True when the notification was queued, false when suppressed.
+	 */
+	private function deliver(array $notice): bool {
+		['subject' => $subject, 'recipientId' => $recipientId, 'first' => $first, 'count' => $count, 'extra' => $extra] = $notice;
+		$params = $extra + ['secret_id' => $first->getId(), 'secret_name' => $first->getName(), 'other_count' => $count - 1];
+		return $this->notificationService->notify(
+			subject: $subject,
+			recipientId: $recipientId,
+			params: $params,
+			objectType: 'secret',
+			objectId: $first->getId(),
+		);
+	}//end deliver()
 }//end class

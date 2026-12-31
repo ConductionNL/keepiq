@@ -37,6 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -44,6 +45,7 @@ use Throwable;
 /**
  * Status and body of every answer of `PUT /secrets/{id}/share-save`.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveControllerTest extends TestCase {
 	private const BASE = '2026-10-01T10:00:00+00:00';
 
@@ -61,7 +63,7 @@ class ShareSaveControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['id' => 'src'] + $body);
 		$this->service = $this->createMock(ShareSaveService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);

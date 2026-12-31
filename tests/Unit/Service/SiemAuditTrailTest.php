@@ -33,11 +33,13 @@ use OCA\Keepiq\Service\SiemAuditTrail;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SIEM audit trail and the suite lifecycle listeners.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemAuditTrailTest extends TestCase {
 	/**
 	 * The events dispatched so far.
@@ -123,7 +125,7 @@ class SiemAuditTrailTest extends TestCase {
 	 */
 	private function suiteListeners(): array {
 		$pairs = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$pairs): void {
 				$this->assertTrue(condition: is_subclass_of($listener, IEventListener::class), message: $listener);

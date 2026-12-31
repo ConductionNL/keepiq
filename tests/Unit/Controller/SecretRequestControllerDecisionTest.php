@@ -39,10 +39,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestControllerDecisionTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ class SecretRequestControllerDecisionTest extends TestCase {
 		$this->service = $this->createMock(SecretRequestService::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new SecretRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 		);
@@ -88,7 +90,7 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

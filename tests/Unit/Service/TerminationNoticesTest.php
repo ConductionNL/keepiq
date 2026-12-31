@@ -57,7 +57,7 @@ class TerminationNoticesTest extends TestCase {
 	 */
 	public function testACompletedMigrationIsAnnounced(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;
@@ -83,7 +83,7 @@ class TerminationNoticesTest extends TestCase {
 	 */
 	public function testAnAbortedMigrationIsAnnounced(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;

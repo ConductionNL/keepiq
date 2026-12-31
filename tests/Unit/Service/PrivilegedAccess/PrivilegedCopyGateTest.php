@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -61,6 +62,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
 #[UsesClass(ServedTo::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedCopyGateTest extends TestCase {
 
 	/**
@@ -132,7 +134,7 @@ class PrivilegedCopyGateTest extends TestCase {
 		$row->setTargetUserId('bob');
 
 		$rows = $this->createMock(ShareRowJudge::class);
-		$rows->method('rowsOfTarget')->with('bob')->willReturn(new JudgedShareRows(rows: [$row], judge: static fn (): ?string => null));
+		$rows->method('rowsOfTarget')->willReturnMap([['bob', new JudgedShareRows(rows: [$row], judge: static fn (): ?string => null)]]);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturnCallback(fn (): string => $this->address);
@@ -146,7 +148,7 @@ class PrivilegedCopyGateTest extends TestCase {
 			audit: $this->audit,
 			request: $request,
 			time: $time,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end gate()
 
@@ -190,7 +192,7 @@ class PrivilegedCopyGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopyOfAnOrdinaryLoginIsServedUnchanged(): void {
-		$this->flags->method('privilegedAmong')->with(['s1'])->willReturn([]);
+		$this->flags->method('privilegedAmong')->willReturnMap([[['s1'], []]]);
 		$this->requests->expects($this->never())->method('findApproved');
 
 		$data = ['id' => 'c1', 'key' => 'ciphertext-blob'];
@@ -217,7 +219,7 @@ class PrivilegedCopyGateTest extends TestCase {
 	 */
 	public function testUseInsideTheWindowAndRangeIsServedAndAudited(): void {
 		$this->flags->method('privilegedAmong')->willReturn(['s1']);
-		$this->requests->method('findApproved')->with('s1', 'bob')->willReturn([self::approved(ranges: ['192.0.2.0/24'])]);
+		$this->requests->method('findApproved')->willReturnMap([['s1', 'bob', [self::approved(ranges: ['192.0.2.0/24'])]]]);
 
 		$this->gate()->assertServable(secret: self::secret(id: 'c1'), userId: 'bob', channel: 'web');
 

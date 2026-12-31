@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\FederatedCopyService;
 use OCA\Keepiq\Service\FederatedSharePuller;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(Secret::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(FederatedInbound::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCopyServiceEdgesTest extends TestCase {
 
 	/**

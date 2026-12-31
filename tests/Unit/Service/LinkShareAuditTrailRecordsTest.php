@@ -23,11 +23,13 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\LinkShareAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every link share record names its object and carries no secret value.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareAuditTrailRecordsTest extends TestCase {
 	/**
 	 * The dispatched events.

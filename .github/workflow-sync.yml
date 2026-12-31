@@ -126,6 +126,13 @@ quality:
   # suite / secrets / schemas still aren't there.
   # cwd for this step is the Nextcloud server root.
   playwright-seed-command: 'bash apps/keepiq/tests/e2e/ci-seed.sh'
+  # Four Playwright legs, each with its own Nextcloud and database. One leg
+  # ran 321 tests on one worker and was cancelled at the job's 45-minute cap
+  # after about 210 of them (beta.6 and beta.7 release runs), with setup
+  # taking 8 of those minutes. A cancelled leg prints no tally and uploads no
+  # report. tests/e2e/playwright.config.ts declares no project dependencies,
+  # so Playwright splits the suite instead of repeating it on every leg.
+  e2e-shards: 4
 
   # ── Frontend Check legs ──────────────────────────────────────────────
   # `frontend-checks` defaults to `[]`, and an empty list means the shared

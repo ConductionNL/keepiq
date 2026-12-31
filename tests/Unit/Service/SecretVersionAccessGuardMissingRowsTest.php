@@ -53,7 +53,7 @@ final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 		$guard = new SecretVersionAccessGuard(
 			mapper: $versions,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -77,10 +77,10 @@ final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 		$secret->setOwnerId('alice');
 		$secret->setUseOnly(false);
 
-		$versions = $this->createMock(SecretVersionMapper::class);
-		$versions->method('findById')->with('v-1')->willReturn($version);
-		$secrets = $this->createMock(SecretMapper::class);
-		$secrets->method('findById')->with('s-1')->willReturn($secret);
+		$versions = $this->createStub(SecretVersionMapper::class);
+		$versions->method('findById')->willReturnMap([['v-1', $version]]);
+		$secrets = $this->createStub(SecretMapper::class);
+		$secrets->method('findById')->willReturnMap([['s-1', $secret]]);
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
 		$suites->expects($this->once())->method('findById')->with('suite-gone')->willThrowException(new DoesNotExistException('gone'));
 

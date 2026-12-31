@@ -34,12 +34,14 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The staff handover endpoints: only handover staff get through.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverControllerTest extends TestCase {
 	/**
 	 * @var IUserSession&MockObject
@@ -80,7 +82,7 @@ class HandoverControllerTest extends TestCase {
 	 * @return HandoverController
 	 */
 	private function controller(bool $staff = true, array $params = ['clientOrganisationId' => 'org-1']): HandoverController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);

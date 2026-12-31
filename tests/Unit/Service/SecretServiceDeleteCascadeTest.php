@@ -49,6 +49,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -56,6 +57,7 @@ use RuntimeException;
 /**
  * Tests the cascade and audit of the two delete paths.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceDeleteCascadeTest extends TestCase {
 
 	/**
@@ -121,7 +123,7 @@ class SecretServiceDeleteCascadeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): Secret => $this->row ?? throw new DoesNotExistException('gone')
 		);
@@ -131,9 +133,9 @@ class SecretServiceDeleteCascadeTest extends TestCase {
 				return $secret;
 			}
 		);
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
-		$auditService = $this->createMock(AuditService::class);
+		$auditService = $this->createStub(AuditService::class);
 		$auditService->method('record')->willReturnCallback(
 			function (AuditEvent $event) {
 				$this->audited[] = $event;
@@ -143,12 +145,12 @@ class SecretServiceDeleteCascadeTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			migrationService: $migrationService,
 			linkShareService: $this->recorder(class: LinkShareService::class, methods: ['deleteBySecretId']),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: $this->recorder(class: SecretRequestService::class, methods: ['deleteAllForSecret']),
@@ -365,12 +367,12 @@ class SecretServiceDeleteCascadeTest extends TestCase {
 		$mapper->expects($this->never())->method('delete');
 		$service = new SecretService(
 			mapper: $mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
 			linkShareService: $this->recorder(class: LinkShareService::class, methods: ['deleteBySecretId']),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			shareService: $this->recorder(class: ShareService::class, methods: ['deleteAllForSecret']),

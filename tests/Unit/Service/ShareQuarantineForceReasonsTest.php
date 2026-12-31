@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\ShareQuarantineService;
 use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareQuarantineForceReasonsTest extends TestCase {
 
 	private const NO_REASON_LEFT = 'This row is released only with --force: ';
@@ -182,8 +184,8 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 			secretMapper: $secrets,
 			groupShareMapper: $groupShares,
 			eventDispatcher: $events,
-			teamFolders: $this->createMock(TeamFolderMapper::class),
-			memberships: $this->createMock(TeamFolderMembershipResolver::class),
+			teamFolders: $this->createStub(TeamFolderMapper::class),
+			memberships: $this->createStub(TeamFolderMembershipResolver::class),
 		);
 	}//end service()
 

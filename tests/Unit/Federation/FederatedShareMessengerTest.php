@@ -27,6 +27,7 @@ use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -41,6 +42,7 @@ require_once __DIR__ . '/OcmDoubles.php';
 #[CoversClass(FederatedShareMessenger::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareMessengerTest extends TestCase {
 
 	/**
@@ -66,10 +68,10 @@ class FederatedShareMessengerTest extends TestCase {
 	 * @return FederatedShareMessenger
 	 */
 	private function messenger(ICloudFederationProviderManager $ocm, ICloudIdManager $cloudIds): FederatedShareMessenger {
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationShare')->willReturn(new FakeCloudFederationShare());
 		$factory->method('getCloudFederationNotification')->willReturn(new FakeCloudFederationNotification());
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('getDisplayName')->willReturn('Alice');
 
 		return new FederatedShareMessenger(providerManager: $ocm, factory: $factory, cloudIdManager: $cloudIds, userManager: $users);
@@ -81,10 +83,10 @@ class FederatedShareMessengerTest extends TestCase {
 	 * @return ICloudIdManager
 	 */
 	private function cloudIds(): ICloudIdManager {
-		$owner = $this->createMock(ICloudId::class);
+		$owner = $this->createStub(ICloudId::class);
 		$owner->method('getId')->willReturn('alice@local.example');
 		$cloudIds = $this->createMock(ICloudIdManager::class);
-		$cloudIds->method('getCloudId')->with('alice', null)->willReturn($owner);
+		$cloudIds->method('getCloudId')->willReturnMap([['alice', null, $owner]]);
 		return $cloudIds;
 	}//end cloudIds()
 
@@ -109,7 +111,7 @@ class FederatedShareMessengerTest extends TestCase {
 		$ocm = $this->createMock(ICloudFederationProviderManager::class);
 		$ocm->expects($this->never())->method('sendCloudNotification');
 		$cloudIds = $this->cloudIds();
-		$cloudIds->method('resolveCloudId')->with('bob@partner.example')->willThrowException(new RuntimeException('invalid cloud id'));
+		$cloudIds->expects($this->once())->method('resolveCloudId')->with('bob@partner.example')->willThrowException(new RuntimeException('invalid cloud id'));
 
 		$outcome = $this->messenger(ocm: $ocm, cloudIds: $cloudIds)->notify(row: $this->row(), type: 'SHARE_UNSHARED');
 
