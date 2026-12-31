@@ -168,11 +168,7 @@ class ExtensionPasskeyCeremony {
 			$this->refuse(uid: $uid, action: 'enrol', reason: 'no app password, or no pending or an expired enrolment challenge');
 		}
 
-		$attestation = $dto['attestation'] ?? null;
-		$assertion = $dto['assertion'] ?? null;
-		if (is_array($attestation) === false || is_array($assertion) === false) {
-			$this->refuse(uid: $uid, action: 'enrol', reason: 'attestation or assertion missing');
-		}
+		['attestation' => $attestation, 'assertion' => $assertion] = $this->enrolmentProofs(uid: $uid, dto: $dto);
 
 		$userHandle = self::userHandle(challenge: $pending['challenge']);
 		try {
@@ -328,14 +324,46 @@ class ExtensionPasskeyCeremony {
 				enrolled: $credential->enrolled(),
 			);
 		} catch (PasskeyCounterException $exception) {
-			$credential->setStatus('suspended');
-			$this->mapper->update($credential);
-			$this->audit(uid: $uid, eventType: AuditEventTypes::PASSKEY_SUSPENDED, metadata: ['clientKind' => 'extension']);
+			$this->suspendCredential(uid: $uid, credential: $credential);
 			$this->refuse(uid: $uid, action: 'unlock', reason: $exception->getMessage());
 		} catch (PasskeyVerificationException $exception) {
 			$this->refuse(uid: $uid, action: 'unlock', reason: $exception->getMessage());
 		}
 	}//end verifiedCounter()
+
+	/**
+	 * The attestation and assertion of an enrolment request, refusing a request that lacks either.
+	 *
+	 * @param string $uid The calling owner
+	 * @param array<string,mixed> $dto The enrolment request
+	 *
+	 * @return array{attestation: array<string,mixed>, assertion: array<string,mixed>}
+	 *
+	 * @throws InvalidArgumentException When either is missing
+	 */
+	private function enrolmentProofs(string $uid, array $dto): array {
+		$attestation = $dto['attestation'] ?? null;
+		$assertion = $dto['assertion'] ?? null;
+		if (is_array($attestation) === false || is_array($assertion) === false) {
+			$this->refuse(uid: $uid, action: 'enrol', reason: 'attestation or assertion missing');
+		}
+
+		return ['attestation' => $attestation, 'assertion' => $assertion];
+	}//end enrolmentProofs()
+
+	/**
+	 * Suspend a credential whose counter did not increase and audit it.
+	 *
+	 * @param string $uid The calling owner
+	 * @param PasskeyCredential $credential The credential to suspend
+	 *
+	 * @return void
+	 */
+	private function suspendCredential(string $uid, PasskeyCredential $credential): void {
+		$credential->setStatus('suspended');
+		$this->mapper->update($credential);
+		$this->audit(uid: $uid, eventType: AuditEventTypes::PASSKEY_SUSPENDED, metadata: ['clientKind' => 'extension']);
+	}//end suspendCredential()
 
 	/**
 	 * The token id the ceremony binds to, refusing a request without an app
