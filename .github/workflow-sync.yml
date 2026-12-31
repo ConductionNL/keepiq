@@ -126,6 +126,20 @@ quality:
   # suite / secrets / schemas still aren't there.
   # cwd for this step is the Nextcloud server root.
   playwright-seed-command: 'bash apps/keepiq/tests/e2e/ci-seed.sh'
+  # Five Playwright legs, each with its own Nextcloud and database. One leg
+  # ran 321 tests on one worker and was cancelled at the job's 45-minute cap
+  # after about 210 of them (beta.6 and beta.7 release runs), with setup
+  # taking 8 of those minutes. A cancelled leg prints no tally and uploads no
+  # report. With four legs the slowest one still reached its 30-minute
+  # globalTimeout with 17 tests not run (run 52934016463), so five.
+  # tests/e2e/playwright.config.ts declares no project dependencies, so
+  # Playwright splits the suite instead of repeating it on every leg.
+  e2e-shards: 5
+  # The Nextcloud notifications app, for the browser jobs only. A server
+  # checked out from git does not ship it, so user-sharing.spec.ts waited
+  # for a Notifications button that no page had. Pinned to the branch of the
+  # single server the browser jobs run (the highest declared stable).
+  e2e-additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable35"}]'
 
   # ── Frontend Check legs ──────────────────────────────────────────────
   # `frontend-checks` defaults to `[]`, and an empty list means the shared

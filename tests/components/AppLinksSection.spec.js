@@ -50,17 +50,17 @@ describe('AppLinksSection', () => {
 		const wrapper = await mountSection()
 
 		expect(axios.get).toHaveBeenCalledWith(ROUTE)
-		expect(
-			wrapper.find('[data-testid="app-links-team-id"]').element.value,
-		).toBe('')
+		expect(wrapper.find('[data-testid="app-links-team-id"]').element.value).toBe(
+			'',
+		)
 	})
 
 	it('shows the stored Team ID', async () => {
 		const wrapper = await mountSection({ ios_team_id: 'ABCDE12345' })
 
-		expect(
-			wrapper.find('[data-testid="app-links-team-id"]').element.value,
-		).toBe('ABCDE12345')
+		expect(wrapper.find('[data-testid="app-links-team-id"]').element.value).toBe(
+			'ABCDE12345',
+		)
 	})
 
 	it('saves the Team ID trimmed', async () => {

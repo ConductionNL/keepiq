@@ -212,7 +212,7 @@ class PartnerRootRenewalOffers {
 				continue;
 			}
 
-			$this->remind(partner: $partner, endsAt: $endsAt, now: $now);
+			$this->remind(partner: $partner, daysLeft: (int)ceil(($endsAt->getTimestamp() - $now->getTimestamp()) / 86400));
 		}
 	}//end remindAndExpire()
 
@@ -232,14 +232,12 @@ class PartnerRootRenewalOffers {
 	/**
 	 * Remind the administrators when the days left fall in a reminder window not yet sent.
 	 *
-	 * @param FederationPartner $partner The partner
-	 * @param DateTimeInterface $endsAt  When the window ends
-	 * @param DateTimeInterface $now     The current time
+	 * @param FederationPartner $partner  The partner
+	 * @param int               $daysLeft Whole days left in the window, rounded up
 	 *
 	 * @return void
 	 */
-	private function remind(FederationPartner $partner, DateTimeInterface $endsAt, DateTimeInterface $now): void {
-		$daysLeft  = (int)ceil(($endsAt->getTimestamp() - $now->getTimestamp()) / 86400);
+	private function remind(FederationPartner $partner, int $daysLeft): void {
 		$threshold = $this->thresholdFor(daysLeft: $daysLeft);
 		$reminded  = $partner->getPendingRootReminded();
 		if ($threshold === null || ($reminded !== null && $reminded <= $threshold)) {

@@ -38,7 +38,9 @@ export function teamFolderName(teamFolder) {
  * @return {Array<object>} The writable team folders.
  */
 export function writableTeamFolders(owned, memberOf) {
-	const shared = (memberOf ?? []).filter((tf) => tf.grade === 'write' || tf.grade === 'manage')
+	const shared = (memberOf ?? []).filter(
+		(tf) => tf.grade === 'write' || tf.grade === 'manage',
+	)
 	return [...(owned ?? []), ...shared]
 }
 
@@ -49,7 +51,9 @@ export function writableTeamFolders(owned, memberOf) {
  * @return {string} The key.
  */
 function nameKey(name) {
-	return String(name ?? '').trim().toLocaleLowerCase()
+	return String(name ?? '')
+		.trim()
+		.toLocaleLowerCase()
 }
 
 /**
@@ -76,7 +80,11 @@ function uniqueByName(teamFolders) {
  * @return {{kind: string, teamFolderId: string, name: string}} The destination.
  */
 function existingDestination(tf) {
-	return { kind: DESTINATION_EXISTING, teamFolderId: String(tf.id), name: teamFolderName(tf) }
+	return {
+		kind: DESTINATION_EXISTING,
+		teamFolderId: String(tf.id),
+		name: teamFolderName(tf),
+	}
 }
 
 /**
@@ -89,10 +97,17 @@ function existingDestination(tf) {
  */
 export function proposeDestinations(vaults, teamFolders) {
 	const byName = uniqueByName(teamFolders)
-	return Object.fromEntries((vaults ?? []).map((vault) => {
-		const match = byName.get(nameKey(vault))
-		return [vault, match ? existingDestination(match) : { kind: DESTINATION_NEW, name: vault }]
-	}))
+	return Object.fromEntries(
+		(vaults ?? []).map((vault) => {
+			const match = byName.get(nameKey(vault))
+			return [
+				vault,
+				match
+					? existingDestination(match)
+					: { kind: DESTINATION_NEW, name: vault },
+			]
+		}),
+	)
 }
 
 /**
@@ -172,11 +187,31 @@ export function vaultPasswordCounts(rows) {
 export function destinationOptions(vault, { teamFolders, translate }) {
 	const existing = (teamFolders ?? []).map((tf) => ({
 		key: `existing:${tf.id}`,
-		label: translate('keepiq', 'Existing: {name}', { name: teamFolderName(tf) }, undefined, UNESCAPED),
+		label: translate(
+			'keepiq',
+			'Existing: {name}',
+			{ name: teamFolderName(tf) },
+			undefined,
+			UNESCAPED,
+		),
 		destination: existingDestination(tf),
 	}))
-	const fresh = { key: 'new', label: translate('keepiq', 'New: {name}', { name: vault }, undefined, UNESCAPED), destination: { kind: DESTINATION_NEW, name: vault } }
-	const none = { key: 'none', label: translate('keepiq', 'Do not share (stays in my vault)'), destination: { kind: DESTINATION_NONE, name: vault } }
+	const fresh = {
+		key: 'new',
+		label: translate(
+			'keepiq',
+			'New: {name}',
+			{ name: vault },
+			undefined,
+			UNESCAPED,
+		),
+		destination: { kind: DESTINATION_NEW, name: vault },
+	}
+	const none = {
+		key: 'none',
+		label: translate('keepiq', 'Do not share (stays in my vault)'),
+		destination: { kind: DESTINATION_NONE, name: vault },
+	}
 	return [...existing, fresh, none]
 }
 

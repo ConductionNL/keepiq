@@ -58,11 +58,13 @@ export default defineConfig({
 	// `if: always()` report upload does not run on a cancelled job either — the
 	// run you most need to read is the one that leaves nothing behind, and it
 	// still renders as "fail" in `gh pr checks` while carrying no information.
-	// Runs cancelled at ~45m16s have been observed in this fleet. Measured
-	// overhead before `Run Playwright tests` starts is 2.0-2.4 min and the
-	// uploads after it take seconds, so 38m keeps ~7 min of margin while
-	// guaranteeing both a tally and the artifacts that explain it.
-	globalTimeout: 38 * 60_000,
+	// Runs cancelled at ~45m16s have been observed in this fleet. The setup
+	// before `Run Playwright tests` (server, apps, frontend build, seed) took
+	// 8 minutes on the beta.7 release run and the shared workflow documents
+	// 10 to 12, so 30m leaves room for the slowest setup and the uploads
+	// while guaranteeing both a tally and the artifacts that explain it. The
+	// limit is per process, so per shard (`e2e-shards` in ci.yml).
+	globalTimeout: 30 * 60_000,
 	reporter: [
 		[
 			'html',

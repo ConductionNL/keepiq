@@ -268,7 +268,11 @@ describe('AccountRecoverySection', () => {
 	it('lists the users with a vault before anything is typed, and again when the search is cleared', async () => {
 		vi.useFakeTimers()
 		try {
-			const olga = { userId: 'olga', displayName: 'Olga', vaultStatus: 'active' }
+			const olga = {
+				userId: 'olga',
+				displayName: 'Olga',
+				vaultStatus: 'active',
+			}
 			const piet = { userId: 'piet', displayName: 'Piet', vaultStatus: 'none' }
 			const wrapper = await mountWith({ policy: 'optional', officers: [] }, [
 				olga,

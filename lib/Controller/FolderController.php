@@ -240,11 +240,11 @@ class FolderController extends OCSController {
 		?string $customIcon = null,
 		?string $customColor = null,
 	): JSONResponse {
+		$attributes = $this->attributeChanges(customIcon: $customIcon, customColor: $customColor);
+		$edit       = new FolderEdit(name: $name, parentId: $parentId, move: $move, attributeChanges: $attributes);
 		return $this->asUser(
 			act: fn (string $userId) => $this->respondWith(
-				action: fn () => $this->applyUpdates(
-					update: $this->updateOf(id: $id, userId: $userId, name: $name, parentId: $parentId, move: $move, attributes: [$customIcon, $customColor])
-				),
+				action: fn () => $this->applyUpdates(update: new FolderUpdate(folderId: $id, userId: $userId, edit: $edit)),
 				status: Http::STATUS_OK
 			)
 		);
@@ -283,33 +283,6 @@ class FolderController extends OCSController {
 
 		return $act($userId);
 	}//end asUser()
-
-	/**
-	 * The update a request describes.
-	 *
-	 * @param string                    $id         The folder ID
-	 * @param string                    $userId     The acting user
-	 * @param string|null               $name       The new name (null = no rename)
-	 * @param string|null               $parentId   The new parent (when moving)
-	 * @param bool                      $move       Whether parentId is a move instruction
-	 * @param array{0:?string,1:?string} $attributes The custom icon and the custom color
-	 *
-	 * @return FolderUpdate
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The move flag distinguishes a re-parent-to-root request from a rename.
-	 */
-	private function updateOf(string $id, string $userId, ?string $name, ?string $parentId, bool $move, array $attributes): FolderUpdate {
-		return new FolderUpdate(
-			folderId: $id,
-			userId: $userId,
-			edit: new FolderEdit(
-				name: $name,
-				parentId: $parentId,
-				move: $move,
-				attributeChanges: $this->attributeChanges(customIcon: $attributes[0], customColor: $attributes[1])
-			)
-		);
-	}//end updateOf()
 
 	/**
 	 * List a folder's children for the resolution dialog.
