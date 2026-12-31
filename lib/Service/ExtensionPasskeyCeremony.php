@@ -286,6 +286,9 @@ class ExtensionPasskeyCeremony {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When refused
+	 *
+	 * @psalm-assert !null $pending
+	 * @psalm-assert !null $credential
 	 */
 	private function assertUnlockOffered(string $uid, ?array $pending, ?PasskeyCredential $credential): void {
 		if ($pending === null) {
