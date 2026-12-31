@@ -143,18 +143,29 @@ class CertificateAuthorityStatusService {
 	 */
 	private function health(CACertificate $root, CACertificate $intermediate): string {
 		$now = new DateTime();
-		$intermediateExpiry = $intermediate->getExpiresAt();
-		$rootExpiry = $root->getExpiresAt();
-		if (($rootExpiry !== null && $rootExpiry->diff($now)->days < 90) || $intermediate->getRevokedAt() !== null) {
+		if ($this->expiresWithin(expiry: $root->getExpiresAt(), now: $now, days: 90) === true || $intermediate->getRevokedAt() !== null) {
 			return 'action_required';
 		}
 
-		if ($intermediateExpiry !== null && $intermediateExpiry->diff($now)->days < 30) {
+		if ($this->expiresWithin(expiry: $intermediate->getExpiresAt(), now: $now, days: 30) === true) {
 			return 'expiring_soon';
 		}
 
 		return 'healthy';
 	}//end health()
+
+	/**
+	 * Whether a certificate's expiry lies fewer than the given days from now.
+	 *
+	 * @param DateTime|null $expiry     The expiry, or null when unknown
+	 * @param DateTime               $now    The reference time
+	 * @param int                    $days   The threshold in days
+	 *
+	 * @return bool
+	 */
+	private function expiresWithin(?DateTime $expiry, DateTime $now, int $days): bool {
+		return $expiry !== null && $expiry->diff($now)->days < $days;
+	}//end expiresWithin()
 
 	/**
 	 * Issued-certificate counts (certificate-lifecycle §2.6): active
