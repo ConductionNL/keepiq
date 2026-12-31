@@ -224,31 +224,12 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			throw new RuntimeException('federation_unavailable');
 		}
 
-		try {
-			$resolved = $this->cloudIdManager->resolveCloudId($cloudId);
-		} catch (InvalidArgumentException) {
-			throw new InvalidArgumentException('unknown_recipient');
-		}
-
-		$partner = $this->partners->requireOutboundPartner(remote: $resolved->getRemote());
-
-		try {
-			$response = $this->ocmDiscovery->requestRemoteOcmEndpoint(
-				self::OCM_CAPABILITY,
-				$partner->getBaseUrl(),
-				self::OCM_CAPABILITY . '/recipient-certificate',
-				// Nextcloud 35 verifies an RFC 9421 signature on /ocm/<capability>
-				// only when the body names an OCM address (`owner`, `sender` or
-				// `sharedBy`) to take the signer's origin from.
-				['cloudId' => $resolved->getId(), 'sender' => $this->cloudIdManager->getCloudId($userId, null)->getId()],
-				'post',
-			);
-			$status = $response->getStatusCode();
-			$body = json_decode((string)$response->getBody(), true);
-		} catch (Throwable $exception) {
-			$status = $this->statusOf(exception: $exception);
-			$body = null;
-		}
+		$resolved = $this->recipient(cloudId: $cloudId);
+		$partner  = $this->partners->requireOutboundPartner(remote: $resolved->getRemote());
+		[$status, $body] = $this->askPartner(
+			partner: $partner,
+			request: ['cloudId' => $resolved->getId(), 'sender' => $this->cloudIdManager->getCloudId($userId, null)->getId()]
+		);
 
 		$answer = $this->parseAnswer(status: $status, body: $body, partner: $partner->getBaseUrl());
 		$this->renewals?->announcedInLookup(partner: $partner, announcement: $body['rootRenewal'] ?? null);
@@ -261,6 +242,51 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			'valueFields' => $this->recordValueFields(partner: $partner, advertised: $body['valueFields'] ?? null),
 		];
 	}//end lookup()
+
+	/**
+	 * The recipient's resolved cloud id.
+	 *
+	 * @param string $cloudId The recipient's cloud id, `bob@cloud.partner.example`
+	 *
+	 * @return ICloudId
+	 *
+	 * @throws InvalidArgumentException `unknown_recipient`
+	 */
+	private function recipient(string $cloudId): ICloudId {
+		try {
+			return $this->cloudIdManager->resolveCloudId($cloudId);
+		} catch (InvalidArgumentException) {
+			throw new InvalidArgumentException('unknown_recipient');
+		}
+	}//end recipient()
+
+	/**
+	 * Send the signed certificate request to the partner and read its answer;
+	 * a failed call gives the status its exception stands for and no body.
+	 *
+	 * @param FederationPartner   $partner The outbound partner
+	 * @param array<string,string> $request The body: the recipient's `cloudId` and the asking owner's `sender`
+	 *
+	 * @return array{0:int,1:mixed} The status and the decoded body
+	 */
+	private function askPartner(FederationPartner $partner, array $request): array {
+		try {
+			$response = $this->ocmDiscovery->requestRemoteOcmEndpoint(
+				self::OCM_CAPABILITY,
+				$partner->getBaseUrl(),
+				self::OCM_CAPABILITY . '/recipient-certificate',
+				// Nextcloud 35 verifies an RFC 9421 signature on /ocm/<capability>
+				// only when the body names an OCM address (`owner`, `sender` or
+				// `sharedBy`) to take the signer's origin from.
+				$request,
+				'post',
+			);
+
+			return [$response->getStatusCode(), json_decode((string)$response->getBody(), true)];
+		} catch (Throwable $exception) {
+			return [$this->statusOf(exception: $exception), null];
+		}
+	}//end askPartner()
 
 	/**
 	 * Store the value fields a partner advertised in its lookup answer, so a share to it can be refused when it cannot hold them.
