@@ -55,7 +55,9 @@ describe('ApplicationDetail manifest page', () => {
 	it('mounts every section the old page held, each from a registered component', () => {
 		expect(Object.keys(sections)).toEqual(['suite', 'secrets', 'leases', 'requests'])
 		for (const section of Object.values(sections)) {
-			expect(registrySource, section.component).toContain(`${section.component}: { kind: 'widget', component: ${section.component} }`)
+			expect(registrySource, section.component).toMatch(
+				new RegExp(`${section.component}:\\s*\\{\\s*kind: 'widget',\\s*component: ${section.component}`),
+			)
 			expect(section.props.applicationId).toBe('@objectId')
 		}
 	})
