@@ -112,6 +112,8 @@ describe('confirmPasswordFirst', () => {
 	it('stops when the password is not confirmed', async () => {
 		confirm.confirmPassword.mockRejectedValue(new Error('cancelled'))
 
-		await expect(confirmPasswordFirst()).rejects.toThrow('cancelled')
+		await expect(confirmPasswordFirst()).rejects.toThrow(
+			'Your Nextcloud password was not confirmed',
+		)
 	})
 })

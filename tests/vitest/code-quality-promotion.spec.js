@@ -6,9 +6,10 @@
  * (ADR-122). keepiq#882 once kept the promotion PR in, and the migration
  * commit 216beb7 skipped all PRs through a job-level `if:`. Since ADR-141 the
  * caller is the generated .github/workflows/ci.yml: its `quality` job carries
- * NO job-level `if:` (quality.yml's route job skips drafts itself, ADR-144),
- * so a condition that skips PRs can only come back by editing that file. This
- * reads ci.yml so the test cannot drift from it.
+ * no job-level `if:` beyond the one that leaves out `issues` events, which
+ * cannot skip a pull request (quality.yml's route job skips drafts itself,
+ * ADR-144), so a condition that skips PRs can only come back by editing that
+ * file. This reads ci.yml so the test cannot drift from it.
  *
  * @spec exclude CI wiring of the shared quality workflow; no product spec covers it
  */
@@ -42,8 +43,11 @@ describe('ci.yml quality job condition (keepiq#882)', () => {
 		)
 	})
 
-	it('the quality job has no job-level if: (red when a condition could skip PRs)', () => {
-		expect(jobBlock('quality')).not.toMatch(/^ {4}if:/m)
+	it('the quality job has no job-level if: but the one that leaves out issue events (red when a condition could skip PRs)', () => {
+		const conditions = jobBlock('quality').match(/^ {4}if:.*$/gm) ?? []
+		for (const condition of conditions) {
+			expect(condition).toBe("    if: github.event_name != 'issues'")
+		}
 	})
 
 	it('pull requests into main and stable* trigger the workflow', () => {
