@@ -178,34 +178,34 @@ class X509CertificateAssembler {
 	 */
 	public function resignPreservingSubject(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn = null): ?string {
 		try {
-			return $this->resigned(oldCert: $oldCert, intermediateCert: $intermediateCert, intermediateKeyPem: $intermediateKeyPem, fallbackCn: $fallbackCn);
+			return $this->resigned(
+				certificate: $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn),
+				intermediate: ['certPem' => $intermediateCert, 'keyPem' => $intermediateKeyPem]
+			);
 		} catch (Throwable $exception) {
 			return $this->warnResignFailed(exception: $exception);
 		}//end try
 	}//end resignPreservingSubject()
 
 	/**
-	 * The renewed certificate signed by the intermediate, or null when the old certificate or the key is unusable.
+	 * The renewal signed by the intermediate, or null when the old certificate or the key is unusable.
 	 *
-	 * @param string      $oldCert            The current PEM certificate
-	 * @param string      $intermediateCert   The signing intermediate certificate (PEM)
-	 * @param string      $intermediateKeyPem The decrypted intermediate private key (PEM)
-	 * @param string|null $fallbackCn         CommonName to add when the old subject has none
+	 * @param X509|null                            $certificate  The unsigned renewal, null when the old certificate is unusable
+	 * @param array{certPem: string, keyPem: string} $intermediate The signing intermediate certificate and its decrypted private key (PEM)
 	 *
 	 * @return string|null
 	 */
-	private function resigned(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn): ?string {
-		$certificate = $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn);
+	private function resigned(?X509 $certificate, array $intermediate): ?string {
 		if ($certificate === null) {
 			return null;
 		}
 
-		$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediateKeyPem);
+		$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediate['keyPem']);
 		if ($issuerPrivate === null) {
 			return null;
 		}
 
-		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediateCert, issuerPrivate: $issuerPrivate);
+		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediate['certPem'], issuerPrivate: $issuerPrivate);
 		return $certificate->toString();
 	}//end resigned()
 
