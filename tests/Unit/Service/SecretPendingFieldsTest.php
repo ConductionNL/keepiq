@@ -34,19 +34,22 @@ use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The merge-drop, through the controller and the real service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretPendingFieldsTest extends TestCase {
 
 	/**
 	 * Secret mapper mock.
 	 *
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper $mapper;
 
@@ -86,22 +89,22 @@ class SecretPendingFieldsTest extends TestCase {
 		$this->secret->setAdditionalFields('OWN_BLOB');
 		$this->secret->setPendingAdditionalFields('["FILL_1","FILL_2"]');
 
-		$this->mapper = $this->createMock(SecretMapper::class);
+		$this->mapper = $this->createStub(SecretMapper::class);
 		$this->mapper->method('findById')->willReturn($this->secret);
 		$this->mapper->method('update')->willReturnArgument(0);
 
-		$migration = $this->createMock(MigrationService::class);
+		$migration = $this->createStub(MigrationService::class);
 		$migration->method('isWriteLocked')->willReturn(false);
 
 		// Positional on purpose, as in SecretServiceFolderOwnershipTest.
 		$service = new SecretService(
 			$this->mapper,
-			$this->createMock(SecretTypeService::class),
-			$this->createMock(EncryptionSuiteMapper::class),
+			$this->createStub(SecretTypeService::class),
+			$this->createStub(EncryptionSuiteMapper::class),
 			$migration,
-			$this->createMock(LinkShareService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCP\IDBConnection::class),
+			$this->createStub(LinkShareService::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(\OCP\IDBConnection::class),
 			$this->createStub(ViewOnlyCopyGuard::class),
 			$this->createStub(ShareSaveRequiredGuard::class),
 			null,
@@ -116,9 +119,9 @@ class SecretPendingFieldsTest extends TestCase {
 			new AuditEventFactory(),
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->request = $this->createMock(IRequest::class);
 

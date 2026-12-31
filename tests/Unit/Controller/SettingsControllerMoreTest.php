@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for the remaining branches of SettingsController.
  */
 #[CoversClass(SettingsController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SettingsControllerMoreTest extends TestCase {
 
 	/**
@@ -78,7 +80,7 @@ class SettingsControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice', ?TwoFactorGate $twoFactor = null): SettingsController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 

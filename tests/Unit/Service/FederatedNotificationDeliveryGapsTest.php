@@ -31,22 +31,25 @@ use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedNotificationDelivery::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(FederatedNotificationAttempt::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
 	/**
 	 * The shareMapper under test or mocked
 	 *
-	 * @var FederatedShareMapper&MockObject
+	 * @var FederatedShareMapper&Stub
 	 */
 	private FederatedShareMapper&MockObject $shareMapper;
 
@@ -69,7 +72,7 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 *
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	/**
 	 * The delivery under test or mocked
@@ -88,7 +91,7 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
 		$this->messenger = $this->createMock(FederatedShareMessenger::class);
 		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
 		$this->delivery = new FederatedNotificationDelivery(
 			shareMapper: $this->shareMapper,
 			messenger: $this->messenger,
@@ -131,7 +134,7 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	public function testTheRetrySweepSendsAPendingUpdate(): void {
 		$row = $this->share(status: FederatedShare::STATUS_ACTIVE, pending: FederatedNotificationDelivery::SHARE_UPDATED, attempts: 1);
 		$this->shareMapper->method('findDueNotifications')->willReturn([$row]);
-		$this->shareMapper->method('findById')->with('share-1')->willReturn($row);
+		$this->shareMapper->method('findById')->willReturnMap([['share-1', $row]]);
 		$this->shareMapper->method('updateIfUnchanged')->willReturn(1);
 		$this->messenger->expects($this->once())
 			->method('notify')

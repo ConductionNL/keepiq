@@ -50,9 +50,9 @@ class RecoveryPolicyServiceTest extends TestCase {
 
 		return new RecoveryPolicyService(
 			appConfig: $config,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			officerMapper: $this->createMock(RecoveryOfficerMapper::class),
-			notifications: $this->createMock(NotificationService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			officerMapper: $this->createStub(RecoveryOfficerMapper::class),
+			notifications: $this->createStub(NotificationService::class),
 		);
 	}//end service()
 
@@ -83,7 +83,7 @@ class RecoveryPolicyServiceTest extends TestCase {
 	 */
 	public function testSettingUpTwoPersonRecoveryStoresItAndTellsBothOfficers(): void {
 		$stored = [];
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value) use (&$stored): bool {
 				$stored[$key] = $value;
@@ -107,11 +107,11 @@ class RecoveryPolicyServiceTest extends TestCase {
 			}
 		);
 
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
 
 		$told = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId) use (&$told): bool {
 				$told[] = [$subject, $recipientId];
@@ -122,7 +122,7 @@ class RecoveryPolicyServiceTest extends TestCase {
 		$service = new RecoveryPolicyService(
 			appConfig: $config,
 			suiteMapper: $suites,
-			officerMapper: $this->createMock(RecoveryOfficerMapper::class),
+			officerMapper: $this->createStub(RecoveryOfficerMapper::class),
 			notifications: $notifications,
 		);
 

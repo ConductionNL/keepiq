@@ -41,16 +41,16 @@ class UserRemovedFromGroupListenerTest extends TestCase {
 	public function testHandleDispatchesForMatchingEvent(): void {
 		$service = $this->createMock(GroupShareService::class);
 		$teamService = $this->createMock(TeamFolderService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new UserRemovedFromGroupListener(
 			groupShareService: $service,
 			teamFolderService: $teamService,
 			logger: $logger
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getGID')->willReturn('engineering');
 		$event = new UserRemovedEvent(group: $group, user: $user);
 
@@ -76,7 +76,7 @@ class UserRemovedFromGroupListenerTest extends TestCase {
 	public function testHandleIgnoresUnrelatedEvents(): void {
 		$service = $this->createMock(GroupShareService::class);
 		$teamService = $this->createMock(TeamFolderService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new UserRemovedFromGroupListener(
 			groupShareService: $service,
 			teamFolderService: $teamService,
@@ -86,6 +86,6 @@ class UserRemovedFromGroupListenerTest extends TestCase {
 		$service->expects($this->never())->method('handleMemberLeave');
 		$teamService->expects($this->never())->method('handleGroupMemberLeave');
 
-		$listener->handle($this->createMock(Event::class));
+		$listener->handle($this->createStub(Event::class));
 	}//end testHandleIgnoresUnrelatedEvents()
 }//end class

@@ -41,6 +41,7 @@ use OCA\Keepiq\Service\ApplicationSecretRequestService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
 /**
  * Tests for the JWT-Bearer secret-request surface.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSecretRequestsControllerTest extends TestCase {
 	/**
 	 * @var IRequest&MockObject
@@ -88,7 +90,7 @@ class ApplicationSecretRequestsControllerTest extends TestCase {
 			fn (string $k, $d = null) => ($this->params[$k] ?? $d)
 		);
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		// Route-aware on purpose. The previous stub returned the API path for
 		// EVERY route name, so it could not tell the human fill page from the
 		// JSON endpoint — which is exactly the confusion that shipped a
@@ -337,8 +339,7 @@ class ApplicationSecretRequestsControllerTest extends TestCase {
 		$child->setName('zgw');
 
 		$this->folderMapper->method('findRootFolders')
-			->with('application', 'app-1')
-			->willReturn([$root]);
+			->willReturnMap([['application', 'app-1', [$root]]]);
 		$this->folderMapper->method('findChildren')->willReturn([$child]);
 
 		$this->service->expects($this->once())
@@ -379,7 +380,7 @@ class ApplicationSecretRequestsControllerTest extends TestCase {
 			request: $this->request,
 			secretRequestService: $this->service,
 			folderMapper: $this->folderMapper,
-			urlGenerator: $this->createMock(IURLGenerator::class),
+			urlGenerator: $this->createStub(IURLGenerator::class),
 		);
 
 		$this->service->expects($this->never())->method('createForApplicationVault');

@@ -53,6 +53,7 @@ use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Service\AccountDeletionService;
 use OCA\Keepiq\Service\AccountShareCleanupService;
 use OCA\Keepiq\Service\AccountSuiteCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\AttachmentService;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
@@ -92,6 +93,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -99,6 +101,7 @@ use Psr\Log\LoggerInterface;
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedSourceDeletedTest extends TestCase {
 	use FederationFixtures;
 	use ShareRowJudgeFixture;
@@ -153,7 +156,7 @@ class FederatedSourceDeletedTest extends TestCase {
 			'src' => $this->secret(id: 'src', ownerId: 'alice'),
 		];
 
-		$shares = $this->createMock(FederatedShareMapper::class);
+		$shares = $this->createStub(FederatedShareMapper::class);
 		$shares->method('findById')->willReturnCallback(fn (string $id): FederatedShare => $this->read($id));
 		$shares->method('update')->willReturnCallback(
 			function (FederatedShare $row): FederatedShare {
@@ -240,9 +243,9 @@ class FederatedSourceDeletedTest extends TestCase {
 
 		$secretMapper = $this->secretMapper();
 
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
-		$ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$ocm->method('sendCloudNotification')->willReturnCallback(
 			function (string $remote, FakeCloudFederationNotification $notification): IResponse {
 				$this->assertSame('cloud.partner.example', $remote);
@@ -257,11 +260,11 @@ class FederatedSourceDeletedTest extends TestCase {
 			}
 		);
 		// No account exists here: the owner's is gone by the time the retry job sends.
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('userExists')->willReturn(false);
 		$users->method('get')->willReturn(null);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
@@ -275,37 +278,37 @@ class FederatedSourceDeletedTest extends TestCase {
 
 		$secretService = new SecretService(
 			mapper: $secretMapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
-			deleteCascade: new SecretDeleteCascade(urls: $this->createMock(SecretUrlMapper::class), partnerShares: $revoker),
+			deleteCascade: new SecretDeleteCascade(urls: $this->createStub(SecretUrlMapper::class), partnerShares: $revoker),
 		);
 
 		$this->trash = new SecretTrashService(
 			mapper: $secretMapper,
 			secretService: $secretService,
-			sharingRevoker: $this->createMock(SecretSharingRevoker::class),
-			auditService: $this->createMock(AuditService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			sharingRevoker: $this->createStub(SecretSharingRevoker::class),
+			auditService: $this->createStub(AuditService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$trashed = $this->createMock(SecretTrashMapper::class);
+		$trashed = $this->createStub(SecretTrashMapper::class);
 		$trashed->method('findTrashedBefore')->willReturnCallback(
 			fn (): array => array_values(array_filter($this->secrets, static fn (Secret $s): bool => $s->getTrashedAt() !== null))
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(30);
 		$this->retention = new PurgeTrashedSecretsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			trashMapper: $trashed,
 			secretService: $secretService,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->accounts = $this->accountDeletion(secretMapper: $secretMapper, shares: $shares, revoker: $revoker);
@@ -317,14 +320,14 @@ class FederatedSourceDeletedTest extends TestCase {
 	 * The partner list: cloud.partner.example, until an administrator removes it.
 	 */
 	private function partners(): FederationPartnerService {
-		$mapper = $this->createMock(FederationPartnerMapper::class);
+		$mapper = $this->createStub(FederationPartnerMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): FederationPartner => in_array($id, $this->removedPartners, true)
 				? throw new DoesNotExistException('removed')
 				: $this->partner('cloud.partner.example', true, true)
 		);
 
-		return new FederationPartnerService($mapper, $this->createMock(IClientService::class), $this->createMock(IConfig::class));
+		return new FederationPartnerService($mapper, $this->createStub(IClientService::class), $this->createStub(IConfig::class));
 	}
 
 	/**
@@ -335,28 +338,28 @@ class FederatedSourceDeletedTest extends TestCase {
 		$delegation->setSecretId('delegated');
 		$delegation->setOriginalOwnerId('alice');
 		$delegation->setDelegatedTo('carol');
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findByOriginalOwner')->willReturnCallback(
 			fn (): array => isset($this->secrets['delegated']) ? [$delegation] : []
 		);
-		$links = $this->createMock(LinkShareMapper::class);
+		$links = $this->createStub(LinkShareMapper::class);
 
 		return new AccountDeletionService(
 			secretMapper: $secretMapper,
-			folderMapper: $this->createMock(FolderMapper::class),
+			folderMapper: $this->createStub(FolderMapper::class),
 			linkShareMapper: $links,
-			requestMapper: $this->createMock(SecretRequestMapper::class),
-			settingMapper: $this->createMock(DashboardSettingMapper::class),
-			dispatcher: $this->createMock(IEventDispatcher::class),
+			requestMapper: $this->createStub(SecretRequestMapper::class),
+			settingMapper: $this->createStub(DashboardSettingMapper::class),
+			dispatcher: $this->createStub(IEventDispatcher::class),
 			shareCleanup: new AccountShareCleanupService(
 				secretMapper: $secretMapper,
-				shareMapper: $this->createMock(ShareTargetMapper::class),
-				groupShareMapper: $this->createMock(GroupShareMapper::class),
-				stageMapper: $this->createMock(ShareSaveStageMapper::class),
+				shareMapper: $this->createStub(ShareTargetMapper::class),
+				groupShareMapper: $this->createStub(GroupShareMapper::class),
+				stageMapper: $this->createStub(ShareSaveStageMapper::class),
 				delegatedTransfer: new DelegatedSecretTransfer(
 					delegationMapper: $delegations,
 					ownerTransfer: new SecretOwnerTransferService(
-						db: $this->createMock(IDBConnection::class),
+						db: $this->createStub(IDBConnection::class),
 						secretMapper: $secretMapper,
 						federatedShares: $shares,
 						linkShares: $links,
@@ -366,16 +369,17 @@ class FederatedSourceDeletedTest extends TestCase {
 				// Carol holds no copy of the delegated secret, so none is kept.
 				delegateCopies: new DelegateCopyKeeper(
 					rowJudge: $this->shareRowJudge(),
-					grants: $this->createMock(ShareGrantReader::class),
+					grants: $this->createStub(ShareGrantReader::class),
 					secretMapper: $secretMapper,
-					shareMapper: $this->createMock(ShareTargetMapper::class),
+					shareMapper: $this->createStub(ShareTargetMapper::class),
 				),
+				teamFolders: $this->createStub(AccountTeamFolderCleanup::class),
 			),
 			suiteCleanup: new AccountSuiteCleanupService(
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				migrationMapper: $this->createMock(SuiteMigrationMapper::class),
-				emergencyMapper: $this->createMock(EmergencyContactMapper::class),
-				passkeyMapper: $this->createMock(PasskeyMapper::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				migrationMapper: $this->createStub(SuiteMigrationMapper::class),
+				emergencyMapper: $this->createStub(EmergencyContactMapper::class),
+				passkeyMapper: $this->createStub(PasskeyMapper::class),
 			),
 			ownSecretCleanup: new OwnedSecretCleanup(
 				childData: new SecretChildDataCleaner(secretMapper: $secretMapper),
@@ -874,9 +878,9 @@ class FederatedSourceDeletedTest extends TestCase {
 		}
 
 		$job = new RetryFederatedNotificationsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			delivery: $this->delivery,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			partnerShares: $this->revoker,
 		);
 		(fn () => $this->run(null))->call($job);
@@ -927,16 +931,16 @@ class FederatedSourceDeletedTest extends TestCase {
 		$target->setTargetUserId('bob');
 
 		if ($path === 'source shares end') {
-			$targets = $this->createMock(ShareTargetMapper::class);
+			$targets = $this->createStub(ShareTargetMapper::class);
 			$targets->method('findBySourceSecret')->willReturn([$target]);
 			(new ShareRevocationService(
 				mapper: $targets,
 				secretMapper: $this->secretMapper,
-				db: $this->createMock(IDBConnection::class),
-				logger: $this->createMock(LoggerInterface::class),
-				auth: $this->createMock(ShareAuthorizationService::class),
+				db: $this->createStub(IDBConnection::class),
+				logger: $this->createStub(LoggerInterface::class),
+				auth: $this->createStub(ShareAuthorizationService::class),
 				quarantineScan: $this->clearedQuarantineScan(),
-				copyCleanup: new RecipientCopyCleanup(attachments: $this->createMock(AttachmentService::class), partnerShares: $this->revoker),
+				copyCleanup: new RecipientCopyCleanup(attachments: $this->createStub(AttachmentService::class), partnerShares: $this->revoker),
 			))->deleteAllForSecret(sourceSecretId: 'src');
 		} else {
 			(new RecipientSecretCopyService(

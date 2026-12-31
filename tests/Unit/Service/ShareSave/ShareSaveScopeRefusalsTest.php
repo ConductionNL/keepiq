@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareTarget::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(ShareSavePartners::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareSaveScopeRefusalsTest extends TestCase {
 
 	/**
@@ -122,9 +124,9 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATrustedCopyResolvesToItsSource(): void {
-		$this->secrets->method('findById')->with('src-1')->willReturn($this->source);
+		$this->secrets->method('findById')->willReturnMap([['src-1', $this->source]]);
 		$this->guards->expects($this->once())->method('assertWritable')->with($this->source);
-		$this->sync->method('resolveSyncWriter')->with($this->source, 'bob')->willReturn('group-1');
+		$this->sync->method('resolveSyncWriter')->willReturnMap([[$this->source, 'bob', 'group-1']]);
 
 		$path = $this->scope()->resolve($this->copy, 'bob');
 
@@ -266,9 +268,9 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 */
 	public function testARecheckKeepsTheSourceAsFirstRead(): void {
 		$fresh = $this->secret('src-1');
-		$this->secrets->method('findById')->with('src-1')->willReturn($fresh);
+		$this->secrets->method('findById')->willReturnMap([['src-1', $fresh]]);
 		$this->guards->expects($this->once())->method('assertWritable')->with($fresh);
-		$this->sync->method('resolveSyncWriter')->with($fresh, 'bob')->willReturn(null);
+		$this->sync->method('resolveSyncWriter')->willReturnMap([[$fresh, 'bob', null]]);
 
 		$path = $this->scope()->assertStillWriter(new ShareSavePath(row: $this->copy, source: $this->source, writesOn: 'group-1'), 'bob');
 
@@ -298,7 +300,7 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 */
 	public function testAnAmbiguousCopyIsNotFound(): void {
 		$this->judge = $this->createMock(ShareRowJudge::class);
-		$this->judge->method('forCopy')->with($this->copy)->willReturn(new ShareRowVerdict(state: ShareRowVerdict::AMBIGUOUS));
+		$this->judge->method('forCopy')->willReturnMap([[$this->copy, new ShareRowVerdict(state: ShareRowVerdict::AMBIGUOUS)]]);
 		$this->secrets->expects($this->never())->method('findById');
 
 		$this->expectException(NotFoundException::class);
@@ -377,7 +379,7 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 		return new ShareSaveScope(
 			rowJudge: $this->judge,
 			secrets: $this->secrets,
-			partners: new ShareSavePartners(federatedShares: $this->createMock(FederatedShareMapper::class)),
+			partners: new ShareSavePartners(federatedShares: $this->createStub(FederatedShareMapper::class)),
 			sync: $this->sync,
 			guards: $this->guards,
 		);

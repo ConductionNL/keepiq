@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PassworkSyncSettings::class)]
 #[CoversClass(PassworkSyncException::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncSettingsTest extends TestCase {
 	/**
 	 * The in-memory app config values.

@@ -370,20 +370,34 @@ class DirectShareRegistrar {
 			$this->connection?->commit();
 		} catch (Throwable $exception) {
 			$this->connection?->rollBack();
-			// Defensive guard for the unique index on secret_id: if a copy is
-			// somehow already linked to a share, report it as an existing share
-			// rather than a 500 — the copy minted above is gone with the rollback.
-			if ($exception instanceof DbException
-				&& $exception->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION
-			) {
-				return 'exists';
-			}
 
-			throw $exception;
+			return $this->existsOrRethrow(exception: $exception);
 		}//end try
 
 		return $copy;
 	}//end mintAndLink()
+
+	/**
+	 * The `exists` status for a unique-index violation, otherwise the exception again.
+	 *
+	 * Defensive guard for the unique index on secret_id: if a copy is somehow already linked to a share,
+	 * report it as an existing share rather than a 500; the copy minted by the caller is gone with its rollback.
+	 *
+	 * @param Throwable $exception What the mint and link threw
+	 *
+	 * @return string The status `exists`
+	 *
+	 * @throws Throwable The exception, when it is not a unique-index violation
+	 */
+	private function existsOrRethrow(Throwable $exception): string {
+		if ($exception instanceof DbException
+			&& $exception->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION
+		) {
+			return 'exists';
+		}
+
+		throw $exception;
+	}//end existsOrRethrow()
 
 	/**
 	 * The source version check over this registrar's connection, made on first use; none without one.

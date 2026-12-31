@@ -263,7 +263,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		openssl_x509_export(openssl_csr_sign($csr, null, $key, 30, CertificateIssuanceService::CSR_OPTIONS, 1), $intermediatePem);
 		openssl_pkey_export($key, $intermediateKeyPem);
 
-		$assembler = new X509CertificateAssembler(logger: $this->createMock(LoggerInterface::class));
+		$assembler = new X509CertificateAssembler(logger: $this->createStub(LoggerInterface::class));
 		$renewed = $assembler->resignPreservingSubject($certificate, $intermediatePem, $intermediateKeyPem);
 		$this->assertNotNull(actual: $renewed);
 		$this->assertSame(expected: 1, actual: openssl_x509_verify($renewed, $intermediatePem));

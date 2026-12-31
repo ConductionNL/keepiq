@@ -64,6 +64,23 @@ final class CertificatePem {
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#requirement-an-announced-renewal-is-offered-to-administrators-after-its-signature-checks-out
 	 */
 	public function __construct(string $pem) {
+		$der = $this->decodeBlock(pem: $pem);
+		$certificate = $this->readWhole(der: $der);
+
+		$this->der = $der;
+		$this->certificate = $certificate;
+	}//end __construct()
+
+	/**
+	 * The DER bytes of the one `CERTIFICATE` block that makes up the whole text.
+	 *
+	 * @param string $pem The PEM text
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the text is not exactly one decodable block
+	 */
+	private function decodeBlock(string $pem): string {
 		$block = '/\A\s*-----BEGIN CERTIFICATE-----([A-Za-z0-9+\/=\s]+)-----END CERTIFICATE-----\s*\z/';
 		$der = false;
 		if (preg_match($block, $pem, $match) === 1) {
@@ -74,6 +91,19 @@ final class CertificatePem {
 			throw new InvalidArgumentException('not_one_certificate');
 		}
 
+		return $der;
+	}//end decodeBlock()
+
+	/**
+	 * The certificate OpenSSL reads from a PEM rebuilt from the DER, which must be that certificate and nothing more.
+	 *
+	 * @param string $der The DER bytes
+	 *
+	 * @return OpenSSLCertificate
+	 *
+	 * @throws InvalidArgumentException When the DER is not exactly one certificate
+	 */
+	private function readWhole(string $der): OpenSSLCertificate {
 		$canonical = "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
 		$certificate = $this->withoutDiagnostics(call: static fn () => openssl_x509_read($canonical));
 		// Bytes after the certificate would be hashed but not read, so the certificate must be the whole DER.
@@ -81,9 +111,8 @@ final class CertificatePem {
 			throw new InvalidArgumentException('not_one_certificate');
 		}
 
-		$this->der = $der;
-		$this->certificate = $certificate;
-	}//end __construct()
+		return $certificate;
+	}//end readWhole()
 
 	/**
 	 * The certificate's DER bytes.

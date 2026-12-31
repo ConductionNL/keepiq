@@ -12,7 +12,7 @@
  * this file swaps the real library back in for `argon2-browser` and runs
  * src/crypto/argon2.js on top of it.
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
  */
 
 import { readFileSync } from 'node:fs'
@@ -61,7 +61,7 @@ const VECTORS = join(
  *
  * @param {string} name The file name.
  * @return {object}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function vector(name) {
 	return JSON.parse(readFileSync(join(VECTORS, name), 'utf8'))
@@ -227,7 +227,7 @@ describe('crypto vectors: passkey', () => {
  *
  * @param {Uint8Array} der SEQUENCE(INTEGER r, INTEGER s).
  * @return {Uint8Array} 64 bytes.
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function derToRaw(der) {
 	const out = new Uint8Array(64)

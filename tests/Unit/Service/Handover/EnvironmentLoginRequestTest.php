@@ -27,12 +27,14 @@ use OCA\Keepiq\Service\Handover\EnvironmentLoginRequest;
 use OCA\Keepiq\Service\Handover\HandoverPermission;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request is made per client and environment and filed in the client's folder.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EnvironmentLoginRequestTest extends TestCase {
 	/**
 	 * The secret requests.

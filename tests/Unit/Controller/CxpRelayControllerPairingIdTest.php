@@ -26,6 +26,7 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * A malformed pairing id is refused with 400 before the cache is touched.
  */
 #[CoversClass(CxpRelayController::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class CxpRelayControllerPairingIdTest extends TestCase {
 	/**
 	 * A controller whose cache must never be read or written.
@@ -43,14 +45,14 @@ final class CxpRelayControllerPairingIdTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method($this->anything());
 		$factory = $this->createMock(ICacheFactory::class);
-		$factory->method('createDistributed')->with('keepiq_cxp_relay')->willReturn($cache);
+		$factory->method('createDistributed')->willReturnMap([['keepiq_cxp_relay', $cache]]);
 		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->never())->method('getUser');
 
 		return new CxpRelayController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			cacheFactory: $factory,
-			secureRandom: $this->createMock(ISecureRandom::class),
+			secureRandom: $this->createStub(ISecureRandom::class),
 			userSession: $session,
 		);
 	}//end controller()

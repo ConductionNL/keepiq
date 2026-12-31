@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(SecretDelegation::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareAuthorizationGuardsTest extends TestCase {
 
 	/**
@@ -90,7 +92,7 @@ final class ShareAuthorizationGuardsTest extends TestCase {
 		$row->setSecretId('copy-bob');
 		$row->setTargetUserId('bob');
 		$verdict = new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row);
-		$judge   = $this->createMock(ShareRowJudge::class);
+		$judge   = $this->createStub(ShareRowJudge::class);
 		$judge->method('forCopy')->willReturn($verdict);
 		$judge->method('forPair')->willReturn($verdict);
 

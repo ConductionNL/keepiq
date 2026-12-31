@@ -59,14 +59,14 @@ class KeepiqNotifierUnroutableTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l = $this->createMock(IL10N::class);
+		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l);
 
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('imagePath')->willReturn('/apps/keepiq/img/app.svg');
 		$url->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => 'https://cloud.example.test' . $path

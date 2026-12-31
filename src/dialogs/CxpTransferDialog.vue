@@ -837,13 +837,13 @@ export default {
 		 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider
 		 */
 		async showCxpReport(request) {
-			const report = await this.exportStore.exportCxpSealed(
+			const report = await this.exportStore.exportCxpSealed({
 				request,
-				this.secrets,
-				this.folders,
-				this.sendScope,
-				{ typeNamesById: this.typeNamesById, dryRun: true },
-			)
+				secrets: this.secrets,
+				folders: this.folders,
+				scope: this.sendScope,
+				options: { typeNamesById: this.typeNamesById, dryRun: true },
+			})
 			if (report.unmapped.length > 0) {
 				this.cxpReport = report
 				return true
@@ -860,13 +860,13 @@ export default {
 		 * @spec openspec/specs/cxp-transfer/spec.md#requirement-client-side-hpke-seal-and-open
 		 */
 		async sendSealed(request) {
-			const { envelope } = await this.exportStore.exportCxpSealed(
+			const { envelope } = await this.exportStore.exportCxpSealed({
 				request,
-				this.secrets,
-				this.folders,
-				this.sendScope,
-				{ typeNamesById: this.typeNamesById },
-			)
+				secrets: this.secrets,
+				folders: this.folders,
+				scope: this.sendScope,
+				options: { typeNamesById: this.typeNamesById },
+			})
 			if (this.transport === 'file') {
 				// Another provider: the sealed envelope is the file.
 				downloadBlob(

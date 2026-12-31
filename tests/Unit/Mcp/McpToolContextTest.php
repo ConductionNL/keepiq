@@ -45,12 +45,12 @@ class McpToolContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserIdIsTheSessionUid(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('carol');
 		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->once())->method('getUser')->willReturn($user);
 
-		$context = new McpToolContext(userSession: $session, dispatcher: $this->createMock(IEventDispatcher::class));
+		$context = new McpToolContext(userSession: $session, dispatcher: $this->createStub(IEventDispatcher::class));
 		$this->assertSame('carol', $context->userId());
 	}//end testUserIdIsTheSessionUid()
 
@@ -60,7 +60,7 @@ class McpToolContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionUserThrows(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
@@ -83,7 +83,7 @@ class McpToolContextTest extends TestCase {
 				$captured[] = $event;
 			});
 
-		$context = new McpToolContext(userSession: $this->createMock(IUserSession::class), dispatcher: $dispatcher);
+		$context = new McpToolContext(userSession: $this->createStub(IUserSession::class), dispatcher: $dispatcher);
 		$context->audit(userId: 'dave', tool: 'expiryReport', resultCount: 7);
 
 		$this->assertCount(1, $captured);

@@ -26,11 +26,13 @@ use OCA\Keepiq\Migration\Version001023Date20261125120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Migration step for the announced root renewals.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalMigrationTest extends TestCase {
 
 	/**
@@ -42,7 +44,7 @@ class PartnerRootRenewalMigrationTest extends TestCase {
 		$added = [];
 		$wrapper = $this->schemaDouble(added: $added, exists: false);
 
-		$result = (new Version001023Date20261125120000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$result = (new Version001023Date20261125120000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 
 		$this->assertSame($wrapper, $result);
 		$this->assertSame(['predecessor_signature' => [Types::TEXT, ['notnull' => false]]], $added['keepiq_ca_certs']);
@@ -69,13 +71,13 @@ class PartnerRootRenewalMigrationTest extends TestCase {
 		$added = [];
 		$step = new Version001023Date20261125120000();
 
-		$this->assertNull($step->changeSchema($this->createMock(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
+		$this->assertNull($step->changeSchema($this->createStub(IOutput::class), fn () => $this->schemaDouble(added: $added, exists: true), []));
 		$this->assertSame([], $added);
 
 		$empty = $this->createMock(ISchemaWrapper::class);
 		$empty->method('hasTable')->willReturn(false);
 		$empty->expects($this->never())->method('getTable');
-		$this->assertNull($step->changeSchema($this->createMock(IOutput::class), fn () => $empty, []));
+		$this->assertNull($step->changeSchema($this->createStub(IOutput::class), fn () => $empty, []));
 	}//end testIsANoopWhenTheColumnsExistOrTheTablesAreMissing()
 
 	/**
@@ -87,7 +89,7 @@ class PartnerRootRenewalMigrationTest extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function schemaDouble(array &$added, bool $exists): ISchemaWrapper {
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(true);
 		$wrapper->method('getTable')->willReturnCallback(
 			function (string $name) use (&$added, $exists): object {
@@ -143,7 +145,7 @@ class PartnerRootRenewalMigrationTest extends TestCase {
 			function (string $column, mixed $colType, array $options = []) use (&$added, $name, $addReturn): mixed {
 				$added[$name][$column] = [$colType, $options];
 				if ($addReturn instanceof \ReflectionNamedType && $addReturn->isBuiltin() === false) {
-					return $this->createMock($addReturn->getName());
+					return $this->createStub($addReturn->getName());
 				}
 
 				return null;

@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\MigrationFailure;
 use OCA\Keepiq\Db\MigrationFailureKey;
 use OCA\Keepiq\Db\MigrationFailureMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MigrationFailureMapper::class)]
 #[UsesClass(MigrationFailure::class)]
 #[UsesClass(MigrationFailureKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MigrationFailureMapperTest extends TestCase {
 	use RecordingDatabase;
 

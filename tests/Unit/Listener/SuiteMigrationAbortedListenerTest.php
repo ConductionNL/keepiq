@@ -51,7 +51,7 @@ class SuiteMigrationAbortedListenerTest extends TestCase {
 		$logger->expects($this->never())->method('error');
 
 		$listener = new SuiteMigrationAbortedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 
@@ -65,7 +65,7 @@ class SuiteMigrationAbortedListenerTest extends TestCase {
 	public function testAFailingUnlockIsLoggedAndSwallowed(): void {
 		$failure = new \RuntimeException('lock table gone');
 		$service = $this->createMock(SecretRequestSuiteLockService::class);
-		$service->method('unlockInPlace')->with('old-suite')->willThrowException($failure);
+		$service->expects($this->once())->method('unlockInPlace')->with('old-suite')->willThrowException($failure);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
 		$logger->expects($this->once())->method('error')->with(
@@ -86,7 +86,7 @@ class SuiteMigrationAbortedListenerTest extends TestCase {
 
 		$listener = new SuiteMigrationAbortedListener(
 			$service,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(LoggerInterface::class)
 		);
 
 		$listener->handle(new SuiteMigrationStartedEvent('old', 'new', 'migration-1'));

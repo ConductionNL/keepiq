@@ -40,12 +40,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for SeedDevelopmentLinkShares.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SeedDevelopmentLinkSharesTest extends TestCase {
 	/**
 	 * Build a dev Secret with the given ID.
@@ -101,8 +103,8 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenDebugDisabled(): void {
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueBool')->with('debug', false)->willReturn(false);
+		$config = $this->createStub(IConfig::class);
+		$config->method('getSystemValueBool')->willReturnMap([['debug', false, false]]);
 
 		$linkShareMapper = $this->createMock(LinkShareMapper::class);
 		$secretMapper = $this->createMock(SecretMapper::class);
@@ -117,10 +119,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenDebugDisabled()
 
 	/**
@@ -129,10 +131,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenSuiteMissing(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
 
 		$linkShareMapper = $this->createMock(LinkShareMapper::class);
@@ -140,13 +142,13 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 
 		$step = new SeedDevelopmentLinkShares(
 			linkShareMapper: $linkShareMapper,
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenSuiteMissing()
 
 	/**
@@ -155,13 +157,13 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenNoDevSecrets(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($this->devSuite('suite-1'));
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturn([]);
 
 		$linkShareMapper = $this->createMock(LinkShareMapper::class);
@@ -172,10 +174,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenNoDevSecrets()
 
 	/**
@@ -185,10 +187,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenVersionMarkerMatchesInstalledVersion(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') {
@@ -212,13 +214,13 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 
 		$step = new SeedDevelopmentLinkShares(
 			linkShareMapper: $linkShareMapper,
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $appConfig),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenVersionMarkerMatchesInstalledVersion()
 
 	/**
@@ -227,13 +229,13 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdempotentWhenAlreadySeeded(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($this->devSuite('suite-1'));
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturn([$this->devSecret('secret-1')]);
 
 		$existing = new LinkShare();
@@ -249,10 +251,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testIdempotentWhenAlreadySeeded()
 
 	/**
@@ -262,13 +264,13 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeedsThreeLinkSharesOnHappyPath(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($this->devSuite('suite-1'));
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturn(
 			[
 				$this->devSecret('secret-1'),
@@ -298,10 +300,10 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertCount(3, $inserted);
 
@@ -343,11 +345,11 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 	 */
 	public function testNameSaysItIsADebugOnlySeed(): void {
 		$step = new SeedDevelopmentLinkShares(
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
-			secretMapper: $this->createMock(SecretMapper::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			seedGate: new SeedVersionGate(config: $this->createMock(IConfig::class), appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			seedGate: new SeedVersionGate(config: $this->createStub(IConfig::class), appConfig: $this->unseededAppConfig()),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->assertSame('Seed Keepiq development link shares (debug only)', $step->getName());

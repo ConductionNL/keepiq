@@ -30,12 +30,14 @@ use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A delegate's row is kept as a direct share only when nothing limits the copy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DelegateCopyKeeperKeptRowTest extends TestCase {
 
 	/** @var ShareRowJudge&MockObject */

@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\ExpireDeviceApprovalsJob;
 use OCA\Keepiq\Service\DeviceApprovalService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Tests for ExpireDeviceApprovalsJob.
  */
 #[CoversClass(ExpireDeviceApprovalsJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExpireDeviceApprovalsJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.
@@ -66,7 +68,7 @@ class ExpireDeviceApprovalsJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->approvals = $this->createMock(DeviceApprovalService::class);
 		$this->job = new ExpireDeviceApprovalsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			approvals: $this->approvals,
 			logger: $this->logger,
 		);

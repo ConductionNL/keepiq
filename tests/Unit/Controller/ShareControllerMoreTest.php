@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ShareController::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareControllerMoreTest extends TestCase {
 
 	/**
@@ -75,7 +77,7 @@ class ShareControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'alice'): ShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -83,7 +85,7 @@ class ShareControllerMoreTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new ShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			shareService: $this->shareService,
 			userSession: $session,
 		);

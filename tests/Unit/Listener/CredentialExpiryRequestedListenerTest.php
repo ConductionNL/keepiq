@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Listener;
 
 use DateTime;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\BrokerMint;
 use OCA\Keepiq\Db\BrokerMintMapper;
 use OCA\Keepiq\Db\Secret;
@@ -29,6 +30,7 @@ use OCA\Keepiq\Listener\CredentialExpiryRequestedListener;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,9 +42,11 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/integration-boundary/spec.md#requirement-integriq-may-learn-when-its-own-connection-certificate-expires
  */
 #[CoversClass(CredentialExpiryRequestedListener::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[CoversClass(CredentialExpiryRequestedEvent::class)]
 #[UsesClass(BrokerMint::class)]
 #[UsesClass(Secret::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CredentialExpiryRequestedListenerTest extends TestCase {
 	private const SECRET = '9a1b2c3d-0000-4000-8000-000000000001';
 
@@ -75,8 +79,8 @@ class CredentialExpiryRequestedListenerTest extends TestCase {
 	protected function setUp(): void {
 		$this->mints = $this->createMock(BrokerMintMapper::class);
 		$this->secrets = $this->createMock(SecretMapper::class);
-		$url = $this->createMock(IURLGenerator::class);
-		$url->method('linkToRoute')->with('keepiq.dashboard.page')->willReturn('/index.php/apps/keepiq/');
+		$url = $this->createStub(IURLGenerator::class);
+		$url->method('linkToRoute')->willReturnMap([['keepiq.dashboard.page', '/index.php/apps/keepiq/']]);
 		$url->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.zuiddrecht.example' . $path);
 
 		$this->listener = new CredentialExpiryRequestedListener(mints: $this->mints, secrets: $this->secrets, url: $url);
@@ -134,8 +138,8 @@ class CredentialExpiryRequestedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegriqGetsTheExpiryOfItsOwnCertificate(): void {
-		$this->mints->method('findBySecret')->with(self::SECRET)->willReturn(self::mint('zuiddrecht', 'integriq'));
-		$this->secrets->method('findById')->with(self::SECRET)->willReturn(self::certificate());
+		$this->mints->method('findBySecret')->willReturnMap([[self::SECRET, self::mint('zuiddrecht', 'integriq')]]);
+		$this->secrets->method('findById')->willReturnMap([[self::SECRET, self::certificate()]]);
 
 		$event = $this->ask();
 

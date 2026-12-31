@@ -78,13 +78,13 @@ class ArchiveStoreTest extends TestCase {
 	 * @return ArchiveStore
 	 */
 	private function store(IAppData $appData, ?ITempManager $temp = null, ?IConfig $config = null): ArchiveStore {
-		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('keepiq')->willReturn($appData);
+		$factory = $this->createStub(IAppDataFactory::class);
+		$factory->method('get')->willReturnMap([['keepiq', $appData]]);
 
 		return new ArchiveStore(
 			appDataFactory: $factory,
-			config: $config ?? $this->createMock(IConfig::class),
-			tempManager: $temp ?? $this->createMock(ITempManager::class),
+			config: $config ?? $this->createStub(IConfig::class),
+			tempManager: $temp ?? $this->createStub(ITempManager::class),
 		);
 	}//end store()
 
@@ -94,7 +94,7 @@ class ArchiveStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testArchivesReturnsTheExistingFolder(): void {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$appData = $this->createMock(IAppData::class);
 		$appData->expects($this->once())->method('getFolder')->with('backups')->willReturn($folder);
 		$appData->expects($this->never())->method('newFolder');
@@ -108,9 +108,9 @@ class ArchiveStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlobsCreatesAMissingFolder(): void {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$appData = $this->createMock(IAppData::class);
-		$appData->method('getFolder')->with('attachments')->willThrowException(new NotFoundException());
+		$appData->expects($this->once())->method('getFolder')->with('attachments')->willThrowException(new NotFoundException());
 		$appData->expects($this->once())->method('newFolder')->with('attachments')->willReturn($folder);
 
 		self::assertSame(expected: $folder, actual: $this->store(appData: $appData)->blobs());
@@ -125,7 +125,7 @@ class ArchiveStoreTest extends TestCase {
 		$temp = $this->createMock(ITempManager::class);
 		$temp->expects($this->once())->method('getTemporaryFile')->with('.zip')->willReturn('/tmp/oc_tmp_1.zip');
 		$temp->expects($this->once())->method('getTemporaryFolder')->with('keepiq-backup')->willReturn('/tmp/oc_tmp_2/');
-		$store = $this->store(appData: $this->createMock(IAppData::class), temp: $temp);
+		$store = $this->store(appData: $this->createStub(IAppData::class), temp: $temp);
 
 		self::assertSame(expected: '/tmp/oc_tmp_1.zip', actual: $store->tempFile(suffix: '.zip'));
 		self::assertSame(expected: '/tmp/oc_tmp_2/', actual: $store->tempFolder());
@@ -151,14 +151,14 @@ class ArchiveStoreTest extends TestCase {
 	 */
 	public function testLocalCopyCopiesAStoredArchive(): void {
 		$local = $this->scratchFile();
-		$file = $this->createMock(ISimpleFile::class);
+		$file = $this->createStub(ISimpleFile::class);
 		$file->method('getContent')->willReturn('archive bytes');
 		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->expects($this->once())->method('getFile')->with('keepiq-backup-20261101-010000.zip')->willReturn($file);
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$temp = $this->createMock(ITempManager::class);
-		$temp->method('getTemporaryFile')->with('.keepiq-backup')->willReturn($local);
+		$temp = $this->createStub(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturnMap([['.keepiq-backup', $local]]);
 
 		$copy = $this->store(appData: $appData, temp: $temp)->localCopy(nameOrPath: '../../keepiq-backup-20261101-010000.zip');
 
@@ -172,9 +172,9 @@ class ArchiveStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testLocalCopyRefusesAnUnknownArchive(): void {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getFile')->willThrowException(new NotFoundException());
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 		$temp = $this->createMock(ITempManager::class);
 		$temp->expects($this->never())->method('getTemporaryFile');
@@ -191,14 +191,14 @@ class ArchiveStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testDiskPathPointsIntoTheInstanceAppData(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturnMap(
 			[
 				['datadirectory', '', '/var/www/data/'],
 				['instanceid', '', 'oc1a2b3c'],
 			]
 		);
-		$store = $this->store(appData: $this->createMock(IAppData::class), config: $config);
+		$store = $this->store(appData: $this->createStub(IAppData::class), config: $config);
 
 		self::assertSame(
 			expected: '/var/www/data/appdata_oc1a2b3c/keepiq/backups/keepiq-backup-1.zip.enc',

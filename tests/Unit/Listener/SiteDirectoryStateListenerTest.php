@@ -45,18 +45,18 @@ final class SiteDirectoryStateListenerTest extends TestCase {
 	 */
 	private function provided(string $app, bool $loggedIn, bool $enabled): array {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
 			}
 		);
-		$directory = $this->createMock(SiteDirectoryService::class);
+		$directory = $this->createStub(SiteDirectoryService::class);
 		$directory->method('isEnabled')->willReturn($enabled);
-		$response = $this->createMock(TemplateResponse::class);
+		$response = $this->createStub(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 		$response->method('getTemplateName')->willReturn('index');
-		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
+		$event = $this->createStub(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -94,7 +94,7 @@ final class SiteDirectoryStateListenerTest extends TestCase {
 		$initialState->expects($this->never())->method('provideInitialState');
 		(new SiteDirectoryStateListener(
 			initialState: $initialState,
-			directory: $this->createMock(SiteDirectoryService::class)
+			directory: $this->createStub(SiteDirectoryService::class)
 		))->handle(event: new Event());
 	}//end testAnotherEventIsIgnored()
 }//end class

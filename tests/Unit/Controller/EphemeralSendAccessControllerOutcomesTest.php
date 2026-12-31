@@ -27,11 +27,13 @@ use OCA\Keepiq\Service\EphemeralSendService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(EphemeralSendAccessController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 
 	/**
@@ -57,7 +59,7 @@ class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 		parent::setUp();
 		$this->service = $this->createMock(EphemeralSendService::class);
 		$this->controller = new EphemeralSendAccessController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 		);
 	}//end setUp()

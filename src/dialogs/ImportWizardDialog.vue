@@ -607,6 +607,9 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-field-mapping-preview
 		 */
 		nextLabel() {
+			if (this.store.loading && this.store.step === 'folders') {
+				return t('keepiq', 'Checking your vault…')
+			}
 			return this.store.step === 'duplicates'
 				? t('keepiq', 'Import')
 				: t('keepiq', 'Next')
@@ -623,12 +626,12 @@ export default {
 		 */
 		placementText(placed) {
 			if (placed.kind === DESTINATION_NONE) {
-				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault })
+				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault }, undefined, { escape: false })
 			}
 			if (placed.kind === DESTINATION_EXISTING) {
-				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name })
+				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
 			}
-			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name })
+			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
 		},
 
 		t,
@@ -734,8 +737,7 @@ export default {
 			if (this.store.step === 'mapping') {
 				this.store.goToStep('folders')
 			} else if (this.store.step === 'folders') {
-				await this.store.detectDuplicates()
-				this.store.goToStep('duplicates')
+				await this.checkDuplicates()
 			} else if (this.store.step === 'duplicates') {
 				try {
 					await this.store.commit({
@@ -745,6 +747,18 @@ export default {
 				} catch {
 					// store.error already surfaced.
 				}
+			}
+		},
+
+		/**
+		 * Compare the rows with the vault, and move on unless the wizard was cancelled meanwhile.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async checkDuplicates() {
+			if (await this.store.detectDuplicates()) {
+				this.store.goToStep('duplicates')
 			}
 		},
 

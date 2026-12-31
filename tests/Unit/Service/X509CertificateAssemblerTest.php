@@ -107,7 +107,7 @@ class X509CertificateAssemblerTest extends TestCase {
 		openssl_x509_export($cert, $this->intermediateCertPem);
 		openssl_pkey_export($key, $this->intermediatePrivPem);
 
-		$this->assembler = new X509CertificateAssembler($this->createMock(LoggerInterface::class));
+		$this->assembler = new X509CertificateAssembler($this->createStub(LoggerInterface::class));
 
 	}//end setUp()
 

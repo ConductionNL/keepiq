@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EntryMetadataToolsTest extends TestCase {
 
 	/** @var SecretService&MockObject */
@@ -78,11 +80,11 @@ class EntryMetadataToolsTest extends TestCase {
 	 * @return EntryMetadataTools
 	 */
 	private function tools(): EntryMetadataTools {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->audits[] = $event;
 		});

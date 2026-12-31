@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(JudgedShareRows::class)]
 #[UsesClass(ShareRowVerdict::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareWriteContextTest extends TestCase {
 	private ShareRowJudge&MockObject $rowJudge;
 
@@ -154,7 +156,7 @@ class ShareWriteContextTest extends TestCase {
 	public function testWriteContextOfTheOwnSourceCarriesTheOwnerCertificate(): void {
 		$source = $this->secret('src', 'alice');
 		$source->setUpdatedAt(new DateTime('2026-01-02T03:04:05+00:00'));
-		$this->auth->method('loadSecret')->with('src')->willReturn($source);
+		$this->auth->method('loadSecret')->willReturnMap([['src', $source]]);
 		$this->rowJudge->method('forCopy')->willReturn(new ShareRowVerdict(ShareRowVerdict::NONE));
 		$this->standing(true, null, null);
 		$suite = new EncryptionSuite();
@@ -178,9 +180,9 @@ class ShareWriteContextTest extends TestCase {
 		$row = new ShareTarget();
 		$row->setSourceSecretId('src');
 		$this->auth->method('loadSecret')->willReturnMap([['copy', $copy], ['src', $source]]);
-		$this->rowJudge->method('forCopy')->with($copy)->willReturn(new ShareRowVerdict(ShareRowVerdict::TRUSTED, $row));
+		$this->rowJudge->method('forCopy')->willReturnMap([[$copy, new ShareRowVerdict(ShareRowVerdict::TRUSTED, $row)]]);
 		$this->standing(false, 'write', null);
-		$this->suites->method('findActiveByOwner')->with('organisation', 'owner')
+		$this->suites->expects($this->once())->method('findActiveByOwner')->with('organisation', 'owner')
 			->willThrowException(new DoesNotExistException('none'));
 
 		$this->assertSame(

@@ -36,7 +36,9 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -48,12 +50,13 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One test per spec scenario.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceApplicationVaultTest extends TestCase {
 
 	/**
 	 * The mocked secret mapper.
 	 *
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper $mapper;
 
@@ -134,7 +137,7 @@ class SecretServiceApplicationVaultTest extends TestCase {
 		$this->groupShareMapper = $this->createMock(GroupShareMapper::class);
 		$this->secretDelegationMapper = $this->createMock(SecretDelegationMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->dispatcher = $this->createStub(IEventDispatcher::class);
 
 		$this->events = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
@@ -145,12 +148,12 @@ class SecretServiceApplicationVaultTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
 			linkShareService: $this->linkShareService,
 			logger: $this->logger,
-			db: $this->createMock(\OCP\IDBConnection::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: $this->secretRequestService,

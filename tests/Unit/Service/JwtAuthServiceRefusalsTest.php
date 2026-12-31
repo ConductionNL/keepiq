@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,6 +44,7 @@ use RuntimeException;
 #[UsesClass(Application::class)]
 #[UsesClass(AudiencePolicy::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class JwtAuthServiceRefusalsTest extends TestCase {
 	/**
 	 * Application mapper mock.
@@ -67,7 +69,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 		$this->applications = $this->createMock(ApplicationMapper::class);
 		$this->verifier = $this->createMock(JwtAssertionVerifier::class);
 
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		$cache->method('get')->willReturnMap([['tok', 'app-1']]);
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
@@ -76,7 +78,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 			applicationMapper: $this->applications,
 			cacheFactory: $factory,
 			verifier: $this->verifier,
-			keyResolver: $this->createMock(ApplicationJwkResolver::class),
+			keyResolver: $this->createStub(ApplicationJwkResolver::class),
 		);
 	}//end service()
 
@@ -116,7 +118,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 		$service = $this->service();
 		$application = new Application();
 		$application->setStatus(Application::STATUS_PENDING);
-		$this->applications->method('findById')->with('app-1')->willReturn($application);
+		$this->applications->method('findById')->willReturnMap([['app-1', $application]]);
 
 		$this->assertNull($service->validateAccessToken(accessToken: 'tok'));
 

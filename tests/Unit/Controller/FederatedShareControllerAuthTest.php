@@ -37,12 +37,12 @@ class FederatedShareControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryEndpointAnswers401WithoutAUser(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$shares = $this->createMock(FederatedShareService::class);
 		$shares->expects($this->never())->method($this->anything());
 		$controller = new FederatedShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			shares: $shares,
 			userSession: $session,
 		);

@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/link-sharing/spec.md#requirement-who-may-create-a-link-share
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareAuthorizationServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -66,7 +68,7 @@ class ShareAuthorizationServiceTest extends TestCase {
 
 		return new ShareAuthorizationService(
 			secretMapper: $secrets,
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secrets),
 		);
 	}//end service()
@@ -98,7 +100,7 @@ class ShareAuthorizationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopyWithTwoShareRowsIsRefusedAsNotFound(): void {
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findByRecipientSecret')->willThrowException(new MultipleObjectsReturnedException('two rows'));
 
 		$this->expectException(exception: DoesNotExistException::class);

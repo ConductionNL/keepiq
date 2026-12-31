@@ -7,7 +7,7 @@
  * refusals (a session on the wrong suite, a migration that cannot be resumed)
  * and the two suite reads.
  *
- * @spec openspec/specs/encryption-suite-migration/spec.md
+ * @spec openspec/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
  */
 
 import axios from '@nextcloud/axios'

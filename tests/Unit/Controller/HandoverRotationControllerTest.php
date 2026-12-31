@@ -26,12 +26,14 @@ use OCA\Keepiq\Service\Handover\RotationApprovalService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The staff rotation endpoints.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverRotationControllerTest extends TestCase {
 	/**
 	 * @var RotationApprovalService&MockObject
@@ -46,7 +48,7 @@ class HandoverRotationControllerTest extends TestCase {
 	 * @return HandoverRotationController
 	 */
 	private function controller(bool $staff = true): HandoverRotationController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$user->method('getDisplayName')->willReturn('Alice');
 		$session = $this->createMock(IUserSession::class);
@@ -54,7 +56,7 @@ class HandoverRotationControllerTest extends TestCase {
 		$permission = $this->createMock(HandoverPermission::class);
 		$permission->method('isHandoverStaff')->willReturn($staff);
 		$this->approval = $this->createMock(RotationApprovalService::class);
-		return new HandoverRotationController($this->createMock(IRequest::class), $session, $permission, $this->approval);
+		return new HandoverRotationController($this->createStub(IRequest::class), $session, $permission, $this->approval);
 	}//end controller()
 
 	/**

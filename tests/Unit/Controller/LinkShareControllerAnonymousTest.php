@@ -42,7 +42,7 @@ class LinkShareControllerAnonymousTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryEndpointAnswers401WithoutAUser(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$shares = $this->createMock(LinkShareServiceInterface::class);
 		$shares->expects($this->never())->method($this->anything());
@@ -50,12 +50,12 @@ class LinkShareControllerAnonymousTest extends TestCase {
 		$suites->expects($this->never())->method($this->anything());
 
 		$controller = new LinkShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			linkShareService: $shares,
 			suiteService: $suites,
 			userSession: $session,
-			urlGenerator: $this->createMock(IURLGenerator::class),
-			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
+			urlGenerator: $this->createStub(IURLGenerator::class),
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 
 		$responses = [

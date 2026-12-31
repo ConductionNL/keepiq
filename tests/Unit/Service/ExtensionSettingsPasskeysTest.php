@@ -23,11 +23,13 @@ use InvalidArgumentException;
 use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The origin list is validated and stored as JSON, and the switch must be a real boolean.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExtensionSettingsPasskeysTest extends TestCase {
 
 	/**

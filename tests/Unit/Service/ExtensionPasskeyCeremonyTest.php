@@ -42,9 +42,11 @@ use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -61,6 +63,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(EnrolledCredential::class)]
 #[UsesClass(EnrolmentProof::class)]
 #[UsesClass(PasskeyCeremony::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExtensionPasskeyCeremonyTest extends TestCase {
 	private const UID = 'alice';
 
@@ -72,7 +75,7 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 
 	private WebAuthnVerifier&MockObject $verifier;
 
-	private PasskeyEnrolmentCeremony&MockObject $web;
+	private PasskeyEnrolmentCeremony&Stub $web;
 
 	private PasskeyMapper&MockObject $mapper;
 
@@ -103,16 +106,16 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 		$this->challenges = $this->createMock(ExtensionChallengeStore::class);
 		$this->origins = $this->createMock(TrustedExtensionOrigins::class);
 		$this->verifier = $this->createMock(WebAuthnVerifier::class);
-		$this->web = $this->createMock(PasskeyEnrolmentCeremony::class);
+		$this->web = $this->createStub(PasskeyEnrolmentCeremony::class);
 		$this->web->method('webRpId')->willReturn('cloud.example');
 		$this->web->method('b64url')->willReturnCallback(static fn (string $raw): string => 'b64:' . $raw);
 		$this->mapper = $this->createMock(PasskeyMapper::class);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->audited[] = $event->getEventType();
 		});
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
 			$this->refusals[] = $context['action'] . ': ' . $context['reason'];
 		});
@@ -173,7 +176,7 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	 * @return void
 	 */
 	public function testIssuesAnEnrolmentPairBoundToTheAppPassword(): void {
-		$this->appPassword->method('tokenId')->with(self::UID)->willReturn(7);
+		$this->appPassword->method('tokenId')->willReturnMap([[self::UID, 7]]);
 		$this->origins->expects($this->once())->method('trusted')->willReturn(['chrome-extension://abc']);
 		$this->challenges->expects($this->once())->method('issue')
 			->with(self::UID, 7, 'enrol')

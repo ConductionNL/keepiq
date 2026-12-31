@@ -188,10 +188,7 @@ class FolderTreeService {
 
 		if ($newParentId !== null) {
 			$this->ownership->requireOwned(id: $newParentId, userId: $userId);
-
-			if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
-				throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
-			}
+			$this->assertNotIntoOwnSubtree(id: $id, newParentId: $newParentId);
 		}
 
 		$this->nameGuard->assertNameUnique(
@@ -206,4 +203,20 @@ class FolderTreeService {
 
 		return $folder;
 	}//end move()
+
+	/**
+	 * Refuse a move into the folder itself or its own subtree.
+	 *
+	 * @param string $id The folder being moved
+	 * @param string $newParentId The target parent ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the move would create a cycle
+	 */
+	private function assertNotIntoOwnSubtree(string $id, string $newParentId): void {
+		if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
+			throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
+		}
+	}//end assertNotIntoOwnSubtree()
 }//end class

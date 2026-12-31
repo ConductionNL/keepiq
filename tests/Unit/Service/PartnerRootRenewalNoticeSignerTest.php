@@ -120,6 +120,17 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	}//end senderIsListed()
 
 	/**
+	 * Skip on a Nextcloud without signed OCM requests.
+	 *
+	 * @return void
+	 */
+	private function skipWithoutSignedRequests(): void {
+		if (interface_exists(IIncomingSignedRequest::class) === false) {
+			$this->markTestSkipped(message: 'Signed OCM requests need Nextcloud 33 or later.');
+		}
+	}//end skipWithoutSignedRequests()
+
+	/**
 	 * The incoming request is signed by the given origin.
 	 *
 	 * @param string $origin The origin of the signature
@@ -163,6 +174,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASenderThatIsNoListedPartnerIsNotTrusted(): void {
+		$this->skipWithoutSignedRequests();
 		$cloudId = $this->createMock(ICloudId::class);
 		$cloudId->method('getRemote')->willReturn('https://stranger.example');
 		$this->cloudIds->method('isValidCloudId')->willReturn(true);
@@ -195,6 +207,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestSignedByTheListedPartnerYieldsThePartner(): void {
+		$this->skipWithoutSignedRequests();
 		$partner = $this->senderIsListed(remote: 'https://cloud.example', listed: 'cloud.example');
 		$this->signedBy(origin: 'https://cloud.example');
 
@@ -207,6 +220,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestSignedByAnotherHostIsRefused(): void {
+		$this->skipWithoutSignedRequests();
 		$this->senderIsListed(remote: 'https://cloud.example', listed: 'cloud.example');
 		$this->signedBy(origin: 'https://evil.example');
 
@@ -219,6 +233,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsignedRequestOrAFailingCheckIsRefused(): void {
+		$this->skipWithoutSignedRequests();
 		$this->senderIsListed(remote: 'https://cloud.example', listed: 'cloud.example');
 		$this->discovery->method('getIncomingSignedRequest')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('bad signature')),

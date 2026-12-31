@@ -118,7 +118,7 @@ class ServiceWorkerControllerTest extends TestCase {
 			->willReturn($this->appPath);
 
 		return new ServiceWorkerController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			appManager: $this->appManager,
 		);
 	}//end controller()

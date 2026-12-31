@@ -1,6 +1,6 @@
 # Keepiq mobile apps
 
-Keepiq for Android and Keepiq for iOS, built from one Kotlin Multiplatform core. The design is in `openspec/changes/clients-mobile-apps/` (read `design.md` first). The user guide is `docs/mobile/using.md`, the privacy policy `docs/mobile/privacy.md`.
+Keepiq for Android and Keepiq for iOS, built from one Kotlin Multiplatform core. The design is in `openspec/changes/archive/2026-12-30-clients-mobile-apps/` (read `design.md` first). The user guide is `docs/mobile/using.md`, the privacy policy `docs/mobile/privacy.md`.
 
 ## Layout
 

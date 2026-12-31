@@ -116,13 +116,13 @@ class PartnerShareOwnerTransferTest extends TestCase {
 		return new FederatedShareService(
 			shareMapper: $mapper,
 			sources: new FederatedShareSources(secretMapper: new SecretMapper(db: $this->db), rowJudge: $this->shareRowJudge()),
-			partners: $this->createMock(FederationPartnerService::class),
-			root: $this->createMock(FederationRootService::class),
-			cloudIdManager: $this->createMock(ICloudIdManager::class),
-			messenger: $this->createMock(FederatedShareMessenger::class),
-			random: $this->createMock(ISecureRandom::class),
-			delivery: $this->createMock(FederatedNotificationDelivery::class),
-			audit: $this->createMock(FederatedShareAuditTrail::class),
+			partners: $this->createStub(FederationPartnerService::class),
+			root: $this->createStub(FederationRootService::class),
+			cloudIdManager: $this->createStub(ICloudIdManager::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
+			delivery: $this->createStub(FederatedNotificationDelivery::class),
+			audit: $this->createStub(FederatedShareAuditTrail::class),
 		);
 	}
 
@@ -181,8 +181,8 @@ class PartnerShareOwnerTransferTest extends TestCase {
 		$application = $this->insertPartnerShare(sourceSecretId: $this->insertSecret(ownerId: 'app-1', ownerType: 'application')->getId(), ownerId: 'transfer-test-alice');
 		$gone = $this->insertPartnerShare(sourceSecretId: Uuid::uuid4()->toString(), ownerId: 'transfer-test-alice');
 
-		$step = new ReownTransferredPartnerShares(db: $this->db, shares: $mapper, logger: $this->createMock(LoggerInterface::class));
-		$step->run($this->createMock(IOutput::class));
+		$step = new ReownTransferredPartnerShares(db: $this->db, shares: $mapper, logger: $this->createStub(LoggerInterface::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertSame('transfer-test-dave', $mapper->findById($leftBehind->getId())->getOwnerId());
 		$this->assertSame('transfer-test-dave', $mapper->findById($current->getId())->getOwnerId());

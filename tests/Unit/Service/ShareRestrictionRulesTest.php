@@ -28,6 +28,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionRules;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -69,9 +70,7 @@ class ShareRestrictionRulesTest extends TestCase {
 		];
 	}//end falsyFlags()
 
-	/**
-	 * @dataProvider truthyFlags
-	 */
+	#[DataProvider('truthyFlags')]
 	public function testTruthyFlagsMakeTheShareUseOnly(mixed $flag): void {
 		$restriction = $this->rules->fromRequest(useOnly: $flag, expiresAt: null, now: $this->now);
 
@@ -79,9 +78,7 @@ class ShareRestrictionRulesTest extends TestCase {
 		$this->assertNull($restriction->expiresAt);
 	}//end testTruthyFlagsMakeTheShareUseOnly()
 
-	/**
-	 * @dataProvider falsyFlags
-	 */
+	#[DataProvider('falsyFlags')]
 	public function testOtherValuesLeaveTheShareUnrestricted(mixed $flag): void {
 		$restriction = $this->rules->fromRequest(useOnly: $flag, expiresAt: '', now: $this->now);
 

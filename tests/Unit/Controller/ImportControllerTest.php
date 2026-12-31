@@ -26,12 +26,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
 
 /**
  * Tests for the batch-import endpoint.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ImportControllerTest extends TestCase {
 	/**
 	 * Build the controller + mocked import service.
@@ -46,7 +48,7 @@ class ImportControllerTest extends TestCase {
 		$service = $this->createMock(ImportService::class);
 
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$session->method('getUser')->willReturn($user);
 		} else {

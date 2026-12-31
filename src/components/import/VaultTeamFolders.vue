@@ -16,7 +16,7 @@
 				class="vault-team-folders__collision"
 				role="alert"
 				data-testid="import-vault-collision">
-				{{ t('keepiq', 'These vaults land in one place: {vaults}. Change one, or go on to merge them.', { vaults: group.join(', ') }) }}
+				{{ t('keepiq', 'These vaults land in one place: {vaults}. Change one, or go on to merge them.', { vaults: group.join(', ') }, undefined, { escape: false }) }}
 			</p>
 			<NcCheckboxRadioSwitch
 				v-if="collisions.length > 0"
@@ -58,13 +58,13 @@
 								:options="optionsFor(vault)"
 								:clearable="false"
 								label="label"
-								:inputLabel="t('keepiq', 'Destination of {vault}', { vault })"
+								:inputLabel="t('keepiq', 'Destination of {vault}', { vault }, undefined, { escape: false })"
 								:data-testid="'import-vault-destination-' + vault"
 								@update:modelValue="onDestination(vault, $event)" />
 							<NcTextField
 								v-if="destinationOf(vault).kind === 'new'"
 								:modelValue="destinationOf(vault).name"
-								:label="t('keepiq', 'Name of the new team folder for {vault}', { vault })"
+								:label="t('keepiq', 'Name of the new team folder for {vault}', { vault }, undefined, { escape: false })"
 								:data-testid="'import-vault-new-name-' + vault"
 								@update:modelValue="onNewName(vault, $event)" />
 						</td>
@@ -76,7 +76,7 @@
 								:options="candidates"
 								:multiple="true"
 								label="label"
-								:inputLabel="t('keepiq', 'Members of {vault}', { vault })"
+								:ariaLabelCombobox="t('keepiq', 'Members of {vault}', { vault }, undefined, { escape: false })"
 								:loading="loading"
 								:data-testid="'import-vault-members-' + vault"
 								@update:modelValue="sharing.setMembers(vault, $event ?? [])"
@@ -295,7 +295,7 @@ export default {
 		 */
 		existingMembers(teamFolderId) {
 			const teamFolder = this.teamFolders.find((tf) => String(tf.id) === teamFolderId)
-			const members = (teamFolder?.members ?? []).map((m) => m.displayName ?? m.label ?? m.id ?? m.userId)
+			const members = (teamFolder?.members ?? []).map((m) => m.displayName ?? m.label ?? m.memberId ?? m.userId ?? m.id)
 			return members.length > 0 ? members.join(', ') : t('keepiq', 'Only the owner')
 		},
 

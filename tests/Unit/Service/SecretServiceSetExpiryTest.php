@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -50,14 +51,14 @@ use Psr\Log\LoggerInterface;
 class SecretServiceSetExpiryTest extends TestCase {
 
 	/**
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper&MockObject $mapper;
 
 	/**
 	 * @var EncryptionSuiteMapper&MockObject
 	 */
-	private EncryptionSuiteMapper&MockObject $suiteMapper;
+	private EncryptionSuiteMapper&Stub $suiteMapper;
 
 	/**
 	 * The service under test.
@@ -73,15 +74,15 @@ class SecretServiceSetExpiryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
-		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suite->setStatus('active');
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$typeService = $this->createMock(SecretTypeService::class);
+		$typeService = $this->createStub(SecretTypeService::class);
 		$typeService->method('resolveTypeForSecret')->willReturn('login-id');
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
 
 		$aliceFolder = new Folder();
@@ -89,7 +90,7 @@ class SecretServiceSetExpiryTest extends TestCase {
 		$aliceFolder->setName('Private');
 		$aliceFolder->setOwnerType('user');
 		$aliceFolder->setOwnerId('alice');
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('findById')->willReturnCallback(
 			static function (string $id) use ($aliceFolder): Folder {
 				if ($id === 'folder-alice') {
@@ -106,9 +107,9 @@ class SecretServiceSetExpiryTest extends TestCase {
 			$typeService,
 			$this->suiteMapper,
 			$migrationService,
-			$this->createMock(LinkShareService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCP\IDBConnection::class),
+			$this->createStub(LinkShareService::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(\OCP\IDBConnection::class),
 			$this->createStub(ViewOnlyCopyGuard::class),
 			$this->createStub(ShareSaveRequiredGuard::class),
 			null,
