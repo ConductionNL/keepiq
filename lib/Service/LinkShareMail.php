@@ -89,12 +89,7 @@ class LinkShareMail {
 		}
 
 		try {
-			$message = $this->mailer->createMessage();
-			$message->setFrom([$this->senderAddress() => self::SENDER_NAME]);
-			$message->setTo([$to => trim((string) $linkShare->getRecipientName())]);
-			$this->addReplyTo(message: $message, linkShare: $linkShare);
-			$message->useTemplate($this->render(linkShare: $linkShare, linkUrl: $linkUrl));
-			$this->mailer->send($message);
+			$this->mailer->send($this->compose(linkShare: $linkShare, linkUrl: $linkUrl));
 		} catch (Throwable $e) {
 			// Only the class of the failure: the mail's words name the recipient.
 			$this->logger->warning('Keepiq: the share mail for link share {id} was not sent ({error})', ['id' => $linkShare->getId(), 'error' => $e::class]);
@@ -103,6 +98,26 @@ class LinkShareMail {
 
 		return true;
 	}//end send()
+
+	/**
+	 * The share mail as a message: from Conduction, to the recipient, with a
+	 * reply-to for the staff member and the rendered template.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 * @param string    $linkUrl   The absolute link
+	 *
+	 * @return IMessage
+	 */
+	private function compose(LinkShare $linkShare, string $linkUrl): IMessage {
+		$to      = trim((string) $linkShare->getRecipientEmail());
+		$message = $this->mailer->createMessage();
+		$message->setFrom([$this->senderAddress() => self::SENDER_NAME]);
+		$message->setTo([$to => trim((string) $linkShare->getRecipientName())]);
+		$this->addReplyTo(message: $message, linkShare: $linkShare);
+		$message->useTemplate($this->render(linkShare: $linkShare, linkUrl: $linkUrl));
+
+		return $message;
+	}//end compose()
 
 	/**
 	 * Let a reply reach the staff member who made the link share, when they have an address.
@@ -133,17 +148,16 @@ class LinkShareMail {
 	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-share-mail-tells-how-to-check-it-and-takes-its-company-data-from-configuration-req-ksr-005
 	 */
 	public function render(LinkShare $linkShare, string $linkUrl): IEMailTemplate {
-		$l     = $this->l10n;
 		$staff = $this->userManager->getDisplayName($linkShare->getCreatedBy()) ?? self::SENDER_NAME;
 
 		$template = $this->mailer->createEMailTemplate(emailId: AppIdentity::APP_ID.'.linkShare', data: ['linkShareId' => $linkShare->getId()]);
-		$template->setSubject($l->t('%s shared access with you', [$staff]));
+		$template->setSubject($this->l10n->t('%s shared access with you', [$staff]));
 		$template->addHeader();
 		$template->addHeading($this->greeting(linkShare: $linkShare));
-		$template->addBodyText($l->t('%s shared access with you through Keepiq. The link works once.', [$staff]));
+		$template->addBodyText($this->l10n->t('%s shared access with you through Keepiq. The link works once.', [$staff]));
 		$this->addDetails(template: $template, linkShare: $linkShare);
 
-		$template->addBodyButton(text: $l->t('Open the link'), url: $linkUrl);
+		$template->addBodyButton(text: $this->l10n->t('Open the link'), url: $linkUrl);
 		foreach ($this->closingTexts(staff: $staff, linkUrl: $linkUrl) as $text) {
 			$template->addBodyText($text);
 		}
