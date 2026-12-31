@@ -178,22 +178,36 @@ class X509CertificateAssembler {
 	 */
 	public function resignPreservingSubject(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn = null): ?string {
 		try {
-			$certificate = $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn);
-			if ($certificate === null) {
-				return null;
-			}
-
-			$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediateKeyPem);
-			if ($issuerPrivate === null) {
-				return null;
-			}
-
-			$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediateCert, issuerPrivate: $issuerPrivate);
-			return $certificate->toString();
+			return $this->resigned(oldCert: $oldCert, intermediateCert: $intermediateCert, intermediateKeyPem: $intermediateKeyPem, fallbackCn: $fallbackCn);
 		} catch (Throwable $exception) {
 			return $this->warnResignFailed(exception: $exception);
 		}//end try
 	}//end resignPreservingSubject()
+
+	/**
+	 * The renewed certificate signed by the intermediate, or null when the old certificate or the key is unusable.
+	 *
+	 * @param string      $oldCert            The current PEM certificate
+	 * @param string      $intermediateCert   The signing intermediate certificate (PEM)
+	 * @param string      $intermediateKeyPem The decrypted intermediate private key (PEM)
+	 * @param string|null $fallbackCn         CommonName to add when the old subject has none
+	 *
+	 * @return string|null
+	 */
+	private function resigned(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn): ?string {
+		$certificate = $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn);
+		if ($certificate === null) {
+			return null;
+		}
+
+		$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediateKeyPem);
+		if ($issuerPrivate === null) {
+			return null;
+		}
+
+		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediateCert, issuerPrivate: $issuerPrivate);
+		return $certificate->toString();
+	}//end resigned()
 
 	/**
 	 * The unsigned renewal of a certificate: its public key and subject, a new serial and a new window.
