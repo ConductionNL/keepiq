@@ -26,6 +26,7 @@ use OCA\Keepiq\Service\PartnerRootRenewalNoticeSigner;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\OCM\IOCMDiscoveryService;
+use OCP\Security\Signature\IIncomingSignedRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,17 @@ use RuntimeException;
 #[CoversClass(PartnerRootRenewalNoticeSigner::class)]
 #[UsesClass(FederationPartner::class)]
 final class PartnerRootRenewalNoticeSignerUnreadableSignatureTest extends TestCase {
+	/**
+	 * Skip on a Nextcloud without signed OCM requests.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		if (interface_exists(IIncomingSignedRequest::class) === false) {
+			$this->markTestSkipped(message: 'Signed OCM requests need Nextcloud 33 or later.');
+		}
+	}//end setUp()
+
 	/**
 	 * A throwing signature check yields null, and the host is never compared.
 	 *

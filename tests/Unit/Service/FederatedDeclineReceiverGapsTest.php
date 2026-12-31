@@ -86,6 +86,10 @@ class FederatedDeclineReceiverGapsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
+		if (interface_exists(IIncomingSignedRequest::class) === false) {
+			$this->markTestSkipped(message: 'Signed OCM requests need Nextcloud 33 or later.');
+		}
+
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
 		$this->ocm = $this->createStub(IOCMDiscoveryService::class);
 		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
