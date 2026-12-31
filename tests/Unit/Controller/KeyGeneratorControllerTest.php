@@ -25,12 +25,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for KeyGeneratorController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class KeyGeneratorControllerTest extends TestCase {
 
 	/**
@@ -54,8 +56,8 @@ class KeyGeneratorControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -64,7 +66,7 @@ class KeyGeneratorControllerTest extends TestCase {
 	 * @return KeyGeneratorController
 	 */
 	private function authenticatedController(): KeyGeneratorController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 

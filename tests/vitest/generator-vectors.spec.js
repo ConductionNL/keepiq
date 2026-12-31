@@ -7,7 +7,7 @@
  * file (mobile/shared/src/commonTest GeneratorVectorsTest), so an option,
  * policy clamp or draw order that changes on one side only fails a suite.
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-send-and-generator/spec.md#requirement-generate-passwords-and-passphrases
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-send-and-generator/spec.md#requirement-generate-passwords-and-passphrases
  */
 
 import { readFileSync } from 'node:fs'

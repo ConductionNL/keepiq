@@ -32,12 +32,14 @@ use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Service\UseOnlyUseRecorder;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Use-only use recording outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class UseOnlyUseRecorderTest extends TestCase {
 
 	/**

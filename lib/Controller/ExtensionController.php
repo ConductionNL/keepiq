@@ -121,7 +121,7 @@ class ExtensionController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/browser-extension-autofill/spec.md#requirement-pairing-against-the-nextcloud-session
-	 * @spec openspec/specs/extension-store-release/spec.md#requirement-the-extension-checks-the-server-version-on-pairing
+	 * @spec openspec/specs/extension-store-release/spec.md#requirement-the-pairing-handshake-returns-the-server-version
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -225,10 +225,7 @@ class ExtensionController extends Controller {
 			return new JSONResponse(data: ['error' => 'unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$host = strtolower(trim($host));
-		// Strip a scheme/path if a full origin was passed.
-		$host = preg_replace('#^[a-z]+://#', '', $host) ?? $host;
-		$host = explode('/', $host)[0];
+		$host = $this->bareHost(origin: $host);
 		if ($host === '') {
 			return new JSONResponse(data: ['error' => 'host is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
@@ -236,8 +233,37 @@ class ExtensionController extends Controller {
 		$term = $this->registrableDomain(host: $host);
 		$secrets = $this->secretMapper->searchByNameOrUrl(ownerType: 'user', ownerId: $uid, term: $term, limit: self::MATCH_LIMIT);
 
-		// A recipient's copy of a privileged login fills only inside an approved
-		// window and address range; a refused fill is audited (capability-requirements-from-the-matrix 3.1).
+		$items = $this->servableItems(secrets: $secrets, uid: $uid);
+
+		return new JSONResponse(data: ['items' => $items, 'host' => $host, 'term' => $term]);
+	}//end match()
+
+	/**
+	 * The lowercase host of a host or full origin, without scheme or path.
+	 *
+	 * @param string $origin The active tab host or origin
+	 *
+	 * @return string
+	 */
+	private function bareHost(string $origin): string {
+		$host = strtolower(trim($origin));
+		$host = preg_replace('#^[a-z]+://#', '', $host) ?? $host;
+
+		return explode('/', $host)[0];
+	}//end bareHost()
+
+	/**
+	 * The matched secret rows the extension may be served, with every address of each login.
+	 *
+	 * A recipient's copy of a privileged login fills only inside an approved window and address range; a refused
+	 * fill is audited (capability-requirements-from-the-matrix 3.1).
+	 *
+	 * @param iterable $secrets The matched secret rows
+	 * @param string $uid The caller's user id
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function servableItems(iterable $secrets, string $uid): array {
 		$items = [];
 		foreach ($secrets as $secret) {
 			$item = $secret->jsonSerialize();
@@ -247,11 +273,12 @@ class ExtensionController extends Controller {
 
 			$items[] = $item;
 		}
-		if ($this->urls !== null) {
-			// Every address of a login, so the extension scores each (vault-website-addresses).
-			$items = $this->urls->withUrls(items: $items);
+
+		if ($this->urls === null) {
+			return $items;
 		}
 
-		return new JSONResponse(data: ['items' => $items, 'host' => $host, 'term' => $term]);
-	}//end match()
+		// Every address of a login, so the extension scores each (vault-website-addresses).
+		return $this->urls->withUrls(items: $items);
+	}//end servableItems()
 }//end class

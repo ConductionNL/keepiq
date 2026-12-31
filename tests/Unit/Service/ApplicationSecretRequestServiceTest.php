@@ -48,6 +48,7 @@ use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -58,6 +59,7 @@ use RuntimeException;
 /**
  * Tests for session-less, application-keyed secret-request creation.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSecretRequestServiceTest extends TestCase {
 	/**
 	 * @var SecretRequestMapper&MockObject
@@ -119,8 +121,8 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: ($policy ?? new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->activeSuites())),
 			outbox: new SecretRequestOutbox(),
-			writeLockService: ($writeLock ?? $this->createMock(WriteLockService::class)),
-			logger: $this->createMock(LoggerInterface::class),
+			writeLockService: ($writeLock ?? $this->createStub(WriteLockService::class)),
+			logger: $this->createStub(LoggerInterface::class),
 			container: $this->container,
 		);
 	}//end makeService()
@@ -137,7 +139,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-requests/spec.md#requirement-session-less-application-initiated-request-creation
 	 */
 	public function testCreateForApplicationVaultCreatesShellAndRequest(): void {
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')->willReturn('suite-app-1');
 
 		$shell = new Secret();
@@ -183,7 +185,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: $policy,
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			writeLockService: $writeLock,
 			container: $this->container,
 		);
@@ -211,7 +213,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-requests/spec.md#requirement-session-less-application-initiated-request-creation
 	 */
 	public function testCreateForApplicationVaultRemovesTheShellOnFailure(): void {
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')->willReturn('suite-app-1');
 
 		$shell = new Secret();
@@ -229,8 +231,8 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: $policy,
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			container: $this->container,
 		);
 
@@ -332,7 +334,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			->with('signed.jwt.here')
 			->willReturn($app);
 
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')->willReturn('suite-issuer');
 
 		$shell = new Secret();
@@ -455,8 +457,8 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: ($policy ?? new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->activeSuites())),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			container: $container,
 		);
 	}//end makeProofService()
@@ -474,7 +476,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-store-api/spec.md#requirement-machine-request-creation-hardening-and-audit
 	 */
 	public function testCreationRefusedWhenTheSuiteIsNotActive(): void {
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')
 			->willThrowException(
 				new InvalidArgumentException(message: 'No active EncryptionSuite for application app-1')
@@ -488,8 +490,8 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: $policy,
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			container: $this->container,
 		);
 
@@ -511,7 +513,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-store-api/spec.md#requirement-machine-request-creation-hardening-and-audit
 	 */
 	public function testCreationEmitsExactlyOneApplicationAuditEvent(): void {
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')->willReturn('suite-app-1');
 
 		$shell = new Secret();
@@ -520,7 +522,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;
@@ -531,8 +533,8 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			mapper: $this->mapper,
 			policy: $policy,
 			outbox: new SecretRequestOutbox(eventDispatcher: $dispatcher),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			container: $this->container,
 		);
 
@@ -576,12 +578,12 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 */
 	public function testCreationCallsInOrderAndAFailedCleanupKeepsTheOriginalFailure(): void {
 		$calls = [];
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireApplicationSuiteId')->willReturnCallback(static function (string $applicationId) use (&$calls): string {
 			$calls[] = ['suite', $applicationId];
 			return 'suite-app-1';
 		});
-		$writeLock = $this->createMock(WriteLockService::class);
+		$writeLock = $this->createStub(WriteLockService::class);
 		$writeLock->method('assertNotWriteLocked')->willReturnCallback(static function (string $ownerId, string $ownerType) use (&$calls): void {
 			$calls[] = ['lock', $ownerId, $ownerType];
 		});
@@ -606,7 +608,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 			$calls[] = ['deleteShell', $secretId, $applicationId];
 			throw new RuntimeException('cleanup failed');
 		});
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message, array $context = []) use (&$calls, $level): void {
 				unset($context['exception']);

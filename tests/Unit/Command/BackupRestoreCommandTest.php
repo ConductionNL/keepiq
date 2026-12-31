@@ -23,14 +23,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Backup\RestoreService;
 use OCA\Keepiq\Command\BackupRestore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * BackupRestore: an archive that cannot be opened, and the key file handed through.
- *
- * @covers \OCA\Keepiq\Command\BackupRestore
  */
+#[CoversClass(BackupRestore::class)]
 class BackupRestoreCommandTest extends TestCase {
 
 	/**
@@ -39,8 +39,8 @@ class BackupRestoreCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnopenableArchiveExitsOne(): void {
-		$backups = $this->createMock(BackupService::class);
-		$backups->method('localCopy')->with('missing.zip')->willReturn('/tmp/missing.zip');
+		$backups = $this->createStub(BackupService::class);
+		$backups->method('localCopy')->willReturnMap([['missing.zip', '/tmp/missing.zip']]);
 		$restore = $this->createMock(RestoreService::class);
 		$restore->expects($this->once())->method('open')->with('/tmp/missing.zip', null)
 			->willThrowException(new InvalidArgumentException('No such archive'));
@@ -59,7 +59,7 @@ class BackupRestoreCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKeyFileIsPassedToOpen(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('localCopy')->willReturn('/tmp/a.zip.enc');
 		$restore = $this->createMock(RestoreService::class);
 		$restore->expects($this->once())->method('open')->with('/tmp/a.zip.enc', '/keys/backup.pem')

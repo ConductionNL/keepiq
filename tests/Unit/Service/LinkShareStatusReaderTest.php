@@ -13,11 +13,13 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\LinkShareStatusReader;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * keepiq-share-sender REQ-KSS-003: the status chain of an item's link shares.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareStatusReaderTest extends TestCase {
 	private $auth;
 	private $mapper;
@@ -66,11 +68,7 @@ class LinkShareStatusReaderTest extends TestCase {
 
 	public function testAShareThatWasOpenedButNotShown(): void {
 		$this->mapper->method('findBySecretId')->willReturn([$this->row('l1', new DateTime('+7 days'))]);
-		$this->audit->method('findFiltered')->with(
-			['eventType' => AuditEventTypes::LINK_SHARE_CREATED, 'objectType' => 'link_share', 'metadataContains' => '"secretId":"s1"'],
-			100
-		)
-			->willReturn([$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l1', '2026-12-14T10:00:00Z', ['secretId' => 's1'])]);
+		$this->audit->method('findFiltered')->willReturnMap([[['eventType' => AuditEventTypes::LINK_SHARE_CREATED, 'objectType' => 'link_share', 'metadataContains' => '"secretId":"s1"'], 100, [$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l1', '2026-12-14T10:00:00Z', ['secretId' => 's1'])]]]);
 		$this->trails(['l1' => [
 			$this->entry(AuditEventTypes::LINK_SHARE_OPENED, 'l1', '2026-12-14T11:00:00Z'),
 			$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l1', '2026-12-14T10:00:00Z'),

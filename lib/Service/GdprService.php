@@ -192,13 +192,24 @@ class GdprService implements GdprServiceInterface {
 				'lastUsedAt' => $secret->getLastUsedAt()?->format('c'),
 				'additionalUrls' => ($urls[$id] ?? []),
 			];
-			if ($entry['favourite'] === true || $entry['tags'] !== [] || $entry['lastUsedAt'] !== null || $entry['additionalUrls'] !== []) {
+			if ($this->carriesOrganisation(entry: $entry) === true) {
 				$entries[] = $entry;
 			}
 		}
 
 		return $entries;
 	}//end collectOrganisation()
+
+	/**
+	 * Whether an organisation entry holds a star, a tag, a last-used time or an extra address.
+	 *
+	 * @param array{favourite: bool, tags: list<string>, lastUsedAt: string|null, additionalUrls: list<string>} $entry The entry
+	 *
+	 * @return bool
+	 */
+	private function carriesOrganisation(array $entry): bool {
+		return $entry['favourite'] === true || $entry['tags'] !== [] || $entry['lastUsedAt'] !== null || $entry['additionalUrls'] !== [];
+	}//end carriesOrganisation()
 
 	/**
 	 * The subject's tags per secret id.
@@ -251,24 +262,53 @@ class GdprService implements GdprServiceInterface {
 
 		$rows = [];
 		foreach ($ownedSecrets as $secret) {
-			foreach ($this->attachmentMapper->findBySourceSecret(sourceSecretId: $secret->getId()) as $attachment) {
-				$row = $attachment->jsonSerialize();
-				try {
-					$grant = $this->grantMapper->findForRecipient(
-						attachmentId: $attachment->getId(),
-						recipientId: $userId
-					);
-					$row['wrappedFileKey'] = $grant->getWrappedFileKey();
-				} catch (\OCP\AppFramework\Db\DoesNotExistException) {
-					// No grant for the subject on this attachment.
-				}
-
+			foreach ($this->attachmentRowsOf(secret: $secret, userId: $userId) as $row) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end collectAttachments()
+
+	/**
+	 * The attachment records of one secret, each with the subject's wrapped file key when they hold a grant.
+	 *
+	 * @param \OCA\Keepiq\Db\Secret $secret The subject's secret
+	 * @param string                  $userId The subject
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function attachmentRowsOf(\OCA\Keepiq\Db\Secret $secret, string $userId): array {
+		$rows = [];
+		foreach ($this->attachmentMapper?->findBySourceSecret(sourceSecretId: $secret->getId()) ?? [] as $attachment) {
+			$row   = $attachment->jsonSerialize();
+			$grant = $this->grantFor(attachmentId: $attachment->getId(), userId: $userId);
+			if ($grant !== null) {
+				$row['wrappedFileKey'] = $grant->getWrappedFileKey();
+			}
+
+			$rows[] = $row;
+		}
+
+		return $rows;
+	}//end attachmentRowsOf()
+
+	/**
+	 * The subject's grant on an attachment.
+	 *
+	 * @param string $attachmentId The attachment
+	 * @param string $userId       The subject
+	 *
+	 * @return \OCA\Keepiq\Db\AttachmentGrant|null Null when the subject has no grant on the attachment
+	 */
+	private function grantFor(string $attachmentId, string $userId): ?\OCA\Keepiq\Db\AttachmentGrant {
+		try {
+			return $this->grantMapper?->findForRecipient(attachmentId: $attachmentId, recipientId: $userId);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			// No grant for the subject on this attachment.
+			return null;
+		}
+	}//end grantFor()
 
 	/**
 	 * Collect suite records with the private-key blob omitted.

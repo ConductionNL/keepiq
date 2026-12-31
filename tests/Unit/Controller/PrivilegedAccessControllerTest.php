@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AccessAsk::class)]
 #[UsesClass(AccessNarrowing::class)]
 #[UsesClass(AccessRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedAccessControllerTest extends TestCase {
 
 	/**
@@ -73,13 +75,13 @@ class PrivilegedAccessControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		return new PrivilegedAccessController(request: $this->createMock(IRequest::class), service: $this->service, userSession: $session);
+		return new PrivilegedAccessController(request: $this->createStub(IRequest::class), service: $this->service, userSession: $session);
 	}//end controller()
 
 	/**
@@ -166,9 +168,9 @@ class PrivilegedAccessControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkStatusAndPending(): void {
-		$this->service->method('setPrivileged')->with('s1', 'alice', true)->willReturn(true);
+		$this->service->method('setPrivileged')->willReturnMap([['s1', 'alice', true, true]]);
 		$this->service->method('status')->willReturn(['role' => 'owner', 'privileged' => true, 'requests' => []]);
-		$this->service->method('pendingForOwner')->with('alice')->willReturn([['id' => 'r1']]);
+		$this->service->method('pendingForOwner')->willReturnMap([['alice', [['id' => 'r1']]]]);
 
 		$this->assertSame(['privileged' => true], $this->controller(uid: 'alice')->update(id: 's1', privileged: true)->getData());
 		$this->assertSame('owner', $this->controller(uid: 'alice')->status(id: 's1')->getData()['role']);

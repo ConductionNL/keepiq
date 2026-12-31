@@ -28,6 +28,7 @@ use OCA\Keepiq\Settings\PolicyAdminSettings;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -42,6 +43,7 @@ use ReflectionMethod;
  * checked for a 200, or only that the response was a JSONResponse, would pass
  * against a controller that silently wrote nothing.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SettingsControllerWriteTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class SettingsControllerWriteTest extends TestCase {
 		return new SettingsController(
 			request: $this->request,
 			settingsService: $this->settingsService,
-			userSession: $this->createMock(IUserSession::class)
+			userSession: $this->createStub(IUserSession::class)
 		);
 	}//end controller()
 

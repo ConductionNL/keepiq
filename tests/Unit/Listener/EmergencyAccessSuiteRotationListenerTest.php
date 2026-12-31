@@ -56,8 +56,8 @@ class EmergencyAccessSuiteRotationListenerTest extends TestCase {
 	private function listener(EmergencyContactMapper $mapper, LoggerInterface $logger): EmergencyAccessSuiteRotationListener {
 		$service = new EmergencyEnvelopeInvalidationService(
 			$mapper,
-			$this->createMock(EncryptionSuiteMapper::class),
-			$this->createMock(EmergencyAccessAuditTrail::class)
+			$this->createStub(EncryptionSuiteMapper::class),
+			$this->createStub(EmergencyAccessAuditTrail::class)
 		);
 
 		return new EmergencyAccessSuiteRotationListener($service, $logger);
@@ -68,6 +68,9 @@ class EmergencyAccessSuiteRotationListenerTest extends TestCase {
 	 * an already-invalidated contact is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-names-the-contacts-it-removed
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-finished-by-accepting-a-loss-names-the-contacts-it-removed
 	 */
 	public function testSweepsContactsOfTheOldSuite(): void {
 		$done = new EmergencyContact();
@@ -89,7 +92,7 @@ class EmergencyAccessSuiteRotationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSweepFailureIsLoggedNotThrown(): void {
-		$mapper = $this->createMock(EmergencyContactMapper::class);
+		$mapper = $this->createStub(EmergencyContactMapper::class);
 		$mapper->method('findByGrantorSuite')->willThrowException(new RuntimeException('db down'));
 
 		$logger = $this->createMock(LoggerInterface::class);

@@ -37,7 +37,7 @@ class AudiencePolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCanonicalAudienceIsNotDeprecated(): void {
-		$policy = new AudiencePolicy(logger: $this->createMock(LoggerInterface::class));
+		$policy = new AudiencePolicy(logger: $this->createStub(LoggerInterface::class));
 
 		$this->assertFalse($policy->assertNamesThisInstance(claims: ['aud' => 'keepiq']));
 		$this->assertFalse($policy->assertNamesThisInstance(claims: ['aud' => ['other', 'keepiq', 'doriath']]));
@@ -49,7 +49,7 @@ class AudiencePolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeprecatedAudienceAloneIsDeprecatedUse(): void {
-		$policy = new AudiencePolicy(logger: $this->createMock(LoggerInterface::class));
+		$policy = new AudiencePolicy(logger: $this->createStub(LoggerInterface::class));
 
 		$this->assertTrue($policy->assertNamesThisInstance(claims: ['aud' => 'doriath']));
 		$this->assertTrue($policy->assertNamesThisInstance(claims: ['aud' => ['other', 'doriath']]));
@@ -81,7 +81,7 @@ class AudiencePolicyTest extends TestCase {
 	 */
 	#[DataProvider('refusedAudiences')]
 	public function testAWrongAudienceIsRefused(mixed $aud): void {
-		$policy = new AudiencePolicy(logger: $this->createMock(LoggerInterface::class));
+		$policy = new AudiencePolicy(logger: $this->createStub(LoggerInterface::class));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Wrong audience');

@@ -42,6 +42,55 @@ final class PortalContribution {
 	public const SCOPE_CLAIM = 'clientOrganisation';
 
 	/**
+	 * Where a rotation form takes the value to rotate from: the client's own handovers.
+	 *
+	 * @var array<string, string>
+	 */
+	public const HANDOVER_ITEMS = [
+		'app' => 'keepiq',
+		'collection' => 'credentialHandovers',
+		'value' => 'itemId',
+		'label' => 'label',
+	];
+
+	/**
+	 * The questions of the rotation form: the same whether it opens from a row or from the page.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public const ROTATION_FIELD_CONFIGS = [
+		'reason' => ['label' => 'Why do you want a new value?', 'required' => true],
+		'urgency' => ['label' => 'How fast', 'required' => true],
+		'note' => ['label' => 'Explanation'],
+	];
+
+	/**
+	 * The reasons and urgencies a rotation request accepts, as the form's options.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public const ROTATION_OPTIONS = [
+		'reason' => [
+			'type' => 'static',
+			'options' => [
+				['value' => 'suspected_misuse', 'label' => 'Suspected misuse'],
+				['value' => 'person_left', 'label' => 'Someone with access left'],
+				['value' => 'lost', 'label' => 'Lost or in doubt'],
+				['value' => 'periodic', 'label' => 'Periodic rotation'],
+				['value' => 'viewed_too_late', 'label' => 'Viewed too late'],
+				['value' => 'other', 'label' => 'Something else'],
+			],
+		],
+		'urgency' => [
+			'type' => 'static',
+			'options' => [
+				['value' => 'today', 'label' => 'Today'],
+				['value' => 'maintenance_window', 'label' => 'In the next maintenance window'],
+			],
+		],
+	];
+
+	/**
 	 * Action id => endpoint, method, whitelisted fields, minimum trust, sensitive.
 	 * keepiq may require trust high for reveal, confirm and rotation
 	 * (handover_min_trust); it never accepts less than substantial. The four
@@ -107,35 +156,20 @@ final class PortalContribution {
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 			'fieldConfigs' => [
-				'itemId' => [
-					'optionsFrom' => [
-						'app' => 'keepiq',
-						'collection' => 'credentialHandovers',
-						'value' => 'itemId',
-						'label' => 'label',
-					],
-				],
-			],
-			'optionsProviders' => [
-				'reason' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'suspected_misuse', 'label' => 'Vermoeden van misbruik'],
-						['value' => 'person_left', 'label' => 'Iemand is vertrokken'],
-						['value' => 'lost', 'label' => 'Kwijt'],
-						['value' => 'periodic', 'label' => 'Periodieke rotatie'],
-						['value' => 'viewed_too_late', 'label' => 'Te laat bekeken of verlopen'],
-						['value' => 'other', 'label' => 'Anders'],
-					],
-				],
-				'urgency' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'today', 'label' => 'Vandaag, een korte onderbreking is goed'],
-						['value' => 'maintenance_window', 'label' => 'Bij de volgende update'],
-					],
-				],
-			],
+				'itemId' => ['optionsFrom' => self::HANDOVER_ITEMS],
+			] + self::ROTATION_FIELD_CONFIGS,
+			'optionsProviders' => self::ROTATION_OPTIONS,
+		],
+		'rotateCredential' => [
+			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
+			'method' => 'POST',
+			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+			'minTrust' => 'substantial',
+			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => ['label' => 'Which value', 'required' => true, 'optionsFrom' => self::HANDOVER_ITEMS],
+			] + self::ROTATION_FIELD_CONFIGS,
+			'optionsProviders' => self::ROTATION_OPTIONS,
 		],
 	];
 }//end class

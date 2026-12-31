@@ -701,10 +701,20 @@ export default {
 
 .keepiq-secret-request-fill__error {
 	padding: 12px 16px;
-	border-inline-start: 4px solid var(--color-warning, #c28900);
+	position: relative;
 	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-background-dark, #ededed);
 	background: color-mix(in srgb, var(--color-warning, #c28900) 12%, transparent);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.keepiq-secret-request-fill__error::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-element, 8px);
+	border-inline-start: 4px solid var(--color-warning, #c28900);
+	pointer-events: none;
 }
 
 .keepiq-secret-request-fill__error p {
@@ -780,12 +790,22 @@ export default {
 .keepiq-secret-request-fill__success {
 	margin: 0 0 12px 0;
 	padding: 12px 16px;
-	border-inline-start: 4px solid var(--color-success, #2d7b41);
+	position: relative;
 	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-background-dark, #ededed);
 	background: color-mix(in srgb, var(--color-success, #2d7b41) 12%, transparent);
 	color: var(--color-success-text, #2d7b41);
 	font-weight: 600;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.keepiq-secret-request-fill__success::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-element, 8px);
+	border-inline-start: 4px solid var(--color-success, #2d7b41);
+	pointer-events: none;
 }
 
 .keepiq-secret-request-fill__form > .button-vue {

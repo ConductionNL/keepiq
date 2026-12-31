@@ -56,6 +56,7 @@ For a use-only copy, the web app MUST NOT show or copy the value or additional f
 - **AND** the seed and the passkey's private key MUST NOT be shown or copyable anywhere on the page
 
 #### Scenario: The extension signs Bob in
+@e2e exclude Partly covered by browser-extension/src/background/requests.test.ts 'gives a use-only copy its login and refuses everything else' (the password is refused to the popup with use_only) and browser-extension/src/menus.test.ts 'never copy a use-only copy’s password, nor an item that no longer matches' (the password is never copied) (vitest); that the extension fills the login and password fields of the page and reports the fill is not asserted for a use-only copy yet
 
 - **GIVEN** Bob with a use-only copy whose URL is `https://portal.supplier.example`
 - **WHEN** he chooses it in the extension popup on `portal.supplier.example`

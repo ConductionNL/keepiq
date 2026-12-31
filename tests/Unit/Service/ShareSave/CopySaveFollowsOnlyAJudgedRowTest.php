@@ -52,6 +52,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -61,6 +62,7 @@ use PHPUnit\Framework\TestCase;
  * Alice owns S_a and shares it with a group Bob is in. A row
  * `{S_a, bob, V}` names Bob's own secret V as his copy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -332,14 +334,14 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 		$secrets  = $this->secretMapper();
 		$suites   = $this->suites();
 		$auth     = $this->authorization(targets: $targets, secrets: $secrets);
-		$judge    = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: ($scanner ?? $this->createMock(ShareQuarantineScanner::class)));
+		$judge    = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: ($scanner ?? $this->createStub(ShareQuarantineScanner::class)));
 		$contexts = new ShareWriteContext(suites: $suites, auth: $auth, rowJudge: $judge);
 		$guards   = new ShareSyncGuards(secrets: $secrets, suites: $suites, auth: $auth, rowJudge: $judge);
 		$sync     = new ShareSyncService(
 			secretMapper: $secrets,
 			db: $this->db,
 			auth: $auth,
-			versionService: $this->createMock(SecretVersionService::class),
+			versionService: $this->createStub(SecretVersionService::class),
 			guards: $guards,
 			contexts: $contexts,
 			rowJudge: $judge,

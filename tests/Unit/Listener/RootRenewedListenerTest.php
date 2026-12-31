@@ -32,14 +32,14 @@ use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Listener\RootRenewedListener
- * @uses \OCA\Keepiq\Listener\FederationEventRegistrar
- */
+#[CoversClass(RootRenewedListener::class)]
+#[UsesClass(FederationEventRegistrar::class)]
 class RootRenewedListenerTest extends TestCase {
 	/**
 	 * A clock at a fixed time.
@@ -49,7 +49,7 @@ class RootRenewedListenerTest extends TestCase {
 	 * @return ITimeFactory
 	 */
 	private function clockAt(DateTime $now): ITimeFactory {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($now);
 		return $time;
 	}//end clockAt()
@@ -58,7 +58,7 @@ class RootRenewedListenerTest extends TestCase {
 		$now = new DateTime('2026-11-25T12:00:00Z');
 		$notices = $this->createMock(RootRenewalNoticeDelivery::class);
 		$notices->expects($this->once())->method('announce')->with($now)->willReturn(2);
-		$listener = new RootRenewedListener($notices, $this->clockAt($now), $this->createMock(LoggerInterface::class));
+		$listener = new RootRenewedListener($notices, $this->clockAt($now), $this->createStub(LoggerInterface::class));
 
 		$listener->handle(new RootRenewedEvent());
 	}
@@ -66,13 +66,13 @@ class RootRenewedListenerTest extends TestCase {
 	public function testAnotherEventQueuesNothing(): void {
 		$notices = $this->createMock(RootRenewalNoticeDelivery::class);
 		$notices->expects($this->never())->method('announce');
-		$listener = new RootRenewedListener($notices, $this->clockAt(new DateTime()), $this->createMock(LoggerInterface::class));
+		$listener = new RootRenewedListener($notices, $this->clockAt(new DateTime()), $this->createStub(LoggerInterface::class));
 
 		$listener->handle(new Event());
 	}
 
 	public function testAFailureToQueueIsLoggedNotThrown(): void {
-		$notices = $this->createMock(RootRenewalNoticeDelivery::class);
+		$notices = $this->createStub(RootRenewalNoticeDelivery::class);
 		$notices->method('announce')->willThrowException(new RuntimeException('partner table gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('partner table gone'));
@@ -83,7 +83,7 @@ class RootRenewedListenerTest extends TestCase {
 
 	public function testTheFederationRegistrarBindsTheListener(): void {
 		$pairs = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = [$event, $listener];

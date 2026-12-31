@@ -44,7 +44,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return DashboardSummaryService
 	 */
 	private function service(CertificateAuthorityService $caService, ?LoggerInterface $logger = null): DashboardSummaryService {
-		$logger ??= $this->createMock(originalClassName: LoggerInterface::class);
+		$logger ??= $this->createStub(LoggerInterface::class);
 
 		return new DashboardSummaryService(
 			logger: $logger,
@@ -56,9 +56,11 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * The card carries status, both expiries and the issued count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-ca-healthy
 	 */
 	public function testAdminCardMirrorsTheCaStatus(): void {
-		$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn([
 			'status' => 'healthy',
 			'root' => ['expiresAt' => '2040-01-01T00:00:00+00:00', 'subject' => 'ignored'],
@@ -118,7 +120,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingCaPartsAreNull(): void {
-		$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn(['status' => 'uninitialised']);
 
 		$summary = $this->service(caService: $ca)->fetchSummary(userId: 'root', isAdmin: true);
@@ -141,9 +143,9 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingCaDegradesToNullWithAWarning(): void {
-		$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willThrowException(new RuntimeException('disk gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Keepiq: CA-health card unavailable: disk gone',
 			['app' => 'keepiq']
@@ -162,7 +164,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonAdminDoesNotSeeTheCard(): void {
-		$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+		$ca = $this->createMock(CertificateAuthorityService::class);
 		$ca->expects($this->never())->method('getStatus');
 
 		$summary = $this->service(caService: $ca)->fetchSummary(userId: 'alice', isAdmin: false);
@@ -177,7 +179,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyUserIdIsRefused(): void {
-		$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+		$ca = $this->createMock(CertificateAuthorityService::class);
 		$ca->expects($this->never())->method('getStatus');
 
 		$this->expectException(InvalidArgumentException::class);

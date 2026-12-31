@@ -28,17 +28,20 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Withdrawing acts on the caller's own enrolment; a policy refusal is 403
  * with its message and a missing request is a plain 404.
- *
- * @covers \OCA\Keepiq\Controller\RecoveryUserController
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\NotFoundException
  */
+#[CoversClass(RecoveryUserController::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(NotFoundException::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryUserControllerRefusalTest extends TestCase {
 
 	/**
@@ -72,13 +75,13 @@ class RecoveryUserControllerRefusalTest extends TestCase {
 	 * @return RecoveryUserController
 	 */
 	private function controller(): RecoveryUserController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryUserController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			enrolments: $this->enrolments,
 			requests: $this->requests,
 			userSession: $session,

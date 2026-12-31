@@ -32,7 +32,9 @@ use OCA\Keepiq\Service\SiemTransport;
 use OCP\Http\Client\IClientService;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -40,6 +42,7 @@ use Psr\Log\NullLogger;
  * Tests for SiemService payload building, backpressure, and retry
  * transitions.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemServiceTest extends TestCase {
 	private SiemService $service;
 
@@ -49,7 +52,7 @@ class SiemServiceTest extends TestCase {
 
 	private ICrypto&MockObject $crypto;
 
-	private IClientService&MockObject $clientService;
+	private IClientService&Stub $clientService;
 
 	/**
 	 * Build the service over mocked mappers/transport.
@@ -58,10 +61,10 @@ class SiemServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sinkMapper = $this->createMock(originalClassName: SiemSinkMapper::class);
-		$this->queueMapper = $this->createMock(originalClassName: SiemQueueItemMapper::class);
-		$this->crypto = $this->createMock(originalClassName: ICrypto::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$this->queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$this->crypto = $this->createMock(ICrypto::class);
+		$this->clientService = $this->createStub(IClientService::class);
 
 		$transport = new SiemTransport(crypto: $this->crypto, clientService: $this->clientService);
 
@@ -75,7 +78,7 @@ class SiemServiceTest extends TestCase {
 				crypto: $this->crypto,
 				transport: $transport,
 			),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 		);
@@ -348,7 +351,7 @@ class SiemServiceTest extends TestCase {
 	public function testSinkAdministrationDelegatesToTheSinkService(): void {
 		$sink = $this->makeSink();
 		$this->sinkMapper->method('findAll')->willReturn([$sink]);
-		$this->sinkMapper->method('findById')->with('sink-1')->willReturn($sink);
+		$this->sinkMapper->method('findById')->willReturnMap([['sink-1', $sink]]);
 		$this->queueMapper->expects($this->once())->method('deleteBySink')->with('sink-1');
 		$this->sinkMapper->expects($this->once())->method('delete')->with($sink);
 		$this->clientService->method('newClient')->willThrowException(new \RuntimeException('unreachable'));

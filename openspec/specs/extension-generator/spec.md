@@ -13,6 +13,7 @@ The popup MUST offer a Generator tab that makes passwords (length 8 to 128, spec
 - **WHEN** the user opens the Generator tab and switches to Passphrase
 - **THEN** the output shows a 20-character password, then five words separated by hyphens
 - **AND** no request is made to `/api/v1/generate-key`
+- @e2e exclude covered in part by browser-extension/src/generator/generate.test.ts::generates a passphrase, or says the word list or the organisation stops it (a passphrase is five lowercase words joined by hyphens, generated in the worker) (extension vitest, run with npm test in browser-extension). The 20-character password and the absence of a request to `/api/v1/generate-key` are not asserted by a test of their own.
 
 ### Requirement: Suggest a strong password in a sign-up field
 When a field for a new password gets focus on a page, the extension MUST offer to use a strong password. On the user's own click it MUST fill a password generated under the org policy into that field and its confirmation field. A script-dispatched click MUST be ignored, and a field for the current password MUST NOT get the offer.

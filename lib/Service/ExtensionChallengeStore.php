@@ -124,40 +124,81 @@ class ExtensionChallengeStore implements ExtensionChallengeStoreInterface {
 	 */
 	public function take(string $uid, int $tokenId, string $purpose): ?array {
 		self::assertPurpose(purpose: $purpose);
-		$row = $this->mapper->findPending(uid: $uid, tokenId: $tokenId, purpose: $purpose);
-		if ($row === null || $this->mapper->deleteById(id: (int)$row['id']) !== 1) {
+		$row = $this->spendPending(row: $this->mapper->findPending(uid: $uid, tokenId: $tokenId, purpose: $purpose));
+		if ($row === null) {
 			return null;
 		}
 
-		if ((int)$row['expires_at'] < $this->timeFactory->getTime()) {
-			return null;
-		}
+		return $this->decodedPair(row: $row, purpose: $purpose);
+	}//end take()
 
-		$challenge = $this->decoded(stored: $row['challenge']);
+	/**
+	 * Decode the spent row's challenge, and for an enrolment its assertion challenge.
+	 *
+	 * @param array<string, mixed> $row     The spent challenge row
+	 * @param string               $purpose enrol or unlock
+	 *
+	 * @return array{challenge: string, assertionChallenge: string|null}|null Null when a challenge is not valid
+	 */
+	private function decodedPair(array $row, string $purpose): ?array {
+		$challenge = $this->decoded(row: $row, column: 'challenge');
 		if ($challenge === null) {
 			return null;
 		}
 
-		$assertionChallenge = null;
-		if ($purpose === 'enrol') {
-			$assertionChallenge = $this->decoded(stored: $row['assertion_challenge'] ?? '');
-			if ($assertionChallenge === null) {
-				return null;
-			}
+		if ($purpose !== 'enrol') {
+			return ['challenge' => $challenge, 'assertionChallenge' => null];
+		}
+
+		$assertionChallenge = $this->decoded(row: $row, column: 'assertion_challenge');
+		if ($assertionChallenge === null) {
+			return null;
 		}
 
 		return ['challenge' => $challenge, 'assertionChallenge' => $assertionChallenge];
-	}//end take()
+	}//end decodedPair()
+
+	/**
+	 * Delete the pending challenge row and return it, null when none is
+	 * pending, another request deleted it first, or it expired.
+	 *
+	 * @param array<string, mixed>|null $row The pending challenge row, null when none is pending
+	 *
+	 * @return array<string, mixed>|null The spent row
+	 */
+	private function spendPending(?array $row): ?array {
+		if ($row === null || $this->mapper->deleteById(id: (int)$row['id']) !== 1) {
+			return null;
+		}
+
+		return $this->unlessExpired(row: $row);
+	}//end spendPending()
+
+	/**
+	 * The challenge row, null when it has expired.
+	 *
+	 * @param array<string, mixed> $row The challenge row
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function unlessExpired(array $row): ?array {
+		if ((int)$row['expires_at'] < $this->timeFactory->getTime()) {
+			return null;
+		}
+
+		return $row;
+	}//end unlessExpired()
 
 	/**
 	 * The raw bytes of a stored base64 challenge, null when it is not valid base64 or empty.
 	 *
-	 * @param mixed $stored The stored column value
+	 * @param array<string, mixed> $row    The challenge row
+	 * @param string               $column The column holding the base64 challenge
 	 *
 	 * @return string|null
 	 */
-	private function decoded(mixed $stored): ?string {
-		$bytes = base64_decode((string)$stored, true);
+	private function decoded(array $row, string $column): ?string {
+		$bytes = base64_decode((string)($row[$column] ?? ''), true);
 		if ($bytes === false || $bytes === '') {
 			return null;
 		}

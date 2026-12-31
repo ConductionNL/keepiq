@@ -27,6 +27,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * The switch is off by default, readable by every user, written by the
  * admin settings and audited with a before and after value.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AdminSettingsServiceTest extends TestCase {
 	/** @var IAppConfig&MockObject */
 	private IAppConfig $appConfig;
@@ -67,22 +69,22 @@ class AdminSettingsServiceTest extends TestCase {
 			}
 		);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->events[] = $event;
 			}
 		});
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($admin);
 
 		$this->service = new AdminSettingsService(
 			appConfig: $this->appConfig,
-			container: $this->createMock(ContainerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
 			userSession: $session,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 	}//end setUp()

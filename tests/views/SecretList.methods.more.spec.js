@@ -828,6 +828,7 @@ describe('SecretList — template wiring', () => {
 		expect(wrapper.vm.teamFolderOpen).toBe(true)
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-select-and-act
 	it('opens each live bulk dialog from the selection strip and closes it again', async () => {
 		stubNetwork()
 		const { wrapper } = await mountList()

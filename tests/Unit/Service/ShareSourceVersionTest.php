@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use DateTime;
 use OCA\Keepiq\Db\SecretVersionLock;
 use OCA\Keepiq\Service\ShareSourceVersion;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-is-made-from-the-current-version
  */
 #[CoversClass(ShareSourceVersion::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSourceVersionTest extends TestCase {
 	/**
 	 * The rows locked, in order.
@@ -47,7 +49,7 @@ class ShareSourceVersionTest extends TestCase {
 	 * @return ShareSourceVersion
 	 */
 	private function check(array $versions = []): ShareSourceVersion {
-		$locks = $this->createMock(originalClassName: SecretVersionLock::class);
+		$locks = $this->createMock(SecretVersionLock::class);
 		$locks->method('lock')->willReturnCallback(
 			function (string $id) use ($versions): ?DateTime {
 				$this->locked[] = $id;

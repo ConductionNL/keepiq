@@ -72,6 +72,7 @@ describe('BulkShareDialog per-item outcome', () => {
 		expect(new Date(row.expiresAt).getDate()).toBe(1)
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-mixed-selection-skips-the-non-permitted
 	it('skips a restricted copy before encrypting anything', async () => {
 		expect(await wrapper.vm.shareOne('expiring')).toEqual({
 			status: 'skipped',

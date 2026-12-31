@@ -37,9 +37,11 @@ use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareServiceResumeTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 
@@ -70,16 +72,16 @@ class FederatedShareServiceResumeTest extends TestCase {
 	 * @return FederatedShareService
 	 */
 	private function service(): FederatedShareService {
-		$this->mapper = $this->createMock(originalClassName: FederatedShareMapper::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
 		$this->mapper->method('updateIfActive')->willReturnCallback(callback: function (FederatedShare $share): int {
 			$this->writes[] = 'active';
 			return 1;
 		});
-		$audit = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
+		$audit = $this->createMock(FederatedShareAuditTrail::class);
 		$audit->method('recordOutbound')->willReturnCallback(callback: function (string $eventType, FederatedShare $row, ?string $actorId): void {
 			$this->recorded[] = $eventType . ' by ' . $actorId;
 		});
-		$delivery = $this->createMock(originalClassName: FederatedNotificationDelivery::class);
+		$delivery = $this->createMock(FederatedNotificationDelivery::class);
 		$delivery->method('leaseFrom')->willReturnCallback(
 			callback: static fn (DateTime $queuedAt): DateTime => (clone $queuedAt)->modify(modifier: '+60 seconds')
 		);
@@ -87,12 +89,12 @@ class FederatedShareServiceResumeTest extends TestCase {
 
 		return new FederatedShareService(
 			shareMapper: $this->mapper,
-			sources: $this->createMock(originalClassName: FederatedShareSources::class),
-			partners: $this->createMock(originalClassName: FederationPartnerService::class),
-			root: $this->createMock(originalClassName: FederationRootService::class),
-			cloudIdManager: $this->createMock(originalClassName: ICloudIdManager::class),
-			messenger: $this->createMock(originalClassName: FederatedShareMessenger::class),
-			random: $this->createMock(originalClassName: ISecureRandom::class),
+			sources: $this->createStub(FederatedShareSources::class),
+			partners: $this->createStub(FederationPartnerService::class),
+			root: $this->createStub(FederationRootService::class),
+			cloudIdManager: $this->createStub(ICloudIdManager::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
 			delivery: $delivery,
 			audit: $audit,
 		);
@@ -118,6 +120,8 @@ class FederatedShareServiceResumeTest extends TestCase {
 	 * new value with `SHARE_UPDATED` queued for after the commit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareGoesLiveWithTheNewValue(): void {
 		$service = $this->service();

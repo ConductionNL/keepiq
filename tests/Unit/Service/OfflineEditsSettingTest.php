@@ -41,9 +41,9 @@ class OfflineEditsSettingTest extends TestCase {
 	private function service(IAppConfig $appConfig): AdminSettingsService {
 		return new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 
@@ -53,7 +53,7 @@ class OfflineEditsSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testDefaultsToOff(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 		$appConfig->method('getValueBool')->willReturnArgument(2);

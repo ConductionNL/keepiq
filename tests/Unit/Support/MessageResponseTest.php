@@ -23,14 +23,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MessageResponse.
- *
- * @covers \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(MessageResponse::class)]
 class MessageResponseTest extends TestCase {
 
 	/**

@@ -109,7 +109,6 @@ The system MUST dispatch typed events for share, unshare, member add, member rem
 The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after revoking derived shares and transferring owned team secrets, delete every direct `user` membership row of the leaving user in every team folder. It MUST NOT delete a group membership row. The response MUST report the number of removed rows as `membershipsRemoved` and MUST list each group row that still covers the leaver as `stillCoveredByGroups`. The `TEAM_FOLDER_OFFBOARDED` audit event MUST carry the removed row count, the covering group ids and the number of link shares handed to the successor, and no key material.
 
 #### Scenario: Direct membership rows are removed
-@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRevokesAndTransfers (phpunit): both direct rows are deleted and membershipsRemoved is 2.
 
 - **GIVEN** leaving user `carol` is a direct member of team folders `Finance` and `Ops`, and successor `dave`
 - **WHEN** an administrator runs the offboarding action for `carol` with successor `dave`
@@ -166,3 +165,14 @@ The team folder reconcile (`GET /api/v1/team-folders/{id}/reconcile`) MUST exclu
 - Reuses the server-side recipient-copy minting (`DirectShareRegistrar`/`RecipientSecretCopyFactory`), `revokeShare`/`syncUpdate`, `GroupShareService` group-expansion/propagation, and `DelegationService::createDelegation`/`makePermanent` — no new crypto.
 - Related ADRs: ADR-001 (own tables), ADR-003 (per-recipient RSA, write-without-read, zero-knowledge).
 - Out of scope for v1: shared symmetric folder key, folder co-ownership, per-secret read/write permission grades, subfolder membership narrowing.
+
+### Requirement: A deleted account takes its team folders with it
+
+When a Nextcloud account is deleted, the account-deletion cascade MUST delete every team folder the user owned together with all member rows of those folders, and MUST delete every direct membership row of the user in other users' team folders. The copies of secrets that members already hold are detached from the deleted owner by the share cascade (see the gdpr-compliance spec) and stay in the members' own vaults; no team folder without an owner remains.
+
+#### Scenario: Team folders go with their owner
+@e2e exclude An account-deletion cascade with no browser check; covered by tests/Unit/Service/AccountTeamFolderCleanupTest.php::testTheOwnedFoldersTheirMembersAndTheUsersMembershipsAreRemoved (phpunit).
+- **GIVEN** a user who owns two team folders, one shared with a member
+- **WHEN** the account is deleted
+- **THEN** no team folder row and no membership row of those folders remains
+- **AND** the user's own membership rows in other team folders are deleted

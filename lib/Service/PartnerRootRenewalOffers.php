@@ -208,24 +208,46 @@ class PartnerRootRenewalOffers {
 		foreach ($this->partnerMapper->findWithOfferedRenewal() as $partner) {
 			$endsAt = $partner->getPendingRootWindowEndsAt();
 			if ($endsAt === null || $endsAt <= $now) {
-				$partner->withdrawRenewal();
-				$this->partnerMapper->update(entity: $partner);
-				$this->admins->dismiss(partnerId: $partner->getId());
+				$this->withdrawEnded(partner: $partner);
 				continue;
 			}
 
-			$daysLeft = (int)ceil(($endsAt->getTimestamp() - $now->getTimestamp()) / 86400);
-			$threshold = $this->thresholdFor(daysLeft: $daysLeft);
-			$reminded = $partner->getPendingRootReminded();
-			if ($threshold === null || ($reminded !== null && $reminded <= $threshold)) {
-				continue;
-			}
-
-			$this->admins->notifyAdmins(subject: self::SUBJECT_REMINDER, partner: $partner, daysLeft: $daysLeft);
-			$partner->setPendingRootReminded($threshold);
-			$this->partnerMapper->update(entity: $partner);
+			$this->remind(partner: $partner, daysLeft: (int)ceil(($endsAt->getTimestamp() - $now->getTimestamp()) / 86400));
 		}
 	}//end remindAndExpire()
+
+	/**
+	 * Withdraw an offered renewal whose window ended and dismiss its notification.
+	 *
+	 * @param FederationPartner $partner The partner
+	 *
+	 * @return void
+	 */
+	private function withdrawEnded(FederationPartner $partner): void {
+		$partner->withdrawRenewal();
+		$this->partnerMapper->update(entity: $partner);
+		$this->admins->dismiss(partnerId: $partner->getId());
+	}//end withdrawEnded()
+
+	/**
+	 * Remind the administrators when the days left fall in a reminder window not yet sent.
+	 *
+	 * @param FederationPartner $partner  The partner
+	 * @param int               $daysLeft Whole days left in the window, rounded up
+	 *
+	 * @return void
+	 */
+	private function remind(FederationPartner $partner, int $daysLeft): void {
+		$threshold = $this->thresholdFor(daysLeft: $daysLeft);
+		$reminded  = $partner->getPendingRootReminded();
+		if ($threshold === null || ($reminded !== null && $reminded <= $threshold)) {
+			return;
+		}
+
+		$this->admins->notifyAdmins(subject: self::SUBJECT_REMINDER, partner: $partner, daysLeft: $daysLeft);
+		$partner->setPendingRootReminded($threshold);
+		$this->partnerMapper->update(entity: $partner);
+	}//end remind()
 
 	/**
 	 * The reminder a number of days left falls in: (5, 7] is 7, (3, 5] is 5, (1, 3] is 3 and (0, 1] is 1.

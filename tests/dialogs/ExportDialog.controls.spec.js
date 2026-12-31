@@ -249,4 +249,35 @@ describe('ExportDialog controls', () => {
 			},
 		)
 	})
+
+	it('offers only a local CXF file as the CXF mechanism, with no transfer or pairing choice', async () => {
+		// @spec openspec/specs/cxf-import-export/spec.md#scenario-only-file-based-cxf-is-offered
+		const wrapper = await mountDialog()
+
+		const modes = wrapper
+			.findAll('.export-dialog__modes [data-value]')
+			.map((node) => node.attributes('data-value'))
+
+		expect(modes).toEqual(['encrypted-backup', 'plaintext-csv', 'cxf'])
+		expect(wrapper.find('[data-value="cxp"]').exists()).toBe(false)
+
+		await radio(wrapper, 'cxf').trigger('click')
+		expect(wrapper.vm.mode).toBe('cxf')
+		expect(
+			wrapper.find('[data-testid="export-plaintext-warning"]').text(),
+		).toContain('A CXF export is UNENCRYPTED')
+		expect(wrapper.text().toLowerCase()).not.toContain('pair')
+	})
+
+	it('keeps the file-based CXF path available and never forces a CXP transfer', async () => {
+		// @spec openspec/specs/cxp-transfer/spec.md#scenario-falls-back-to-file-based-cxf-when-no-cxp-peer-exists
+		const wrapper = await mountDialog()
+
+		expect(wrapper.vm.mode).toBe('encrypted-backup')
+		await radio(wrapper, 'cxf').trigger('click')
+
+		expect(wrapper.vm.mode).toBe('cxf')
+		expect(wrapper.find('[data-value="cxp"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="export-mode-cxf"]').exists()).toBe(true)
+	})
 })

@@ -38,6 +38,8 @@ The encrypted backup MUST carry each secret's type name, and for a custom type i
 
 #### Scenario: A vault user restores a backup on a new instance
 
+@e2e exclude Runs in the import store; covered by tests/store/import.spec.js ('restores every type by name on a new instance, creating a missing custom type once (D3)': each secret gets its own type, the user-scoped "VPN profile" type is created once and the summary lists it) (jest)
+
 - **GIVEN** a backup holding an authenticator, a passkey, an API key and a secret of the custom type "VPN profile"
 - **WHEN** the user restores it through the import wizard on an instance with no "VPN profile" type
 - **THEN** each secret is restored with its own type

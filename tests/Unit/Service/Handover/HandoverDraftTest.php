@@ -236,4 +236,55 @@ class HandoverDraftTest extends TestCase {
 			$this->assertSame($check, $refused->getCheck());
 		}
 	}//end assertRefused()
+
+	/**
+	 * A draft needs at least one contact, each a non-empty string.
+	 *
+	 * @return void
+	 */
+	public function testRecipientsMustBeAListOfNamedContacts(): void {
+		$this->assertRefused(body: $this->body(override: ['recipients' => []]), check: 'recipients');
+		$this->assertRefused(body: $this->body(override: ['recipients' => 'portal:fatima']), check: 'recipients');
+		$this->assertRefused(body: $this->body(override: ['recipients' => ['portal:fatima', '']]), check: 'recipients');
+		$this->assertRefused(body: $this->body(override: ['recipients' => ['portal:fatima', 7]]), check: 'recipients');
+	}//end testRecipientsMustBeAListOfNamedContacts()
+
+	/**
+	 * A draft holds between one and the maximum number of items.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrOversizedItemListIsRefused(): void {
+		$this->assertRefused(body: $this->body(override: ['items' => []]), check: 'items');
+		$this->assertRefused(body: $this->body(override: ['items' => 'secret-1']), check: 'items');
+
+		$item = $this->body()['items'][0];
+		$many = [];
+		for ($n = 0; $n <= HandoverDraft::MAX_ITEMS; $n++) {
+			$many[] = array_merge($item, ['id' => sprintf('5b0c8f3e-7a1d-4c2e-9f00-%012d', $n)]);
+		}
+
+		$this->assertRefused(body: $this->body(override: ['items' => $many]), check: 'items');
+	}//end testAnEmptyOrOversizedItemListIsRefused()
+
+	/**
+	 * Two items with one id are refused, and an item that is not an object is invalid.
+	 *
+	 * @return void
+	 */
+	public function testItemIdsMustBeUniqueAndEachItemAnObject(): void {
+		$item = $this->body()['items'][0];
+
+		$this->assertRefused(body: $this->body(override: ['items' => [$item, $item]]), check: 'items');
+		$this->assertRefused(body: $this->body(override: ['items' => ['not-an-item']]), check: 'items');
+	}//end testItemIdsMustBeUniqueAndEachItemAnObject()
+
+	/**
+	 * Only the secret types the handover allows can be handed over.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistedItemTypeIsRefused(): void {
+		$this->assertRefused(body: $this->body(item: ['type' => 'certificate']), check: 'type');
+	}//end testAnUnlistedItemTypeIsRefused()
 }//end class

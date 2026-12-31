@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,7 @@ use ReflectionProperty;
 /**
  * The portal endpoints' answers.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalHandoverControllerTest extends TestCase {
 	private const ITEM = '5b0c8f3e-7a1d-4c2e-9f00-1234567890ab';
 
@@ -81,12 +83,12 @@ class PortalHandoverControllerTest extends TestCase {
 	 */
 	private function controller(): PortalHandoverController {
 		return new PortalHandoverController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			gate: $this->gate,
 			list: $this->list,
 			service: $this->service,
-			rotation: $this->createMock(RotationRequestService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			rotation: $this->createStub(RotationRequestService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -186,7 +188,7 @@ class PortalHandoverControllerTest extends TestCase {
 	 */
 	public function testAConfirmWithoutTheStatement(): void {
 		$this->gate->method('admit')->willReturn($this->subject());
-		$this->service->method('confirm')->with($this->subject(), self::ITEM, false)->willThrowException(
+		$this->service->expects($this->once())->method('confirm')->with($this->subject(), self::ITEM, false)->willThrowException(
 			new HandoverException(message: 'Tick the statement first', status: 422, check: 'statement')
 		);
 

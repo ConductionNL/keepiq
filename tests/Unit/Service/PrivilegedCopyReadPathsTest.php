@@ -52,6 +52,7 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -77,6 +78,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedCopyReadPathsTest extends TestCase {
 
 	/**
@@ -130,7 +132,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$this->suites->method('findActiveByOwner')->willReturn($suite);
 
 		$this->secrets = $this->createMock(SecretMapper::class);
-		$this->secrets->method('findById')->with('c1')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['c1', $this->copy]]);
 		$this->secrets->method('findByOwner')->willReturn([$this->copy]);
 		$this->secrets->method('countByOwner')->willReturn(1);
 		$this->secrets->method('searchByNameOrUrl')->willReturn([$this->copy]);
@@ -149,12 +151,12 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 
 		return new SecretService(
 			mapper: $this->secrets,
-			typeService: $this->createMock(SecretTypeService::class),
+			typeService: $this->createStub(SecretTypeService::class),
 			suiteMapper: $this->suites,
 			migrationService: $migrations,
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			privilegedGate: $this->gate,
@@ -215,20 +217,20 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExtensionMatchAsksTheGateAndAudits(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->gate->expects($this->once())->method('servable')
 			->with($this->copy, $this->copy->jsonSerialize(), (new ServedTo(userId: 'bob', channel: 'extension'))->audited())
 			->willReturn(['id' => 'c1', 'blocked' => true]);
 
 		$controller = new ExtensionController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			secretMapper: $this->secrets,
 			userSession: $session,
-			adminSettings: $this->createMock(AdminSettingsService::class),
-			appManager: $this->createMock(IAppManager::class),
+			adminSettings: $this->createStub(AdminSettingsService::class),
+			appManager: $this->createStub(IAppManager::class),
 			privilegedGate: $this->gate,
 		);
 
@@ -241,7 +243,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOfflineSnapshotCachesWhatTheGateLeaves(): void {
-		$shareTargets = $this->createMock(ShareTargetMapper::class);
+		$shareTargets = $this->createStub(ShareTargetMapper::class);
 		$shareTargets->method('findByTargetUser')->willReturn([]);
 		$this->gate->expects($this->once())->method('servable')
 			->with($this->copy, $this->copy->jsonSerialize(), new ServedTo(userId: 'bob', channel: 'offline'))
@@ -250,9 +252,9 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$service = new OfflineManifestService(
 			suiteMapper: $this->suites,
 			secretMapper: $this->secrets,
-			folderMapper: $this->createMock(FolderMapper::class),
-			typeMapper: $this->createMock(SecretTypeMapper::class),
-			twoFactor: $this->createMock(TwoFactorGate::class),
+			folderMapper: $this->createStub(FolderMapper::class),
+			typeMapper: $this->createStub(SecretTypeMapper::class),
+			twoFactor: $this->createStub(TwoFactorGate::class),
 			shareTargets: $shareTargets,
 			privilegedGate: $this->gate,
 		);

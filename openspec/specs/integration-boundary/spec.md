@@ -14,6 +14,7 @@ The system MUST NOT copy, mirror, or link secret material into OpenRegister obje
 @e2e exclude documented-decision boundary; asserted by the register-shape guard test (tests/Unit/Settings/RegisterLeafGuardTest.php) and code review — no runtime surface exists to exercise.
 
 #### Scenario: A sync or export path cannot widen access
+@e2e exclude documented-decision boundary; no Keepiq feature hands vault data to another app's storage today (the register-shape guard in tests/Unit/Settings/RegisterLeafGuardTest.php refuses the declarations that would), so there is no runtime path to exercise; a change that adds one must add its own test here.
 - **WHEN** any Keepiq feature hands data to another Nextcloud app's storage
 - **THEN** the receiving surface MUST NOT allow a principal to learn vault contents or structure they could not already access through Keepiq's own authorization
 
@@ -50,6 +51,7 @@ Certificate and secret expiry awareness MUST continue to be served by Keepiq's o
 Any future change that surfaces Keepiq data through an integration leaf MUST (1) modify this capability explicitly, (2) carry only data that is neither secret material nor vault-structure metadata as defined above — or prove the receiving surface enforces an ACL at least as narrow as the vault's, (3) be scoped to the owner's own session/principal, and (4) name the specific leaf and data fields in its spec delta. Absent all four, the leaf MUST NOT ship.
 
 #### Scenario: A metadata-only proposal is evaluated against the gate
+@e2e exclude review rule for a future change, not behaviour of the running app; there is nothing to run, and the register-shape guard in tests/Unit/Settings/RegisterLeafGuardTest.php already refuses the declarations such a proposal would add.
 - **WHEN** a change proposes surfacing rotation-due counts (numbers only, no entry names) on a dashboard leaf
 - **THEN** the change is only acceptable if it modifies this capability and demonstrates conditions (2) and (3) hold for the exact fields shipped
 

@@ -40,7 +40,7 @@ class ContractBindingsTest extends TestCase {
 	 */
 	private function aliases(): array {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];
@@ -57,14 +57,14 @@ class ContractBindingsTest extends TestCase {
 	 */
 	public function testEveryAliasPointsAtAnImplementation(): void {
 		$aliases = $this->aliases();
-		$this->assertGreaterThan(expected: 80, actual: count($aliases));
+		$this->assertGreaterThan(80, count($aliases));
 		foreach ($aliases as [$contract, $implementation]) {
-			$this->assertTrue(condition: interface_exists($contract), message: $contract.' is not an interface');
+			$this->assertTrue(condition: interface_exists($contract), message: $contract . ' is not an interface');
 			$this->assertStringStartsWith(prefix: 'OCA\\Keepiq\\Kernel\\Contracts\\', string: $contract);
-			$this->assertTrue(condition: class_exists($implementation), message: $implementation.' does not exist');
+			$this->assertTrue(condition: class_exists($implementation), message: $implementation . ' does not exist');
 			$class = new ReflectionClass(objectOrClass: $implementation);
-			$this->assertFalse(condition: $class->isAbstract(), message: $implementation.' is abstract');
-			$this->assertTrue(condition: $class->implementsInterface($contract), message: $implementation.' does not implement '.$contract);
+			$this->assertFalse(condition: $class->isAbstract(), message: $implementation . ' is abstract');
+			$this->assertTrue(condition: $class->implementsInterface($contract), message: $implementation . ' does not implement ' . $contract);
 		}
 	}//end testEveryAliasPointsAtAnImplementation()
 
@@ -85,12 +85,12 @@ class ContractBindingsTest extends TestCase {
 	 */
 	public function testEveryImplementedContractIsAliased(): void {
 		$aliased = array_flip(array_column($this->aliases(), 0));
-		$lib     = dirname(__DIR__, 3).'/lib';
+		$lib = dirname(__DIR__, 3) . '/lib';
 		$missing = [];
-		$seen    = 0;
-		$files   = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($lib.'/Service', FilesystemIterator::SKIP_DOTS));
+		$seen = 0;
+		$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($lib . '/Service', FilesystemIterator::SKIP_DOTS));
 		foreach ($files as $file) {
-			$class = 'OCA\\Keepiq\\'.str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($lib) + 1));
+			$class = 'OCA\\Keepiq\\' . str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($lib) + 1));
 			if ($file->getExtension() !== 'php' || $this->loads(class: $class) === false) {
 				continue;
 			}
@@ -108,7 +108,7 @@ class ContractBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 80, actual: $seen);
+		$this->assertGreaterThan(80, $seen);
 		$this->assertSame(expected: [], actual: $missing);
 	}//end testEveryImplementedContractIsAliased()
 

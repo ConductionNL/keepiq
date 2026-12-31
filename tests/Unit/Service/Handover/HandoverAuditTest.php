@@ -17,6 +17,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 
 use DateTime;
@@ -27,11 +29,13 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\Handover\HandedItem;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Audit events for handovers carry names and ids, never a value.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverAuditTest extends TestCase {
 	/**
 	 * Build a handover and item.
@@ -119,4 +123,80 @@ class HandoverAuditTest extends TestCase {
 			}
 		}
 	}//end testItemEventActorFollowsTheKind()
+
+	/**
+	 * Three items to two recipients give one created entry naming client, environment, recipients and labels.
+	 *
+	 * @return void
+	 */
+	public function testOneCreatedEntryNamesTheClientTheEnvironmentTheRecipientsAndEveryLabel(): void {
+		[$handover, $item] = $this->pair();
+		$handover->setRecipients(json_encode([['subjectRef' => 'f', 'name' => 'Fatima'], ['subjectRef' => 'j', 'name' => 'Joris']]));
+		$second = new HandoverItem();
+		$second->setId('i-2');
+		$second->setLabel('Client secret');
+		$third = new HandoverItem();
+		$third->setId('i-3');
+		$third->setLabel('SMTP password');
+
+		$events     = [];
+		$dispatcher = $this->createStub(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			function (AuditEvent $event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+		(new HandoverAudit($dispatcher))->created($handover, [$item, $second, $third]);
+
+		$this->assertCount(1, $events);
+		$meta = $events[0]->getMetadata();
+		$this->assertSame('Acme', $meta['clientOrganisationName']);
+		$this->assertSame('Production', $meta['environmentLabel']);
+		$this->assertSame(['Fatima', 'Joris'], $meta['recipientNames']);
+		$this->assertSame(['API key', 'Client secret', 'SMTP password'], $meta['labels']);
+	}//end testOneCreatedEntryNamesTheClientTheEnvironmentTheRecipientsAndEveryLabel()
+
+	/**
+	 * A reveal by a portal subject names the client and holds no secret material.
+	 *
+	 * @return void
+	 */
+	public function testARevealByAPortalSubjectNamesThemAndHoldsNoValue(): void {
+		[$handover, $item] = $this->pair();
+		$item->setCiphertext('CIPHERTEXT');
+		$item->setWrappedKey('WRAPPED');
+		$event = null;
+		$this->audit($event)->item(
+			AuditEventTypes::HANDOVER_ITEM_REVEALED,
+			new HandedItem($item, $handover),
+			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:f', 'name' => 'Fatima']
+		);
+
+		$this->assertSame(AuditEventTypes::HANDOVER_ITEM_REVEALED, $event->getEventType());
+		$this->assertSame(AuditEvent::ACTOR_PORTAL_SUBJECT, $event->getActorType());
+		$this->assertSame('Fatima', $event->getMetadata()['actorName']);
+		$this->assertSame('Acme', $event->getMetadata()['clientOrganisationName']);
+		$this->assertStringNotContainsString('CIPHERTEXT', json_encode($event->getMetadata()));
+		$this->assertStringNotContainsString('WRAPPED', json_encode($event->getMetadata()));
+	}//end testARevealByAPortalSubjectNamesThemAndHoldsNoValue()
+
+	/**
+	 * A refused reveal names the failed check and holds no assertion.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRevealNamesTheFailedCheckAndHoldsNoAssertion(): void {
+		[$handover, $item] = $this->pair();
+		$event = null;
+		$this->audit($event)->item(
+			AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
+			new HandedItem($item, $handover),
+			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:f', 'name' => 'Fatima'],
+			['check' => 'subject_is_administrator']
+		);
+
+		$this->assertSame(AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED, $event->getEventType());
+		$this->assertSame('subject_is_administrator', $event->getMetadata()['check']);
+		$this->assertArrayNotHasKey('assertion', $event->getMetadata());
+	}//end testARefusedRevealNamesTheFailedCheckAndHoldsNoAssertion()
 }//end class

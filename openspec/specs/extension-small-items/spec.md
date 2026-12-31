@@ -21,6 +21,7 @@ A new item MUST start with the address of the site the popup is on (its origin, 
 - **GIVEN** the popup over https://example.com/login?next=/home
 - **WHEN** the user starts a new item and cancels it
 - **THEN** its address was https://example.com, and nothing asked first
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemForm.test.tsx 'starts on the site's origin without its path or query, and cancelling it untouched asks nothing' (vitest, run green locally, mutation caught)
 
 #### Scenario: A bad authenticator secret
 @e2e exclude covered by browser-extension/src/vault/fields.test.ts::refuses an invalid authenticator secret (extension vitest, run with npm test in browser-extension)
@@ -41,6 +42,7 @@ Going back from an item MUST return to the same place in the list. The popup MUS
 - **GIVEN** a browser without session storage
 - **WHEN** the popup closes on Generator and opens again
 - **THEN** it opens on Generator
+- @e2e exclude covered by browser-extension/src/background/requests.test.ts::keeps the last tab in the worker where the browser has no session storage (the tab is remembered and forgotten on lock with `storage.session` removed) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Offline folders, blocked items
 - **GIVEN** no server, or a blocked item

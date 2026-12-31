@@ -598,10 +598,25 @@
 		{
 			"id": "PersonalActivity",
 			"route": "/my-activity",
-			"type": "custom",
+			"type": "index",
 			"title": "My activity",
-			"component": "PersonalActivityView",
-			"_note": "The session user's own audit-trail entries (add-secret-audit-trail §5.3). type:\"custom\" — a simple actor-scoped feed view, no built-in page type models it."
+			"config": {
+				"_note": "declarative-pages (keepiq#2977): the session user's own audit-trail entries (add-secret-audit-trail §5.3), read from GET /api/v1/audit/me, which is actor-scoped at the API. Read-only; the event label and the time come from the auditEvent, auditObject and auditTime formatters registered in src/utils/auditFormatters.js.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/audit/me",
+					"rowsPath": "entries"
+				},
+				"rowKey": "id",
+				"showAdd": false,
+				"selectable": false,
+				"emptyText": "No activity recorded yet",
+				"columns": [
+					{ "key": "eventType", "label": "Event", "formatter": "auditEvent" },
+					{ "key": "objectName", "label": "Object", "formatter": "auditObject" },
+					{ "key": "occurredAt", "label": "When", "formatter": "auditTime" }
+				]
+			}
 		},
 		{
 			"id": "ShareApproval",

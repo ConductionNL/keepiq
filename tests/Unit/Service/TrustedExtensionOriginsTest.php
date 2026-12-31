@@ -23,12 +23,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The trusted extension origins are exact, admin-extendable and fail closed.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TrustedExtensionOriginsTest extends TestCase {
 	private const CHROME = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 
@@ -43,9 +45,9 @@ class TrustedExtensionOriginsTest extends TestCase {
 	 * @return TrustedExtensionOrigins
 	 */
 	private function origins(bool $enabled = true, string $origins = '[]'): TrustedExtensionOrigins {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$appConfig->method('getValueBool')->with('keepiq', TrustedExtensionOrigins::ENABLED_KEY, true)->willReturn($enabled);
-		$appConfig->method('getValueString')->with('keepiq', TrustedExtensionOrigins::ORIGINS_KEY, '[]')->willReturn($origins);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueBool')->willReturnMap([['keepiq', TrustedExtensionOrigins::ENABLED_KEY, true, $enabled]]);
+		$appConfig->method('getValueString')->willReturnMap([['keepiq', TrustedExtensionOrigins::ORIGINS_KEY, '[]', $origins]]);
 
 		return new TrustedExtensionOrigins(appConfig: $appConfig);
 	}//end origins()

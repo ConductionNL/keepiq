@@ -56,6 +56,13 @@ class PartnerCertificateBatchService {
 	public const UNKNOWN_SHARE = 'unknown_share';
 
 	/**
+	 * The partner answers of the running lookup by recipient cloud id, so each distinct recipient is asked once.
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
+	private array $answers = [];
+
+	/**
 	 * Constructor for PartnerCertificateBatchService.
 	 *
 	 * @param FederatedShareMapper $shares The partner share rows
@@ -127,30 +134,41 @@ class PartnerCertificateBatchService {
 		}
 
 		$result  = ['certificates' => [], 'refused' => []];
-		$answers = [];
+		$this->answers = [];
 		foreach ($shareIds as $shareId) {
-			$share = $this->ownActiveShare(shareId: $shareId, userId: $userId);
-			if ($share === null) {
-				$result['refused'][$shareId] = ['status' => Http::STATUS_NOT_FOUND, 'message' => self::UNKNOWN_SHARE];
+			$outcome = $this->outcomeFor(shareId: $shareId, userId: $userId);
+			if (isset($outcome['refused']) === true) {
+				$result['refused'][$shareId] = $outcome['refused'];
 				continue;
 			}
 
-			$cloudId = $share->getRecipientCloudId();
-			if (array_key_exists($cloudId, $answers) === false) {
-				$answers[$cloudId] = $this->answerFor(cloudId: $cloudId, userId: $userId);
-			}
-
-			$answer = $answers[$cloudId];
-			if (isset($answer['refused']) === true) {
-				$result['refused'][$shareId] = $answer['refused'];
-				continue;
-			}
-
-			$result['certificates'][$shareId] = $answer['certificate'];
-		}//end foreach
+			$result['certificates'][$shareId] = $outcome['certificate'];
+		}
 
 		return $result;
 	}//end lookup()
+
+	/**
+	 * The certificate or the refusal for one share, asking each distinct recipient once.
+	 *
+	 * @param string $shareId The partner share
+	 * @param string $userId The owner asking
+	 *
+	 * @return array<string,mixed> Either `certificate` or `refused`
+	 */
+	private function outcomeFor(string $shareId, string $userId): array {
+		$share = $this->ownActiveShare(shareId: $shareId, userId: $userId);
+		if ($share === null) {
+			return ['refused' => ['status' => Http::STATUS_NOT_FOUND, 'message' => self::UNKNOWN_SHARE]];
+		}
+
+		$cloudId = $share->getRecipientCloudId();
+		if (array_key_exists($cloudId, $this->answers) === false) {
+			$this->answers[$cloudId] = $this->answerFor(cloudId: $cloudId, userId: $userId);
+		}
+
+		return $this->answers[$cloudId];
+	}//end outcomeFor()
 
 	/**
 	 * The share when it exists, belongs to the user and is active; null otherwise.

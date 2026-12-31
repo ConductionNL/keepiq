@@ -381,7 +381,9 @@ describe('re-pinning a partner root', () => {
 		await compareAndConfirm(wrapper)
 
 		expect(put).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe('Password confirmation cancelled')
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 	})
 
 	it('shows why the partner could not be read and offers no comparison', async () => {

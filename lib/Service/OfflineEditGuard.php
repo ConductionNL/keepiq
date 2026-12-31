@@ -75,15 +75,27 @@ class OfflineEditGuard {
 			return;
 		}
 
-		try {
-			$base = new DateTime((string)$baseUpdatedAt);
-		} catch (Exception) {
-			throw new InvalidArgumentException(message: 'baseUpdatedAt must be a date');
-		}
-
+		$base   = $this->baseDate(baseUpdatedAt: $baseUpdatedAt);
 		$stored = $secret->getUpdatedAt();
 		if ($stored === null || $stored->getTimestamp() !== $base->getTimestamp()) {
 			throw new StaleWriteException(current: $secret);
 		}
 	}//end assertUnchangedSince()
+
+	/**
+	 * Read the client's base `updatedAt` as a date.
+	 *
+	 * @param mixed $baseUpdatedAt The `updatedAt` the client's copy was made from
+	 *
+	 * @return DateTime The date.
+	 *
+	 * @throws InvalidArgumentException When the base is not a date
+	 */
+	private function baseDate(mixed $baseUpdatedAt): DateTime {
+		try {
+			return new DateTime((string)$baseUpdatedAt);
+		} catch (Exception) {
+			throw new InvalidArgumentException(message: 'baseUpdatedAt must be a date');
+		}
+	}//end baseDate()
 }//end class

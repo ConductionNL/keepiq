@@ -38,10 +38,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderControllerShareTest extends TestCase {
 
 	/**
@@ -72,13 +74,13 @@ class TeamFolderControllerShareTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: TeamFolderService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(TeamFolderService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new TeamFolderController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			teamFolderService: $this->service,
 			userSession: $this->session,
-			confirmations: $this->createMock(originalClassName: TeamFolderConfirmationService::class),
+			confirmations: $this->createStub(TeamFolderConfirmationService::class),
 		);
 	}//end setUp()
 
@@ -88,7 +90,7 @@ class TeamFolderControllerShareTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -165,7 +167,7 @@ class TeamFolderControllerShareTest extends TestCase {
 	 */
 	public function testUnshare(): void {
 		$this->signIn();
-		$this->service->method('unshareFolder')->with('tf-1', 'alice')->willReturnOnConsecutiveCalls(
+		$this->service->expects($this->exactly(3))->method('unshareFolder')->with('tf-1', 'alice')->willReturnOnConsecutiveCalls(
 			3,
 			$this->throwException(exception: new ShareScanPendingException(message: 'A share scan is still running')),
 			$this->throwException(exception: new InvalidArgumentException(message: 'Not your team folder'))
@@ -189,7 +191,7 @@ class TeamFolderControllerShareTest extends TestCase {
 	public function testOffboard(): void {
 		$this->signIn();
 		$summary = ['revoked' => 2, 'transferred' => 1, 'skipped' => []];
-		$this->service->method('offboard')->with('bob', 'carol', 'alice')->willReturnOnConsecutiveCalls(
+		$this->service->expects($this->exactly(2))->method('offboard')->with('bob', 'carol', 'alice')->willReturnOnConsecutiveCalls(
 			$summary,
 			$this->throwException(exception: new InvalidArgumentException(message: 'Admin only'))
 		);

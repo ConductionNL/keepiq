@@ -25,6 +25,8 @@
  * master password.
  */
 import { expect, test } from '@playwright/test'
+import { withStore } from './_vault-actions.ts'
+import { api } from './_vault-users.ts'
 import {
 	clickOverflowAction,
 	DEV_MASTER_PASSWORD,
@@ -106,7 +108,7 @@ test.describe('secret import', () => {
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 
 		// Duplicates step: the previously-imported row is listed; skip is default.
-		await expect(page.getByText(/match an existing secret/i)).toBeVisible({
+		await expect(page.getByText(/match(es)? an existing secret/i)).toBeVisible({
 			timeout: 20_000,
 		})
 		await wizard.getByRole('button', { name: /^Import$/ }).click()
@@ -278,8 +280,14 @@ test.describe('secret import', () => {
 	 * @param page The page.
 	 * @param vaults The two vault names.
 	 * @param asTeamFolders Whether to leave the team-folder option on.
+	 * @param checkRows Optional checks on the folders step before going on.
 	 */
-	async function importTwoVaults(page, vaults: string[], asTeamFolders: boolean) {
+	async function importTwoVaults(
+		page,
+		vaults: string[],
+		asTeamFolders: boolean,
+		checkRows?: () => Promise<void>,
+	) {
 		const exportJson = JSON.stringify({
 			vaults: vaults.map((name, i) => ({ id: `v${i}`, name, folders: [] })),
 			passwords: vaults.map((vault, i) => ({
@@ -313,18 +321,26 @@ test.describe('secret import', () => {
 		})
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 		const option = page.getByTestId('import-vault-team-folders')
-		await expect(
-			option.getByText('Import each Passwork vault as a team folder'),
-		).toBeVisible()
-		for (const vault of vaults) {
+		const teamFolderChoice = wizard.getByRole('radio', {
+			name: 'Import each Passwork vault as a team folder',
+		})
+		await expect(teamFolderChoice).toBeChecked()
+		// A vault matched to an existing team folder shows that folder's members
+		// read-only, so only the rows checked by the caller skip the picker.
+		for (const vault of checkRows ? [] : vaults) {
 			await expect(
 				option.getByRole('combobox', { name: `Members of ${vault}` }),
 			).toBeVisible()
 		}
+		if (checkRows) {
+			await checkRows()
+		}
 		if (!asTeamFolders) {
-			await option
-				.getByText('Import each Passwork vault as a team folder')
-				.click()
+			await wizard
+				.getByRole('radio', {
+					name: 'Keep the source folders in my own vault',
+				})
+				.check({ force: true })
 			await expect(option.getByRole('combobox')).toHaveCount(0)
 		}
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
@@ -388,5 +404,68 @@ test.describe('secret import', () => {
 		const names = await teamFolderNames(page)
 		expect(names).not.toContain(vaults[0])
 		expect(names).not.toContain(vaults[1])
+	})
+
+	test('moves a matched vault into its existing team folder and shares the other as a new one', async ({
+		page,
+	}) => {
+		// @e2e secret-import::the-commit-follows-the-rows
+		const run = Date.now()
+		const existing = `E2E Existing ${run}`
+		const fresh = `E2E New ${run}`
+
+		// An existing team folder named like the first vault, owned by the importer.
+		await gotoLockSettled(page)
+		await unlockVault(page, DEV_MASTER_PASSWORD)
+		await gotoVaultRoute(page, 'secrets')
+		const folder = await api(page, 'POST', '/folders', { name: existing })
+		expect(folder.status).toBe(201)
+		await withStore(
+			page,
+			'teamFolder',
+			'async (store, folderId) => store.shareFolder(folderId)',
+			folder.body.id,
+		)
+
+		await importTwoVaults(page, [existing, fresh], true, async () => {
+			await expect(
+				page.getByTestId(`import-vault-row-${existing}`),
+			).toContainText(`Existing: ${existing}`)
+			await expect(
+				page.getByTestId(`import-vault-row-${fresh}`),
+			).toContainText(`New: ${fresh}`)
+			await expect(
+				page.getByTestId(`import-vault-existing-members-${existing}`),
+			).toBeVisible()
+			await expect(
+				page.getByRole('combobox', { name: `Members of ${fresh}` }),
+			).toBeVisible()
+		})
+
+		const placements = page.getByTestId('import-vault-placement')
+		await expect(
+			placements.filter({
+				hasText: `${existing}: moved into the existing team folder ${existing}`,
+			}),
+		).toHaveCount(1)
+		await expect(
+			placements.filter({
+				hasText: `${fresh}: shared as the new team folder ${fresh}`,
+			}),
+		).toHaveCount(1)
+		await expect(page.getByTestId('import-team-folder-failures')).toHaveCount(0)
+
+		// The matched vault's item now lives in the existing team folder, and the
+		// other vault is a team folder of its own.
+		const inFolder = await withStore<string[]>(
+			page,
+			'secret',
+			'async (store, folderId) => (await store.fetchAllSecrets({ folderId })).map((s) => s.name)',
+			folder.body.id,
+		)
+		expect(inFolder).toContain(`${existing} item`)
+		expect(await teamFolderNames(page)).toEqual(
+			expect.arrayContaining([existing, fresh]),
+		)
 	})
 })

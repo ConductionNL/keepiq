@@ -164,6 +164,41 @@ describe('useImportStore', () => {
 		expect(store.summary.imported).toBe(1)
 	})
 
+	it('marks the duplicate check as running and finds every row already in the vault', async () => {
+		const store = useImportStore()
+		const secretStore = useSecretStore()
+		let during = null
+		vi.spyOn(secretStore, 'fetchAllSecrets').mockImplementation(async () => {
+			during = store.loading
+			secretStore.secrets = [{ name: ' GitHub ', url: 'HTTPS://github.com/' }]
+		})
+		store.rows = [
+			{ sourceRow: 1, name: 'github', url: 'https://github.com', errors: [] },
+			{ sourceRow: 2, name: 'New', url: 'https://new.test', errors: [] },
+		]
+		expect(await store.detectDuplicates()).toBe(true)
+		expect(during).toBe(true)
+		expect(store.loading).toBe(false)
+		expect(store.duplicates.map((d) => d.sourceRow)).toEqual([1])
+	})
+
+	it('discards a duplicate check that was cancelled while it ran', async () => {
+		const store = useImportStore()
+		const secretStore = useSecretStore()
+		vi.spyOn(secretStore, 'fetchAllSecrets').mockImplementation(async () => {
+			store.reset()
+			secretStore.secrets = [{ name: 'GitHub', url: 'https://github.com' }]
+		})
+		store.rows = [
+			{ sourceRow: 1, name: 'GitHub', url: 'https://github.com', errors: [] },
+		]
+		store.step = 'folders'
+		expect(await store.detectDuplicates()).toBe(false)
+		expect(store.step).toBe('pick')
+		expect(store.duplicates).toEqual([])
+		expect(store.loading).toBe(false)
+	})
+
 	it('lists the rejected seventh secret of a restored backup as row 7 with the reason the server gave', async () => {
 		await unlockSession()
 		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
@@ -258,6 +293,7 @@ describe('useImportStore', () => {
 			typeFallbacks: [],
 			teamFolders: 0,
 			teamFolderFailures: [],
+			vaultPlacements: [],
 			omittedFields: [],
 		})
 	})

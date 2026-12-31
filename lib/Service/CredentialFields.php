@@ -139,14 +139,15 @@ class CredentialFields {
 	 * @spec openspec/specs/secrets/spec.md#requirement-possibly-compromised-flag-lifecycle
 	 */
 	public function lastChangedAt(Secret $secret): ?DateTime {
-		$latest = null;
-		foreach ([$secret->getKeyUpdatedAt(), $secret->getTotpUpdatedAt(), $secret->getPasskeysUpdatedAt()] as $changedAt) {
-			if ($changedAt !== null && ($latest === null || $changedAt > $latest)) {
-				$latest = $changedAt;
-			}
+		$changes = array_filter(
+			array: [$secret->getKeyUpdatedAt(), $secret->getTotpUpdatedAt(), $secret->getPasskeysUpdatedAt()],
+			callback: static fn (?DateTime $changedAt): bool => $changedAt !== null
+		);
+		if ($changes === []) {
+			return null;
 		}
 
-		return $latest;
+		return max($changes);
 	}//end lastChangedAt()
 
 	/**
@@ -204,7 +205,21 @@ class CredentialFields {
 			$after->setKeyUpdatedAt($keyChangedAt);
 		}
 
-		$changed = array_diff(['totp', 'passkeys'], $this->unchanged(after: $after, before: $before));
+		$this->clearChangedTimes(
+			after: $after,
+			changed: array_diff(['totp', 'passkeys'], $this->unchanged(after: $after, before: $before))
+		);
+	}//end stampRestore()
+
+	/**
+	 * Clear the change time of each of `totp` and `passkeys` that a restore changed.
+	 *
+	 * @param Secret   $after   The row as it will be written
+	 * @param string[] $changed The fields the restore changed
+	 *
+	 * @return void
+	 */
+	private function clearChangedTimes(Secret $after, array $changed): void {
 		if (in_array('totp', $changed, true) === true) {
 			$after->setTotpUpdatedAt(null);
 		}
@@ -212,7 +227,7 @@ class CredentialFields {
 		if (in_array('passkeys', $changed, true) === true) {
 			$after->setPasskeysUpdatedAt(null);
 		}
-	}//end stampRestore()
+	}//end clearChangedTimes()
 
 	/**
 	 * Which of `totp` and `passkeys` a write leaves as they were.
@@ -264,19 +279,45 @@ class CredentialFields {
 			'passkeys' => [$after->getPasskeys(), $before->getPasskeys(), $after->getPasskeysUpdatedAt()],
 		];
 		$replaced = false;
-		foreach ($credentials as $field => [$value, $previous, $changedAt]) {
-			if ((string)$value !== (string)$previous && in_array($field, $restored, true) === false) {
+		foreach ($credentials as $field => $credential) {
+			if ($this->isReplaced(credential: $credential, restored: in_array($field, $restored, true)) === true) {
 				$replaced = true;
 				continue;
 			}
 
-			if ((string)$value !== '' && ($changedAt === null || $changedAt <= $flaggedAt)) {
+			if ($this->isStillExposed(credential: $credential, flaggedAt: $flaggedAt) === true) {
 				return false;
 			}
 		}
 
 		return $replaced;
 	}//end answersCompromiseWarning()
+
+	/**
+	 * Whether a credential holds a new value that was not restored from a version.
+	 *
+	 * @param array{0: mixed, 1: mixed, 2: DateTime|null} $credential The value as it will be written, as loaded, and when it last changed
+	 * @param bool                                        $restored   Whether the field was written back from a version
+	 *
+	 * @return bool
+	 */
+	private function isReplaced(array $credential, bool $restored): bool {
+		[$value, $previous] = $credential;
+		return (string)$value !== (string)$previous && $restored === false;
+	}//end isReplaced()
+
+	/**
+	 * Whether a credential that is set was not changed after the warning was raised.
+	 *
+	 * @param array{0: mixed, 1: mixed, 2: DateTime|null} $credential The value as it will be written, as loaded, and when it last changed
+	 * @param DateTime                                    $flaggedAt  When the warning was raised
+	 *
+	 * @return bool
+	 */
+	private function isStillExposed(array $credential, DateTime $flaggedAt): bool {
+		[$value, , $changedAt] = $credential;
+		return (string)$value !== '' && ($changedAt === null || $changedAt <= $flaggedAt);
+	}//end isStillExposed()
 
 	/**
 	 * The `totp` and `passkeys` a copy does not mirror: one the source holds that the copy lacks, or one the copy

@@ -30,7 +30,9 @@ use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -38,12 +40,13 @@ use ReflectionMethod;
 /**
  * Tests for ScanExpiringSecretsJob.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ScanExpiringSecretsJobTest extends TestCase {
 	private ScanExpiringSecretsJob $job;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
-	private RotationFlagMapper&MockObject $flagMapper;
+	private RotationFlagMapper&Stub $flagMapper;
 
 	private RotationPolicyService&MockObject $rotationService;
 
@@ -63,16 +66,16 @@ class ScanExpiringSecretsJobTest extends TestCase {
 		parent::setUp();
 		$this->now = new DateTime('2026-07-18T12:00:00Z');
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($this->now);
 		$time->method('getTime')->willReturn($this->now->getTimestamp());
 
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->rotationService = $this->createMock(originalClassName: RotationPolicyService::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
+		$this->flagMapper = $this->createStub(RotationFlagMapper::class);
+		$this->rotationService = $this->createMock(RotationPolicyService::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -84,7 +87,7 @@ class ScanExpiringSecretsJobTest extends TestCase {
 			rotationService: $this->rotationService,
 			notificationService: $this->notificationService,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

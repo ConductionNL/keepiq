@@ -36,7 +36,9 @@ use OCA\Keepiq\Service\SecretPlaceholderCleaner;
 use OCA\Keepiq\Service\SecretRequestOutbox;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,11 +47,12 @@ use RuntimeException;
 /**
  * Tests for the admin-scoped application-request service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationRequestAdminServiceTest extends TestCase {
 	/**
 	 * The request mapper mock.
 	 *
-	 * @var SecretRequestMapper&MockObject
+	 * @var SecretRequestMapper&Stub
 	 */
 	private SecretRequestMapper&MockObject $mapper;
 
@@ -58,7 +61,7 @@ class ApplicationRequestAdminServiceTest extends TestCase {
 	 *
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	/**
 	 * The Secret service mock, resolved through the container.
@@ -83,22 +86,22 @@ class ApplicationRequestAdminServiceTest extends TestCase {
 		parent::setUp();
 
 		$this->mapper = $this->createMock(SecretRequestMapper::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
 		$this->secretService = $this->createMock(SecretService::class);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->secretService);
 
 		$this->admin = new ApplicationRequestAdminService(
 			mapper: $this->mapper,
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			// A REAL cleaner over the same mocks, not a stub: the placeholder
 			// decisions asserted below (empty vs filled, whose vault) live in it, and
 			// stubbing it would let those assertions pass without exercising anything.
 			placeholderCleaner: new SecretPlaceholderCleaner(
 				secretMapper: $this->secretMapper,
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->createStub(LoggerInterface::class),
 				container: $container,
 			),
 		);

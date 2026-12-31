@@ -48,7 +48,7 @@ class CaCertificateExpiryJobsTest extends TestCase {
 	 * @return ITimeFactory
 	 */
 	private function now(): ITimeFactory {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-02T12:00:00+00:00'));
 		$time->method('getTime')->willReturn((new DateTime('2026-10-02T12:00:00+00:00'))->getTimestamp());
 		return $time;
@@ -84,7 +84,7 @@ class CaCertificateExpiryJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntermediateWithMonthsLeftIsNotRenewed(): void {
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findActiveIntermediate')->willReturn($this->expiringIn(300));
 		$ca = $this->createMock(CertificateAuthorityService::class);
 		$ca->expects($this->never())->method('renewIntermediate');
@@ -98,7 +98,7 @@ class CaCertificateExpiryJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntermediateInItsLastMonthIsRenewed(): void {
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findActiveIntermediate')->willReturn($this->expiringIn(20));
 		$ca = $this->createMock(CertificateAuthorityService::class);
 		$ca->expects($this->once())->method('renewIntermediate')->willReturn(3);
@@ -116,15 +116,15 @@ class CaCertificateExpiryJobsTest extends TestCase {
 	 * @return CheckRootCertificateExpiry
 	 */
 	private function rootJob(int $days, NotificationService $notifications, array &$config): CheckRootCertificateExpiry {
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findRoot')->willReturn($this->expiringIn($days));
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$config): string {
 				return $config[$key] ?? $default;

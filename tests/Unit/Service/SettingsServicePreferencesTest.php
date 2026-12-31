@@ -26,6 +26,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/user-settings/spec.md
  */
 #[CoversClass(SettingsService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SettingsServicePreferencesTest extends TestCase {
 
 	/**
@@ -67,22 +69,22 @@ class SettingsServicePreferencesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('setUserValue')->willReturnCallback(function ($userId, $appId, $key, $value): void {
 			$this->written[] = [$key, $value];
 		});
 		$config->method('getUserValue')->willReturnCallback(static fn ($userId, $appId, $key, $default = '') => $default);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$this->admin = $this->createMock(AdminSettingsService::class);
 
 		$this->service = new SettingsService(
 			appConfig: $appConfig,
 			config: $config,
-			container: $this->createMock(ContainerInterface::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 			adminSettings: $this->admin,
 		);
 	}//end setUp()

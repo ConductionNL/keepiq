@@ -376,10 +376,7 @@ class RecoveryRequestService implements RecoveryRequestServiceInterface {
 			return null;
 		}
 
-		$status = $request->getStatus();
-		if (in_array($status, self::OPEN, true) === true && $this->isLapsed(request: $request) === true) {
-			$status = self::STATUS_EXPIRED;
-		}
+		$status = $this->statusNow(request: $request);
 
 		$view = [
 			'id' => $request->getId(),
@@ -616,6 +613,22 @@ class RecoveryRequestService implements RecoveryRequestServiceInterface {
 			throw new ForbiddenException(message: 'Only a recovery officer can do this');
 		}
 	}//end assertOfficer()
+
+	/**
+	 * The request's status, with an open request that is past its expiry reported as expired.
+	 *
+	 * @param RecoveryRequest $request The request
+	 *
+	 * @return string
+	 */
+	private function statusNow(RecoveryRequest $request): string {
+		$status = $request->getStatus();
+		if (in_array($status, self::OPEN, true) === true && $this->isLapsed(request: $request) === true) {
+			return self::STATUS_EXPIRED;
+		}
+
+		return $status;
+	}//end statusNow()
 
 	/**
 	 * Whether a request is past its expiry.

@@ -71,6 +71,7 @@ The system MUST assemble the CXF document client-side, gate export by an unencry
 The system's v1 CXF support MUST be file-based only; the encrypted Credential Exchange Protocol (CXP/HPKE), device pairing, and live app-to-app handoff MUST NOT be implemented and are recorded as future work.
 
 #### Scenario: Only file-based CXF is offered
+@e2e exclude Covered by tests/dialogs/ExportDialog.controls.spec.js 'offers only a local CXF file as the CXF mechanism, with no transfer or pairing choice' (the export dialog lists the backup, CSV and CXF formats only, and choosing CXF shows no transfer or pairing control) (vitest, run green locally, mutation caught).
 - GIVEN a user uses CXF import or export
 - WHEN they select the format
 - THEN the only mechanism MUST be a local CXF file; no encrypted CXP transfer or device pairing MUST be offered

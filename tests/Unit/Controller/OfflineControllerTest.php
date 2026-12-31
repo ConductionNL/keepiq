@@ -36,12 +36,15 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the offline-cache manifest endpoint.
  */
+#[AllowMockObjectsWithoutExpectations]
 class OfflineControllerTest extends TestCase {
 	private OfflineController $controller;
 
@@ -57,7 +60,7 @@ class OfflineControllerTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
 
-	private IUserSession&MockObject $userSession;
+	private IUserSession&Stub $userSession;
 
 	/**
 	 * Whether the two-factor gate blocks alice (no provider, policy on).
@@ -78,20 +81,20 @@ class OfflineControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->folderMapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->typeMapper = $this->createMock(originalClassName: SecretTypeMapper::class);
-		$this->shareTargets = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->typeMapper = $this->createMock(SecretTypeMapper::class);
+		$this->shareTargets = $this->createMock(ShareTargetMapper::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new OfflineController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			manifestService: new OfflineManifestService(
 				suiteMapper: $this->suiteMapper,
 				secretMapper: $this->secretMapper,
@@ -181,7 +184,7 @@ class OfflineControllerTest extends TestCase {
 	 */
 	public function testManifestCarriesTheOfflineEditsRule(): void {
 		foreach ([null => false, 'on' => true] as $stored => $expected) {
-			$appConfig = $this->createMock(IAppConfig::class);
+			$appConfig = $this->createStub(IAppConfig::class);
 			$appConfig->method('getValueBool')->willReturnCallback(
 				static fn (string $app, string $key, bool $default) => $key === 'offline_edits_enabled' ? ($stored === 'on' ? true : $default) : true
 			);
@@ -192,7 +195,7 @@ class OfflineControllerTest extends TestCase {
 			$this->folderMapper->method('findByOwner')->willReturn([]);
 			$this->typeMapper->method('findAvailableForUser')->willReturn([]);
 			$controller = new OfflineController(
-				request: $this->createMock(IRequest::class),
+				request: $this->createStub(IRequest::class),
 				manifestService: new OfflineManifestService(
 					suiteMapper: $this->suiteMapper,
 					secretMapper: $this->secretMapper,
@@ -274,7 +277,7 @@ class OfflineControllerTest extends TestCase {
 		$registry = $this->createMock(\OCP\Authentication\TwoFactorAuth\IRegistry::class);
 		$registry->method('getProviderStates')->willReturn(['backup_codes' => true]);
 		$userManager = $this->createMock(\OCP\IUserManager::class);
-		$userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return new \OCA\Keepiq\Service\TwoFactorGate(policies: $policies, registry: $registry, userManager: $userManager);
 	}//end twoFactorGate()

@@ -204,14 +204,14 @@ export async function openEnvelope(session, envelope) {
 	}
 	const info = bindingInfo(session.nonce)
 	const aad = suiteAad(PINNED_SUITE)
-	const plaintext = await open(
-		session.privateKey,
-		session.publicKeyRaw,
-		b64ToBytes(envelope.enc),
+	const plaintext = await open({
+		skR: session.privateKey,
+		pkRraw: session.publicKeyRaw,
+		enc: b64ToBytes(envelope.enc),
 		info,
 		aad,
-		b64ToBytes(envelope.ct),
-	)
+		ciphertext: b64ToBytes(envelope.ct),
+	})
 	return plaintext
 }
 

@@ -24,12 +24,14 @@ use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Repair\SeedSecretTypes;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for SeedSecretTypes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SeedSecretTypesTest extends TestCase {
 
 	/**
@@ -49,7 +51,7 @@ class SeedSecretTypesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretTypeMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$this->step = new SeedSecretTypes(mapper: $this->mapper, logger: $logger);
 	}//end setUp()
 
@@ -63,7 +65,7 @@ class SeedSecretTypesTest extends TestCase {
 		$this->mapper->method('findByName')->willThrowException(new DoesNotExistException('none'));
 		$this->mapper->expects($this->exactly(count(SeedSecretTypes::SYSTEM_TYPES)))->method('insert');
 
-		$this->step->run($this->createMock(IOutput::class));
+		$this->step->run($this->createStub(IOutput::class));
 	}//end testCreatesEightTypesOnFirstRun()
 
 	/**
@@ -85,7 +87,7 @@ class SeedSecretTypesTest extends TestCase {
 			}
 		);
 
-		$this->step->run($this->createMock(IOutput::class));
+		$this->step->run($this->createStub(IOutput::class));
 
 		foreach (['card', 'identity', 'passkey'] as $name) {
 			$this->assertArrayHasKey($name, $inserted);
@@ -108,7 +110,7 @@ class SeedSecretTypesTest extends TestCase {
 		$this->mapper->method('findByName')->willReturn($existing);
 		$this->mapper->expects($this->never())->method('insert');
 
-		$this->step->run($this->createMock(IOutput::class));
+		$this->step->run($this->createStub(IOutput::class));
 	}//end testIdempotentOnReRun()
 
 	/**

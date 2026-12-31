@@ -53,10 +53,10 @@ async function writeCsv(page: Page): Promise<string> {
 		.filter({ hasText: 'Export format' })
 	await dialog.getByText('Plaintext CSV (unencrypted)').click()
 	await dialog
-		.getByTestId('export-plaintext-warning')
-		.locator('input[type="checkbox"]')
-		.first()
-		.check({ force: true })
+		.getByText(
+			'I understand the file is unencrypted and will delete it after use',
+		)
+		.click()
 	await dialog
 		.getByLabel('Re-enter your master password')
 		.fill(DEV_MASTER_PASSWORD)
@@ -193,7 +193,7 @@ test.describe('export choice', () => {
 		await page.getByRole('option', { name: 'Chosen types' }).click()
 		await dialog.getByTestId('export-scope-types').click()
 		await page
-			.getByRole('option', { name: /^(note|Note|Secure note)$/ })
+			.getByRole('option', { name: /^(note|secure note)$/i })
 			.first()
 			.click()
 		await page.keyboard.press('Escape')

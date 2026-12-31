@@ -170,6 +170,7 @@ afterEach(async () => {
 })
 
 describe('capture.submitted', () => {
+	// @spec openspec/specs/clients-save-prompt/spec.md#scenario-a-new-login-is-offered
 	it('keeps a new login and shows the save bar in the top frame only, with a fresh 128-bit key', async () => {
 		await submit(submitted('alice', 'hunter2'))
 		expect(kinds()).toEqual([['capture.show', 0]])
@@ -215,6 +216,7 @@ describe('capture.submitted', () => {
 		expect(toContent).toEqual([])
 	})
 
+	// @spec openspec/specs/clients-save-prompt/spec.md#scenario-an-unchanged-login-is-not-offered
 	it('shows nothing for a username already saved with this password', async () => {
 		await vault([await item('a', 'alice', 'hunter2')])
 		await submit(submitted('alice', 'hunter2'))
@@ -237,6 +239,7 @@ describe('capture.submitted', () => {
 		expect(await fill({ itemId: 'a', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'both', code: false })
 	})
 
+	// @spec openspec/specs/clients-save-prompt/spec.md#scenario-a-changed-password-is-offered-as-an-update
 	it('offers to update the one item with this username, naming the item and its username', async () => {
 		await vault([await item('a', 'alice', 'old'), await item('b', 'bob', 'old')])
 		await submit(submitted('alice', 'hunter2'))
@@ -626,6 +629,7 @@ describe('the bar key', () => {
 			expect(await ask({ kind: 'capture.state', key: first })).toMatchObject({ mode: 'add' })
 		})
 
+		// @spec openspec/specs/clients-save-prompt/spec.md#scenario-a-new-login-is-offered
 		it('saves from it', async () => {
 			routes['POST /api/v1/secrets'] = () => json(secretRow({ id: 'new' }), 201)
 			expect(await ask({ kind: 'capture.save', key: first, folderId: null, input: press() })).toEqual({ ok: true, value: null })
@@ -1061,6 +1065,14 @@ describe('capture.save', () => {
 		expect(vi.mocked(createItem)).not.toHaveBeenCalled()
 	})
 
+	it('saves nothing once the capture has expired, writing nothing', async () => {
+		vi.mocked(createItem).mockResolvedValueOnce({ ok: true, value: { id: 'new' } })
+		vi.setSystemTime(Date.now() + CAPTURE_LIFESPAN_MS)
+		expect(await save()).toBeNull()
+		expect(vi.mocked(createItem)).not.toHaveBeenCalled()
+		expect(writes()).toEqual([])
+	})
+
 	it('saves into nothing once the account is no longer the active one', async () => {
 		const other = await addAccount({
 			serverUrl: 'https://cloud.other.org', uid: 'bob', loginName: 'bob', displayName: 'Bob', email: null, avatarDataUrl: null, appPassword: 'pw', keepiqVersion: '0.3.12',
@@ -1094,6 +1106,7 @@ describe('capture.update', () => {
 
 	const update = () => ask({ kind: 'capture.update', input: press() })
 
+	// @spec openspec/specs/clients-save-prompt/spec.md#scenario-a-changed-password-is-offered-as-an-update
 	it('re-fetches the item and saves a share-save patch of only key, beside baseUpdatedAt, then closes the bar after three seconds', async () => {
 		expect(await update()).toEqual({ ok: true, value: null })
 		expect(requests().map(({ method, path }) => `${method} ${path}`)).toContain('GET /api/v1/secrets/a')

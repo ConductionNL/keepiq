@@ -219,6 +219,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 
 #### Scenario: Flows are hidden without OpenRegister
 
+
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
 - **WHEN** the user looks at Keepiq's navigation
 - **THEN** no Flows entry MUST be shown
@@ -236,6 +237,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **THEN** the flow list and the flow canvas MUST render as before this change
 
 #### Scenario: The AI companion is absent without Hermiq
+
 
 - **GIVEN** an instance without Hermiq
 - **WHEN** a user loads Keepiq

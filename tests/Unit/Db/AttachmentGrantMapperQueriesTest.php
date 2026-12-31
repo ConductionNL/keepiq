@@ -24,10 +24,16 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\AttachmentGrant;
 use OCA\Keepiq\Db\AttachmentGrantMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,13 +41,13 @@ use PHPUnit\Framework\TestCase;
  * secret and recipient; the counts the migration flow reads (including the one
  * that leaves out grants on secrets whose migration already failed); and the
  * stable, bounded page of a recipient's grants on a suite.
- *
- * @covers \OCA\Keepiq\Db\AttachmentGrantMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\AttachmentGrant
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(AttachmentGrantMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentGrantMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

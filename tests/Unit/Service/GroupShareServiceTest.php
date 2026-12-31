@@ -35,23 +35,26 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Service\GroupShareService;
 use OCA\Keepiq\Service\NotificationService;
-use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareGrantReader;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\TeamFolderQueryService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for GroupShareService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class GroupShareServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -63,17 +66,17 @@ class GroupShareServiceTest extends TestCase {
 	private GroupShareService $service;
 
 	/**
-	 * @var GroupShareMapper&MockObject
+	 * @var GroupShareMapper&Stub
 	 */
 	private GroupShareMapper $mapper;
 
 	/**
-	 * @var ShareTargetMapper&MockObject
+	 * @var ShareTargetMapper&Stub
 	 */
 	private ShareTargetMapper $shareTargetMapper;
 
 	/**
-	 * @var BulkGrantShareTargetMapper&MockObject
+	 * @var BulkGrantShareTargetMapper&Stub
 	 */
 	private BulkGrantShareTargetMapper $bulkGrantMapper;
 
@@ -146,19 +149,19 @@ class GroupShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: GroupShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->bulkGrantMapper = $this->createMock(originalClassName: BulkGrantShareTargetMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->delegationMapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->shareManager = $this->createMock(originalClassName: IShareManager::class);
+		$this->mapper = $this->createMock(GroupShareMapper::class);
+		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->bulkGrantMapper = $this->createMock(BulkGrantShareTargetMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
+		$this->delegationMapper = $this->createStub(SecretDelegationMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$this->shareManager = $this->createStub(IShareManager::class);
 		$this->shareManager->method('allowGroupSharing')->willReturnCallback(fn (): bool => $this->groupSharingAllowed);
 		$this->shareManager->method('shareWithGroupMembersOnly')->willReturnCallback(fn (): bool => $this->membersOnly);
-		$this->revocationService = $this->createMock(originalClassName: ShareRevocationService::class);
+		$this->revocationService = $this->createMock(ShareRevocationService::class);
 
 		// By default a source is an original: the reverse copy lookup finds no
 		// row. A test that shares a received copy flips the flag.
@@ -187,8 +190,7 @@ class GroupShareServiceTest extends TestCase {
 			notificationService: $this->notificationService,
 			logger: $logger,
 			shareManager: $this->shareManager,
-			revocationService: $this->revocationService
-		,
+			revocationService: $this->revocationService,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 			quarantineScan: $this->clearedQuarantineScan()
 		);
@@ -234,7 +236,7 @@ class GroupShareServiceTest extends TestCase {
 		$secret = $this->makeOwnerSecret('src-1', 'alice');
 		$this->secretMapper->method('findById')->willReturn($secret);
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn(
 			[
 				$this->mockUser('alice'),
@@ -245,7 +247,7 @@ class GroupShareServiceTest extends TestCase {
 				// no suite
 			]
 		);
-		$this->groupManager->method('get')->with('engineering')->willReturn($group);
+		$this->groupManager->method('get')->willReturnMap([['engineering', $group]]);
 
 		$this->mapper->method('findBySecretAndGroup')
 			->willThrowException(new DoesNotExistException('no'));
@@ -289,8 +291,8 @@ class GroupShareServiceTest extends TestCase {
 		$this->membersOnly = true;
 		$secret = $this->makeOwnerSecret('src-1', 'alice');
 		$this->secretMapper->method('findById')->willReturn($secret);
-		$this->groupManager->method('get')->willReturn($this->createMock(IGroup::class));
-		$this->groupManager->method('isInGroup')->with('alice', 'board')->willReturn(false);
+		$this->groupManager->method('get')->willReturn($this->createStub(IGroup::class));
+		$this->groupManager->method('isInGroup')->willReturnMap([['alice', 'board', false]]);
 		$this->mapper->expects($this->never())->method('insert');
 
 		$this->expectException(InvalidArgumentException::class);
@@ -309,10 +311,10 @@ class GroupShareServiceTest extends TestCase {
 		$this->membersOnly = true;
 		$secret = $this->makeOwnerSecret('src-1', 'alice');
 		$this->secretMapper->method('findById')->willReturn($secret);
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
-		$this->groupManager->method('isInGroup')->with('alice', 'finance')->willReturn(true);
+		$this->groupManager->method('isInGroup')->willReturnMap([['alice', 'finance', true]]);
 		$this->mapper->method('findBySecretAndGroup')->willThrowException(new DoesNotExistException('no'));
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
@@ -332,7 +334,7 @@ class GroupShareServiceTest extends TestCase {
 		$this->groupSharingAllowed = false;
 		$secret = $this->makeOwnerSecret('src-1', 'alice');
 		$this->secretMapper->method('findById')->willReturn($secret);
-		$this->groupManager->method('get')->willReturn($this->createMock(IGroup::class));
+		$this->groupManager->method('get')->willReturn($this->createStub(IGroup::class));
 		$this->mapper->expects($this->never())->method('insert');
 
 		$this->expectException(InvalidArgumentException::class);
@@ -374,7 +376,7 @@ class GroupShareServiceTest extends TestCase {
 	public function testCreateGroupShareAllowsAnActiveDelegate(): void {
 		$this->delegateDaveWithCopy();
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->mapper->method('findBySecretAndGroup')->willThrowException(new DoesNotExistException('no'));
@@ -400,7 +402,7 @@ class GroupShareServiceTest extends TestCase {
 	 */
 	private function delegateDaveWithCopy(int $copies = 1): void {
 		$source = $this->makeOwnerSecret('src-1', 'alice');
-		$copy   = $this->makeOwnerSecret('dave-copy', 'dave');
+		$copy = $this->makeOwnerSecret('dave-copy', 'dave');
 		$this->secretMapper->method('findById')->willReturnCallback(
 			static fn (string $id): Secret => ($id === 'dave-copy' ? $copy : $source)
 		);
@@ -434,7 +436,7 @@ class GroupShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function emptyGroup(): void {
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->mapper->method('findBySecretAndGroup')->willThrowException(new DoesNotExistException('no'));
@@ -513,7 +515,7 @@ class GroupShareServiceTest extends TestCase {
 		$this->shareTargetMapper->method('findBySourceSecretAndTargetUser')->willReturn($daveTarget);
 
 		// A reachable group so the refusal, not a missing group, stops the share.
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->mapper->method('findBySecretAndGroup')->willThrowException(new DoesNotExistException('no'));
@@ -542,7 +544,7 @@ class GroupShareServiceTest extends TestCase {
 		$useOnly->setUseOnly(true);
 		$this->mapper->method('findBySecret')->willReturn([$useOnly]);
 		$this->groupManager->method('isInGroup')->willReturnCallback(static fn (string $userId, string $groupId): bool => $userId === 'dave' && $groupId === 'team');
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 		$this->mapper->expects($this->never())->method('insert');
 
@@ -555,7 +557,7 @@ class GroupShareServiceTest extends TestCase {
 			delegationMapper: $this->delegationMapper,
 			groupManager: $this->groupManager,
 			notificationService: $this->notificationService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			shareManager: $this->shareManager,
 			revocationService: $this->revocationService,
 			grants: new ShareGrantReader(
@@ -583,7 +585,7 @@ class GroupShareServiceTest extends TestCase {
 		$this->sourceIsReceivedCopy = true;
 		$this->secretMapper->method('findById')->willReturn($this->makeOwnerSecret('copy-1', 'bob'));
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->mapper->method('findBySecretAndGroup')->willThrowException(new DoesNotExistException('no'));
@@ -627,7 +629,7 @@ class GroupShareServiceTest extends TestCase {
 		$this->mapper->method('findBySecretAndGroup')->willReturn($existing);
 		$this->mapper->expects($this->never())->method('insert');
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 
@@ -656,7 +658,7 @@ class GroupShareServiceTest extends TestCase {
 		$existing->setGroupId('engineering');
 		$existing->setUseOnly(true);
 		$this->mapper->method('findBySecretAndGroup')->willReturn($existing);
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$inGroup = true;
@@ -698,7 +700,7 @@ class GroupShareServiceTest extends TestCase {
 		$first->setId('st-bob');
 		$second = new ShareTarget();
 		$second->setId('st-carol');
-		$this->bulkGrantMapper->method('findByGroupShare')->with('gs-1')->willReturn([$first, $second]);
+		$this->bulkGrantMapper->method('findByGroupShare')->willReturnMap([['gs-1', [$first, $second]]]);
 
 		// sharing-02: each member's copy is revoked through the share
 		// revocation path, which deletes the recipient's Secret copy, not
@@ -904,7 +906,7 @@ class GroupShareServiceTest extends TestCase {
 		);
 		$this->secretMapper->expects($this->once())->method('delete')->willReturnCallback(
 			static function (Secret $copy) use (&$steps): Secret {
-				$steps[] = 'delete '.$copy->getId();
+				$steps[] = 'delete ' . $copy->getId();
 				return $copy;
 			}
 		);
@@ -953,7 +955,7 @@ class GroupShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetGroupMembersReturnsUids(): void {
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn(
 			[
 				$this->mockUser('alice'),
@@ -984,10 +986,10 @@ class GroupShareServiceTest extends TestCase {
 	 */
 	public function testCreateGroupShareStoresTheRestrictedRowAndTheFanOut(): void {
 		$this->secretMapper->method('findById')->willReturn($this->makeOwnerSecret('src-1', 'alice'));
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$this->mockUser('bob'), $this->mockUser('alice'), $this->mockUser('carol'), $this->mockUser('dan')]);
-		$this->groupManager->method('get')->with('engineering')->willReturn($group);
-		$this->mapper->method('findBySecretAndGroup')->with('src-1', 'engineering')->willThrowException(new DoesNotExistException('no'));
+		$this->groupManager->method('get')->willReturnMap([['engineering', $group]]);
+		$this->mapper->expects($this->once())->method('findBySecretAndGroup')->with('src-1', 'engineering')->willThrowException(new DoesNotExistException('no'));
 		$stored = [];
 		$this->mapper->method('insert')->willReturnCallback(static function (GroupShare $row) use (&$stored): GroupShare {
 			$stored = [strlen((string)$row->getId()), $row->getSecretId(), $row->getGroupId(), $row->getCreatedBy(), $row->getCreatedAt() !== null, $row->getUseOnly(), $row->getExpiresAt()?->format('Y-m-d')];

@@ -25,12 +25,18 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\DelegationController;
 use OCA\Keepiq\Db\SecretDelegation;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\DelegationService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,12 +45,12 @@ use PHPUnit\Framework\TestCase;
  * the owner's alone (a non-owner is 403), a create is made by the session
  * user and maps a cross-organisation copy to 403 and a bad target to 400,
  * a handover is always to the caller, and capabilities answer for the caller.
- *
- * @covers \OCA\Keepiq\Controller\DelegationController
- * @uses   \OCA\Keepiq\Db\SecretDelegation
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(DelegationController::class)]
+#[UsesClass(SecretDelegation::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DelegationControllerCreateTest extends TestCase {
 
 	/** @var DelegationService&MockObject */
@@ -56,7 +62,7 @@ class DelegationControllerCreateTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: DelegationService::class);
+		$this->service = $this->createMock(DelegationService::class);
 	}//end setUp()
 
 	/**
@@ -69,15 +75,15 @@ class DelegationControllerCreateTest extends TestCase {
 	private function controller(?string $uid = 'alice'): DelegationController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DelegationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			delegationService: $this->service,
 			userSession: $session
 		);
@@ -86,7 +92,7 @@ class DelegationControllerCreateTest extends TestCase {
 	/**
 	 * A delegation row.
 	 *
-	 * @param string $id          The id.
+	 * @param string $id The id.
 	 * @param string $delegatedTo The delegate.
 	 *
 	 * @return SecretDelegation

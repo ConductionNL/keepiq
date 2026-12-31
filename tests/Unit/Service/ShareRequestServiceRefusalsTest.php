@@ -25,15 +25,15 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\ShareRequestService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A denial needs a well-formed payload naming a secret that exists.
- *
- * @covers \OCA\Keepiq\Service\ShareRequestService
  */
+#[CoversClass(ShareRequestService::class)]
 final class ShareRequestServiceRefusalsTest extends TestCase {
 	/**
 	 * The secret mapper double.
@@ -55,8 +55,8 @@ final class ShareRequestServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets       = $this->createMock(originalClassName: SecretMapper::class);
-		$this->notifications = $this->createMock(originalClassName: NotificationService::class);
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->notifications = $this->createMock(NotificationService::class);
 	}//end setUp()
 
 	/**
@@ -98,10 +98,10 @@ final class ShareRequestServiceRefusalsTest extends TestCase {
 	 */
 	private function service(): ShareRequestService {
 		return new ShareRequestService(
-			shareTargetMapper: $this->createMock(originalClassName: ShareTargetMapper::class),
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
 			secretMapper: $this->secrets,
 			notificationService: $this->notifications,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 }//end class

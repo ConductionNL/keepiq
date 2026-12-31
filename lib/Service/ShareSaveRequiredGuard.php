@@ -82,6 +82,33 @@ class ShareSaveRequiredGuard {
 			return;
 		}
 
+		$this->assertOwnShareRowAllows(row: $row);
+
+		['copies' => $copies, 'unjudged' => $unjudged] = $this->guards->liveCopies(source: $row, leaveOut: $row->getId());
+		if ($unjudged !== []) {
+			throw $this->scanPending();
+		}
+
+		if ($copies !== [] || $this->hasActivePartnerShare(row: $row) === true) {
+			throw new ShareSaveRequiredException();
+		}
+	}//end assertSavedAlone()
+
+	/**
+	 * Refuse when the row's own share row is ambiguous, waits for the scan,
+	 * or is a trusted one (the row is a copy).
+	 *
+	 * @param Secret $row The caller's row
+	 *
+	 * @return void
+	 *
+	 * @throws ShareSaveRequiredException When the row is a copy
+	 * @throws ShareScanPendingException When its share row waits for the share quarantine scan
+	 * @throws NotFoundException When its share row is ambiguous
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save
+	 */
+	private function assertOwnShareRowAllows(Secret $row): void {
 		$verdict = $this->rowJudge->forCopy(copy: $row);
 		if ($verdict->state === ShareRowVerdict::AMBIGUOUS) {
 			throw new NotFoundException(message: 'Secret not found');
@@ -94,16 +121,7 @@ class ShareSaveRequiredGuard {
 		if ($verdict->trustedRow() !== null) {
 			throw new ShareSaveRequiredException();
 		}
-
-		['copies' => $copies, 'unjudged' => $unjudged] = $this->guards->liveCopies(source: $row, leaveOut: $row->getId());
-		if ($unjudged !== []) {
-			throw $this->scanPending();
-		}
-
-		if ($copies !== [] || $this->hasActivePartnerShare(row: $row) === true) {
-			throw new ShareSaveRequiredException();
-		}
-	}//end assertSavedAlone()
+	}//end assertOwnShareRowAllows()
 
 	/**
 	 * The refusal while a share row waits for the share quarantine scan.

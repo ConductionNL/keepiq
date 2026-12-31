@@ -123,14 +123,14 @@ export async function openHandoff(
 	requestId,
 ) {
 	const { enc, ciphertext } = JSON.parse(atob(sealed))
-	const plain = await open(
-		requestPrivateKey,
-		requestPublicKeyRaw,
-		fromBase64(enc),
-		encoder.encode(ACCOUNT_RECOVERY_INFO),
-		encoder.encode(requestId),
-		fromBase64(ciphertext),
-	)
+	const plain = await open({
+		skR: requestPrivateKey,
+		pkRraw: requestPublicKeyRaw,
+		enc: fromBase64(enc),
+		info: encoder.encode(ACCOUNT_RECOVERY_INFO),
+		aad: encoder.encode(requestId),
+		ciphertext: fromBase64(ciphertext),
+	})
 	return decoder.decode(plain)
 }
 

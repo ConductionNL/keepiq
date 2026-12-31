@@ -34,6 +34,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,12 +43,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of SecretController.
- *
- * @covers \OCA\Keepiq\Controller\SecretController
  */
+#[CoversClass(SecretController::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretControllerMoreTest extends TestCase {
 
 	/**
@@ -64,7 +66,7 @@ class SecretControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
+		$this->secretService = $this->createMock(SecretService::class);
 	}//end setUp()
 
 	/**
@@ -77,15 +79,15 @@ class SecretControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): SecretController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SecretController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			secretService: $this->secretService,
 			userSession: $session,
 		);

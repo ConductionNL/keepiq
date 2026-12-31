@@ -173,17 +173,41 @@ describe('ImportWizardDialog steps', () => {
 		).toBe('Hide this value')
 	})
 
-	it('follows the one-folder switch on the folders step', async () => {
+	it('follows the destination choice on the folders step', async () => {
 		const { wrapper, store } = openWizard()
 		store.goToStep('folders')
 		await wrapper.vm.$nextTick()
 
-		const toggle = wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' })
-		toggle.vm.$emit('update:modelValue', true)
+		const radios = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		// Without a Passwork export there are two choices: hierarchy, one folder.
+		expect(radios).toHaveLength(2)
+		expect(radios[0].props('modelValue')).toBe('hierarchy')
+
+		radios[1].vm.$emit('update:modelValue', 'one-folder')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.underOneFolder).toBe(true)
+		expect(radios[1].props('modelValue')).toBe('one-folder')
+
+		radios[0].vm.$emit('update:modelValue', 'hierarchy')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.underOneFolder).toBe(false)
+	})
+
+	it('offers each vault as a team folder for a Passwork export, on by default', async () => {
+		const { wrapper, store } = openWizard()
+		store.format = 'passwork-json'
+		store.rows = [{ folderPath: ['Ops'] }, { folderPath: ['Finance', 'Sub'] }]
+		store.goToStep('folders')
 		await wrapper.vm.$nextTick()
 
+		const radios = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		expect(radios).toHaveLength(3)
+		expect(wrapper.vm.destinationChoice).toBe('team-folders')
+
+		radios[1].vm.$emit('update:modelValue', 'one-folder')
+		await wrapper.vm.$nextTick()
 		expect(wrapper.vm.underOneFolder).toBe(true)
-		expect(toggle.props('modelValue')).toBe(true)
+		expect(wrapper.vm.destinationChoice).toBe('one-folder')
 	})
 
 	it('resolves all duplicates at once and one row from its select', async () => {

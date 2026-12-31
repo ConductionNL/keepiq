@@ -22,11 +22,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\Connection;
 
 use OCA\Integriq\Event\ConnectionRefreshRequestedEvent;
+use OCA\Keepiq\Service\Connection\ConnectionObservations;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +37,10 @@ use RuntimeException;
 
 /**
  * The paths the main reporter test does not reach.
- *
- * @covers \OCA\Keepiq\Service\Connection\ConnectionReporter
- * @covers \OCA\Keepiq\Service\Connection\ConnectionObservations
  */
+#[CoversClass(ConnectionReporter::class)]
+#[CoversClass(ConnectionObservations::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ConnectionReporterGapsTest extends TestCase {
 
 	/**
@@ -74,7 +77,7 @@ class ConnectionReporterGapsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sent       = [];
+		$this->sent = [];
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -82,7 +85,7 @@ class ConnectionReporterGapsTest extends TestCase {
 			}
 		);
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -94,7 +97,7 @@ class ConnectionReporterGapsTest extends TestCase {
 		return new ConnectionReporter(
 			eventDispatcher: $this->dispatcher,
 			appConfig: $this->appConfig,
-			timeFactory: $this->createMock(ITimeFactory::class),
+			timeFactory: $this->createStub(ITimeFactory::class),
 			logger: $this->logger,
 		);
 	}//end reporter()
@@ -137,10 +140,13 @@ class ConnectionReporterGapsTest extends TestCase {
 			 * @param string $app The app.
 			 * @param string $key The connection key.
 			 */
-			public function __construct(public string $app, public string $key) {
+			public function __construct(
+				public string $app,
+				public string $key,
+			) {
 			}
 		};
-		$reporter = new class($this->dispatcher, $this->appConfig, $this->createMock(ITimeFactory::class), $this->logger, $notAnEvent::class) extends ConnectionReporter {
+		$reporter = new class($this->dispatcher, $this->appConfig, $this->createStub(ITimeFactory::class), $this->logger, $notAnEvent::class) extends ConnectionReporter {
 
 			/**
 			 * The class every event resolves to.
@@ -151,10 +157,10 @@ class ConnectionReporterGapsTest extends TestCase {
 
 			/**
 			 * @param IEventDispatcher $dispatcher The dispatcher.
-			 * @param IAppConfig       $appConfig  The app config.
-			 * @param ITimeFactory     $time       The clock.
-			 * @param LoggerInterface  $logger     The logger.
-			 * @param string           $resolved   The class every event resolves to.
+			 * @param IAppConfig $appConfig The app config.
+			 * @param ITimeFactory $time The clock.
+			 * @param LoggerInterface $logger The logger.
+			 * @param string $resolved The class every event resolves to.
 			 */
 			public function __construct(IEventDispatcher $dispatcher, IAppConfig $appConfig, ITimeFactory $time, LoggerInterface $logger, string $resolved) {
 				parent::__construct(eventDispatcher: $dispatcher, appConfig: $appConfig, timeFactory: $time, logger: $logger);
@@ -184,7 +190,7 @@ class ConnectionReporterGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedCallWithAnAnswerGivesItsStatus(): void {
-		$response  = new class {
+		$response = new class {
 
 			/**
 			 * The status.
@@ -198,10 +204,13 @@ class ConnectionReporterGapsTest extends TestCase {
 		$exception = new class('upstream', $response) extends RuntimeException {
 
 			/**
-			 * @param string $message  The message.
+			 * @param string $message The message.
 			 * @param object $response The answer.
 			 */
-			public function __construct(string $message, private object $response) {
+			public function __construct(
+				string $message,
+				private object $response,
+			) {
 				parent::__construct($message);
 			}
 

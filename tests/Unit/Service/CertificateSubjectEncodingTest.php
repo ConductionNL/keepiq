@@ -34,6 +34,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/encryption-suites/spec.md#requirement-certificate-distinguished-name
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateSubjectEncodingTest extends TestCase {
 	/**
 	 * The DER tag of a UTF8String.
@@ -65,10 +67,10 @@ class CertificateSubjectEncodingTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryCommonNameIsAUtf8String(): void {
-		$this->crypto = $this->createMock(originalClassName: ICrypto::class);
+		$this->crypto = $this->createMock(ICrypto::class);
 		$this->crypto->method('encrypt')->willReturnCallback(static fn (string $v): string => $v);
 		$this->crypto->method('decrypt')->willReturnCallback(static fn (string $v): string => $v);
-		$mapper = $this->createMock(originalClassName: CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findRoot')->willThrowException(new DoesNotExistException('No root'));
 		$inserted = [];
 		$mapper->method('insert')->willReturnCallback(
@@ -136,7 +138,7 @@ class CertificateSubjectEncodingTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 0, actual: $status, message: $output);
-		$this->assertStringContainsString(needle: 'OK (1 test', haystack: $output);
+		$this->assertMatchesRegularExpression(pattern: '/OK \(1 test|Tests: 1\b/', string: $output);
 	}//end testEveryCommonNameIsAUtf8StringUnderAnotherHostStringMask()
 
 	/**
@@ -169,7 +171,7 @@ class CertificateSubjectEncodingTest extends TestCase {
 		$process = proc_open(
 			[
 				PHP_BINARY, $root . '/vendor/bin/phpunit', '--configuration', $root . '/phpunit.xml',
-				'--no-coverage', '--do-not-cache-result', '--filter', '/::testEveryCommonNameIsAUtf8String$/', __FILE__,
+				'--no-coverage', '--do-not-record-test-run-history', '--order-by', 'default', '--filter', '/::testEveryCommonNameIsAUtf8String$/', __FILE__,
 			],
 			[1 => ['pipe', 'w'], 2 => ['redirect', 1]],
 			$pipes,
@@ -191,11 +193,11 @@ class CertificateSubjectEncodingTest extends TestCase {
 	 * @return CertificateIssuanceService
 	 */
 	private function issuance(CACertificateMapper $mapper): CertificateIssuanceService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CertificateIssuanceService(
 			caCertificateMapper: $mapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			crypto: $this->crypto,
 			logger: $logger,
 			assembler: new X509CertificateAssembler(logger: $logger),
@@ -205,13 +207,13 @@ class CertificateSubjectEncodingTest extends TestCase {
 	/**
 	 * The CA service, which makes the root and the intermediate.
 	 *
-	 * @param CACertificateMapper        $mapper   The CA certificates
+	 * @param CACertificateMapper $mapper The CA certificates
 	 * @param CertificateIssuanceService $issuance The issuer
 	 *
 	 * @return CertificateAuthorityService
 	 */
 	private function authority(CACertificateMapper $mapper, CertificateIssuanceService $issuance): CertificateAuthorityService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CertificateAuthorityService(
 			caCertificateMapper: $mapper,
@@ -220,12 +222,12 @@ class CertificateSubjectEncodingTest extends TestCase {
 			issuanceService: $issuance,
 			statusService: new CertificateAuthorityStatusService(
 				caCertificateMapper: $mapper,
-				suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				appConfig: $this->createStub(IAppConfig::class),
 			),
 			renewals: new RootRenewalRecorder(
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				db: $this->createStub(IDBConnection::class),
+				dispatcher: $this->createStub(IEventDispatcher::class),
 				signatures: new RootRenewalSignature(),
 				logger: $logger,
 			),

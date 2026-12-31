@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,6 +48,7 @@ use RuntimeException;
 #[CoversClass(ApplicationLifecycleService::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(NewApplication::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationLifecycleRefusalsTest extends TestCase {
 
 	/**
@@ -115,8 +117,8 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 			groupManager: $this->groups,
 			logger: $logger,
 			notificationService: $this->notifications,
-			suiteProvisioner: $this->createMock(ApplicationSuiteProvisioner::class),
-			auditTrail: $this->createMock(ApplicationAuditTrail::class),
+			suiteProvisioner: $this->createStub(ApplicationSuiteProvisioner::class),
+			auditTrail: $this->createStub(ApplicationAuditTrail::class),
 		);
 	}//end service()
 
@@ -201,7 +203,7 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPendingRegistrationWithoutAnAdminGroupNotifiesNobody(): void {
-		$this->groups->method('get')->with('admin')->willReturn(null);
+		$this->groups->method('get')->willReturnMap([['admin', null]]);
 		$this->notifications->expects($this->never())->method('notify');
 
 		$row = $this->service()->register(application: new NewApplication(name: 'Robot', description: null, type: Application::TYPE_EXTERNAL, csr: null), userId: 'alice', isAdmin: false);
@@ -216,9 +218,9 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingNotifierDoesNotBlockTheRegistration(): void {
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
 		$this->groups->method('get')->willReturn($group);
 		$this->notifications->method('notify')->willThrowException(new RuntimeException('notifier down'));
