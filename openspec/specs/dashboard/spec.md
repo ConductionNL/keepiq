@@ -75,8 +75,6 @@ The admin dashboard MUST display a card showing the Certificate Authority health
 
 #### Scenario: CA healthy
 
-@e2e exclude no dashboard page renders the CA card yet: the summary API carries its data (tests/Unit/Service/DashboardSummaryCaHealthTest.php::testAdminCardMirrorsTheCaStatus, phpunit) and the admin settings page shows "Healthy" (CaHealthSection), but the dashboard has no card to open; covered when the card is built.
-
 - GIVEN the CA is configured and no renewal is needed soon
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Healthy" with the intermediate expiry date
@@ -84,8 +82,6 @@ The admin dashboard MUST display a card showing the Certificate Authority health
 @e2e exclude The dashboard sits behind the vault lock and the CA state cannot be seeded per run; covered by tests/vitest/dashboardCaHealth.scenarios.spec.js (the card's endpoint, value, caption and admin-only gate) and tests/Unit/Service/DashboardSummaryCaHealthTest.php (the status label and the admin-only block) (vitest, phpunit)
 
 #### Scenario: CA action required
-
-@e2e exclude no dashboard page renders the CA card yet: the summary API carries its data (tests/Unit/Service/DashboardSummaryCaHealthTest.php, phpunit) but the dashboard has no card with an "Expiring soon" warning or a link to the CA settings; covered when the card is built.
 
 - GIVEN the intermediate certificate is within 30 days of expiry
 - WHEN an admin views the dashboard
