@@ -390,6 +390,52 @@ function fill(text, ...values) {
 }
 
 /**
+ * A value as trimmed text, empty when it is missing.
+ *
+ * @param {*} value The value to read.
+ * @return {string} The trimmed text.
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * The label, environment and expiry rows of the mail preview, each only when
+ * it has a value.
+ *
+ * @param {object} input What the rows show.
+ * @param {string} [input.secretName] The item's label.
+ * @param {string} [input.environment] The environment.
+ * @param {string} input.expiry '24h', '7d' or '30d'.
+ * @param {Date} input.now The clock.
+ * @return {Array<Array<string>>} The label and value pairs.
+ */
+function mailRows({ secretName, environment, expiry, now }) {
+	const until = expiryDate(expiry, now)
+	const rows = [
+		[t('keepiq', 'Label'), trimmed(secretName)],
+		[t('keepiq', 'Environment'), trimmed(environment)],
+		[t('keepiq', 'Valid until'), until === null ? '' : until.toLocaleString()],
+	]
+	return rows.filter(([, value]) => value !== '')
+}
+
+/**
+ * When a link with this expiry stops working.
+ *
+ * @param {string} expiry '24h', '7d' or '30d'.
+ * @param {Date} now The clock.
+ * @return {Date|null} The moment, or null for an unknown expiry.
+ */
+function expiryDate(expiry, now) {
+	const hours = EXPIRY_HOURS[expiry]
+	if (hours === undefined) {
+		return null
+	}
+	return new Date(now.getTime() + hours * 3600 * 1000)
+}
+
+/**
  * The mail the recipient gets, as LinkShareMail writes it, without any field
  * value and without the passphrase.
  *
@@ -411,19 +457,8 @@ export function mailPreview({
 	expiry = '7d',
 	now = new Date(),
 }) {
-	const recipient = String(recipientName ?? '').trim()
-	const rows = []
-	if (String(secretName ?? '').trim() !== '') {
-		rows.push([t('keepiq', 'Label'), String(secretName).trim()])
-	}
-	if (String(environment ?? '').trim() !== '') {
-		rows.push([t('keepiq', 'Environment'), String(environment).trim()])
-	}
-	const hours = EXPIRY_HOURS[expiry]
-	if (hours !== undefined) {
-		const until = new Date(now.getTime() + hours * 3600 * 1000)
-		rows.push([t('keepiq', 'Valid until'), until.toLocaleString()])
-	}
+	const recipient = trimmed(recipientName)
+	const rows = mailRows({ secretName, environment, expiry, now })
 
 	return {
 		subject: fill(t('keepiq', '%s shared access with you'), staff),
@@ -447,6 +482,53 @@ export function mailPreview({
 			staff,
 		),
 	}
+}
+
+/**
+ * The "for whom" line of the link page: the recipient, the environment, both
+ * or neither.
+ *
+ * @param {string} name The trimmed recipient name.
+ * @param {string} env The trimmed environment.
+ * @return {string} The line, empty when both are empty.
+ */
+function previewForLine(name, env) {
+	if (name && env) {
+		return t('keepiq', 'For {name}, environment {environment}', {
+			name,
+			environment: env,
+		})
+	}
+	if (name) {
+		return t('keepiq', 'For {name}', { name })
+	}
+	if (env) {
+		return t('keepiq', 'Environment {environment}', { environment: env })
+	}
+	return ''
+}
+
+/**
+ * The line that says when the link stops working.
+ *
+ * @param {string} expiry '24h', '7d' or '30d'.
+ * @param {Date} now The clock.
+ * @return {string} The line, empty for an unknown expiry.
+ */
+function previewExpiresLine(expiry, now) {
+	const until = expiryDate(expiry, now)
+	if (until === null) {
+		return ''
+	}
+	return t('keepiq', 'The link works until {date}', {
+		date: until.toLocaleString(
+			undefined,
+			{
+				dateStyle: 'long',
+				timeStyle: 'short',
+			},
+		),
+	})
 }
 
 /**
@@ -474,37 +556,12 @@ export function pagePreview({
 	expiry = '7d',
 	now = new Date(),
 }) {
-	const name = String(recipientName ?? '').trim()
-	const env = String(environment ?? '').trim()
-	let forLine = ''
-	if (name && env) {
-		forLine = t('keepiq', 'For {name}, environment {environment}', {
-			name,
-			environment: env,
-		})
-	} else if (name) {
-		forLine = t('keepiq', 'For {name}', { name })
-	} else if (env) {
-		forLine = t('keepiq', 'Environment {environment}', { environment: env })
-	}
-	const hours = EXPIRY_HOURS[expiry]
-	const expires =
-		hours === undefined
-			? ''
-			: t('keepiq', 'The link works until {date}', {
-					date: new Date(
-						now.getTime() + hours * 3600 * 1000,
-					).toLocaleString(undefined, {
-						dateStyle: 'long',
-						timeStyle: 'short',
-					}),
-				})
 	return {
-		label: String(secretName ?? '').trim(),
+		label: trimmed(secretName),
 		sender: staff ? t('keepiq', 'From {name}', { name: staff }) : '',
-		forLine,
-		note: String(note ?? '').trim(),
-		expires,
+		forLine: previewForLine(trimmed(recipientName), trimmed(environment)),
+		note: trimmed(note),
+		expires: previewExpiresLine(expiry, now),
 	}
 }
 
@@ -549,26 +606,41 @@ export function snapshotFields(secret) {
  */
 export function linkSnapshot(secret, chosen = null) {
 	const goes = (id) => chosen === null || chosen.includes(id)
-	const extra = secret.additionalFields
-	let additionalFields = extra || null
-	if (extra && typeof extra === 'object' && !Array.isArray(extra)) {
-		additionalFields = {}
-		for (const [name, value] of Object.entries(extra)) {
-			if (goes('field:' + name)) {
-				additionalFields[name] = value
-			}
-		}
-		if (Object.keys(additionalFields).length === 0) {
-			additionalFields = null
-		}
-	}
 	return {
 		name: secret.name,
 		url: goes('url') ? secret.url || null : null,
 		login: goes('login') ? secret.login || null : null,
 		key: goes('key') ? secret.key || '' : '',
-		additionalFields,
+		additionalFields: chosenAdditionalFields(secret.additionalFields, goes),
 	}
+}
+
+/**
+ * The additional fields a link share carries: an object is narrowed to the
+ * chosen fields (null when none is left); any other value passes through.
+ *
+ * @param {*} extra The secret's additional fields.
+ * @param {(id: string) => boolean} goes Whether a field id is chosen.
+ * @return {*} The fields to share, or null.
+ */
+function chosenAdditionalFields(extra, goes) {
+	if (!isPlainObject(extra)) {
+		return extra || null
+	}
+	const kept = Object.fromEntries(
+		Object.entries(extra).filter(([name]) => goes('field:' + name)),
+	)
+	return Object.keys(kept).length === 0 ? null : kept
+}
+
+/**
+ * Whether a value is a plain object rather than null, a scalar or an array.
+ *
+ * @param {*} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 export default {
@@ -1025,16 +1097,16 @@ export default {
 			this.sending = true
 			try {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
-				const created = await useLinkShareStore().createLinkShare(
-					this.secretId,
-					linkSnapshot(
+				const created = await useLinkShareStore().createLinkShare({
+					secretId: this.secretId,
+					snapshot: linkSnapshot(
 						secret,
 						this.fields.length > 0 ? this.chosenFields : null,
 					),
-					1,
-					null,
-					this.choices,
-				)
+					usageLimit: 1,
+					expiresAt: null,
+					choices: this.choices,
+				})
 				useLinkShareStore().clearCreatedPassword()
 				this.sentShareId = String(created?.id ?? '')
 				this.sent = true
