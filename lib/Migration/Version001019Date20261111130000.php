@@ -79,33 +79,9 @@ class Version001019Date20261111130000 extends SimpleMigrationStep {
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$changed = false;
-		if ($schema->hasTable(self::CREDENTIALS) === true) {
-			$table = $schema->getTable(self::CREDENTIALS);
-			if ($table->hasColumn('token_id') === false) {
-				$table->addColumn('token_id', Types::BIGINT, ['notnull' => false]);
-				$changed = true;
-			}
-
-			if ($table->hasColumn('user_handle') === false) {
-				$table->addColumn('user_handle', Types::STRING, ['notnull' => false, 'length' => 128]);
-				$changed = true;
-			}
-		}
-
+		$changed = $this->addCredentialColumns(schema: $schema);
 		if ($schema->hasTable(self::CHALLENGES) === false) {
-			$table = $schema->createTable(self::CHALLENGES);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-			$table->addColumn('uid', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('token_id', Types::BIGINT, ['notnull' => true]);
-			$table->addColumn('purpose', Types::STRING, ['notnull' => true, 'length' => 16]);
-			$table->addColumn('challenge', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('assertion_challenge', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('expires_at', Types::BIGINT, ['notnull' => true]);
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['uid', 'token_id', 'purpose'], 'keepiq_wac_binding');
-			$table->addIndex(['token_id'], 'keepiq_wac_token');
-			$table->addIndex(['expires_at'], 'keepiq_wac_expires');
+			$this->createChallengesTable(schema: $schema);
 			$changed = true;
 		}
 
@@ -115,6 +91,55 @@ class Version001019Date20261111130000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the token and user handle columns to the credentials table where missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed
+	 *
+	 * @return bool Whether a column was added
+	 */
+	private function addCredentialColumns(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable(self::CREDENTIALS) === false) {
+			return false;
+		}
+
+		$changed = false;
+		$table = $schema->getTable(self::CREDENTIALS);
+		if ($table->hasColumn('token_id') === false) {
+			$table->addColumn('token_id', Types::BIGINT, ['notnull' => false]);
+			$changed = true;
+		}
+
+		if ($table->hasColumn('user_handle') === false) {
+			$table->addColumn('user_handle', Types::STRING, ['notnull' => false, 'length' => 128]);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addCredentialColumns()
+
+	/**
+	 * Create the table of server-side extension challenges.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed
+	 *
+	 * @return void
+	 */
+	private function createChallengesTable(ISchemaWrapper $schema): void {
+		$table = $schema->createTable(self::CHALLENGES);
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
+		$table->addColumn('uid', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('token_id', Types::BIGINT, ['notnull' => true]);
+		$table->addColumn('purpose', Types::STRING, ['notnull' => true, 'length' => 16]);
+		$table->addColumn('challenge', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('assertion_challenge', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('expires_at', Types::BIGINT, ['notnull' => true]);
+		$table->setPrimaryKey(['id']);
+		$table->addIndex(['uid', 'token_id', 'purpose'], 'keepiq_wac_binding');
+		$table->addIndex(['token_id'], 'keepiq_wac_token');
+		$table->addIndex(['expires_at'], 'keepiq_wac_expires');
+	}//end createChallengesTable()
 
 	/**
 	 * Mark active extension credentials without an app password binding stale.
