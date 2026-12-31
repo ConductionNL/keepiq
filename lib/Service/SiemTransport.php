@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\Siem\SplunkHecFormatter;
 use OCA\Keepiq\Support\SuppressesDiagnostics;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\Security\ICrypto;
 use Throwable;
 
@@ -285,36 +286,75 @@ class SiemTransport {
 	 */
 	private function sentinelToken(SiemSink $sink, array $options): string {
 		$key = $this->tokenKey(options: $options);
-		if (isset($this->sentinelTokens[$key]) === true) {
-			return $this->sentinelTokens[$key];
+		if (isset($this->sentinelTokens[$key]) === false) {
+			$this->sentinelTokens[$key] = $this->requestSentinelToken(sink: $sink, options: $options);
 		}
 
+		return $this->sentinelTokens[$key];
+	}//end sentinelToken()
+
+	/**
+	 * Ask Entra ID for a new Sentinel access token with the client-credentials grant.
+	 *
+	 * @param SiemSink             $sink    The sink (client secret)
+	 * @param array<string,string> $options The connector options
+	 *
+	 * @return string
+	 *
+	 * @throws SiemDeliveryException When Entra ID refuses
+	 */
+	private function requestSentinelToken(SiemSink $sink, array $options): string {
 		$authority = rtrim(($options['authorityHost'] ?? 'https://login.microsoftonline.com'), '/');
-		$response = $this->clientService->newClient()->post(
+		$response  = $this->clientService->newClient()->post(
 			$authority . '/' . rawurlencode(($options['tenantId'] ?? '')) . '/oauth2/v2.0/token',
 			[
-				'body' => http_build_query(
-					[
-						'grant_type' => 'client_credentials',
-						'client_id' => ($options['clientId'] ?? ''),
-						'client_secret' => $this->credential(sink: $sink),
-						'scope' => 'https://monitor.azure.com//.default',
-					]
-				),
-				'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
-				'timeout' => self::DELIVERY_TIMEOUT,
+				'body'        => $this->tokenRequestBody(sink: $sink, options: $options),
+				'headers'     => ['Content-Type' => 'application/x-www-form-urlencoded'],
+				'timeout'     => self::DELIVERY_TIMEOUT,
 				'http_errors' => false,
 			]
 		);
+
+		return $this->accessToken(response: $response);
+	}//end requestSentinelToken()
+
+	/**
+	 * The access token in Entra ID's answer, refused unless it is a 200 that holds one.
+	 *
+	 * @param IResponse $response The token endpoint's answer
+	 *
+	 * @return string
+	 *
+	 * @throws SiemDeliveryException When Entra ID refuses
+	 */
+	private function accessToken(IResponse $response): string {
 		$status = $response->getStatusCode();
 		$answer = json_decode((string)$response->getBody(), true);
 		if ($status !== 200 || is_array($answer) === false || is_string(($answer['access_token'] ?? null)) === false) {
 			throw new SiemDeliveryException(message: 'entra id refused the token request', httpStatus: $status);
 		}
 
-		$this->sentinelTokens[$key] = $answer['access_token'];
 		return $answer['access_token'];
-	}//end sentinelToken()
+	}//end accessToken()
+
+	/**
+	 * The form body of the client-credentials token request.
+	 *
+	 * @param SiemSink             $sink    The sink (client secret)
+	 * @param array<string,string> $options The connector options
+	 *
+	 * @return string
+	 */
+	private function tokenRequestBody(SiemSink $sink, array $options): string {
+		return http_build_query(
+			[
+				'grant_type'    => 'client_credentials',
+				'client_id'     => ($options['clientId'] ?? ''),
+				'client_secret' => $this->credential(sink: $sink),
+				'scope'         => 'https://monitor.azure.com//.default',
+			]
+		);
+	}//end tokenRequestBody()
 
 	/**
 	 * Describe a failed delivery to this sink without its message: class,
