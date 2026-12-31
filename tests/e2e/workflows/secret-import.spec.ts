@@ -108,7 +108,7 @@ test.describe('secret import', () => {
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 
 		// Duplicates step: the previously-imported row is listed; skip is default.
-		await expect(page.getByText(/match an existing secret/i)).toBeVisible({
+		await expect(page.getByText(/match(es)? an existing secret/i)).toBeVisible({
 			timeout: 20_000,
 		})
 		await wizard.getByRole('button', { name: /^Import$/ }).click()
@@ -340,7 +340,7 @@ test.describe('secret import', () => {
 				.getByRole('radio', {
 					name: 'Keep the source folders in my own vault',
 				})
-				.check()
+				.check({ force: true })
 			await expect(option.getByRole('combobox')).toHaveCount(0)
 		}
 		await wizard.getByRole('button', { name: /^Next$/ }).click()

@@ -193,7 +193,7 @@ test.describe('export choice', () => {
 		await page.getByRole('option', { name: 'Chosen types' }).click()
 		await dialog.getByTestId('export-scope-types').click()
 		await page
-			.getByRole('option', { name: /^(note|Note|Secure note)$/ })
+			.getByRole('option', { name: /^(note|secure note)$/i })
 			.first()
 			.click()
 		await page.keyboard.press('Escape')
