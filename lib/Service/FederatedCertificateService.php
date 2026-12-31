@@ -226,7 +226,7 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 
 		$resolved = $this->recipient(cloudId: $cloudId);
 		$partner  = $this->partners->requireOutboundPartner(remote: $resolved->getRemote());
-		[$status, $body] = $this->askPartner(partner: $partner, recipientId: $resolved->getId(), userId: $userId);
+		[$status, $body] = $this->askPartner(partner: $partner, ids: ['recipient' => $resolved->getId(), 'owner' => $userId]);
 
 		$answer = $this->parseAnswer(status: $status, body: $body, partner: $partner->getBaseUrl());
 		$this->renewals?->announcedInLookup(partner: $partner, announcement: $body['rootRenewal'] ?? null);
@@ -264,15 +264,15 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 	 * The asking owner's cloud id is worked out inside the guarded call, as before,
 	 * so a failure there reads as an unreachable partner and not as a raw exception.
 	 *
-	 * @param FederationPartner $partner     The outbound partner
-	 * @param string            $recipientId The recipient's resolved cloud id, sent as `cloudId`
-	 * @param string            $userId      The owner asking; their cloud id is sent as `sender`
+	 * @param FederationPartner                        $partner The outbound partner
+	 * @param array{recipient: string, owner: string} $ids     The recipient's resolved cloud id, sent as `cloudId`,
+	 *                                                          and the owner asking, whose cloud id is sent as `sender`
 	 *
 	 * @return array{0:int,1:mixed} The status and the decoded body
 	 */
-	private function askPartner(FederationPartner $partner, string $recipientId, string $userId): array {
+	private function askPartner(FederationPartner $partner, array $ids): array {
 		try {
-			$request  = ['cloudId' => $recipientId, 'sender' => $this->cloudIdManager->getCloudId($userId, null)->getId()];
+			$request  = ['cloudId' => $ids['recipient'], 'sender' => $this->cloudIdManager->getCloudId($ids['owner'], null)->getId()];
 			$response = $this->ocmDiscovery->requestRemoteOcmEndpoint(
 				self::OCM_CAPABILITY,
 				$partner->getBaseUrl(),
