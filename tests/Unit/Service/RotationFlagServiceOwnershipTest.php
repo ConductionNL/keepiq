@@ -33,10 +33,12 @@ use OCA\Keepiq\Service\RotationFlagService;
 use OCA\Keepiq\Service\RotationRaise;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,10 +51,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(CredentialFields::class)]
 #[UsesClass(RotationRaise::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RotationFlagServiceOwnershipTest extends TestCase {
 	private RotationFlagMapper&MockObject $flagMapper;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	private IEventDispatcher&MockObject $dispatcher;
 
@@ -65,9 +68,9 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->service = new RotationFlagService(
 			flagMapper: $this->flagMapper,
 			secretMapper: $this->secretMapper,
@@ -114,8 +117,8 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 	 */
 	public function testOwnerDismissResolvesAndAudits(): void {
 		$flag = $this->openFlag();
-		$this->flagMapper->method('findById')->with('flag-1')->willReturn($flag);
-		$this->secretMapper->method('findById')->with('secret-1')->willReturn($this->secretOf(ownerType: 'user', ownerId: 'alice'));
+		$this->flagMapper->method('findById')->willReturnMap([['flag-1', $flag]]);
+		$this->secretMapper->method('findById')->willReturnMap([['secret-1', $this->secretOf(ownerType: 'user', ownerId: 'alice')]]);
 		$this->flagMapper->expects($this->once())->method('update')->with($flag)->willReturnArgument(0);
 		$this->dispatcher->expects($this->once())->method('dispatchTyped')->with(
 			$this->callback(static function (AuditEvent $event): bool {
@@ -249,8 +252,8 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 		$head->setKey('KEY-CIPHERTEXT-after-rotation');
 		$head->setLogin('LOGIN-CIPHERTEXT');
 		$head->setKeyUpdatedAt(new DateTime('2026-10-02T09:00:00+00:00'));
-		$this->flagMapper->method('findById')->with('flag-1')->willReturn($flag);
-		$this->secretMapper->method('findById')->with('secret-1')->willReturn($head);
+		$this->flagMapper->method('findById')->willReturnMap([['flag-1', $flag]]);
+		$this->secretMapper->method('findById')->willReturnMap([['secret-1', $head]]);
 		$this->flagMapper->expects($this->once())->method('update')->with($flag)->willReturnArgument(0);
 		$audited = [];
 		$this->dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(

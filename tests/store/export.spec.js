@@ -72,8 +72,11 @@ describe('useExportStore', () => {
 		clickSpy.mockImplementation(() => order.push('download'))
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'a-very-strong-passphrase-1', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'a-very-strong-passphrase-1',
+			scope: { mode: 'vault' },
 		})
 
 		expect(order).toEqual(['event', 'download'])
@@ -86,8 +89,11 @@ describe('useExportStore', () => {
 		})
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'another-strong-passphrase-2', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'another-strong-passphrase-2',
+			scope: { mode: 'vault' },
 		})
 
 		expect(Object.keys(body).sort()).toEqual(['mode', 'scope', 'secretCount'])
@@ -103,8 +109,11 @@ describe('useExportStore', () => {
 
 		const store = useExportStore()
 		await expect(
-			store.exportBackup(secrets, folders, 'strong-passphrase-xyz-3', {
-				mode: 'vault',
+			store.exportBackup({
+				secrets,
+				folders,
+				passphrase: 'strong-passphrase-xyz-3',
+				scope: { mode: 'vault' },
 			}),
 		).rejects.toThrow()
 		expect(clickSpy).not.toHaveBeenCalled()
@@ -184,8 +193,11 @@ describe('useExportStore', () => {
 		vi.spyOn(axios, 'post').mockResolvedValue({})
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'persist-guard-passphrase-4', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'persist-guard-passphrase-4',
+			scope: { mode: 'vault' },
 		})
 		await store.exportCsv(secrets, folders, { mode: 'vault' })
 

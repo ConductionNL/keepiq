@@ -20,14 +20,14 @@ package nl.conduction.keepiq.shared.account
  *
  * The extension keeps the vault keys it opened only while [isOpen] says so.
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
  */
 class SharedLockState(private val storage: SecureStorage, private val clock: () -> Long) {
     /**
      * Records that the app locked the account's vault now. The extension
      * then forgets keys it opened before this moment.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun recordLock(accountId: String) {
         storage.write(lockedAtKey(accountId), clock().toString())
@@ -37,7 +37,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
      * Records the organisation's idle maximum the app read, or that it could
      * not be read (null).
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun recordOrganisationMax(accountId: String, maxMinutes: Int?) {
         if (maxMinutes == null || maxMinutes <= 0) {
@@ -50,7 +50,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
     /**
      * The organisation's idle maximum the app last read, or null.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun organisationMax(accountId: String): Int? = storage.read(maxKey(accountId))?.toIntOrNull()?.takeIf { it > 0 }
 
@@ -58,7 +58,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
      * When the app last locked the account's vault, in epoch milliseconds,
      * or null when it never did.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun lastLockMillis(accountId: String): Long? = storage.read(lockedAtKey(accountId))?.toLongOrNull()
 
@@ -66,7 +66,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
      * The idle time that applies to the account: the user's [choice] capped
      * by the organisation's maximum the app recorded.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun effectiveMinutes(accountId: String, choice: Int): Int = IdlePolicy.effectiveMinutes(choice, organisationMax(accountId))
 
@@ -75,7 +75,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
      * used: the idle time has not run out, and the app has not locked since.
      * A lock in the same millisecond counts as after, so a tie locks.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun isOpen(accountId: String, keptAtMillis: Long, choice: Int): Boolean {
         val now = clock()
@@ -88,7 +88,7 @@ class SharedLockState(private val storage: SecureStorage, private val clock: () 
     /**
      * Deletes what this class keeps for the account, on unpair.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun forget(accountId: String) {
         storage.delete(lockedAtKey(accountId))

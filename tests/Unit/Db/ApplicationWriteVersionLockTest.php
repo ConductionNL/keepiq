@@ -193,8 +193,8 @@ class ApplicationWriteVersionLockTest extends TestCase {
 		$versions = new SecretVersionService(
 			mapper: new SecretVersionMapper(db: $db),
 			secretMapper: $mapper,
-			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
-			logger: $this->createMock(LoggerInterface::class),
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
@@ -202,11 +202,11 @@ class ApplicationWriteVersionLockTest extends TestCase {
 
 		return new SecretService(
 			mapper: $mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),

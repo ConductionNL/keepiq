@@ -31,6 +31,7 @@ use OCP\DB\IResult;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -38,6 +39,7 @@ use RuntimeException;
 /**
  * Section arithmetic, cache behaviour and audit beacons.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ComplianceReportServiceSectionsTest extends TestCase {
 
 	/** @var ComplianceReportMapper&MockObject */
@@ -336,7 +338,7 @@ class ComplianceReportServiceSectionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testGenerateAuditsAndRecordsAnUnknownVersion(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willThrowException(new RuntimeException('not installed'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 

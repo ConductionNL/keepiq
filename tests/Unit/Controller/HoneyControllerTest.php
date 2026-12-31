@@ -35,6 +35,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * (403), not flagged (404) and not permitted (403 with the service's reason).
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class HoneyControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -104,7 +106,7 @@ class HoneyControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -116,7 +118,7 @@ class HoneyControllerTest extends TestCase {
 	 */
 	private function controller(): HoneyController {
 		return new HoneyController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $this->userSession,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager)

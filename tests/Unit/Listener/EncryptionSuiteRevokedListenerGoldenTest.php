@@ -24,7 +24,9 @@ use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
 use OCA\Keepiq\Listener\EncryptionSuiteRevokedListener;
 use OCA\Keepiq\Service\DelegationService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +34,9 @@ use RuntimeException;
 /**
  * Which revocations sweep, promote or revoke delegations, and what each
  * logs, in order.
- *
- * @covers \OCA\Keepiq\Listener\EncryptionSuiteRevokedListener
- * @uses   \OCA\Keepiq\Event\EncryptionSuiteRevokedEvent
  */
+#[CoversClass(EncryptionSuiteRevokedListener::class)]
+#[UsesClass(EncryptionSuiteRevokedEvent::class)]
 final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -125,7 +126,7 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	 * @return EncryptionSuiteRevokedListener
 	 */
 	private function listener(string $sweep, int|string $delegations): EncryptionSuiteRevokedListener {
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('deleteByTargetUserAndSuite')->willReturnCallback(function (string $targetUserId, string $suiteId) use ($sweep): int {
 			$this->calls[] = ['sweep', $targetUserId, $suiteId];
 			if ($sweep === 'throw') {
@@ -141,7 +142,7 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 
 			return $delegations;
 		};
-		$service = $this->createMock(DelegationService::class);
+		$service = $this->createStub(DelegationService::class);
 		$service->method('makePermanent')->willReturnCallback(function (string $originalOwnerId) use ($answer): int {
 			$this->calls[] = ['makePermanent', $originalOwnerId];
 			return $answer();
@@ -150,7 +151,7 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 			$this->calls[] = ['revokeTemporary', $originalOwnerId, $revokedBy];
 			return $answer();
 		});
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string $message, array $context = []) use ($level): void {
 				$this->calls[] = [$level, $message, $context];

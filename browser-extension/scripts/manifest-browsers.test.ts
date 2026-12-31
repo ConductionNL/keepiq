@@ -7,6 +7,7 @@ const manifestOf = (browser: string, manifestVersion: 2 | 3) =>
 	(config.manifest as ManifestCallback)({ browser, command: 'build', mode: 'production', manifestVersion }) as Record<string, unknown>
 
 describe('per-browser manifest', () => {
+	// @spec openspec/specs/extension-release/spec.md#scenario-the-firefox-manifest
 	it.each([['chrome', 3], ['edge', 3]] as const)('gives %s the Chromium-only APIs', async (browser, manifestVersion) => {
 		const manifest = await manifestOf(browser, manifestVersion)
 		expect(manifest.permissions).toEqual(expect.arrayContaining(['idle', 'offscreen']))
@@ -25,6 +26,7 @@ describe('per-browser manifest', () => {
 		expect(manifest.browser_specific_settings).toHaveProperty('gecko.strict_min_version', '109.0')
 	})
 
+	// @spec openspec/specs/extension-release/spec.md#scenario-the-firefox-manifest
 	it('tells Firefox that logins and the current site leave the browser, and nothing else', async () => {
 		const manifest = await manifestOf('firefox', 2)
 		expect(manifest.browser_specific_settings).toHaveProperty('gecko.data_collection_permissions', {

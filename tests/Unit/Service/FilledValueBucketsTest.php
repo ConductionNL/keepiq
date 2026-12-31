@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\FilledValueBuckets;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for splitting a fulfilled request's values into storable buckets.
- *
- * @covers \OCA\Keepiq\Service\FilledValueBuckets
  */
+#[CoversClass(FilledValueBuckets::class)]
 class FilledValueBucketsTest extends TestCase {
 	public function testEncryptedKeepsAllowedFieldsInOrder(): void {
 		$fields = ['login' => 'c1', 'key' => 'c2', 'additionalFields' => 'c3'];

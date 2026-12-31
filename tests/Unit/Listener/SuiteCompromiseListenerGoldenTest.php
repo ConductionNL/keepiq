@@ -25,12 +25,21 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\SuiteMigrationCompletedEvent;
+use OCA\Keepiq\Event\SuiteMigrationEvent;
+use OCA\Keepiq\Listener\CompromiseNotices;
 use OCA\Keepiq\Listener\SuiteCompromiseListener;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RotationPolicyService;
+use OCA\Keepiq\Service\ShareRowJudge;
+use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,18 +47,18 @@ use RuntimeException;
 /**
  * Which owners are told about which secrets, what is stamped and flagged,
  * and what a failure logs, in order.
- *
- * @covers \OCA\Keepiq\Listener\SuiteCompromiseListener
- * @uses   \OCA\Keepiq\Db\RotationFlag
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Event\SuiteMigrationCompletedEvent
- * @uses   \OCA\Keepiq\Event\SuiteMigrationEvent
- * @uses   \OCA\Keepiq\Listener\CompromiseNotices
- * @uses   \OCA\Keepiq\Service\ShareRowJudge
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(SuiteCompromiseListener::class)]
+#[UsesClass(RotationFlag::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(SuiteMigrationCompletedEvent::class)]
+#[UsesClass(SuiteMigrationEvent::class)]
+#[UsesClass(CompromiseNotices::class)]
+#[UsesClass(ShareRowJudge::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class SuiteCompromiseListenerGoldenTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -126,7 +135,7 @@ final class SuiteCompromiseListenerGoldenTest extends TestCase {
 			$this->secret(id: 'own-b', ownerId: 'bob', compromised: true),
 		];
 		$source = $this->secret(id: 'src', ownerId: 'alice', compromised: false);
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByEncryptionSuiteId')->willReturnCallback(function (string $suiteId) use ($secrets): array {
 			$this->calls[] = ['findByEncryptionSuiteId', $suiteId];
 			return $secrets;
@@ -139,7 +148,7 @@ final class SuiteCompromiseListenerGoldenTest extends TestCase {
 			$this->calls[] = ['update', $secret->getId()];
 			return $secret;
 		});
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findByRecipientSecret')->willReturnCallback(function (string $secretId): ShareTarget {
 			$this->calls[] = ['findByRecipientSecret', $secretId];
 			if ($secretId !== 'copy-b') {
@@ -153,12 +162,12 @@ final class SuiteCompromiseListenerGoldenTest extends TestCase {
 			$row->setSecretId('copy-b');
 			return $row;
 		});
-		$rotation = $this->createMock(RotationPolicyService::class);
+		$rotation = $this->createStub(RotationPolicyService::class);
 		$rotation->method('flag')->willReturnCallback(function (string $secretId, string $reason): RotationFlag {
 			$this->calls[] = ['flag', $secretId, $reason];
 			return new RotationFlag();
 		});
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId, array $params, string $objectType, string $objectId) use ($failNotify): bool {
 				$this->calls[] = ['notify', $subject, $recipientId, $params, $objectType, $objectId];
@@ -169,7 +178,7 @@ final class SuiteCompromiseListenerGoldenTest extends TestCase {
 				return true;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->calls[] = ['warning', $message, $context];
 		});
@@ -186,9 +195,9 @@ final class SuiteCompromiseListenerGoldenTest extends TestCase {
 	/**
 	 * A secret.
 	 *
-	 * @param string $id          The id
-	 * @param string $ownerId     The owner
-	 * @param bool   $compromised Whether it is stamped possibly compromised
+	 * @param string $id The id
+	 * @param string $ownerId The owner
+	 * @param bool $compromised Whether it is stamped possibly compromised
 	 *
 	 * @return Secret
 	 */

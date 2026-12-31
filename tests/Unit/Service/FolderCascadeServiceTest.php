@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FolderCascadeService::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(FolderPlace::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FolderCascadeServiceTest extends TestCase {
 	private FolderMapper&MockObject $mapper;
 
@@ -58,10 +60,10 @@ class FolderCascadeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->childData = $this->createMock(originalClassName: SecretChildDataCleaner::class);
-		$this->nameGuard = $this->createMock(originalClassName: FolderNameGuard::class);
+		$this->mapper = $this->createMock(FolderMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->childData = $this->createMock(SecretChildDataCleaner::class);
+		$this->nameGuard = $this->createMock(FolderNameGuard::class);
 		$this->service = new FolderCascadeService(
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
@@ -192,7 +194,7 @@ class FolderCascadeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletePurgesTheSubtreeDeepestFirst(): void {
-		$this->mapper->method('getSubtreeIds')->with('sub')->willReturn(['sub', 'child']);
+		$this->mapper->method('getSubtreeIds')->willReturnMap([['sub', ['sub', 'child']]]);
 		$purged = [];
 		$this->childData->method('purgeForFolder')->willReturnCallback(static function (string $folderId) use (&$purged): void {
 			$purged[] = $folderId;

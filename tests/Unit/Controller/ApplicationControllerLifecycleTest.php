@@ -40,16 +40,19 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationControllerLifecycleTest extends TestCase {
 
 	/**
 	 * The mocked application service.
 	 *
-	 * @var ApplicationService&MockObject
+	 * @var ApplicationService&Stub
 	 */
 	private ApplicationService&MockObject $service;
 
@@ -72,7 +75,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 *
 	 * @var IAppConfig&MockObject
 	 */
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 
 	/**
 	 * The controller under test.
@@ -88,12 +91,12 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ApplicationService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->service = $this->createMock(ApplicationService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->controller = new ApplicationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 			areas: $this->areas,
@@ -109,10 +112,10 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with('alice', ApplicationAdminSettings::class)->willReturn($isAdmin);
+		$this->areas->method('holds')->willReturnMap([['alice', ApplicationAdminSettings::class, $isAdmin]]);
 	}//end signIn()
 
 	/**
@@ -187,7 +190,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	public function testPendingIsRefusedForANonAdmin(): void {
 		$this->signIn(isAdmin: false);
-		$this->service->method('listPending')->with(false)
+		$this->service->expects($this->once())->method('listPending')->with(false)
 			->willThrowException(new InvalidArgumentException(message: 'Admin only'));
 
 		$response = $this->controller->pending();
@@ -203,7 +206,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	public function testPendingListsForAnAdmin(): void {
 		$this->signIn(isAdmin: true);
-		$this->service->method('listPending')->with(true)->willReturn([$this->application(name: 'Waiting')]);
+		$this->service->method('listPending')->willReturnMap([[true, [$this->application(name: 'Waiting')]]]);
 
 		$this->assertSame(expected: 'Waiting', actual: $this->controller->pending()->getData()[0]['name']);
 	}//end testPendingListsForAnAdmin()
@@ -268,7 +271,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	public function testAnonymousRegistrationIsRefusedByDefault(): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->appConfig->method('getValueString')
-			->with('keepiq', 'anonymous_application_registration_enabled', '0')->willReturn('0');
+			->willReturnMap([['keepiq', 'anonymous_application_registration_enabled', '0', '0']]);
 		$this->service->expects($this->never())->method('register');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller->create(name: 'Bot')->getStatus());

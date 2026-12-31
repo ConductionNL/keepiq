@@ -23,10 +23,18 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\ExpiringGrantQueries;
+use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,12 +44,12 @@ use PHPUnit\Framework\TestCase;
  * rows, the deletes are unfiltered and scoped to the one column they name, the
  * direct-share probe excludes group and team-folder grants, and the suite
  * delete narrows to the suite's secrets through a subquery.
- *
- * @covers \OCA\Keepiq\Db\ShareTargetMapper
- * @covers \OCA\Keepiq\Db\ExpiringGrantQueries
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareTargetMapper::class)]
+#[CoversTrait(ExpiringGrantQueries::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -159,9 +159,9 @@ class SchemaStepsIdempotentTest extends TestCase {
 		$wrapper = $this->wrapper(tables: $tables, seeded: true);
 		$step = new $class();
 
-		$step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 		$built = $this->log;
-		$step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 
 		$this->assertSame($built, $this->log, $class . ' builds nothing on a second run');
 	}//end testAnExistingTableIsExtendedOnceThenLeftAlone()
@@ -182,12 +182,12 @@ class SchemaStepsIdempotentTest extends TestCase {
 		$wrapper = $this->wrapper(tables: $tables, seeded: false);
 		$step = new $class();
 
-		$first = $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$first = $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 		$this->assertTrue($first === null || $first === $wrapper);
 		$built = $this->log;
 		$this->assertTrue($tables === [] || $first === $wrapper, $class . ' reports the schema when it built a table');
 
-		$step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 		$this->assertSame($built, $this->log, $class . ' builds nothing on a second run');
 	}//end testAnEmptySchemaIsBuiltOrSkippedAndThenStable()
 
@@ -203,14 +203,14 @@ class SchemaStepsIdempotentTest extends TestCase {
 		}
 
 		$memory = new RememberingTable();
-		$mock = $this->createMock($type->getName());
+		$mock = $this->createStub($type->getName());
 		$mock->method('hasColumn')->willReturnCallback(fn (string $n): bool => $memory->hasColumn($n));
 		$mock->method('hasIndex')->willReturnCallback(fn (string $n): bool => $memory->hasIndex($n));
 		$mock->method('addColumn')->willReturnCallback(
 			function (string $name, mixed $colType, array $options = []) use ($memory) {
 				$this->log[] = 'column ' . $name;
 				$memory->addColumn($name, $colType, $options);
-				return $this->createMock(\OCP\DB\Schema\IColumn::class);
+				return $this->createStub(\OCP\DB\Schema\IColumn::class);
 			}
 		);
 		$mock->method('addIndex')->willReturnCallback(
@@ -241,7 +241,7 @@ class SchemaStepsIdempotentTest extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function wrapper(array &$tables, bool $seeded): ISchemaWrapper {
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturnCallback(
 			function (string $name) use (&$tables, $seeded): bool {
 				if ($seeded === true && isset($tables[$name]) === false) {

@@ -25,37 +25,46 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\FederatedValueFields;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\LockedSync;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
+use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
+use OCA\Keepiq\Service\ShareSave\ShareSaveEntryParser;
+use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
+use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCA\Keepiq\Service\SyncTerms;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the guards a share sync runs before it writes.
- *
- * @covers \OCA\Keepiq\Service\ShareSync\ShareSyncGuards
- * @uses   \OCA\Keepiq\Service\ShareSync\LiveCopiesRun
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Service\FederatedValueFields
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntries
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntryParser
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveRefusal
  */
+#[CoversClass(ShareSyncGuards::class)]
+#[UsesClass(LiveCopiesRun::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(FederatedValueFields::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareSaveEntries::class)]
+#[UsesClass(ShareSaveEntryParser::class)]
+#[UsesClass(ShareSaveRefusal::class)]
 #[UsesClass(LockedSync::class)]
 #[UsesClass(SyncTerms::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSyncGuardsTest extends TestCase {
 	private ShareRowJudge&MockObject $rowJudge;
 
@@ -69,10 +78,10 @@ class ShareSyncGuardsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->rowJudge = $this->createMock(ShareRowJudge::class);
-		$this->secrets  = $this->createMock(SecretMapper::class);
-		$this->suites   = $this->createMock(EncryptionSuiteMapper::class);
-		$this->auth     = $this->createMock(ShareAuthorizationService::class);
-		$this->guards   = new ShareSyncGuards($this->rowJudge, $this->secrets, $this->suites, $this->auth);
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->auth = $this->createMock(ShareAuthorizationService::class);
+		$this->guards = new ShareSyncGuards($this->rowJudge, $this->secrets, $this->suites, $this->auth);
 	}
 
 	private function source(?string $totp = null, ?string $passkeys = null): Secret {
@@ -167,7 +176,7 @@ class ShareSyncGuardsTest extends TestCase {
 
 	public function testJudgedRowsOfAsksTheJudgeForTheSource(): void {
 		$before = new JudgedShareRows([], static fn (): ?string => null);
-		$after  = new JudgedShareRows([], static fn (): ?string => null);
+		$after = new JudgedShareRows([], static fn (): ?string => null);
 		$this->rowJudge->expects($this->once())->method('rowsOfSource')->with('src', $before)->willReturn($after);
 
 		$this->assertSame($after, $this->guards->judgedRowsOf($this->source(), $before));
@@ -191,7 +200,7 @@ class ShareSyncGuardsTest extends TestCase {
 	}
 
 	public function testAssertCopiesJudgedRefusesANamedUnjudgedCopy(): void {
-		$judged  = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
+		$judged = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
 		$pending = $this->pendingFromJudge();
 
 		$this->expectExceptionObject($pending);
@@ -199,7 +208,7 @@ class ShareSyncGuardsTest extends TestCase {
 	}
 
 	public function testAssertCopiesJudgedRefusesAnyUnjudgedCopyInAGroupWrite(): void {
-		$judged  = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
+		$judged = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
 		$pending = $this->pendingFromJudge();
 
 		$this->expectExceptionObject($pending);
@@ -338,7 +347,7 @@ class ShareSyncGuardsTest extends TestCase {
 	}
 
 	public function testAssertGroupWriteWaitsForAnUnjudgedCopy(): void {
-		$judged  = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
+		$judged = $this->twoCopies(ShareQuarantineScanner::HELD_UNJUDGED);
 		$pending = $this->pendingFromJudge();
 
 		$this->expectExceptionObject($pending);

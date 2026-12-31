@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\CryptoPrimitives;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the MGF1 and PBKDF2 primitives.
- *
- * @covers \OCA\Keepiq\Service\CryptoPrimitives
  */
+#[CoversClass(CryptoPrimitives::class)]
 class CryptoPrimitivesTest extends TestCase {
 	public function testMgf1ProducesTheRequestedLength(): void {
 		$primitives = new CryptoPrimitives();

@@ -201,17 +201,17 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExtensionMatchLeavesTheExpiredCopyOut(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($this->uid);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new ExtensionController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->mapper,
 			$session,
-			$this->createMock(AdminSettingsService::class),
-			$this->createMock(IAppManager::class),
+			$this->createStub(AdminSettingsService::class),
+			$this->createStub(IAppManager::class),
 		);
 		$data = $controller->match(host: 'https://' . $this->marker . '.example/login')->getData();
 
@@ -224,9 +224,9 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnifiedSearchLeavesTheExpiredCopyOut(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($this->uid);
-		$query = $this->createMock(ISearchQuery::class);
+		$query = $this->createStub(ISearchQuery::class);
 		$query->method('getTerm')->willReturn($this->marker);
 
 		$result = \OC::$server->get(SecretSearchProvider::class)->search($user, $query)->jsonSerialize();

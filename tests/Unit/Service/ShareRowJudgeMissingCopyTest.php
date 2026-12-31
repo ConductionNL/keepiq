@@ -25,14 +25,15 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A copy id naming no copy is judged to have no row, without a row lookup.
- *
- * @covers \OCA\Keepiq\Service\ShareRowJudge
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(ShareRowJudge::class)]
+#[UsesClass(ShareRowVerdict::class)]
 final class ShareRowJudgeMissingCopyTest extends TestCase {
 	/**
 	 * A missing copy has no row.
@@ -45,7 +46,7 @@ final class ShareRowJudgeMissingCopyTest extends TestCase {
 		$targets = $this->createMock(ShareTargetMapper::class);
 		$targets->expects($this->never())->method('findByRecipientSecret');
 
-		$judge = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: $this->createMock(ShareQuarantineScanner::class));
+		$judge = new ShareRowJudge(targets: $targets, secrets: $secrets, scanner: $this->createStub(ShareQuarantineScanner::class));
 
 		$verdict = $judge->forCopyId(copyId: 'copy-gone');
 		$this->assertSame(expected: ShareRowVerdict::NONE, actual: $verdict->state);

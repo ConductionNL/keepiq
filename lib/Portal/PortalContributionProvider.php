@@ -137,6 +137,7 @@ class PortalContributionProvider {
 		$blocks       = [
 			['type' => 'richText', 'markdown' => $adminAccount],
 			$this->collectionBlock(),
+			['type' => 'action', 'action' => 'rotateCredential'],
 		];
 		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 

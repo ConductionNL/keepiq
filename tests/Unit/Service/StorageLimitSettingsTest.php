@@ -22,11 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\StorageLimitSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An absent limit is left alone, a present one must be a positive byte count, and the first refusal stops the write.
  */
+#[AllowMockObjectsWithoutExpectations]
 class StorageLimitSettingsTest extends TestCase {
 
 	/**

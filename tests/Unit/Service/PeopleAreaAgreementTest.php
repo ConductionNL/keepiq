@@ -33,6 +33,7 @@ use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Tests\Support\AdminAreaFixture;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Instance admin, People delegate, vault_admin member, other delegate, outsider.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PeopleAreaAgreementTest extends TestCase {
 	use ShareRowJudgeFixture;
 

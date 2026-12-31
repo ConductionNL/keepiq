@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * A copy's value is changed only by a holder who writes its source
  * (keepiq#1287).
  */
+#[AllowMockObjectsWithoutExpectations]
 class ViewOnlyCopyGuardTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -304,13 +306,13 @@ class ViewOnlyCopyGuardTest extends TestCase {
 	 * @return void
 	 */
 	private function buildGuard(): void {
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturnCallback(fn (): array => $this->groupShares);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $userId, string $groupId): bool => ($userId === 'bob' && $groupId === 'admin')
 		);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$auth = new ShareAuthorizationService(
 			secretMapper: $this->secrets,
 			delegationMapper: $this->delegations,

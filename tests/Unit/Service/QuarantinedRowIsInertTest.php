@@ -199,7 +199,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	#[DataProvider('rowStates')]
 	public function testTheAttackerCannotDelegateHisSourceToTheVictim(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('insert')->willReturnArgument(0);
 		$service = new DelegationService(
 			mapper: $delegations,
@@ -233,7 +233,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	#[DataProvider('rowStates')]
 	public function testTheVictimsWriteContextOfVIsNotRoutedToTheAttacker(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(
 			static function (string $ownerType, string $ownerId): EncryptionSuite {
 				$suite = new EncryptionSuite();
@@ -269,7 +269,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	public function testAReadOfVTripsNoAlertOnTheAttackersSource(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
 		$alerted = [];
-		$honey   = $this->createMock(HoneyTripwireService::class);
+		$honey   = $this->createStub(HoneyTripwireService::class);
 		$honey->method('raiseAlert')->willReturnCallback(
 			function (HoneyAccess $access) use (&$alerted): bool {
 				$alerted[] = $access->secretId;
@@ -278,13 +278,13 @@ class QuarantinedRowIsInertTest extends TestCase {
 		);
 		$listener = new HoneyTripwireListener(
 			honeyService: $honey,
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
-			request: $this->createMock(IRequest::class),
-			logger: $this->createMock(LoggerInterface::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
+			request: $this->createStub(IRequest::class),
+			logger: $this->createStub(LoggerInterface::class),
 			rowJudge: new ShareRowJudge(
 				targets: new ShareTargetMapper(db: $this->db),
 				secrets: new SecretMapper(db: $this->db),
-				scanner: $this->createMock(ShareQuarantineScanner::class)
+				scanner: $this->createStub(ShareQuarantineScanner::class)
 			),
 		);
 
@@ -312,7 +312,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	public function testTheVictimMayShareV(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
 		$friend  = $this->user('friend');
-		$factory = $this->createMock(RecipientSecretCopyFactory::class);
+		$factory = $this->createStub(RecipientSecretCopyFactory::class);
 		$factory->method('createCopy')->willReturnCallback(
 			fn (): Secret => $this->insertSecret(ownerId: $friend, createdAt: new DateTime())
 		);
@@ -320,7 +320,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: new SecretMapper(db: $this->db),
 			copyFactory: $factory,
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			authorization: $this->authorization(),
 			rowJudge: $this->shareRowJudge(targets: new ShareTargetMapper(db: $this->db), secrets: new SecretMapper(db: $this->db)),
 		);
@@ -349,9 +349,9 @@ class QuarantinedRowIsInertTest extends TestCase {
 			secretMapper: $secrets,
 			db: $this->db,
 			auth: $this->authorization(),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 		);
 
 		$sync->writeCopyBlobs(
@@ -381,7 +381,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->authorization(),
 			quarantined: new QuarantinedShareTargetMapper(db: $this->db),
 			quarantineScan: $this->clearedQuarantineScan(),
@@ -424,7 +424,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->authorization(),
 			quarantineScan: $this->clearedQuarantineScan(),
 		))->deleteAllForSecret(sourceSecretId: $this->sourceA->getId());

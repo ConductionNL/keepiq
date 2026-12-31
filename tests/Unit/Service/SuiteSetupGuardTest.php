@@ -61,7 +61,7 @@ class SuiteSetupGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondActiveSuiteIsRefused(): void {
-		$mapper = $this->createMock(EncryptionSuiteMapper::class);
+		$mapper = $this->createStub(EncryptionSuiteMapper::class);
 		$mapper->method('countActiveByOwner')->willReturn(1);
 		$locking = $this->createMock(ILockingProvider::class);
 		$locking->expects($this->once())->method('releaseLock')->with('keepiq/suite/team/t1', ILockingProvider::LOCK_EXCLUSIVE);
@@ -109,7 +109,7 @@ class SuiteSetupGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutLockingTheCountStillGuards(): void {
-		$mapper = $this->createMock(EncryptionSuiteMapper::class);
+		$mapper = $this->createStub(EncryptionSuiteMapper::class);
 		$mapper->method('countActiveByOwner')->willReturn(2);
 
 		$this->expectException(ConflictException::class);

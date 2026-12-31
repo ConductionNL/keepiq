@@ -27,16 +27,17 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Service\SecretVersionAccessGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A version that does not exist is "not found"; a suite that does not exist
  * does not lock the version.
- *
- * @covers \OCA\Keepiq\Service\SecretVersionAccessGuard
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretVersion
  */
+#[CoversClass(SecretVersionAccessGuard::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretVersion::class)]
 final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 	/**
 	 * A missing version is refused as not found, without reading the secret.
@@ -52,7 +53,7 @@ final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 		$guard = new SecretVersionAccessGuard(
 			mapper: $versions,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -76,10 +77,10 @@ final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 		$secret->setOwnerId('alice');
 		$secret->setUseOnly(false);
 
-		$versions = $this->createMock(SecretVersionMapper::class);
-		$versions->method('findById')->with('v-1')->willReturn($version);
-		$secrets = $this->createMock(SecretMapper::class);
-		$secrets->method('findById')->with('s-1')->willReturn($secret);
+		$versions = $this->createStub(SecretVersionMapper::class);
+		$versions->method('findById')->willReturnMap([['v-1', $version]]);
+		$secrets = $this->createStub(SecretMapper::class);
+		$secrets->method('findById')->willReturnMap([['s-1', $secret]]);
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
 		$suites->expects($this->once())->method('findById')->with('suite-gone')->willThrowException(new DoesNotExistException('gone'));
 

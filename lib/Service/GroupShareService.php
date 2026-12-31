@@ -477,16 +477,9 @@ class GroupShareService implements GroupShareServiceInterface {
 				continue;
 			}
 
-			$subject = 'group_member_added';
-			$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
-			if ($copyGrade !== null) {
-				if ($copyGrade !== 'write' || $groupShare->isFullAndLive() === false
-					|| $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true
-				) {
-					continue;
-				}
-
-				$subject = 'group_member_gained_write';
+			$subject = $this->memberSubject(secret: $secret, userId: $userId);
+			if ($subject === null || ($subject === 'group_member_gained_write' && $groupShare->isFullAndLive() === false)) {
+				continue;
 			}
 
 			$this->notificationService->notify(
@@ -507,6 +500,28 @@ class GroupShareService implements GroupShareServiceInterface {
 
 		return $dispatched;
 	}//end handleNewGroupMember()
+
+	/**
+	 * The notification subject for a new member: added when the member holds no copy, gained write
+	 * for a write copy (sent only through a full and live group share), null when the owner is not told.
+	 *
+	 * @param Secret $secret The shared secret
+	 * @param string $userId The new group member
+	 *
+	 * @return string|null
+	 */
+	private function memberSubject(Secret $secret, string $userId): ?string {
+		$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
+		if ($copyGrade === null) {
+			return 'group_member_added';
+		}
+
+		if ($copyGrade !== 'write' || $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true) {
+			return null;
+		}
+
+		return 'group_member_gained_write';
+	}//end memberSubject()
 
 	/**
 	 * The secret a group share shares, or null when it no longer exists or the user owns it.

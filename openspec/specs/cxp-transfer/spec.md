@@ -58,6 +58,7 @@ The system MUST report a CXP export to the existing export-event endpoint so a `
 The system MUST implement CXP within a browser session against a cooperating provider in v1 with no native OS credential-provider integration, and MUST leave the file-based CXF path available as the fallback when no CXP peer exists.
 
 #### Scenario: Falls back to file-based CXF when no CXP peer exists
+@e2e exclude Covered by tests/dialogs/ExportDialog.controls.spec.js 'keeps the file-based CXF path available and never forces a CXP transfer' (the file-based CXF format stays selectable and no CXP format is imposed on the dialog) (vitest, run green locally, mutation caught).
 - GIVEN a target provider that offers only file-based CXF
 - WHEN the user attempts a migration
 - THEN CXP MUST NOT be forced and the existing file-based CXF path MUST remain available

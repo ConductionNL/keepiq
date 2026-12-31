@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\Handover\HandoverSealer;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCA\Keepiq\Service\Handover\HandoverWriter;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,6 +37,7 @@ use RuntimeException;
 /**
  * Writing a checked draft as one handover with its items.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverWriterTest extends TestCase {
 	/**
 	 * @var HandoverMapper&MockObject

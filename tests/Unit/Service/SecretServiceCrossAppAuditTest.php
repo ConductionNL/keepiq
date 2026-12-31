@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
  *   coordinates the secret mapper, cascade collaborators, the recorder, and
  *   the (listener-less) dispatcher.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceCrossAppAuditTest extends TestCase {
 
 	/**
@@ -142,18 +144,18 @@ class SecretServiceCrossAppAuditTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
 			linkShareService: $this->linkShareService,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
-			secretRequestService: $this->createMock(SecretRequestService::class),
-			shareService: $this->createMock(ShareService::class),
-			groupShareMapper: $this->createMock(GroupShareMapper::class),
-			secretDelegationMapper: $this->createMock(SecretDelegationMapper::class),
+			secretRequestService: $this->createStub(SecretRequestService::class),
+			shareService: $this->createStub(ShareService::class),
+			groupShareMapper: $this->createStub(GroupShareMapper::class),
+			secretDelegationMapper: $this->createStub(SecretDelegationMapper::class),
 			eventDispatcher: $this->dispatcher,
 			auditService: $this->auditService,
 		);

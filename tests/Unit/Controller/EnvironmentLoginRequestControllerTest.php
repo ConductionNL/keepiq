@@ -27,12 +27,14 @@ use OCA\Keepiq\Service\Handover\EnvironmentLoginRequest;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Staff ask for a client environment login: refusals carry their own status.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EnvironmentLoginRequestControllerTest extends TestCase {
 	/**
 	 * @var EnvironmentLoginRequest&MockObject
@@ -47,12 +49,12 @@ class EnvironmentLoginRequestControllerTest extends TestCase {
 	 * @return EnvironmentLoginRequestController
 	 */
 	private function controller(bool $signedIn = true): EnvironmentLoginRequestController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 		$this->requests = $this->createMock(EnvironmentLoginRequest::class);
-		return new EnvironmentLoginRequestController($this->createMock(IRequest::class), $session, $this->requests);
+		return new EnvironmentLoginRequestController($this->createStub(IRequest::class), $session, $this->requests);
 	}//end controller()
 
 	/**
@@ -76,7 +78,7 @@ class EnvironmentLoginRequestControllerTest extends TestCase {
 		$controller = $this->controller();
 		$created = new SecretRequest();
 		$created->setId('q-1');
-		$this->requests->method('create')->with('alice', 'org-1', 'env-1')->willReturn($created);
+		$this->requests->method('create')->willReturnMap([['alice', 'org-1', 'env-1', $created]]);
 
 		$response = $controller->create('org-1', 'env-1');
 		$this->assertSame(201, $response->getStatus());

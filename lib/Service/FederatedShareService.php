@@ -606,8 +606,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bobs-share-follows-the-secret-to-a-new-owner
 	 */
 	public function answerPull(?string $signer, string $shareId, array $payload): ?array {
-		$sharedSecret = $payload['sharedSecret'] ?? null;
-		if ($signer === null || is_string($sharedSecret) === false || $sharedSecret === '') {
+		if ($this->isUsablePull(signer: $signer, payload: $payload) === false) {
 			return null;
 		}
 
@@ -624,6 +623,20 @@ class FederatedShareService implements FederatedShareServiceInterface {
 
 		return $this->pullAnswer()->answer(row: $row, pull: ['source' => $source, 'partner' => $partner, 'payload' => $payload]);
 	}//end answerPull()
+
+	/**
+	 * Whether a pull request names a signer and carries a non-empty shared secret.
+	 *
+	 * @param string|null $signer The verified signer of the request
+	 * @param array<array-key,mixed> $payload The request payload, `{sharedSecret}`
+	 *
+	 * @return bool
+	 */
+	private function isUsablePull(?string $signer, array $payload): bool {
+		$sharedSecret = $payload['sharedSecret'] ?? null;
+
+		return $signer !== null && is_string($sharedSecret) === true && $sharedSecret !== '';
+	}//end isUsablePull()
 
 	/**
 	 * What a pull answer serves, and when.

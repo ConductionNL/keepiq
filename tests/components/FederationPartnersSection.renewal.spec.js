@@ -230,7 +230,9 @@ describe('an announced partner root renewal', () => {
 		await flush()
 
 		expect(put).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe('Password confirmation cancelled')
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 		expect(get).toHaveBeenCalledTimes(1)
 	})
 

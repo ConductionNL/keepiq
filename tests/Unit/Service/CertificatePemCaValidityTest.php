@@ -26,8 +26,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A certificate is a valid CA only with CA:TRUE, a keyUsage (when present) that
  * allows signing certificates, and a time inside its validity.
- *
- * @covers \OCA\Keepiq\Service\CertificatePem
  */
 #[CoversClass(CertificatePem::class)]
 class CertificatePemCaValidityTest extends TestCase {

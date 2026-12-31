@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
  * The account stays paired for [BiometricEnrolmentTest], which runs next,
  * after a second finger was enrolled.
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#task-2.3
  */
 @RunWith(AndroidJUnit4::class)
 class BiometricUnlockTest {

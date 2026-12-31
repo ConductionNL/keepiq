@@ -26,9 +26,11 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\ExtensionController;
 use OCA\Keepiq\Controller\SecretController;
 use OCA\Keepiq\Controller\SecretUpdateController;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
+use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
@@ -42,25 +44,27 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The endpoints over a real SecretUrlService and a mocked addresses table.
- *
- * @covers \OCA\Keepiq\Controller\SecretController
- * @covers \OCA\Keepiq\Controller\SecretUpdateController
- * @covers \OCA\Keepiq\Controller\ExtensionController
- * @uses   \OCA\Keepiq\Service\SecretUrlService
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[CoversClass(SecretController::class)]
+#[CoversClass(SecretUpdateController::class)]
+#[CoversClass(ExtensionController::class)]
+#[UsesClass(SecretUrlService::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PrivilegedAccessRequiredException::class)]
+#[UsesClass(PendingAdditionalFields::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretAddressesControllerTest extends TestCase {
 	private SecretUrlMapper&MockObject $urlMapper;
 
@@ -83,7 +87,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -98,7 +102,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 *
 	 * @return IRequest
 	 */
-	private function request(array $params=[]): IRequest {
+	private function request(array $params = []): IRequest {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $name, $default = null) => ($params[$name] ?? $default));
 
@@ -112,7 +116,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 *
 	 * @return Secret
 	 */
-	private function secret(string $ownerId='alice'): Secret {
+	private function secret(string $ownerId = 'alice'): Secret {
 		$secret = new Secret();
 		$secret->setId('s1');
 		$secret->setName('Example');
@@ -146,7 +150,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShowOutsideThePrivilegedWindowCarriesTheCode(): void {
-		$this->secretService->method('get')->with('s1', 'alice')
+		$this->secretService->expects($this->once())->method('get')->with('s1', 'alice')
 			->willThrowException(new PrivilegedAccessRequiredException('Outside the approved window'));
 		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
 
@@ -246,7 +250,7 @@ class SecretAddressesControllerTest extends TestCase {
 	public function testTheListMarksTheRowsFromPasswork(): void {
 		$this->secretService->method('list')->willReturn(['items' => [['id' => 's1'], ['id' => 's2']], 'total' => 2]);
 		$this->urlMapper->method('findUrlsBySecretIds')->willReturn([]);
-		$maps = $this->createMock(originalClassName: PassworkSyncMaps::class);
+		$maps = $this->createMock(PassworkSyncMaps::class);
 		$maps->expects($this->once())->method('withOrigin')->with([['id' => 's1', 'additionalUrls' => []], ['id' => 's2', 'additionalUrls' => []]])
 			->willReturn([['id' => 's1', 'passworkSyncedAt' => '2026-12-19T14:02:00+00:00'], ['id' => 's2']]);
 		$controller = new SecretController(
@@ -271,7 +275,7 @@ class SecretAddressesControllerTest extends TestCase {
 	public function testShowAnswersTheExtraAddresses(): void {
 		$this->secretService->method('get')->willReturn($this->secret());
 		$this->secretService->method('withTags')->willReturnArgument(0);
-		$this->urlMapper->method('findUrlsBySecretIds')->with(['s1'])->willReturn(['s1' => ['https://login.example.net']]);
+		$this->urlMapper->method('findUrlsBySecretIds')->willReturnMap([[['s1'], ['s1' => ['https://login.example.net']]]]);
 		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
 
 		$this->assertSame(['https://login.example.net'], $controller->show('s1')->getData()['additionalUrls']);
@@ -333,15 +337,15 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMatchCarriesEveryAddress(): void {
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('searchByNameOrUrl')->willReturn([$this->secret()]);
 		$this->urlMapper->method('findUrlsBySecretIds')->willReturn(['s1' => ['https://login.example.net']]);
 		$controller = new ExtensionController(
 			request: $this->request(),
 			secretMapper: $mapper,
 			userSession: $this->session(),
-			adminSettings: $this->createMock(AdminSettingsServiceInterface::class),
-			appManager: $this->createMock(IAppManager::class),
+			adminSettings: $this->createStub(AdminSettingsServiceInterface::class),
+			appManager: $this->createStub(IAppManager::class),
 			urls: new SecretUrlService($this->urlMapper)
 		);
 

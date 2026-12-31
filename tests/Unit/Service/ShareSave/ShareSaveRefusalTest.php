@@ -17,14 +17,14 @@ namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 use OCA\Keepiq\Service\ShareSave\IncompleteShareSaveException;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusal carries its code, status and details into one response body.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveRefusal
- * @covers \OCA\Keepiq\Service\ShareSave\IncompleteShareSaveException
  */
+#[CoversClass(ShareSaveRefusal::class)]
+#[CoversClass(IncompleteShareSaveException::class)]
 class ShareSaveRefusalTest extends TestCase {
 
 	/**

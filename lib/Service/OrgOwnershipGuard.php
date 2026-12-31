@@ -132,33 +132,60 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 	 * @spec openspec/specs/vault-policies/spec.md#requirement-users-see-personal-items-that-break-the-ownership-policy
 	 */
 	public function findings(string $userId): array {
-		if ($this->secretMapper === null
-			|| $this->policies->appliesTo(policy: VaultPolicyService::ORG_OWNERSHIP, userId: $userId) === false
-		) {
+		if ($this->isChecked(userId: $userId) === false) {
 			return [];
 		}
 
 		$types = $this->policies->ownershipTypes();
 		$findings = [];
 		foreach ($this->liveSecretsOf(userId: $userId) as $secret) {
-			$typeId = (string)$secret->getTypeId();
-			if (in_array($this->typeName(typeId: $typeId), $types, true) === false
-				|| $this->inOwnTeamFolder(userId: $userId, folderId: $secret->getFolderId()) === true
-				|| $this->isReceivedCopy(secret: $secret) === true
-			) {
-				continue;
+			if ($this->breaksPolicy(secret: $secret, types: $types) === true) {
+				$findings[] = [
+					'id' => (string)$secret->getId(),
+					'name' => (string)$secret->getName(),
+					'typeId' => (string)$secret->getTypeId(),
+					'folderId' => $secret->getFolderId(),
+				];
 			}
-
-			$findings[] = [
-				'id' => (string)$secret->getId(),
-				'name' => (string)$secret->getName(),
-				'typeId' => $typeId,
-				'folderId' => $secret->getFolderId(),
-			];
 		}
 
 		return $findings;
 	}//end findings()
+
+	/**
+	 * Whether the user's vault is read for findings: the secrets are available and the policy applies to them.
+	 *
+	 * @param string $userId The session user
+	 *
+	 * @return bool
+	 */
+	private function isChecked(string $userId): bool {
+		if ($this->secretMapper === null) {
+			return false;
+		}
+
+		return $this->policies->appliesTo(policy: VaultPolicyService::ORG_OWNERSHIP, userId: $userId) === true;
+	}//end isChecked()
+
+	/**
+	 * Whether a secret of the user is of a covered type, outside a team folder its owner owns, and not a received copy.
+	 *
+	 * @param Secret $secret The user's own secret
+	 * @param array<int,string> $types The covered type names
+	 *
+	 * @return bool
+	 */
+	private function breaksPolicy(Secret $secret, array $types): bool {
+		if (in_array($this->typeName(typeId: (string)$secret->getTypeId()), $types, true) === false) {
+			return false;
+		}
+
+		if ($this->inOwnTeamFolder(userId: (string)$secret->getOwnerId(), folderId: $secret->getFolderId()) === true) {
+			return false;
+		}
+
+		return $this->isReceivedCopy(secret: $secret) === false;
+	}//end breaksPolicy()
 
 	/**
 	 * Every live secret of the user, the whole vault (up to SecretMapper::ALL_ROWS).
@@ -182,7 +209,7 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 	 * @return bool
 	 */
 	private function inOwnTeamFolder(string $userId, ?string $folderId): bool {
-		if ($folderId === null || $folderId === '') {
+		if ((string)$folderId === '') {
 			return false;
 		}
 

@@ -26,20 +26,25 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateAuthorityStatusService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every status the CA can report, and the counts that come with it.
- *
- * @covers \OCA\Keepiq\Service\CertificateAuthorityStatusService
- * @uses   \OCA\Keepiq\Db\CACertificate
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateAuthorityStatusService::class)]
+#[UsesClass(CACertificate::class)]
+#[UsesClass(SecretType::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * The status for each expiry and revocation combination.
@@ -111,7 +116,7 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	 */
 	public function testStoredCountsStayZeroWithoutTheCertificateType(): void {
 		$cert = $this->certificate(expiry: '+60 days', revoked: false);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('countActiveByOwnerType')->willReturnMap([['user', 3], ['application', 2]]);
 		$mappers = $this->mappers(root: $cert, intermediate: $cert);
 		$unwired = new CertificateAuthorityStatusService($mappers, $suites, $this->appConfig('healthy'));
@@ -137,8 +142,8 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 			}
 		);
 		$service = new CertificateAuthorityStatusService(
-			$this->createMock(CACertificateMapper::class),
-			$this->createMock(EncryptionSuiteMapper::class),
+			$this->createStub(CACertificateMapper::class),
+			$this->createStub(EncryptionSuiteMapper::class),
 			$appConfig
 		);
 
@@ -165,7 +170,7 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 		if ($typed === true) {
 			$type = new SecretType();
 			$type->setId('type-cert');
-			$types->method('findByName')->with('certificate')->willReturn($type);
+			$types->method('findByName')->willReturnMap([['certificate', $type]]);
 		} else {
 			$types->method('findByName')->willThrowException(new DoesNotExistException('none'));
 		}
@@ -206,7 +211,7 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	 */
 	private function appConfig(string $caStatus): IAppConfig {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->with('keepiq', 'ca_status', 'unknown')->willReturn($caStatus);
+		$config->method('getValueString')->willReturnMap([['keepiq', 'ca_status', 'unknown', $caStatus]]);
 		return $config;
 	}//end appConfig()
 

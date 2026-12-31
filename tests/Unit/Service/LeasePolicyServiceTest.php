@@ -27,11 +27,13 @@ use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
 use OCA\Keepiq\Service\LeasePolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lease policy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeasePolicyServiceTest extends TestCase {
 	/**
 	 * A service over the given instance settings and application override.
@@ -43,11 +45,11 @@ class LeasePolicyServiceTest extends TestCase {
 	 * @return LeasePolicyService
 	 */
 	private function service(
-		array $settings=[],
-		?ApplicationLeasePolicy $override=null,
-		?ApplicationLeasePolicyMapper $mapper=null
+		array $settings = [],
+		?ApplicationLeasePolicy $override = null,
+		?ApplicationLeasePolicyMapper $mapper = null,
 	): LeasePolicyService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default): int => (int)($settings[$key] ?? $default)
 		);
@@ -55,8 +57,8 @@ class LeasePolicyServiceTest extends TestCase {
 			static fn (string $app, string $key, bool $default): bool => (bool)($settings[$key] ?? $default)
 		);
 		if ($mapper === null) {
-			$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
-			$found  = $mapper->method('findByApplication');
+			$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
+			$found = $mapper->method('findByApplication');
 			if ($override === null) {
 				$found->willThrowException(new DoesNotExistException('none'));
 			} else {
@@ -142,7 +144,7 @@ class LeasePolicyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOverrideBelowAMinuteIsRefused(): void {
-		$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$mapper->expects($this->never())->method('upsert');
 		$service = $this->service(mapper: $mapper);
 		foreach ([[59, null], [null, 59], [0, 3600]] as [$default, $max]) {
@@ -161,7 +163,7 @@ class LeasePolicyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValidOverrideIsStored(): void {
-		$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$mapper->expects($this->once())->method('upsert')->with('app-1', 60, null, true);
 		$this->service(mapper: $mapper)->setPolicyOverride(applicationId: 'app-1', defaultTtl: 60, maxTtl: null, renewable: true);
 	}//end testAValidOverrideIsStored()
@@ -174,7 +176,7 @@ class LeasePolicyServiceTest extends TestCase {
 	 */
 	public function testTheMaximumBoundsTheDefault(): void {
 		$service = $this->service(override: $this->override(default: null, max: 600, renewable: null));
-		$policy  = $service->effectivePolicy(applicationId: 'app-1');
+		$policy = $service->effectivePolicy(applicationId: 'app-1');
 		$this->assertSame(expected: [600, 600], actual: [$policy['defaultTtl'], $policy['maxTtl']]);
 		$low = $this->service(settings: ['lease_default_ttl_seconds' => 7200, 'lease_max_ttl_seconds' => 3600]);
 		$this->assertSame(expected: 3600, actual: $low->effectivePolicy(applicationId: 'app-1')['defaultTtl']);
@@ -186,7 +188,7 @@ class LeasePolicyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testADefaultAboveTheMaximumIsRefused(): void {
-		$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$mapper->expects($this->never())->method('upsert');
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The default lease TTL cannot exceed the maximum TTL');

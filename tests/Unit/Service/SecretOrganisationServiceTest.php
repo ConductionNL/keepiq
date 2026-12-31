@@ -28,6 +28,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\SecretOrganisationService;
 use OCA\Keepiq\Service\SecretTagNormaliser;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Only the holder of a row may star it, tag it or mark it used; anyone else
  * gets a not-found and nothing is written.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretOrganisationServiceTest extends TestCase {
 	/** @var SecretMapper&MockObject */
 	private SecretMapper $mapper;

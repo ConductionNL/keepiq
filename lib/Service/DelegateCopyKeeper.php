@@ -77,11 +77,42 @@ class DelegateCopyKeeper {
 			return null;
 		}
 
+		$row = $this->unlimitedRow(secretId: $secretId, newOwnerId: $newOwnerId);
+		if ($row === null) {
+			return null;
+		}
+
+		$this->detach(row: $row, fromUserId: $fromUserId);
+
+		return $row;
+	}//end keptRow()
+
+	/**
+	 * The delegate's trusted row of a secret, only when nothing limits it.
+	 *
+	 * @param string $secretId   The secret
+	 * @param string $newOwnerId The delegate it was handed to
+	 *
+	 * @return ShareTarget|null
+	 */
+	private function unlimitedRow(string $secretId, string $newOwnerId): ?ShareTarget {
 		$row = $this->rowJudge->forPair(sourceId: $secretId, targetUserId: $newOwnerId)->trustedRow();
 		if ($row === null || $this->isUnlimited(row: $row) === false) {
 			return null;
 		}
 
+		return $row;
+	}//end unlimitedRow()
+
+	/**
+	 * Stand the row as a direct share: no group share or team folder, and the deleted account's marker as its maker.
+	 *
+	 * @param ShareTarget $row        The delegate's row
+	 * @param string      $fromUserId The deleted user
+	 *
+	 * @return void
+	 */
+	private function detach(ShareTarget $row, string $fromUserId): void {
 		$row->setGroupShareId(null);
 		$row->setTeamFolderId(null);
 		if ($row->getCreatedBy() === $fromUserId) {
@@ -89,9 +120,7 @@ class DelegateCopyKeeper {
 		}
 
 		$this->shareMapper->update($row);
-
-		return $row;
-	}//end keptRow()
+	}//end detach()
 
 	/**
 	 * Whether nothing limits the copy a share row links, judged before any grant is removed:
@@ -110,16 +139,38 @@ class DelegateCopyKeeper {
 			return false;
 		}
 
-		if ($copy->isRestrictedCopy() === true || $row->getUseOnly() === true || $row->getExpiresAt() !== null) {
+		if ($copy->isRestrictedCopy() === true || $this->rowIsLimited(row: $row) === true) {
 			return false;
 		}
 
+		return $this->anyGrantRestricted(row: $row) === false;
+	}//end isUnlimited()
+
+	/**
+	 * Whether the row carries a limit of its own: use-only, or an end date.
+	 *
+	 * @param ShareTarget $row The delegate's trusted row
+	 *
+	 * @return bool
+	 */
+	private function rowIsLimited(ShareTarget $row): bool {
+		return $row->getUseOnly() === true || $row->getExpiresAt() !== null;
+	}//end rowIsLimited()
+
+	/**
+	 * Whether any grant reaching the copy is restricted.
+	 *
+	 * @param ShareTarget $row The delegate's trusted row
+	 *
+	 * @return bool
+	 */
+	private function anyGrantRestricted(ShareTarget $row): bool {
 		foreach ($this->grants->grantsFor(target: $row) as $grant) {
 			if ($grant->isRestricted() === true) {
-				return false;
+				return true;
 			}
 		}
 
-		return true;
-	}//end isUnlimited()
+		return false;
+	}//end anyGrantRestricted()
 }//end class

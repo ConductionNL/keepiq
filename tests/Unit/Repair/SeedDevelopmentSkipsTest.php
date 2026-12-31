@@ -76,7 +76,7 @@ class SeedDevelopmentSkipsTest extends TestCase {
 		});
 		$gate->expects($this->never())->method('markSeeded');
 
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(static function (string $type, string $owner) use (&$calls, $hasSuite): EncryptionSuite {
 			$calls[] = ['activeSuite', $type, $owner];
 			if ($hasSuite === false) {
@@ -88,13 +88,13 @@ class SeedDevelopmentSkipsTest extends TestCase {
 			return $suite;
 		});
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findByOwner')->willReturnCallback(static function (...$args) use (&$calls): array {
 			$calls[] = ['secrets', $args[0]->ownerType, $args[0]->ownerId];
 			return [];
 		});
 
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = ['info', $message];
 		});
@@ -103,13 +103,13 @@ class SeedDevelopmentSkipsTest extends TestCase {
 			'secretMapper' => $secrets,
 			'suiteMapper' => $suites,
 			'seedGate' => $gate,
-			'logger' => $this->createMock(LoggerInterface::class),
+			'logger' => $this->createStub(LoggerInterface::class),
 		];
 		$extra = match ($class) {
-			SeedDevelopmentLinkShares::class => ['linkShareMapper' => $this->createMock(LinkShareMapper::class)],
-			SeedDevelopmentSecretRequests::class => ['requestMapper' => $this->createMock(SecretRequestMapper::class)],
-			SeedDevelopmentSecretDelegations::class => ['delegationMapper' => $this->createMock(SecretDelegationMapper::class)],
-			SeedDevelopmentShares::class => ['shareTargetMapper' => $this->createMock(ShareTargetMapper::class), 'groupShareMapper' => $this->createMock(GroupShareMapper::class)],
+			SeedDevelopmentLinkShares::class => ['linkShareMapper' => $this->createStub(LinkShareMapper::class)],
+			SeedDevelopmentSecretRequests::class => ['requestMapper' => $this->createStub(SecretRequestMapper::class)],
+			SeedDevelopmentSecretDelegations::class => ['delegationMapper' => $this->createStub(SecretDelegationMapper::class)],
+			SeedDevelopmentShares::class => ['shareTargetMapper' => $this->createStub(ShareTargetMapper::class), 'groupShareMapper' => $this->createStub(GroupShareMapper::class)],
 		};
 
 		/** @var IRepairStep $seed */

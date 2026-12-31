@@ -59,7 +59,7 @@ class ExtensionChallengeStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$mapper = $this->createMock(originalClassName: WebAuthnChallengeMapper::class);
+		$mapper = $this->createStub(WebAuthnChallengeMapper::class);
 		$mapper->method('replace')->willReturnCallback(function (array $row): void {
 			foreach ($this->rows as $id => $existing) {
 				if ($existing['uid'] === $row['uid'] && $existing['token_id'] === $row['token_id'] && $existing['purpose'] === $row['purpose']) {
@@ -102,9 +102,9 @@ class ExtensionChallengeStoreTest extends TestCase {
 			return $before - count($this->rows);
 		});
 
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(static fn (int $length, string $chars): string => random_bytes($length));
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		$this->store = new ExtensionChallengeStore(mapper: $mapper, random: $random, timeFactory: $clock);

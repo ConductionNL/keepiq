@@ -59,14 +59,14 @@ class KeepiqNotifierUnroutableTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l);
 
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('imagePath')->willReturn('/apps/keepiq/img/app.svg');
 		$url->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => 'https://cloud.example.test' . $path
@@ -87,7 +87,7 @@ class KeepiqNotifierUnroutableTest extends TestCase {
 	private function prepare(string $subject, array $params): array {
 		$this->recorded = ['parsedSubject' => null, 'parsedMessage' => null, 'linkCalls' => 0];
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('getApp')->willReturn('keepiq');
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);

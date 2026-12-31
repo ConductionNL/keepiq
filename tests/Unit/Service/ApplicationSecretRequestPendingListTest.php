@@ -27,6 +27,8 @@ use OCA\Keepiq\Service\ApplicationSecretRequestService;
 use OCA\Keepiq\Service\SecretRequestOutbox;
 use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCA\Keepiq\Service\WriteLockService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,10 +37,9 @@ use Psr\Log\LoggerInterface;
 /**
  * An application's pending requests are listed newest first; an empty
  * application id is refused.
- *
- * @covers \OCA\Keepiq\Service\ApplicationSecretRequestService
- * @uses   \OCA\Keepiq\Db\SecretRequest
  */
+#[CoversClass(ApplicationSecretRequestService::class)]
+#[UsesClass(SecretRequest::class)]
 final class ApplicationSecretRequestPendingListTest extends TestCase {
 	/**
 	 * The service over the given mapper.
@@ -50,18 +51,18 @@ final class ApplicationSecretRequestPendingListTest extends TestCase {
 	private function service(SecretRequestMapper&MockObject $mapper): ApplicationSecretRequestService {
 		return new ApplicationSecretRequestService(
 			mapper: $mapper,
-			policy: $this->createMock(SecretRequestPolicy::class),
-			outbox: $this->createMock(SecretRequestOutbox::class),
-			writeLockService: $this->createMock(WriteLockService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			container: $this->createMock(ContainerInterface::class),
+			policy: $this->createStub(SecretRequestPolicy::class),
+			outbox: $this->createStub(SecretRequestOutbox::class),
+			writeLockService: $this->createStub(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
 		);
 	}//end service()
 
 	/**
 	 * A request with that status and creation time.
 	 *
-	 * @param string        $status    The status
+	 * @param string $status The status
 	 * @param DateTime|null $createdAt The creation time
 	 *
 	 * @return SecretRequest
@@ -97,10 +98,10 @@ final class ApplicationSecretRequestPendingListTest extends TestCase {
 	 * @return void
 	 */
 	public function testPendingRequestsAreListedNewestFirst(): void {
-		$old     = self::request(status: SecretRequest::STATUS_PENDING, createdAt: new DateTime('@1000'));
-		$new     = self::request(status: SecretRequest::STATUS_PENDING, createdAt: new DateTime('@3000'));
+		$old = self::request(status: SecretRequest::STATUS_PENDING, createdAt: new DateTime('@1000'));
+		$new = self::request(status: SecretRequest::STATUS_PENDING, createdAt: new DateTime('@3000'));
 		$undated = self::request(status: SecretRequest::STATUS_PENDING, createdAt: null);
-		$done    = self::request(status: SecretRequest::STATUS_FULFILLED, createdAt: new DateTime('@5000'));
+		$done = self::request(status: SecretRequest::STATUS_FULFILLED, createdAt: new DateTime('@5000'));
 
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$mapper->expects($this->once())->method('findByApplication')->with('app-1')->willReturn([$old, $undated, $done, $new]);

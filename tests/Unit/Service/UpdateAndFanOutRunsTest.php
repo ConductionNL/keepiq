@@ -53,7 +53,7 @@ class UpdateAndFanOutRunsTest extends TestCase {
 	 */
 	public function testTheRunKeepsTheSecretAsItWas(): void {
 		$secret = $this->secret();
-		$run    = new SecretUpdateRun(secret: $secret, data: ['name' => 'Bank 2'], userId: 'anne', savedAt: null, restoring: false);
+		$run = new SecretUpdateRun(secret: $secret, data: ['name' => 'Bank 2'], userId: 'anne', savedAt: null, restoring: false);
 		$secret->setName('Bank 2');
 		$this->assertSame(expected: 'Bank', actual: $run->preUpdate->getName());
 		$this->assertSame(expected: 'Bank 2', actual: $run->secret->getName());
@@ -127,6 +127,6 @@ class UpdateAndFanOutRunsTest extends TestCase {
 			expected: ['s1', 'bob', 'copy-1', 'tf-1', 'anne'],
 			actual: [$target->getSourceSecretId(), $target->getTargetUserId(), $target->getSecretId(), $target->getTeamFolderId(), $target->getCreatedBy()]
 		);
-		$this->assertLessThanOrEqual(expected: time(), actual: $target->getCreatedAt()->getTimestamp());
+		$this->assertLessThanOrEqual(time(), $target->getCreatedAt()->getTimestamp());
 	}//end testTheShareTargetTiesTheCopyToItsFolder()
 }//end class

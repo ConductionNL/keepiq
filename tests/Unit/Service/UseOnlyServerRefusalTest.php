@@ -41,6 +41,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
  */
+#[AllowMockObjectsWithoutExpectations]
 class UseOnlyServerRefusalTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -74,12 +76,12 @@ class UseOnlyServerRefusalTest extends TestCase {
 	private function secretService(): SecretService {
 		return new SecretService(
 			mapper: $this->secrets,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -130,9 +132,9 @@ class UseOnlyServerRefusalTest extends TestCase {
 		$this->copy->setUseOnly(true);
 		$version = new SecretVersion();
 		$version->setSecretId('copy');
-		$versions = $this->createMock(SecretVersionMapper::class);
+		$versions = $this->createStub(SecretVersionMapper::class);
 		$versions->method('findById')->willReturn($version);
-		$guard = new SecretVersionAccessGuard($versions, $this->secrets, $this->createMock(EncryptionSuiteMapper::class));
+		$guard = new SecretVersionAccessGuard($versions, $this->secrets, $this->createStub(EncryptionSuiteMapper::class));
 
 		$this->expectExceptionMessage('Versions of a use-only copy are not available');
 		$guard->requireReadableVersion('v-1', 'bob');
@@ -149,15 +151,15 @@ class UseOnlyServerRefusalTest extends TestCase {
 		$links->expects($this->never())->method('insert');
 		// Bob holds the row and it is no one's copy, so the re-share check
 		// passes and the use-only refusal is what stops the link.
-		$shareTargets = $this->createMock(ShareTargetMapper::class);
+		$shareTargets = $this->createStub(ShareTargetMapper::class);
 		$shareTargets->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not a copy'));
 		$service = new LinkShareService(
 			mapper: $links,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
-				delegationMapper: $this->createMock(SecretDelegationMapper::class),
+				delegationMapper: $this->createStub(SecretDelegationMapper::class),
 				rowJudge: $this->shareRowJudge(targets: $shareTargets, secrets: $this->secrets),
 			),
 		);
@@ -177,20 +179,20 @@ class UseOnlyServerRefusalTest extends TestCase {
 		$groupShares->expects($this->never())->method('insert');
 		// Bob holds the row and it is no one's copy, so the restriction is what
 		// stops the group share.
-		$shareTargets = $this->createMock(ShareTargetMapper::class);
+		$shareTargets = $this->createStub(ShareTargetMapper::class);
 		$shareTargets->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not a copy'));
 		$service = new GroupShareService(
 			mapper: $groupShares,
 			shareTargetMapper: $shareTargets,
-			bulkGrantMapper: $this->createMock(BulkGrantShareTargetMapper::class),
+			bulkGrantMapper: $this->createStub(BulkGrantShareTargetMapper::class),
 			secretMapper: $this->secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			notificationService: $this->createMock(NotificationService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			shareManager: $this->createMock(IShareManager::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			notificationService: $this->createStub(NotificationService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			shareManager: $this->createStub(IShareManager::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			rowJudge: $this->shareRowJudge(targets: $shareTargets, secrets: $this->secrets),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
@@ -229,17 +231,17 @@ class UseOnlyServerRefusalTest extends TestCase {
 		$mine = new Secret();
 		$mine->setId('mine');
 		$mine->setName('Mine');
-		$folders = $this->createMock(FolderMapper::class);
+		$folders = $this->createStub(FolderMapper::class);
 		$folders->method('getSubtreeIds')->willReturn(['f-1']);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findByOwner')->willReturn([$this->copy, $mine]);
 		$resolver = new TeamFolderMembershipResolver(
-			memberMapper: $this->createMock(TeamFolderMemberMapper::class),
+			memberMapper: $this->createStub(TeamFolderMemberMapper::class),
 			folderMapper: $folders,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userManager: $this->createStub(IUserManager::class),
 		);
 		$teamFolder = new TeamFolder();
 		$teamFolder->setFolderId('f-1');

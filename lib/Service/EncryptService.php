@@ -69,37 +69,46 @@ class EncryptService implements EncryptServiceInterface {
 		$result = pack('N', $chunkCount);
 
 		foreach ($chunks as $chunk) {
-			// EME-OAEP-SHA256 pad, then raw RSA. PHP's
-			// openssl_public_encrypt(OPENSSL_PKCS1_OAEP_PADDING) hard-codes the
-			// OAEP/MGF1 hash to SHA-1, which is INCOMPATIBLE with the browser's
-			// WebCrypto RSA-OAEP keys (imported with hash: 'SHA-256'). Padding
-			// here ourselves keeps the PHP and JS ciphertext formats aligned.
-			$padded = $this->oaepSha256Pad(message: $chunk, blockSize: self::RSA_BLOCK_SIZE);
-			$encrypted = '';
-			$success = openssl_public_encrypt(
-				data: $padded,
-				encrypted_data: $encrypted,
-				public_key: $publicKey,
-				padding: OPENSSL_NO_PADDING
-			);
-
-			// @codeCoverageIgnoreStart
-			if ($success === false) {
-				throw new RuntimeException('RSA encryption failed: ' . openssl_error_string());
-			}
-
-			if (strlen($encrypted) !== self::RSA_BLOCK_SIZE) {
-				throw new RuntimeException(
-					'Unexpected RSA block size: ' . strlen($encrypted) . ' (expected ' . self::RSA_BLOCK_SIZE . ')'
-				);
-			}
-
-			// @codeCoverageIgnoreEnd
-			$result .= $encrypted;
-		}//end foreach
+			$result .= $this->encryptChunk(chunk: $chunk, publicKey: $publicKey);
+		}
 
 		return base64_encode($result);
 	}//end rsaEncrypt()
+
+	/**
+	 * Encrypt one chunk with RSA after OAEP-SHA256 padding.
+	 *
+	 * @param string $chunk The plaintext chunk
+	 * @param \OpenSSLAsymmetricKey $publicKey The public key
+	 *
+	 * @return string One RSA block
+	 *
+	 * @throws RuntimeException When OpenSSL fails or the block has an unexpected size
+	 */
+	private function encryptChunk(string $chunk, \OpenSSLAsymmetricKey $publicKey): string {
+		// EME-OAEP-SHA256 pad, then raw RSA. PHP's
+		// openssl_public_encrypt(OPENSSL_PKCS1_OAEP_PADDING) hard-codes the
+		// OAEP/MGF1 hash to SHA-1, which is INCOMPATIBLE with the browser's
+		// WebCrypto RSA-OAEP keys (imported with hash: 'SHA-256'). Padding
+		// here ourselves keeps the PHP and JS ciphertext formats aligned.
+		$padded = $this->oaepSha256Pad(message: $chunk, blockSize: self::RSA_BLOCK_SIZE);
+		$encrypted = '';
+		$success = openssl_public_encrypt(data: $padded, encrypted_data: $encrypted, public_key: $publicKey, padding: OPENSSL_NO_PADDING);
+
+		// @codeCoverageIgnoreStart
+		if ($success === false) {
+			throw new RuntimeException('RSA encryption failed: ' . openssl_error_string());
+		}
+
+		if (strlen($encrypted) !== self::RSA_BLOCK_SIZE) {
+			throw new RuntimeException(
+				'Unexpected RSA block size: ' . strlen($encrypted) . ' (expected ' . self::RSA_BLOCK_SIZE . ')'
+			);
+		}
+
+		// @codeCoverageIgnoreEnd
+		return $encrypted;
+	}//end encryptChunk()
 
 	/**
 	 * Apply EME-OAEP padding (RFC 8017 §7.1.1) with SHA-256 as both the label

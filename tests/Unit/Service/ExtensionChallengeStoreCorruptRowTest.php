@@ -23,13 +23,13 @@ use OCA\Keepiq\Db\WebAuthnChallengeMapper;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A pending row whose challenge does not decode is spent and yields nothing.
- *
- * @covers \OCA\Keepiq\Service\ExtensionChallengeStore
  */
+#[CoversClass(ExtensionChallengeStore::class)]
 final class ExtensionChallengeStoreCorruptRowTest extends TestCase {
 	/**
 	 * Stored challenges that are not usable bytes.
@@ -39,7 +39,7 @@ final class ExtensionChallengeStoreCorruptRowTest extends TestCase {
 	public static function corrupt(): array {
 		return [
 			'not base64' => ['%%%not-base64%%%'],
-			'empty'      => [''],
+			'empty' => [''],
 		];
 	}//end corrupt()
 
@@ -56,10 +56,10 @@ final class ExtensionChallengeStoreCorruptRowTest extends TestCase {
 		$mapper->expects($this->once())->method('findPending')->with(uid: 'alice', tokenId: 7, purpose: 'unlock')
 			->willReturn(['id' => '11', 'challenge' => $stored, 'expires_at' => 2000]);
 		$mapper->expects($this->once())->method('deleteById')->with(id: 11)->willReturn(1);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
 
-		$store = new ExtensionChallengeStore(mapper: $mapper, random: $this->createMock(ISecureRandom::class), timeFactory: $time);
+		$store = new ExtensionChallengeStore(mapper: $mapper, random: $this->createStub(ISecureRandom::class), timeFactory: $time);
 
 		$this->assertNull($store->take(uid: 'alice', tokenId: 7, purpose: 'unlock'));
 	}//end testACorruptChallengeYieldsNothing()
