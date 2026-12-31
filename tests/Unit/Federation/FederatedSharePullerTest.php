@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\FederatedSharePuller;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
+use OCP\OCM\Events\OCMEndpointRequestEvent;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,6 +43,17 @@ use RuntimeException;
 #[UsesClass(FederationPartner::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class FederatedSharePullerTest extends TestCase {
+
+	/**
+	 * Skip on a Nextcloud without the OCM endpoint requests of Nextcloud 33.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		if (class_exists(OCMEndpointRequestEvent::class) === false) {
+			$this->markTestSkipped(message: 'Federation needs the OCM APIs of Nextcloud 33 or later.');
+		}
+	}//end setUp()
 
 	/**
 	 * A request to the sender's OCM endpoint that throws is reported as pull_failed, without its cause.

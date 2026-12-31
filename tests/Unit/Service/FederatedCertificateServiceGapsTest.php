@@ -33,6 +33,7 @@ use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
+use OCP\OCM\Events\OCMEndpointRequestEvent;
 use OCP\OCM\IOCMDiscoveryService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -148,6 +149,10 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLookupReadsTheStatusOfAFailedRequest(): void {
+		if (class_exists(OCMEndpointRequestEvent::class) === false) {
+			$this->markTestSkipped(message: 'Federation needs the OCM APIs of Nextcloud 33 or later.');
+		}
+
 		$service = $this->service();
 		$this->root->method('isSupported')->willReturn(true);
 		$resolved = $this->createStub(ICloudId::class);
