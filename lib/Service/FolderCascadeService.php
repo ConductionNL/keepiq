@@ -135,35 +135,60 @@ class FolderCascadeService {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.2
 	 */
 	public function applySubfolderAction(Folder $subfolder, string $action, ?string $deletedParentId): void {
-		switch ($action) {
-			case 'delete':
-				$subtreeIds = $this->mapper->getSubtreeIds($subfolder->getId());
-				foreach ($subtreeIds as $folderId) {
-					$this->purgeSecretsIn(folderId: (string)$folderId);
-				}
-
-				$this->deleteSubtreeFolders(folderIds: $subtreeIds);
-				break;
-
-			case 'move':
-				$subtreeIds = $this->mapper->getSubtreeIds($subfolder->getId());
-				foreach ($subtreeIds as $folderId) {
-					$this->moveSecretsFrom(folderId: (string)$folderId, targetId: $deletedParentId);
-				}
-
-				$this->deleteSubtreeFolders(folderIds: $subtreeIds);
-				break;
-
-			case 'keep':
-				$subfolder->setParentId($deletedParentId);
-				$subfolder->setUpdatedAt(new DateTime());
-				$this->mapper->update($subfolder);
-				break;
-
-			default:
-				throw new InvalidArgumentException('Unknown subfolder action: ' . $action);
-		}//end switch
+		match ($action) {
+			'delete' => $this->deleteSubtree(subfolder: $subfolder),
+			'move' => $this->liftSubtree(subfolder: $subfolder, targetId: $deletedParentId),
+			'keep' => $this->reparent(subfolder: $subfolder, parentId: $deletedParentId),
+			default => throw new InvalidArgumentException('Unknown subfolder action: ' . $action),
+		};
 	}//end applySubfolderAction()
+
+	/**
+	 * Purge every secret in the subfolder's subtree, then delete its folders.
+	 *
+	 * @param Folder $subfolder The direct subfolder
+	 *
+	 * @return void
+	 */
+	private function deleteSubtree(Folder $subfolder): void {
+		$subtreeIds = $this->mapper->getSubtreeIds($subfolder->getId());
+		foreach ($subtreeIds as $folderId) {
+			$this->purgeSecretsIn(folderId: (string)$folderId);
+		}
+
+		$this->deleteSubtreeFolders(folderIds: $subtreeIds);
+	}//end deleteSubtree()
+
+	/**
+	 * Move every secret in the subfolder's subtree to the target, then delete its folders.
+	 *
+	 * @param Folder      $subfolder The direct subfolder
+	 * @param string|null $targetId  The folder the secrets move to (null = root)
+	 *
+	 * @return void
+	 */
+	private function liftSubtree(Folder $subfolder, ?string $targetId): void {
+		$subtreeIds = $this->mapper->getSubtreeIds($subfolder->getId());
+		foreach ($subtreeIds as $folderId) {
+			$this->moveSecretsFrom(folderId: (string)$folderId, targetId: $targetId);
+		}
+
+		$this->deleteSubtreeFolders(folderIds: $subtreeIds);
+	}//end liftSubtree()
+
+	/**
+	 * Hang the subfolder under a new parent.
+	 *
+	 * @param Folder      $subfolder The direct subfolder
+	 * @param string|null $parentId  The new parent (null = root)
+	 *
+	 * @return void
+	 */
+	private function reparent(Folder $subfolder, ?string $parentId): void {
+		$subfolder->setParentId($parentId);
+		$subfolder->setUpdatedAt(new DateTime());
+		$this->mapper->update($subfolder);
+	}//end reparent()
 
 	/**
 	 * Delete a set of folder rows by ID (leaves deepest first to avoid
