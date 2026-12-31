@@ -180,6 +180,32 @@ class FolderTreeServiceTest extends TestCase {
 	}//end testAnEmptyParentCreatesARootFolder()
 
 	/**
+	 * A folder under a parent checks the parent is owned and stores the owner,
+	 * parent, icon, color and both timestamps.
+	 *
+	 * @return void
+	 */
+	public function testAFolderUnderAnOwnedParentKeepsItsKeys(): void {
+		$this->ownership->expects($this->once())->method('requireOwned')->with('work', 'alice');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'work'), 'Clients');
+		$this->mapper->expects($this->once())->method('insert');
+
+		$folder = $this->service->create(
+			folder: new NewFolder(name: 'Clients ', parentId: 'work', customIcon: 'briefcase', customColor: 'blue'),
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: 'Clients', actual: $folder->getName());
+		$this->assertSame(expected: 'work', actual: $folder->getParentId());
+		$this->assertSame(expected: 'user', actual: $folder->getOwnerType());
+		$this->assertSame(expected: 'alice', actual: $folder->getOwnerId());
+		$this->assertSame(expected: 'briefcase', actual: $folder->getCustomIcon());
+		$this->assertSame(expected: 'blue', actual: $folder->getCustomColor());
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: $folder->getId());
+		$this->assertEquals(expected: $folder->getCreatedAt(), actual: $folder->getUpdatedAt());
+	}//end testAFolderUnderAnOwnedParentKeepsItsKeys()
+
+	/**
 	 * An empty new parent moves the folder to the root.
 	 *
 	 * @return void
