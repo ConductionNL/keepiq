@@ -34,6 +34,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/encryption-suites/spec.md#requirement-certificate-distinguished-name
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateSubjectEncodingTest extends TestCase {
 	/**
 	 * The DER tag of a UTF8String.
@@ -68,7 +70,7 @@ class CertificateSubjectEncodingTest extends TestCase {
 		$this->crypto = $this->createMock(ICrypto::class);
 		$this->crypto->method('encrypt')->willReturnCallback(static fn (string $v): string => $v);
 		$this->crypto->method('decrypt')->willReturnCallback(static fn (string $v): string => $v);
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findRoot')->willThrowException(new DoesNotExistException('No root'));
 		$inserted = [];
 		$mapper->method('insert')->willReturnCallback(
@@ -195,7 +197,7 @@ class CertificateSubjectEncodingTest extends TestCase {
 
 		return new CertificateIssuanceService(
 			caCertificateMapper: $mapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			crypto: $this->crypto,
 			logger: $logger,
 			assembler: new X509CertificateAssembler(logger: $logger),
@@ -220,12 +222,12 @@ class CertificateSubjectEncodingTest extends TestCase {
 			issuanceService: $issuance,
 			statusService: new CertificateAuthorityStatusService(
 				caCertificateMapper: $mapper,
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				appConfig: $this->createMock(IAppConfig::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				appConfig: $this->createStub(IAppConfig::class),
 			),
 			renewals: new RootRenewalRecorder(
-				db: $this->createMock(IDBConnection::class),
-				dispatcher: $this->createMock(IEventDispatcher::class),
+				db: $this->createStub(IDBConnection::class),
+				dispatcher: $this->createStub(IEventDispatcher::class),
 				signatures: new RootRenewalSignature(),
 				logger: $logger,
 			),

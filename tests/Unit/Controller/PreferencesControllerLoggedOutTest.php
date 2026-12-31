@@ -40,10 +40,10 @@ final class PreferencesControllerLoggedOutTest extends TestCase {
 	public function testSetPreferenceWithoutAUserIsUnauthorized(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->never())->method($this->anything());
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$controller = new PreferencesController(request: $this->createMock(IRequest::class), config: $config, userSession: $session);
+		$controller = new PreferencesController(request: $this->createStub(IRequest::class), config: $config, userSession: $session);
 		$response = $controller->setPreference(key: 'theme', value: 'dark');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());

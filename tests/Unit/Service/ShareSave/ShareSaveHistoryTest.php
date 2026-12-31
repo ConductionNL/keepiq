@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSyncService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareSaveRefusal::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretVersion::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveHistoryTest extends TestCase {
 	private SecretVersionService&MockObject $versions;
 	private ShareAuditTrail&MockObject $auditTrail;

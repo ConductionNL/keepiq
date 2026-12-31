@@ -31,10 +31,12 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -42,6 +44,7 @@ use RuntimeException;
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(FederationPartner::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedDeclineReceiverGapsTest extends TestCase {
 
 	private const SHARE_ID = 'share-1';
@@ -51,7 +54,7 @@ class FederatedDeclineReceiverGapsTest extends TestCase {
 	/**
 	 * The shareMapper under test or mocked
 	 *
-	 * @var FederatedShareMapper&MockObject
+	 * @var FederatedShareMapper&Stub
 	 */
 	private FederatedShareMapper&MockObject $shareMapper;
 
@@ -60,7 +63,7 @@ class FederatedDeclineReceiverGapsTest extends TestCase {
 	 *
 	 * @var IOCMDiscoveryService&MockObject
 	 */
-	private IOCMDiscoveryService&MockObject $ocm;
+	private IOCMDiscoveryService&Stub $ocm;
 
 	/**
 	 * The audit under test or mocked
@@ -83,17 +86,21 @@ class FederatedDeclineReceiverGapsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
+		if (interface_exists(IIncomingSignedRequest::class) === false) {
+			$this->markTestSkipped(message: 'Signed OCM requests need Nextcloud 33 or later.');
+		}
+
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
-		$this->ocm = $this->createMock(IOCMDiscoveryService::class);
+		$this->ocm = $this->createStub(IOCMDiscoveryService::class);
 		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
 
-		$signed = $this->createMock(IIncomingSignedRequest::class);
+		$signed = $this->createStub(IIncomingSignedRequest::class);
 		$signed->method('getOrigin')->willReturn('cloud.partner.example');
 		$this->ocm->method('getIncomingSignedRequest')->willReturn($signed);
 
 		$partner = new FederationPartner();
 		$partner->setId('p-1');
-		$partners = $this->createMock(FederationPartnerService::class);
+		$partners = $this->createStub(FederationPartnerService::class);
 		$partners->method('outboundPartnerForRemote')->willReturn($partner);
 
 		$this->receiver = new FederatedDeclineReceiver(
@@ -186,11 +193,11 @@ class FederatedDeclineReceiverGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUncheckableSignatureIsRefused(): void {
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('getIncomingSignedRequest')->willThrowException(new RuntimeException('bad signature'));
 		$receiver = new FederatedDeclineReceiver(
 			shareMapper: $this->shareMapper,
-			partners: $this->createMock(FederationPartnerService::class),
+			partners: $this->createStub(FederationPartnerService::class),
 			ocmDiscovery: $ocm,
 			audit: $this->audit,
 		);

@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -48,6 +49,7 @@ use ReflectionMethod;
  * adds the unpair() contract without touching it.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExtensionControllerUnpairTest extends TestCase {
 
 	/**
@@ -89,7 +91,7 @@ class ExtensionControllerUnpairTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -101,11 +103,11 @@ class ExtensionControllerUnpairTest extends TestCase {
 	 */
 	private function controller(): ExtensionController {
 		return new ExtensionController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->secretMapper,
 			$this->userSession,
-			$this->createMock(\OCA\Keepiq\Service\AdminSettingsService::class),
-			$this->createMock(\OCP\App\IAppManager::class)
+			$this->createStub(\OCA\Keepiq\Service\AdminSettingsService::class),
+			$this->createStub(\OCP\App\IAppManager::class)
 		);
 	}//end controller()
 

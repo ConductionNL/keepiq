@@ -54,7 +54,7 @@ class TeamFolderAuditorTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (AuditEvent $event): void {
 			$this->events[] = $event;
 		});

@@ -53,6 +53,7 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * one-share-per-pair invariant, batch creation, sync optimistic locking,
  * compromise-flag clearance, owner-view scoping for listShares).
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -135,7 +137,7 @@ class ShareServiceTest extends TestCase {
 		$this->notificationService = $this->createMock(NotificationService::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->groupShareMapper = $this->createMock(GroupShareMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->service = $this->wireService(logger: $logger);
 	}//end setUp()
@@ -159,7 +161,7 @@ class ShareServiceTest extends TestCase {
 		?ShareAuditTrail $auditTrail = null,
 		?SecretVersionService $versionService = null,
 	): ShareService {
-		$logger ??= $this->createMock(LoggerInterface::class);
+		$logger ??= $this->createStub(LoggerInterface::class);
 
 		$auth = new ShareAuthorizationService(
 			secretMapper: $this->secretMapper,
@@ -190,7 +192,7 @@ class ShareServiceTest extends TestCase {
 				db: $this->db,
 				auth: $auth,
 				auditTrail: $auditTrail,
-				versionService: ($versionService ?? $this->createMock(SecretVersionService::class)),
+				versionService: ($versionService ?? $this->createStub(SecretVersionService::class)),
 				guards: new ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper), secrets: $this->secretMapper, suites: $this->suiteMapper, auth: $auth),
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $this->mapper), suites: $this->suiteMapper, auth: $auth),
 			),
@@ -369,7 +371,7 @@ class ShareServiceTest extends TestCase {
 		$carol->setSourceSecretId('src-1');
 		$carol->setSecretId('copy-carol');
 		$carol->setTargetUserId('carol');
-		$this->mapper->method('findBySourceSecret')->with('src-1')->willReturn([$bob, $carol]);
+		$this->mapper->method('findBySourceSecret')->willReturnMap([['src-1', [$bob, $carol]]]);
 
 		$copyBob = $this->makeOwnerSecret('copy-bob', 'bob');
 		$this->secretMapper->method('findById')->willReturnCallback(
@@ -540,10 +542,10 @@ class ShareServiceTest extends TestCase {
 			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 			secretMapper: $this->secretMapper,
 			db: $this->db,
-			auth: $this->createMock(ShareAuthorizationService::class),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 		);
 		$at = new DateTime('2026-10-13T12:00:00+00:00');
 
@@ -962,8 +964,7 @@ class ShareServiceTest extends TestCase {
 		$log = [];
 		$this->stubLoggedSync(log: $log);
 		$this->delegationMapper->method('findActiveBySecretAndUser')
-			->with('src-1', 'carol')
-			->willReturn(new SecretDelegation());
+			->willReturnMap([['src-1', 'carol', new SecretDelegation()]]);
 		$audit = $this->createMock(ShareAuditTrail::class);
 		$audit->expects($this->once())->method('recordTeamWriteSync')
 			->with('carol', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src-1', 'demo-secret']), 'delegate sync')
@@ -997,8 +998,7 @@ class ShareServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($source);
 		$this->mapper->method('findBySourceSecret')->willReturn([]);
 		$this->delegationMapper->method('findActiveBySecretAndUser')
-			->with('src-1', 'carol')
-			->willReturn(new SecretDelegation());
+			->willReturnMap([['src-1', 'carol', new SecretDelegation()]]);
 		$versions = $this->createPartialMock(SecretVersionService::class, ['snapshot']);
 		$versions->expects($this->once())->method('snapshot')
 			->with(
@@ -1192,9 +1192,9 @@ class ShareServiceTest extends TestCase {
 				rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 				grants: $grants,
 			),
-			directRegistrar: $this->createMock(DirectShareRegistrar::class),
-			syncService: $this->createMock(ShareSyncService::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			directRegistrar: $this->createStub(DirectShareRegistrar::class),
+			syncService: $this->createStub(ShareSyncService::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 	}//end delegateScenario()
@@ -1373,9 +1373,9 @@ class ShareServiceTest extends TestCase {
 		$groupShare->setGroupId('team');
 		$groupShare->setUseOnly(true);
 		$this->groupShareMapper->method('findBySecret')->willReturn([$groupShare]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $userId, string $groupId): bool => $userId === 'dave' && $groupId === 'team');
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 
 		$service = $this->delegateScenario(
@@ -1410,9 +1410,9 @@ class ShareServiceTest extends TestCase {
 		$groupShare->setGroupId('team');
 		$groupShare->setUseOnly(true);
 		$this->groupShareMapper->method('findBySecret')->willReturn([$groupShare]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $userId, string $groupId): bool => $userId === 'dave' && $groupId === 'team');
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 
 		$service = $this->delegateScenario(
@@ -1449,7 +1449,7 @@ class ShareServiceTest extends TestCase {
 		$shareRow->setTargetUserId('bob');
 		$shareRow->setSecretId('copy-1');
 		$this->mapper = $this->createMock(ShareTargetMapper::class);
-		$this->mapper->method('findByRecipientSecret')->with('copy-1')->willReturn($shareRow);
+		$this->mapper->method('findByRecipientSecret')->willReturnMap([['copy-1', $shareRow]]);
 		$this->service = $this->wireService();
 
 		$this->secretMapper->expects($this->never())->method('update');

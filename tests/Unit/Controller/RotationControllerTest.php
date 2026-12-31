@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * that only a test comparing BOTH branches' bodies can protect.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationControllerTest extends TestCase {
 
 	/**
@@ -116,7 +118,7 @@ class RotationControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}

@@ -17,7 +17,9 @@ use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 
@@ -28,13 +30,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveScopeTest extends TestCase {
 	use ShareRowJudgeFixture;
 
-	/** @var ShareTargetMapper&MockObject */
+	/** @var ShareTargetMapper&Stub */
 	private ShareTargetMapper $targets;
 
-	/** @var SecretMapper&MockObject */
+	/** @var SecretMapper&Stub */
 	private SecretMapper $secrets;
 
 	/** @var FederatedShareMapper&MockObject */
@@ -43,9 +46,9 @@ class ShareSaveScopeTest extends TestCase {
 	private ShareSaveScope $scope;
 
 	protected function setUp(): void {
-		$this->targets   = $this->createMock(ShareTargetMapper::class);
-		$this->secrets   = $this->createMock(SecretMapper::class);
-		$this->federated = $this->createMock(FederatedShareMapper::class);
+		$this->targets   = $this->createStub(ShareTargetMapper::class);
+		$this->secrets   = $this->createStub(SecretMapper::class);
+		$this->federated = $this->createStub(FederatedShareMapper::class);
 		$this->federated->method('findBySourceSecret')->willReturn([]);
 
 		// A real ShareSyncGuards so liveCopies() runs the defence-in-depth guard
@@ -53,15 +56,15 @@ class ShareSaveScopeTest extends TestCase {
 		$guards = new ShareSyncGuards(
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
-			suites: $this->createMock(EncryptionSuiteMapper::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
+			suites: $this->createStub(EncryptionSuiteMapper::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
 		);
 
 		$this->scope = new ShareSaveScope(
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
 			partners: new ShareSavePartners(federatedShares: $this->federated),
-			sync: $this->createMock(ShareSyncService::class),
+			sync: $this->createStub(ShareSyncService::class),
 			guards: $guards,
 		);
 	}

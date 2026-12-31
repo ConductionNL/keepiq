@@ -41,12 +41,14 @@ use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * Every refusal, row and audit event of upload and addGrant.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentServiceWriteTest extends TestCase {
 
 	/**
@@ -129,12 +131,12 @@ class AttachmentServiceWriteTest extends TestCase {
 		$file->method('putContent')->willReturnCallback(function (string $content): void {
 			$this->calls[] = ['putContent', $content];
 		});
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('newFile')->willReturnCallback(function (string $name) use ($file): ISimpleFile {
 			$this->calls[] = ['newFile', preg_match('/^[0-9a-f-]{36}\.bin$/', $name) === 1];
 			return $file;
 		});
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 		$appDataFactory = $this->createMock(IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);

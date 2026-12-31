@@ -12,11 +12,13 @@ use OCA\Keepiq\Service\LinkShareSenderActions;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * keepiq-share-sender REQ-KSS-004: resend, remind and the passphrase read out.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareSenderActionsTest extends TestCase {
 	private $mapper;
 	private $auth;
@@ -80,7 +82,7 @@ class LinkShareSenderActionsTest extends TestCase {
 	}
 
 	public function testAGoneShareIsNotFound(): void {
-		$mapper = $this->createMock(LinkShareMapper::class);
+		$mapper = $this->createStub(LinkShareMapper::class);
 		$mapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$this->mapper = $mapper;
 		$this->audit->expects($this->never())->method('recordSenderAction');

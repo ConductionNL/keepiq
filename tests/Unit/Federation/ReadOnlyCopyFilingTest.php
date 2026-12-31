@@ -76,7 +76,7 @@ class ReadOnlyCopyFilingTest extends TestCase {
 	 * @return \OCP\AppFramework\Http\JSONResponse
 	 */
 	private function put(array $params) {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($this->copy);
 		$secrets->method('advanceVersion')->willReturn(1);
 		$secrets->method('update')->willReturnCallback(
@@ -86,44 +86,44 @@ class ReadOnlyCopyFilingTest extends TestCase {
 			}
 		);
 
-		$folders = $this->createMock(FolderOwnershipGuard::class);
+		$folders = $this->createStub(FolderOwnershipGuard::class);
 		$folders->method('requireOwned')->willReturn(new Folder());
 
 		// No version of a read-only copy is ever stored, whatever the PUT does.
 		$versionMapper = $this->createMock(SecretVersionMapper::class);
 		$versionMapper->expects($this->never())->method('insert');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$versions = new SecretVersionService(
 			mapper: $versionMapper,
 			secretMapper: $secrets,
 			accessGuard: new SecretVersionAccessGuard(mapper: $versionMapper, secretMapper: $secrets, suiteMapper: $suites),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
 
 		$service = new SecretService(
 			mapper: $secrets,
-			typeService: $this->createMock(SecretTypeService::class),
+			typeService: $this->createStub(SecretTypeService::class),
 			suiteMapper: $suites,
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $folders,
 			versionService: $versions,
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => array_key_exists($name, $params) ? $params[$name] : $default
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return (new SecretUpdateController($request, $service, $session))->update('copy');

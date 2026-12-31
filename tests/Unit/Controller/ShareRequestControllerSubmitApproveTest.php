@@ -34,9 +34,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class ShareRequestControllerSubmitApproveTest extends TestCase {
 
 	/**
@@ -70,7 +72,7 @@ class ShareRequestControllerSubmitApproveTest extends TestCase {
 		$this->service = $this->createMock(ShareRequestService::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new ShareRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			shareRequestService: $this->service,
 			userSession: $this->session,
 		);
@@ -84,7 +86,7 @@ class ShareRequestControllerSubmitApproveTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

@@ -31,11 +31,13 @@ use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Share grant outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareGrantReaderTest extends TestCase {
 
 	/**
@@ -95,7 +97,7 @@ class ShareGrantReaderTest extends TestCase {
 			static fn (string $id): Secret => $sourceGone === false && $id === 'S' ? $source : throw new DoesNotExistException('gone')
 		);
 		$groupMapper = $this->createMock(GroupShareMapper::class);
-		$groupMapper->method('findBySecret')->with('S')->willReturn($groupShares);
+		$groupMapper->method('findBySecret')->willReturnMap([['S', $groupShares]]);
 		$folders = $this->createMock(TeamFolderQueryService::class);
 		$folders->method('coveringMemberships')->willReturnCallback(
 			static fn (Secret $secret, string $userId): array => $secret === $source && $userId === 'bob' ? $memberships : []

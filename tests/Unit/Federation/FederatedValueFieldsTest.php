@@ -72,12 +72,14 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedValueFieldsTest extends TestCase {
 	use FederationFixtures;
 	use ShareRowJudgeFixture;
@@ -126,7 +128,7 @@ class FederatedValueFieldsTest extends TestCase {
 	private function alice(?string $valueFields): FederatedShareService {
 		$this->partnerRow->setValueFields($valueFields);
 
-		$mapper = $this->createMock(FederatedShareMapper::class);
+		$mapper = $this->createStub(FederatedShareMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			function (FederatedShare $row): FederatedShare {
 				$this->rows[$row->getId()] = clone $row;
@@ -163,10 +165,10 @@ class FederatedValueFieldsTest extends TestCase {
 		$source->setTotp('ALICE-OWN-TOTP');
 		$source->setPasskeys('ALICE-OWN-PASSKEYS');
 		$this->source = $source;
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($source);
 
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationShare')->willReturnCallback(static fn () => new FakeCloudFederationShare());
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
 		$ok = function (...$args): IResponse {
@@ -175,21 +177,21 @@ class FederatedValueFieldsTest extends TestCase {
 			$response->method('getStatusCode')->willReturn(201);
 			return $response;
 		};
-		$ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$ocm->method('sendCloudShare')->willReturnCallback($ok);
 		$ocm->method('sendCloudNotification')->willReturnCallback($ok);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
 			}
 		);
 		$audit = new FederatedShareAuditTrail($dispatcher);
-		$messenger = new FederatedShareMessenger($ocm, $factory, $this->cloudIdManager(), $this->createMock(IUserManager::class));
-		$random = $this->createMock(ISecureRandom::class);
+		$messenger = new FederatedShareMessenger($ocm, $factory, $this->cloudIdManager(), $this->createStub(IUserManager::class));
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('s', 64));
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 
 		$partners = [$this->partnerRow, $this->partner('cloud.other.example', true, true)];
@@ -211,7 +213,7 @@ class FederatedValueFieldsTest extends TestCase {
 			sources: new FederatedShareSources(secretMapper: $secrets, rowJudge: $this->shareRowJudge()),
 			partners: new FederationPartnerService(
 				$partnerMapper,
-				$this->createMock(IClientService::class),
+				$this->createStub(IClientService::class),
 				$config
 			),
 			root: $this->rootService($this->caMapper()),
@@ -250,11 +252,11 @@ class FederatedValueFieldsTest extends TestCase {
 	 * @return FederatedShareController
 	 */
 	private function controller(array $params = []): FederatedShareController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new FederatedShareController($request, $this->service, $session);
@@ -743,7 +745,7 @@ class FederatedValueFieldsTest extends TestCase {
 	 * @return array{0:int,1:mixed}
 	 */
 	private function pull(array $payload): array {
-		$listener = new FederationOcmRequestListener($this->createMock(FederatedCertificateService::class), $this->service);
+		$listener = new FederationOcmRequestListener($this->createStub(FederatedCertificateService::class), $this->service);
 		$event = new OCMEndpointRequestEvent(
 			'POST',
 			'keepiq/shares/' . self::SHARE_ID,
@@ -824,7 +826,7 @@ class FederatedValueFieldsTest extends TestCase {
 	 * @return FederatedCopyService
 	 */
 	private function bob(array $answer, array &$copies, array &$requests): FederatedCopyService {
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('requestRemoteOcmEndpoint')->willReturnCallback(
 			function (string $capability, string $url, string $path, array $payload) use ($answer, &$requests): IResponse {
 				$requests[] = $payload;
@@ -837,10 +839,10 @@ class FederatedValueFieldsTest extends TestCase {
 		$partner = $this->partner('cloud.city.example', false, true);
 		$partners = $this->partnerMapper([$partner]);
 		$partners->method('findById')->willReturn($partner);
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willReturn(self::SHARED_SECRET);
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('insert')->willReturnCallback(
 			function (Secret $secret) use (&$copies): Secret {
 				$copies[$secret->getId()] = $secret;
@@ -855,9 +857,9 @@ class FederatedValueFieldsTest extends TestCase {
 		);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-bob');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn($suite);
-		$types = $this->createMock(SecretTypeService::class);
+		$types = $this->createStub(SecretTypeService::class);
 		$types->method('resolveTypeForSecret')->willReturn('type-login');
 
 		return new FederatedCopyService(

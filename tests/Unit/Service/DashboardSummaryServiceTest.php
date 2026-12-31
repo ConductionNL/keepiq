@@ -52,7 +52,7 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$this->service = new DashboardSummaryService(logger: $logger);
 	}//end setUp()
 
@@ -85,7 +85,7 @@ class DashboardSummaryServiceTest extends TestCase {
 			->method('countPending')
 			->willReturn(5);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new DashboardSummaryService(
 			logger: $logger,
 			secretMapper: $secretMapper,
@@ -111,17 +111,17 @@ class DashboardSummaryServiceTest extends TestCase {
 	 *
 	 */
 	public function testFetchSummaryOmitsPendingAppsForNonAdmin(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willReturn(1);
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('findByOwner')->willReturn([]);
-		$shareMapper = $this->createMock(ShareTargetMapper::class);
+		$shareMapper = $this->createStub(ShareTargetMapper::class);
 		$shareMapper->method('findByTargetUser')->willReturn([]);
 
 		$appMapper = $this->createMock(ApplicationMapper::class);
 		$appMapper->expects($this->never())->method('countPending');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new DashboardSummaryService(
 			logger: $logger,
 			secretMapper: $secretMapper,
@@ -142,11 +142,11 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFetchSummaryDegradesOnMapperFailure(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willThrowException(new RuntimeException('db down'));
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('findByOwner')->willReturn([]);
-		$shareMapper = $this->createMock(ShareTargetMapper::class);
+		$shareMapper = $this->createStub(ShareTargetMapper::class);
 		$shareMapper->method('findByTargetUser')->willReturn([]);
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -187,37 +187,37 @@ class DashboardSummaryServiceTest extends TestCase {
 	 */
 	public function testTheSummaryKeysAndCountersComeInContractOrder(): void {
 		$calls = [];
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('countByOwner')->willReturnCallback(static function (...$args) use (&$calls): int {
 			$calls[] = ['secrets', $args[0]->ownerType, $args[0]->ownerId, $args[0]->state];
 			return 4;
 		});
-		$shares = $this->createMock(ShareTargetMapper::class);
+		$shares = $this->createStub(ShareTargetMapper::class);
 		$shares->method('findByTargetUser')->willReturnCallback(static function (string $userId) use (&$calls): array {
 			$calls[] = ['shares', $userId];
 			throw new RuntimeException('shares down');
 		});
-		$folders = $this->createMock(FolderMapper::class);
+		$folders = $this->createStub(FolderMapper::class);
 		$folders->method('findByOwner')->willReturnCallback(static function (...$args) use (&$calls): array {
 			$calls[] = ['folders', $args[0], $args[1]];
 			return [1, 2];
 		});
-		$flags = $this->createMock(\OCA\Keepiq\Db\RotationFlagMapper::class);
+		$flags = $this->createStub(\OCA\Keepiq\Db\RotationFlagMapper::class);
 		$flags->method('findOpenForOwner')->willReturnCallback(static function (string $ownerId) use (&$calls): array {
 			$calls[] = ['flags', $ownerId];
 			return [1];
 		});
-		$apps = $this->createMock(ApplicationMapper::class);
+		$apps = $this->createStub(ApplicationMapper::class);
 		$apps->method('countPending')->willReturnCallback(static function () use (&$calls): int {
 			$calls[] = ['apps'];
 			return 2;
 		});
-		$honey = $this->createMock(\OCA\Keepiq\Db\HoneyAlertMapper::class);
+		$honey = $this->createStub(\OCA\Keepiq\Db\HoneyAlertMapper::class);
 		$honey->method('countUnacknowledged')->willReturnCallback(static function () use (&$calls): int {
 			$calls[] = ['honey'];
 			throw new RuntimeException('honey down');
 		});
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = ['warning', $message];
 		});

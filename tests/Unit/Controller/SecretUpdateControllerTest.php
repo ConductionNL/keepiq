@@ -38,6 +38,7 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ use OCA\Keepiq\Exception\NotFoundException;
  * stale offline edit to 409 with the current row, and runs an update
  * without a base once more when a save lands during it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretUpdateControllerTest extends TestCase {
 	private SecretService&MockObject $secretService;
 
@@ -67,7 +69,7 @@ class SecretUpdateControllerTest extends TestCase {
 			static fn (string $name, $default = null) => $params[$name] ?? $default
 		);
 		$this->secretService = $this->createMock(SecretService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -153,15 +155,15 @@ class SecretUpdateControllerTest extends TestCase {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function testAPrivilegedCopyOutsideItsWindowComesBackWithoutCiphertext(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $name, $default = null) => ['name' => 'Renamed', 'baseUpdatedAt' => '2026-10-01T09:00:00+00:00'][$name] ?? $default
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(SecretService::class);
+		$service = $this->createStub(SecretService::class);
 		$service->method('updateAlone')->willReturnOnConsecutiveCalls(
 			$this->secret(),
 			$this->throwException(new StaleWriteException(current: $this->secret()))
@@ -208,13 +210,13 @@ class SecretUpdateControllerTest extends TestCase {
 			->with($this->callback(static fn (Secret $before): bool => $before->getKey() === 'SAVED-MEANWHILE'));
 		$service = new SecretService(
 			mapper: $mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			versionService: $versions,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -300,11 +302,11 @@ class SecretUpdateControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserTheAnswerIs401(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$service = $this->createMock(SecretService::class);
 		$service->expects($this->never())->method('updateAlone');
-		$controller = new SecretUpdateController(request: $this->createMock(IRequest::class), secretService: $service, userSession: $session);
+		$controller = new SecretUpdateController(request: $this->createStub(IRequest::class), secretService: $service, userSession: $session);
 
 		$response = $controller->update('s-1');
 

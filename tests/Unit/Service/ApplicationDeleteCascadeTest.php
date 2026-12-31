@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,7 @@ use RuntimeException;
 /**
  * The delete cascade, through the service entry point.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationDeleteCascadeTest extends TestCase {
 
 	/**
@@ -114,8 +116,8 @@ class ApplicationDeleteCascadeTest extends TestCase {
 
 		$this->service = new ApplicationService(
 			mapper: $this->appMapper,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			logger: $this->createStub(LoggerInterface::class),
 			dataCleanup: new ApplicationDataCleanupService(
 				db: $this->db,
 				secretMapper: $this->secretMapper,
@@ -138,8 +140,7 @@ class ApplicationDeleteCascadeTest extends TestCase {
 		$secret = new Secret();
 		$secret->setId('sec-app');
 		$this->secretMapper->method('findAllByOwner')
-			->with('application', 'app-1')
-			->willReturn([$secret]);
+			->willReturnMap([['application', 'app-1', [$secret]]]);
 
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-app');

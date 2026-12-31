@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\TypeEdit;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SecretType::class)]
 #[UsesClass(NewSecretType::class)]
 #[UsesClass(TypeEdit::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeServiceEdgesTest extends TestCase {
 
 	/**
@@ -82,8 +84,8 @@ class SecretTypeServiceEdgesTest extends TestCase {
 		);
 		$this->service = new SecretTypeService(
 			mapper: $this->mapper,
-			secretMapper: $this->createMock(SecretMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

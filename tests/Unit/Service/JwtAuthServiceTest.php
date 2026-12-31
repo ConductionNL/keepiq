@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use RuntimeException;
  * Tests for JwtAuthService — covers the exchange, signature verification,
  * claim checks, replay protection, and access-token validation paths.
  */
+#[AllowMockObjectsWithoutExpectations]
 class JwtAuthServiceTest extends TestCase {
 
 	private ApplicationMapper $applicationMapper;
@@ -86,9 +88,9 @@ class JwtAuthServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->applicationMapper = $this->createMock(ApplicationMapper::class);
-		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$this->cacheFactory = $this->createMock(ICacheFactory::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
+		$this->cacheFactory = $this->createStub(ICacheFactory::class);
+		$this->logger = $this->createStub(LoggerInterface::class);
 
 		$this->cacheFactory->method('createDistributed')
 			->willReturnCallback(fn (string $ns) => $this->buildInMemoryCache($ns));

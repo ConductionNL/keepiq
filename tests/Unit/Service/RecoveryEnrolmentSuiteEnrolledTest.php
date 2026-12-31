@@ -46,10 +46,10 @@ final class RecoveryEnrolmentSuiteEnrolledTest extends TestCase {
 	private function service(RecoveryEnrolmentMapper&MockObject $mapper): RecoveryEnrolmentService {
 		return new RecoveryEnrolmentService(
 			mapper: $mapper,
-			policy: $this->createMock(RecoveryPolicyService::class),
-			keys: $this->createMock(RecoveryKeyService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			audit: $this->createMock(RecoveryAudit::class),
+			policy: $this->createStub(RecoveryPolicyService::class),
+			keys: $this->createStub(RecoveryKeyService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			audit: $this->createStub(RecoveryAudit::class),
 		);
 	}//end service()
 
@@ -61,7 +61,7 @@ final class RecoveryEnrolmentSuiteEnrolledTest extends TestCase {
 	public function testEnrolledFollowsTheEnrolments(): void {
 		$mapper = $this->createMock(RecoveryEnrolmentMapper::class);
 		$mapper->expects($this->exactly(2))->method('findBySuite')->willReturnCallback(
-			fn (string $suiteId): array => $suiteId === 'enrolled' ? [$this->createMock(RecoveryEnrolment::class)] : []
+			fn (string $suiteId): array => $suiteId === 'enrolled' ? [$this->createStub(RecoveryEnrolment::class)] : []
 		);
 		$service = $this->service(mapper: $mapper);
 

@@ -53,11 +53,11 @@ class ApplicationApproveByScriptTest extends TestCase {
 		$pending->setStatus(Application::STATUS_PENDING);
 
 		$mapper = $this->createMock(ApplicationMapper::class);
-		$mapper->method('findById')->with('app-ci')->willReturn($pending);
+		$mapper->method('findById')->willReturnMap([['app-ci', $pending]]);
 		$mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
 		$events = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$events): void {
 				$events[] = $event;
@@ -66,7 +66,7 @@ class ApplicationApproveByScriptTest extends TestCase {
 
 		$lifecycle = new ApplicationLifecycleService(
 			mapper: $mapper,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			logger: new NullLogger(),
 			auditTrail: new ApplicationAuditTrail($dispatcher),
 		);

@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\PasskeyService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,7 @@ use Throwable;
 /**
  * Every call completeMigration and abortMigration make, in order.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationServiceTerminationTest extends TestCase {
 
 	/**
@@ -155,7 +157,7 @@ class MigrationServiceTerminationTest extends TestCase {
 			suiteService: $suiteService,
 			linkShareService: $links,
 			workService: $work,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			logger: $logger,
 			eventDispatcher: $dispatcher,
 			passkeyService: $passkeys,

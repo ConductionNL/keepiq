@@ -121,7 +121,7 @@ class ExtensionController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/browser-extension-autofill/spec.md#requirement-pairing-against-the-nextcloud-session
-	 * @spec openspec/specs/extension-store-release/spec.md#requirement-the-extension-checks-the-server-version-on-pairing
+	 * @spec openspec/specs/extension-store-release/spec.md#requirement-the-pairing-handshake-returns-the-server-version
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

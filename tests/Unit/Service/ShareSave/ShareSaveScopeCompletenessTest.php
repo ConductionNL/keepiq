@@ -41,6 +41,7 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(\OCA\Keepiq\Service\ShareSave\ShareSavePartners::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveScopeCompletenessTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -111,14 +113,14 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
 			suites: $this->suites,
-			auth: $this->createMock(ShareAuthorizationService::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
 		);
 
 		return new ShareSaveScope(
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
 			partners: new ShareSavePartners(federatedShares: $this->federated, logger: $logger),
-			sync: $this->createMock(ShareSyncService::class),
+			sync: $this->createStub(ShareSyncService::class),
 			guards: $guards,
 		);
 	}//end scopeWith()
@@ -389,7 +391,7 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 			[$this->partnerShare('f-1', 'alice'), $this->partnerShare('f-2', 'erin'), $this->partnerShare('f-3', 'erin', 'revoked')]
 		);
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message, array $context) use (&$logged): void {
 			$logged[] = $context;
 		});

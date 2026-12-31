@@ -23,10 +23,12 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\LockedSync;
 use OCA\Keepiq\Service\SyncTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(LockedSync::class)]
 #[UsesClass(SyncTerms::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class LockedSyncTest extends TestCase {
 
 	/**

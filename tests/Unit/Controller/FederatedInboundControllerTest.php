@@ -27,8 +27,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -37,27 +39,28 @@ use RuntimeException;
  * side's refusals to HTTP statuses.
  */
 #[CoversClass(FederatedInboundController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedInboundControllerTest extends TestCase {
 
 	private FederatedInboundServiceInterface&MockObject $inbound;
 
-	private IUserSession&MockObject $userSession;
+	private IUserSession&Stub $userSession;
 
 	private FederatedInboundController $controller;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->inbound = $this->createMock(FederatedInboundServiceInterface::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 		$this->controller = new FederatedInboundController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->inbound,
 			$this->userSession,
 		);
 	}//end setUp()
 
 	private function signIn(string $uid = 'bob'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

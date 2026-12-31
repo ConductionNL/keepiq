@@ -38,6 +38,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the service ctor.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentServiceTest extends TestCase {
 	private AttachmentService $service;
 
@@ -69,14 +71,14 @@ class AttachmentServiceTest extends TestCase {
 		$this->mapper = $this->createMock(AttachmentMapper::class);
 		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException(''));
 		$this->appConfig = $this->createMock(IAppConfig::class);
 
 		$this->folder = $this->createMock(ISimpleFolder::class);
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($this->folder);
-		$appDataFactory = $this->createMock(IAppDataFactory::class);
+		$appDataFactory = $this->createStub(IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);
 
 		$this->service = new AttachmentService(
@@ -86,7 +88,7 @@ class AttachmentServiceTest extends TestCase {
 			suiteMapper: $suiteMapper,
 			appDataFactory: $appDataFactory,
 			appConfig: $this->appConfig,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: null,
 		);
 	}//end setUp()
@@ -246,13 +248,13 @@ class AttachmentServiceTest extends TestCase {
 		$this->grantMapper->method('findForRecipient')->willReturn(new AttachmentGrant());
 
 		// Current namespace: relocation never happened, so the blob is absent.
-		$current = $this->createMock(ISimpleFolder::class);
+		$current = $this->createStub(ISimpleFolder::class);
 		$current->method('getFile')->willThrowException(new NotFoundException());
 
 		// Pre-rename namespace: still holding the bytes.
-		$legacyFile = $this->createMock(ISimpleFile::class);
+		$legacyFile = $this->createStub(ISimpleFile::class);
 		$legacyFile->method('getContent')->willReturn('LEGACY-CIPHERTEXT');
-		$legacy = $this->createMock(ISimpleFolder::class);
+		$legacy = $this->createStub(ISimpleFolder::class);
 		$legacy->method('getFile')->willReturn($legacyFile);
 
 		$service = $this->serviceWithNamespaces(current: $current, legacy: $legacy);
@@ -272,9 +274,9 @@ class AttachmentServiceTest extends TestCase {
 	 * @return AttachmentService The service under test.
 	 */
 	private function serviceWithNamespaces(ISimpleFolder $current, ISimpleFolder $legacy): AttachmentService {
-		$currentAppData = $this->createMock(IAppData::class);
+		$currentAppData = $this->createStub(IAppData::class);
 		$currentAppData->method('getFolder')->willReturn($current);
-		$legacyAppData = $this->createMock(IAppData::class);
+		$legacyAppData = $this->createStub(IAppData::class);
 		$legacyAppData->method('getFolder')->willReturn($legacy);
 
 		$factory = $this->createMock(IAppDataFactory::class);
@@ -292,7 +294,7 @@ class AttachmentServiceTest extends TestCase {
 			suiteMapper: $suiteMapper,
 			appDataFactory: $factory,
 			appConfig: $this->appConfig,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: null,
 		);
 	}//end serviceWithNamespaces()
