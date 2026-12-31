@@ -24,6 +24,7 @@ use OCP\IL10N;
 use OCP\IUserManager;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
+use OCP\Mail\IMessage;
 use OCP\Util;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -91,12 +92,7 @@ class LinkShareMail {
 			$message = $this->mailer->createMessage();
 			$message->setFrom([$this->senderAddress() => self::SENDER_NAME]);
 			$message->setTo([$to => trim((string) $linkShare->getRecipientName())]);
-			$staff = $this->userManager->get($linkShare->getCreatedBy());
-			$reply = $staff?->getEMailAddress();
-			if ($reply !== null && $reply !== '') {
-				$message->setReplyTo([$reply => $staff->getDisplayName()]);
-			}
-
+			$this->addReplyTo(message: $message, linkShare: $linkShare);
 			$message->useTemplate($this->render(linkShare: $linkShare, linkUrl: $linkUrl));
 			$this->mailer->send($message);
 		} catch (Throwable $e) {
@@ -107,6 +103,24 @@ class LinkShareMail {
 
 		return true;
 	}//end send()
+
+	/**
+	 * Let a reply reach the staff member who made the link share, when they have an address.
+	 *
+	 * @param IMessage  $message   The share mail
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return void
+	 */
+	private function addReplyTo(IMessage $message, LinkShare $linkShare): void {
+		$staff = $this->userManager->get($linkShare->getCreatedBy());
+		$reply = $staff?->getEMailAddress();
+		if ($reply === null || $reply === '') {
+			return;
+		}
+
+		$message->setReplyTo([$reply => $staff->getDisplayName()]);
+	}//end addReplyTo()
 
 	/**
 	 * The share mail's template.

@@ -448,16 +448,16 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
 	 */
 	public function inboundPartnerForSigner(?string $signer): ?FederationPartner {
-		if ($signer === null) {
-			return null;
+		$partner = null;
+		if ($signer !== null) {
+			$partner = $this->findByHost(host: (string)$this->hostOf(url: $signer));
 		}
 
-		$partner = $this->findByHost(host: (string)$this->hostOf(url: $signer));
-		if ($partner === null || $partner->getAllowInbound() !== true) {
-			return null;
+		if ($partner?->getAllowInbound() === true) {
+			return $partner;
 		}
 
-		return $partner;
+		return null;
 	}//end inboundPartnerForSigner()
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
@@ -89,6 +90,33 @@ class ViewOnlyCopyGuard {
 			return;
 		}
 
+		$target = $this->judgedTarget(row: $row);
+		if ($target === null) {
+			// Not a copy: no row names it, the scan quarantines the row, or its target does not hold it.
+			return;
+		}
+
+		$source = $this->sourceOf(target: $target);
+
+		// Not through resolveSyncWriter(): the services this guards must not
+		// depend on the sync.
+		$standing = $this->contexts->standingOn(source: $source, userId: $userId);
+		if ($this->contexts->writesForEveryone(standing: $standing) === false) {
+			throw new ViewOnlyCopyException();
+		}
+	}//end assertMayChangeValue()
+
+	/**
+	 * The trusted share row that makes a row a copy, or null when it is not a copy.
+	 *
+	 * @param Secret $row The holder's row
+	 *
+	 * @return ShareTarget|null
+	 *
+	 * @throws NotFoundException When the share row is ambiguous
+	 * @throws ShareScanPendingException When the pending quarantine scan cannot judge the row
+	 */
+	private function judgedTarget(Secret $row): ?ShareTarget {
 		$verdict = $this->rowJudge->forCopy(copy: $row);
 		if ($verdict->state === ShareRowVerdict::AMBIGUOUS) {
 			throw new NotFoundException(message: 'Secret not found');
@@ -99,23 +127,23 @@ class ViewOnlyCopyGuard {
 			throw $this->rowJudge->scanPending(refusal: 'This secret waits for the share quarantine scan and cannot be changed yet');
 		}
 
-		$target = $verdict->trustedRow();
-		if ($target === null) {
-			// Not a copy: no row names it, the scan quarantines the row, or its target does not hold it.
-			return;
-		}
+		return $verdict->trustedRow();
+	}//end judgedTarget()
 
+	/**
+	 * The source secret a copy's share row names.
+	 *
+	 * @param ShareTarget $target The copy's share row
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the source cannot be resolved
+	 */
+	private function sourceOf(ShareTarget $target): Secret {
 		try {
-			$source = $this->secrets->findById($target->getSourceSecretId());
+			return $this->secrets->findById($target->getSourceSecretId());
 		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
 			throw new NotFoundException(message: 'Secret not found');
 		}
-
-		// Not through resolveSyncWriter(): the services this guards must not
-		// depend on the sync.
-		$standing = $this->contexts->standingOn(source: $source, userId: $userId);
-		if ($this->contexts->writesForEveryone(standing: $standing) === false) {
-			throw new ViewOnlyCopyException();
-		}
-	}//end assertMayChangeValue()
+	}//end sourceOf()
 }//end class

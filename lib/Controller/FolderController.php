@@ -195,16 +195,13 @@ class FolderController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			$folder = $this->folderService->create(
+		return $this->respondWith(
+			action: fn () => $this->folderService->create(
 				folder: new NewFolder(name: $name, parentId: $parentId, customIcon: $customIcon, customColor: $customColor),
 				userId: $userId
-			);
-		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
-			return $this->refusal(error: $e);
-		}
-
-		return new JSONResponse(data: $folder->jsonSerialize(), statusCode: Http::STATUS_CREATED);
+			),
+			status: Http::STATUS_CREATED
+		);
 	}//end create()
 
 	/**
@@ -243,28 +240,49 @@ class FolderController extends OCSController {
 		?string $customIcon = null,
 		?string $customColor = null,
 	): JSONResponse {
+		$attributes = $this->attributeChanges(customIcon: $customIcon, customColor: $customColor);
+		$edit       = new FolderEdit(name: $name, parentId: $parentId, move: $move, attributeChanges: $attributes);
+		return $this->asUser(
+			act: fn (string $userId) => $this->respondWith(
+				action: fn () => $this->applyUpdates(update: new FolderUpdate(folderId: $id, userId: $userId, edit: $edit)),
+				status: Http::STATUS_OK
+			)
+		);
+	}//end update()
+
+	/**
+	 * Run a folder action and answer with the folder it returns, or with the refusal it throws.
+	 *
+	 * @param callable():object $action The action; returns a serialisable folder
+	 * @param int               $status The status of a successful answer
+	 *
+	 * @return JSONResponse
+	 */
+	private function respondWith(callable $action, int $status): JSONResponse {
+		try {
+			$folder = $action();
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
+		}
+
+		return new JSONResponse(data: $folder->jsonSerialize(), statusCode: $status);
+	}//end respondWith()
+
+	/**
+	 * Run an action for the signed-in user, or answer 401 when there is none.
+	 *
+	 * @param callable(string):JSONResponse $act The action, given the user id
+	 *
+	 * @return JSONResponse
+	 */
+	private function asUser(callable $act): JSONResponse {
 		$userId = $this->uid();
 		if ($userId === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			$folder = $this->applyUpdates(
-				update: new FolderUpdate(
-					folderId: $id,
-					userId: $userId,
-					edit: new FolderEdit(
-						name: $name, parentId: $parentId, move: $move,
-						attributeChanges: $this->attributeChanges(customIcon: $customIcon, customColor: $customColor)
-					)
-				)
-			);
-		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
-			return $this->refusal(error: $e);
-		}//end try
-
-		return new JSONResponse(data: $folder->jsonSerialize());
-	}//end update()
+		return $act($userId);
+	}//end asUser()
 
 	/**
 	 * List a folder's children for the resolution dialog.

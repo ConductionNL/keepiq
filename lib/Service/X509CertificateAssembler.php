@@ -178,22 +178,36 @@ class X509CertificateAssembler {
 	 */
 	public function resignPreservingSubject(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn = null): ?string {
 		try {
-			$certificate = $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn);
-			if ($certificate === null) {
-				return null;
-			}
-
-			$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediateKeyPem);
-			if ($issuerPrivate === null) {
-				return null;
-			}
-
-			$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediateCert, issuerPrivate: $issuerPrivate);
-			return $certificate->toString();
+			return $this->resigned(
+				certificate: $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn),
+				intermediate: ['certPem' => $intermediateCert, 'keyPem' => $intermediateKeyPem]
+			);
 		} catch (Throwable $exception) {
 			return $this->warnResignFailed(exception: $exception);
 		}//end try
 	}//end resignPreservingSubject()
+
+	/**
+	 * The renewal signed by the intermediate, or null when the old certificate or the key is unusable.
+	 *
+	 * @param X509|null                            $certificate  The unsigned renewal, null when the old certificate is unusable
+	 * @param array{certPem: string, keyPem: string} $intermediate The signing intermediate certificate and its decrypted private key (PEM)
+	 *
+	 * @return string|null
+	 */
+	private function resigned(?X509 $certificate, array $intermediate): ?string {
+		if ($certificate === null) {
+			return null;
+		}
+
+		$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediate['keyPem']);
+		if ($issuerPrivate === null) {
+			return null;
+		}
+
+		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediate['certPem'], issuerPrivate: $issuerPrivate);
+		return $certificate->toString();
+	}//end resigned()
 
 	/**
 	 * The unsigned renewal of a certificate: its public key and subject, a new serial and a new window.
