@@ -137,4 +137,69 @@ class RecoveryPolicyServiceTest extends TestCase {
 			$told
 		);
 	}//end testSettingUpTwoPersonRecoveryStoresItAndTellsBothOfficers()
+
+	/**
+	 * A service whose officers all have an active suite and whose config accepts writes.
+	 *
+	 * @return RecoveryPolicyService
+	 */
+	private function writableService(): RecoveryPolicyService {
+		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
+
+		return new RecoveryPolicyService(
+			appConfig: $this->createMock(IAppConfig::class),
+			suiteMapper: $suites,
+			officerMapper: $this->createMock(RecoveryOfficerMapper::class),
+			notifications: $this->createMock(NotificationService::class),
+		);
+	}//end writableService()
+
+	/**
+	 * Turning recovery on without naming an officer is refused.
+	 *
+	 * @return void
+	 */
+	public function testRecoveryCannotBeTurnedOnWithoutOfficers(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Name at least one officer before turning recovery on');
+
+		$this->writableService()->update(policy: 'required', officers: [], threshold: 1);
+	}//end testRecoveryCannotBeTurnedOnWithoutOfficers()
+
+	/**
+	 * A threshold above the number of officers is refused.
+	 *
+	 * @return void
+	 */
+	public function testAThresholdAboveTheOfficerCountIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('threshold must be between 1 and the number of officers');
+
+		$this->writableService()->update(policy: 'optional', officers: ['olga', 'omar'], threshold: 3);
+	}//end testAThresholdAboveTheOfficerCountIsRefused()
+
+	/**
+	 * A threshold below one is refused when officers are named.
+	 *
+	 * @return void
+	 */
+	public function testAThresholdBelowOneIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('threshold must be between 1 and the number of officers');
+
+		$this->writableService()->update(policy: 'optional', officers: ['olga'], threshold: 0);
+	}//end testAThresholdBelowOneIsRefused()
+
+	/**
+	 * Recovery that is off needs no officers, so an empty list is accepted whatever the threshold.
+	 *
+	 * @return void
+	 */
+	public function testRecoveryThatIsOffNeedsNoOfficers(): void {
+		$result = $this->writableService()->update(policy: 'off', officers: [], threshold: 5);
+
+		$this->assertSame('off', $result['policy']);
+		$this->assertSame([], $result['officers']);
+	}//end testRecoveryThatIsOffNeedsNoOfficers()
 }//end class

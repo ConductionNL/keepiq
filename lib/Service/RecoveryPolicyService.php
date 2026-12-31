@@ -210,11 +210,15 @@ class RecoveryPolicyService implements RecoveryPolicyServiceInterface {
 	 * @throws InvalidArgumentException
 	 */
 	private function assertThresholdFits(string $policy, array $officers, int $threshold): void {
-		if ($policy !== 'off' && $officers === []) {
-			throw new InvalidArgumentException(message: 'Name at least one officer before turning recovery on');
+		if ($officers === []) {
+			if ($policy !== 'off') {
+				throw new InvalidArgumentException(message: 'Name at least one officer before turning recovery on');
+			}
+
+			return;
 		}
 
-		if ($officers !== [] && ($threshold < 1 || $threshold > count($officers))) {
+		if ($threshold < 1 || $threshold > count($officers)) {
 			throw new InvalidArgumentException(message: 'threshold must be between 1 and the number of officers');
 		}
 	}//end assertThresholdFits()
