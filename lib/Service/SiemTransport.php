@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\Siem\SplunkHecFormatter;
 use OCA\Keepiq\Support\SuppressesDiagnostics;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\Security\ICrypto;
 use Throwable;
 
@@ -313,6 +314,20 @@ class SiemTransport {
 				'http_errors' => false,
 			]
 		);
+
+		return $this->accessToken(response: $response);
+	}//end requestSentinelToken()
+
+	/**
+	 * The access token in Entra ID's answer, refused unless it is a 200 that holds one.
+	 *
+	 * @param IResponse $response The token endpoint's answer
+	 *
+	 * @return string
+	 *
+	 * @throws SiemDeliveryException When Entra ID refuses
+	 */
+	private function accessToken(IResponse $response): string {
 		$status = $response->getStatusCode();
 		$answer = json_decode((string)$response->getBody(), true);
 		if ($status !== 200 || is_array($answer) === false || is_string(($answer['access_token'] ?? null)) === false) {
@@ -320,7 +335,7 @@ class SiemTransport {
 		}
 
 		return $answer['access_token'];
-	}//end requestSentinelToken()
+	}//end accessToken()
 
 	/**
 	 * The form body of the client-credentials token request.
