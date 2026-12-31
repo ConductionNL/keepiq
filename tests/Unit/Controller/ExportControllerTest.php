@@ -27,11 +27,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the client-reported export-event endpoint.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExportControllerTest extends TestCase {
 	/**
 	 * Build the controller + collaborators.
@@ -46,7 +48,7 @@ class ExportControllerTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$session->method('getUser')->willReturn($user);
 		} else {

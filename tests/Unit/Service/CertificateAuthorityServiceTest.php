@@ -38,6 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +48,7 @@ use RuntimeException;
 /**
  * Tests for CertificateAuthorityService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateAuthorityServiceTest extends TestCase {
 
 	/**

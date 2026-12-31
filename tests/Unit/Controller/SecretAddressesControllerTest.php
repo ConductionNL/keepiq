@@ -44,6 +44,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretAddressesControllerTest extends TestCase {
 	private SecretUrlMapper&MockObject $urlMapper;
 
@@ -85,7 +87,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -148,7 +150,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShowOutsideThePrivilegedWindowCarriesTheCode(): void {
-		$this->secretService->method('get')->with('s1', 'alice')
+		$this->secretService->expects($this->once())->method('get')->with('s1', 'alice')
 			->willThrowException(new PrivilegedAccessRequiredException('Outside the approved window'));
 		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
 
@@ -273,7 +275,7 @@ class SecretAddressesControllerTest extends TestCase {
 	public function testShowAnswersTheExtraAddresses(): void {
 		$this->secretService->method('get')->willReturn($this->secret());
 		$this->secretService->method('withTags')->willReturnArgument(0);
-		$this->urlMapper->method('findUrlsBySecretIds')->with(['s1'])->willReturn(['s1' => ['https://login.example.net']]);
+		$this->urlMapper->method('findUrlsBySecretIds')->willReturnMap([[['s1'], ['s1' => ['https://login.example.net']]]]);
 		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
 
 		$this->assertSame(['https://login.example.net'], $controller->show('s1')->getData()['additionalUrls']);
@@ -335,15 +337,15 @@ class SecretAddressesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMatchCarriesEveryAddress(): void {
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('searchByNameOrUrl')->willReturn([$this->secret()]);
 		$this->urlMapper->method('findUrlsBySecretIds')->willReturn(['s1' => ['https://login.example.net']]);
 		$controller = new ExtensionController(
 			request: $this->request(),
 			secretMapper: $mapper,
 			userSession: $this->session(),
-			adminSettings: $this->createMock(AdminSettingsServiceInterface::class),
-			appManager: $this->createMock(IAppManager::class),
+			adminSettings: $this->createStub(AdminSettingsServiceInterface::class),
+			appManager: $this->createStub(IAppManager::class),
 			urls: new SecretUrlService($this->urlMapper)
 		);
 

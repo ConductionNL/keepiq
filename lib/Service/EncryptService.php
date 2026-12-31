@@ -93,12 +93,7 @@ class EncryptService implements EncryptServiceInterface {
 		// here ourselves keeps the PHP and JS ciphertext formats aligned.
 		$padded = $this->oaepSha256Pad(message: $chunk, blockSize: self::RSA_BLOCK_SIZE);
 		$encrypted = '';
-		$success = openssl_public_encrypt(
-			data: $padded,
-			encrypted_data: $encrypted,
-			public_key: $publicKey,
-			padding: OPENSSL_NO_PADDING
-		);
+		$success = openssl_public_encrypt(data: $padded, encrypted_data: $encrypted, public_key: $publicKey, padding: OPENSSL_NO_PADDING);
 
 		// @codeCoverageIgnoreStart
 		if ($success === false) {

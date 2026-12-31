@@ -71,10 +71,10 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 		$member->setMemberId('staff');
 		$member->setGrade('read');
 
-		$queries = $this->createMock(TeamFolderQueryService::class);
+		$queries = $this->createStub(TeamFolderQueryService::class);
 		$queries->method('loadManageableTeamFolder')->willReturn($teamFolder);
 
-		$memberMapper = $this->createMock(TeamFolderMemberMapper::class);
+		$memberMapper = $this->createStub(TeamFolderMemberMapper::class);
 		$memberMapper->method('findById')->willReturn($member);
 		$memberMapper->method('update')->willReturnArgument(0);
 
@@ -106,15 +106,15 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 		);
 
 		$service = new TeamFolderService(
-			mapper: $this->createMock(TeamFolderMapper::class),
+			mapper: $this->createStub(TeamFolderMapper::class),
 			memberMapper: $memberMapper,
 			queries: $queries,
 			memberships: $memberships,
-			shares: $this->createMock(TeamFolderShareService::class),
-			offboarding: $this->createMock(TeamFolderOffboardingService::class),
-			audit: $this->createMock(TeamFolderAuditor::class),
-			notificationService: $this->createMock(NotificationService::class),
-			db: $this->createMock(IDBConnection::class),
+			shares: $this->createStub(TeamFolderShareService::class),
+			offboarding: $this->createStub(TeamFolderOffboardingService::class),
+			audit: $this->createStub(TeamFolderAuditor::class),
+			notificationService: $this->createStub(NotificationService::class),
+			db: $this->createStub(IDBConnection::class),
 			rowJudge: $rowJudge,
 			restrictions: $restrictions,
 		);

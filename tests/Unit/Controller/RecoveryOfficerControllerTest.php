@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RecoveryOfficerController::class)]
 #[UsesClass(RecoveryKey::class)]
 #[UsesClass(RecoveryOfficer::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryOfficerControllerTest extends TestCase {
 
 	/**
@@ -95,7 +97,7 @@ class RecoveryOfficerControllerTest extends TestCase {
 	private function controller(?string $uid = 'olga'): RecoveryOfficerController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -103,7 +105,7 @@ class RecoveryOfficerControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryOfficerController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			policy: $this->policy,
 			keys: $this->keys,
 			requests: $this->requests,
@@ -175,7 +177,7 @@ class RecoveryOfficerControllerTest extends TestCase {
 	public function testOverviewForAnOfficerCarriesTheWholeView(): void {
 		$key = ['id' => 'key-1', 'certificate' => 'CERT', 'fingerprint' => 'FP', 'caChain' => []];
 		$open = [['id' => 'req-1', 'status' => 'open']];
-		$this->policy->method('isOfficer')->with('olga')->willReturn(true);
+		$this->policy->method('isOfficer')->willReturnMap([['olga', true]]);
 		$this->policy->method('officers')->willReturn(['olga', 'omar']);
 		$this->policy->method('threshold')->willReturn(2);
 		$this->keys->method('publicInfo')->willReturn($key);

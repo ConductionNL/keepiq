@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use OCP\IUserManager;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -42,6 +43,7 @@ use Psr\Log\NullLogger;
 /**
  * The per-owner setup lock, through the provisioning service's createSuite().
  */
+#[AllowMockObjectsWithoutExpectations]
 class SuiteSetupLockTest extends TestCase {
 
 	/**
@@ -72,9 +74,9 @@ class SuiteSetupLockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(EncryptionSuiteMapper::class);
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('signPublicKey')->willReturn('-----BEGIN CERTIFICATE-----');
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('healthy');
 
 		$this->locking = new class implements ILockingProvider {
@@ -151,7 +153,7 @@ class SuiteSetupLockTest extends TestCase {
 			mapper: $this->mapper,
 			caService: $ca,
 			appConfig: $appConfig,
-			userManager: $this->createMock(IUserManager::class),
+			userManager: $this->createStub(IUserManager::class),
 			logger: new NullLogger(),
 			setupGuard: new SuiteSetupGuard(mapper: $this->mapper, locking: $this->locking),
 		);

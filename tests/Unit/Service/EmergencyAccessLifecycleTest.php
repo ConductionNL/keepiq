@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\EmergencyAccessService;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessLifecycleTest extends TestCase {
 
 	/**
@@ -122,9 +124,9 @@ class EmergencyAccessLifecycleTest extends TestCase {
 		return new EmergencyAccessService(
 			mapper: $this->mapper,
 			suiteMapper: $suites,
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			auditTrail: new EmergencyAccessAuditTrail(eventDispatcher: $events),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 

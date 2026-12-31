@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * the route/body and are only ever passed on together with that owner.
  */
 #[CoversClass(RotationController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RotationControllerMoreTest extends TestCase {
 
 	/**
@@ -80,16 +82,16 @@ class RotationControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): RotationController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
 		$this->userSession->method('getUser')->willReturn($user);
 
 		return new RotationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			rotationService: $this->rotationService,
-			secretService: $this->createMock(SecretService::class),
+			secretService: $this->createStub(SecretService::class),
 			userSession: $this->userSession,
 		);
 	}//end controller()

@@ -23,6 +23,7 @@ use OCA\Keepiq\Service\Handover\HandoverPermission;
 use OCA\Keepiq\Service\Handover\HandoverSettings;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -30,6 +31,7 @@ use RuntimeException;
 /**
  * Who may hand secrets over: staff of the configured groups, and only secrets they may reshare.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverPermissionTest extends TestCase {
 	/**
 	 * @var ShareAuthorizationService&MockObject

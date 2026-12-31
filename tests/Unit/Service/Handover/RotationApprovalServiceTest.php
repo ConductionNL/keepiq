@@ -36,12 +36,14 @@ use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCA\Keepiq\Service\Handover\RotationAlerts;
 use OCA\Keepiq\Service\Handover\RotationApprovalService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Staff handling of a client's rotation request.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationApprovalServiceTest extends TestCase {
 	/**
 	 * @var RotationRequestMapper&MockObject

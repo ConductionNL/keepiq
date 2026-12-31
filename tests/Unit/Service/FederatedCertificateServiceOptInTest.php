@@ -48,28 +48,28 @@ class FederatedCertificateServiceOptInTest extends TestCase {
 	 * @return FederatedCertificateService
 	 */
 	private function serviceFor(string $preference): FederatedCertificateService {
-		$partners = $this->createMock(FederationPartnerService::class);
+		$partners = $this->createMock(type: FederationPartnerService::class);
 		$partners->method('inboundPartnerForSigner')->willReturn(new FederationPartner());
 		$partners->method('hostOf')->willReturn('cloud.partner.example');
 
-		$cloud = $this->createMock(ICloudId::class);
+		$cloud = $this->createMock(type: ICloudId::class);
 		$cloud->method('getUser')->willReturn('carol');
 		$cloud->method('getRemote')->willReturn('https://cloud.partner.example');
-		$cloudIds = $this->createMock(ICloudIdManager::class);
+		$cloudIds = $this->createMock(type: ICloudIdManager::class);
 		$cloudIds->method('isValidCloudId')->willReturn(true);
 		$cloudIds->method('resolveCloudId')->willReturn($cloud);
 		$cloudIds->method('getCloudId')->willReturn($cloud);
 
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('userExists')->willReturn(true);
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->with('carol', 'keepiq', FederatedCertificateService::RECEIVE_PREFERENCE, '0')->willReturn($preference);
 
-		$shares = $this->createMock(ShareService::class);
+		$shares = $this->createMock(type: ShareService::class);
 		$shares->method('recipientCertificates')->willReturn(['carol' => 'CERT-PEM']);
 
-		$root = $this->createMock(FederationRootService::class);
+		$root = $this->createMock(type: FederationRootService::class);
 		$root->method('localChain')->willReturn(['ROOT-PEM']);
 		$root->method('localRootRenewal')->willReturn(null);
 
@@ -80,9 +80,9 @@ class FederatedCertificateServiceOptInTest extends TestCase {
 			cloudIdManager: $cloudIds,
 			userManager: $users,
 			config: $config,
-			ocmDiscovery: $this->createMock(IOCMDiscoveryService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			partnerMapper: $this->createMock(FederationPartnerMapper::class),
+			ocmDiscovery: $this->createMock(type: IOCMDiscoveryService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			partnerMapper: $this->createMock(type: FederationPartnerMapper::class),
 		);
 	}//end serviceFor()
 

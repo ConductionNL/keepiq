@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FolderCascadeService::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(FolderPlace::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FolderCascadeServiceTest extends TestCase {
 	private FolderMapper&MockObject $mapper;
 
@@ -192,7 +194,7 @@ class FolderCascadeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletePurgesTheSubtreeDeepestFirst(): void {
-		$this->mapper->method('getSubtreeIds')->with('sub')->willReturn(['sub', 'child']);
+		$this->mapper->method('getSubtreeIds')->willReturnMap([['sub', ['sub', 'child']]]);
 		$purged = [];
 		$this->childData->method('purgeForFolder')->willReturnCallback(static function (string $folderId) use (&$purged): void {
 			$purged[] = $folderId;

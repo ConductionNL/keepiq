@@ -44,11 +44,13 @@ use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryAdminControllerTest extends TestCase {
 
 	/**
@@ -97,13 +99,13 @@ class RecoveryAdminControllerTest extends TestCase {
 		$this->keys = $this->createMock(RecoveryKeyService::class);
 		$this->enrolments = $this->createMock(RecoveryEnrolmentService::class);
 		$this->audit = $this->createMock(RecoveryAudit::class);
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('root');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($admin);
 
 		$this->controller = new RecoveryAdminController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			policy: $this->policy,
 			keys: $this->keys,
 			enrolments: $this->enrolments,

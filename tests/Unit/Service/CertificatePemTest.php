@@ -204,10 +204,14 @@ class CertificatePemTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeyUsageAndBasicConstraintsDecideWhetherItIsACa(): void {
+		$bare = new CertificatePem(pem: $this->certificate(section: 'ca_bare'));
+		$noSign = new CertificatePem(pem: $this->certificate(section: 'ca_no_sign'));
+		$leaf = new CertificatePem(pem: $this->certificate(section: 'leaf'));
+		// Read the clock after signing: a certificate is not valid before the second it was signed in.
 		$now = time();
 
-		$this->assertTrue(condition: (new CertificatePem(pem: $this->certificate(section: 'ca_bare')))->isCaValidAt(now: $now));
-		$this->assertFalse(condition: (new CertificatePem(pem: $this->certificate(section: 'ca_no_sign')))->isCaValidAt(now: $now));
-		$this->assertFalse(condition: (new CertificatePem(pem: $this->certificate(section: 'leaf')))->isCaValidAt(now: $now));
+		$this->assertTrue(condition: $bare->isCaValidAt(now: $now));
+		$this->assertFalse(condition: $noSign->isCaValidAt(now: $now));
+		$this->assertFalse(condition: $leaf->isCaValidAt(now: $now));
 	}//end testKeyUsageAndBasicConstraintsDecideWhetherItIsACa()
 }//end class

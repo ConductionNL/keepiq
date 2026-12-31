@@ -51,7 +51,7 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->verifier = new WebAuthnVerifier(extensionSteps: $this->createMock(ExtensionCeremonySteps::class));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: $this->createStub(ExtensionCeremonySteps::class));
 	}//end setUp()
 
 	/**

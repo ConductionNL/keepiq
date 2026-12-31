@@ -219,7 +219,7 @@ class RecoveryKeyServiceLifecycleTest extends TestCase {
 			}
 		);
 		$this->audit->expects($this->once())->method('record')
-			->with('alice', RecoveryAudit::KEY_CREATED, $this->isType('string'));
+			->with('alice', RecoveryAudit::KEY_CREATED, $this->isString());
 
 		$key = $this->service->createKey('alice', 'PUBLIC-KEY', ['alice' => 'wrapped-a', 'bob' => 'wrapped-b']);
 

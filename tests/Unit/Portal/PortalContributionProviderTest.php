@@ -288,7 +288,7 @@ class PortalContributionProviderTest extends TestCase {
 			'Viewed, not yet confirmed' => 'Bekeken, nog niet bevestigd',
 			'From'                 => 'Van',
 		];
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
 
 		return new PortalContributionProvider(l10n: $l10n);

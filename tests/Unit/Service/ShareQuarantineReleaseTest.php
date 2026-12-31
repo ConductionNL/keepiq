@@ -35,11 +35,13 @@ use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A row `{S_a, bob, V}` from team folder tf-1, quarantined.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareQuarantineReleaseTest extends TestCase {
 
 	/**
@@ -174,9 +176,9 @@ class ShareQuarantineReleaseTest extends TestCase {
 		return new ShareQuarantineService(
 			quarantined: $quarantined,
 			mapper: $live,
-			secretMapper: $this->createMock(SecretMapper::class),
-			groupShareMapper: $this->createMock(GroupShareMapper::class),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			groupShareMapper: $this->createStub(GroupShareMapper::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 			teamFolders: $folders,
 			memberships: $memberships,
 		);

@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\LeafIssuance;
 use OCA\Keepiq\Service\SigningIntermediate;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,6 +44,7 @@ use RuntimeException;
 #[UsesClass(CACertificate::class)]
 #[UsesClass(LeafIssuance::class)]
 #[UsesClass(SigningIntermediate::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateIssuanceGapsTest extends TestCase {
 
 	/**
@@ -97,9 +99,9 @@ class CertificateIssuanceGapsTest extends TestCase {
 
 		return new CertificateIssuanceService(
 			caCertificateMapper: $mapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			crypto: $crypto,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			assembler: $this->assembler,
 		);
 	}//end service()

@@ -31,12 +31,14 @@ use OCA\Keepiq\Service\Handover\HandoverLog;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCA\Keepiq\Service\Handover\PortalHandoverList;
 use OCA\Keepiq\Service\Handover\PortalItemScope;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a client contact sees of their handovers.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalHandoverListTest extends TestCase {
 	/**
 	 * @var HandoverMapper&MockObject
@@ -74,7 +76,7 @@ class PortalHandoverListTest extends TestCase {
 		$this->requests = $this->createMock(RotationRequestMapper::class);
 		$this->scope = $this->createMock(PortalItemScope::class);
 		$this->log = $this->createMock(HandoverLog::class);
-		return new PortalHandoverList($this->handovers, $this->items, $this->requests, $this->scope, $this->createMock(HandoverExpiry::class), $this->log);
+		return new PortalHandoverList($this->handovers, $this->items, $this->requests, $this->scope, $this->createStub(HandoverExpiry::class), $this->log);
 	}//end list()
 
 	/**

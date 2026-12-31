@@ -41,6 +41,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the user-facing secret-request controller.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestControllerTest extends TestCase {
 	/**
 	 * The service mock.
@@ -71,13 +73,13 @@ class SecretRequestControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->service = $this->createMock(SecretRequestService::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new SecretRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $session,
 		);
@@ -96,7 +98,7 @@ class SecretRequestControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key) => $body[$key] ?? null
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -317,10 +319,10 @@ class SecretRequestControllerTest extends TestCase {
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 	 */
 	public function testUnauthenticatedCreateIsRefused(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new SecretRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $session,
 		);

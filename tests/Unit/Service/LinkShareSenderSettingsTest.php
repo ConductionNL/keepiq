@@ -21,11 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\LinkShareSenderSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareSenderSettingsTest extends TestCase {
 
 	/**

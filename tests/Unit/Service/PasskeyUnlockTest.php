@@ -96,7 +96,7 @@ class PasskeyUnlockTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createStub(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->credential = $this->enrolled(passkey: $this->passkey);
 
@@ -144,7 +144,7 @@ class PasskeyUnlockTest extends TestCase {
 	 * @return PasskeyService
 	 */
 	private function service(array $credentials): PasskeyService {
-		$session = $this->createMock(ISession::class);
+		$session = $this->createStub(ISession::class);
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->session[$key] = $value;
 		});
@@ -152,11 +152,11 @@ class PasskeyUnlockTest extends TestCase {
 		$session->method('remove')->willReturnCallback(function (string $key): void {
 			unset($this->session[$key]);
 		});
-		$clock = $this->createMock(ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$challenges = new PasskeyChallengeStore(session: $session, timeFactory: $clock);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getServerHost')->willReturn(WebAuthnFixture::RP_ID . ':443');
 
 		$mapper = $this->createMock(PasskeyMapper::class);
@@ -184,7 +184,7 @@ class PasskeyUnlockTest extends TestCase {
 				enrolment: $enrolment,
 				logger: $this->logger,
 			),
-			extension: $this->createMock(ExtensionPasskeyCeremony::class),
+			extension: $this->createStub(ExtensionPasskeyCeremony::class),
 		);
 	}//end service()
 

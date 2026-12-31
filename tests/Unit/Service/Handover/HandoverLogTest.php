@@ -77,7 +77,7 @@ class HandoverLogTest extends TestCase {
 	 */
 	public function testLinesRenderFilterAndSort(): void {
 		[$item, $handover] = $this->target();
-		$audit = $this->createMock(AuditServiceInterface::class);
+		$audit = $this->createStub(AuditServiceInterface::class);
 		$audit->method('listForObject')->willReturnCallback(
 			function (string $type) : array {
 				if ($type === 'handover') {
@@ -96,7 +96,7 @@ class HandoverLogTest extends TestCase {
 		);
 		$secret = new Secret();
 		$secret->setCreatedAt(new DateTime('2026-11-01 08:00:00'));
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($secret);
 
 		$lines = (new HandoverLog($audit, $secrets))->lines($item, $handover);
@@ -112,13 +112,13 @@ class HandoverLogTest extends TestCase {
 	 */
 	public function testKeyUnavailableLineAndDeletedSecret(): void {
 		[$item, $handover] = $this->target();
-		$audit = $this->createMock(AuditServiceInterface::class);
+		$audit = $this->createStub(AuditServiceInterface::class);
 		$audit->method('listForObject')->willReturnCallback(
 			fn (string $type): array => $type === 'handover' ? [
 				$this->entry(AuditEventTypes::HANDOVER_ITEM_EXPIRED, 'system', '2026-12-01 10:00:00', ['reason' => HandoverExpiry::REASON_KEY_UNAVAILABLE]),
 			] : []
 		);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 
 		$lines = (new HandoverLog($audit, $secrets))->lines($item, $handover);

@@ -42,6 +42,7 @@ use OCA\Keepiq\Repair\SeedSecretTypes;
 use OCA\Keepiq\Service\DecryptService;
 use OCA\Keepiq\Service\EncryptService;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/client-libraries/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class MachineEnvelopeCliFixtureTest extends TestCase {
 
 	/**
@@ -163,7 +165,7 @@ class MachineEnvelopeCliFixtureTest extends TestCase {
 		$suiteMapper->method('findById')->willReturn($suite);
 
 		$folderMapper = $this->createMock(FolderMapper::class);
-		$folderMapper->method('getPath')->with(self::FOLDER_ID)->willReturn($folderPath);
+		$folderMapper->method('getPath')->willReturnMap([[self::FOLDER_ID, $folderPath]]);
 
 		return new MachineSecretEnvelopeService(
 			suiteMapper: $suiteMapper,

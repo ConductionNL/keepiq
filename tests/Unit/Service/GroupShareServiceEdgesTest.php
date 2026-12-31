@@ -47,9 +47,11 @@ use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -63,16 +65,17 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareRestriction::class)]
 #[UsesClass(ShareTarget::class)]
+#[AllowMockObjectsWithoutExpectations]
 class GroupShareServiceEdgesTest extends TestCase {
 	private GroupShareMapper&MockObject $mapper;
 
-	private ShareTargetMapper&MockObject $shareTargetMapper;
+	private ShareTargetMapper&Stub $shareTargetMapper;
 
 	private BulkGrantShareTargetMapper&MockObject $bulkGrantMapper;
 
 	private SecretMapper&MockObject $secretMapper;
 
-	private IGroupManager&MockObject $groupManager;
+	private IGroupManager&Stub $groupManager;
 
 	private NotificationService&MockObject $notifications;
 
@@ -80,7 +83,7 @@ class GroupShareServiceEdgesTest extends TestCase {
 
 	private ShareQuarantineScanner&MockObject $scan;
 
-	private ShareRestrictionResolver&MockObject $restrictions;
+	private ShareRestrictionResolver&Stub $restrictions;
 
 	private IDBConnection&MockObject $db;
 
@@ -101,33 +104,33 @@ class GroupShareServiceEdgesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->mapper = $this->createMock(GroupShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$this->bulkGrantMapper = $this->createMock(BulkGrantShareTargetMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->groupManager = $this->createStub(IGroupManager::class);
 		$this->notifications = $this->createMock(NotificationService::class);
 		$this->revocation = $this->createMock(ShareRevocationService::class);
 		$this->scan = $this->createMock(ShareQuarantineScanner::class);
-		$this->restrictions = $this->createMock(ShareRestrictionResolver::class);
+		$this->restrictions = $this->createStub(ShareRestrictionResolver::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});
-		$auth = $this->createMock(ShareAuthorizationService::class);
+		$auth = $this->createStub(ShareAuthorizationService::class);
 		$auth->method('resolveShareSource')->willReturnArgument(0);
-		$shareManager = $this->createMock(IShareManager::class);
+		$shareManager = $this->createStub(IShareManager::class);
 		$shareManager->method('allowGroupSharing')->willReturn(true);
 		$shareManager->method('shareWithGroupMembersOnly')->willReturn(false);
 
 		$this->service = new GroupShareService(
 			mapper: $this->mapper,
 			shareTargetMapper: $this->shareTargetMapper,
-			rowJudge: $this->createMock(ShareRowJudge::class),
+			rowJudge: $this->createStub(ShareRowJudge::class),
 			bulkGrantMapper: $this->bulkGrantMapper,
 			secretMapper: $this->secretMapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			groupManager: $this->groupManager,
 			notificationService: $this->notifications,
 			logger: $logger,
@@ -334,7 +337,7 @@ class GroupShareServiceEdgesTest extends TestCase {
 	 */
 	public function testARefusedRestrictionChangeRollsBack(): void {
 		$this->secretMapper->method('findById')->willReturn(self::secret(id: 'src', owner: 'alice'));
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groupManager->method('get')->willReturn($group);
 		$existing = self::groupShare(id: 'gs-1', secretId: 'src');

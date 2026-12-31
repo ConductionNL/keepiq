@@ -65,7 +65,7 @@ class WebAuthnVerifierTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createStub(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->challenge = random_bytes(32);
 		$this->assertionChallenge = random_bytes(32);
@@ -343,4 +343,42 @@ class WebAuthnVerifierTest extends TestCase {
 			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge), assertion: $this->passkey->attestation($this->assertionChallenge)),
 		);
 	}//end testRefusesAnAttestationInPlaceOfTheAssertion()
+
+	/**
+	 * An unlock with an increased counter verifies and returns the new counter.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlockWithAnIncreasedCounterReturnsIt(): void {
+		$verified = $this->verify(attestation: ['counter' => 1], assertion: ['counter' => 2]);
+		$challenge = random_bytes(32);
+
+		$counter = $this->verifier->verifyUnlock(
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
+			challenge: $challenge,
+			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 3]),
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),
+		);
+
+		$this->assertSame(3, $counter);
+	}//end testAnUnlockWithAnIncreasedCounterReturnsIt()
+
+	/**
+	 * An enrolled credential without a stored public key is refused before any check runs.
+	 *
+	 * @return void
+	 */
+	public function testAnEnrolledCredentialWithoutAPublicKeyIsRefused(): void {
+		$verified = $this->verify();
+		$challenge = random_bytes(32);
+
+		$this->expectException(PasskeyVerificationException::class);
+		$this->expectExceptionMessage('The passkey has no verified public key');
+		$this->verifier->verifyUnlock(
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
+			challenge: $challenge,
+			assertion: $this->passkey->assertion($challenge, self::UID),
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: '', counter: 0),
+		);
+	}//end testAnEnrolledCredentialWithoutAPublicKeyIsRefused()
 }//end class

@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ApplicationJwkResolver;
 use OCA\Keepiq\Support\JwkFactoryAdapter;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -39,6 +40,7 @@ use RuntimeException;
 #[UsesClass(Application::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationJwkResolverTest extends TestCase {
 
 	/**
@@ -53,7 +55,7 @@ class ApplicationJwkResolverTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setCertificate($certificate);
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
-		$suites->method('findActiveByOwner')->with('application', 'app-1')->willReturn($suite);
+		$suites->method('findActiveByOwner')->willReturnMap([['application', 'app-1', $suite]]);
 
 		return new ApplicationJwkResolver(suiteMapper: $suites, jwkFactory: $factory);
 	}//end resolver()

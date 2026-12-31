@@ -34,8 +34,10 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,9 +46,10 @@ use RuntimeException;
  * The site directory: fetched whole, only while switched on, the last copy kept on failure.
  */
 #[CoversClass(SiteDirectoryService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiteDirectoryServiceTest extends TestCase {
 
-	/** @var IAppConfig&MockObject */
+	/** @var IAppConfig&Stub */
 	private IAppConfig $appConfig;
 
 	/** @var IClient&MockObject */
@@ -75,12 +78,12 @@ class SiteDirectoryServiceTest extends TestCase {
 		parent::setUp();
 		$this->appConfig     = $this->createMock(IAppConfig::class);
 		$this->client        = $this->createMock(IClient::class);
-		$this->clientService = $this->createMock(IClientService::class);
+		$this->clientService = $this->createStub(IClientService::class);
 		$this->clientService->method('newClient')->willReturn($this->client);
 		$this->appData = $this->createMock(IAppData::class);
-		$factory       = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->with('keepiq')->willReturn($this->appData);
-		$time = $this->createMock(ITimeFactory::class);
+		$factory       = $this->createStub(IAppDataFactory::class);
+		$factory->method('get')->willReturnMap([['keepiq', $this->appData]]);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-14T10:00:00+00:00'));
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -126,7 +129,7 @@ class SiteDirectoryServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function switchedOn(bool $enabled): void {
-		$this->appConfig->method('getValueBool')->with('keepiq', 'site_directory_enabled', false)->willReturn($enabled);
+		$this->appConfig->method('getValueBool')->willReturnMap([['keepiq', 'site_directory_enabled', false, $enabled]]);
 	}//end switchedOn()
 
 	/**

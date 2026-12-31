@@ -49,6 +49,7 @@ use OCA\Keepiq\Service\TeamFolderShareService;
 use OCA\Keepiq\Service\TeamSecretTransferService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Rule\InvocationOrder;
@@ -59,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * Alice owns S_a in her team folder. A row `{S_a, bob, V}` names Bob's own
  * secret V as his copy of it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderFollowsOnlyJudgedRowsTest extends TestCase {
 
 	/**
@@ -294,7 +296,7 @@ class TeamFolderFollowsOnlyJudgedRowsTest extends TestCase {
 			memberships: $memberships,
 			rowJudge: $this->judge(targets: $this->targets(), secrets: $secrets, verdict: $verdict),
 			delegationMapper: $delegationMapper,
-			ownerTransfer: $this->createMock(SecretOwnerTransferService::class),
+			ownerTransfer: $this->createStub(SecretOwnerTransferService::class),
 		);
 	}//end transfers()
 
@@ -413,11 +415,11 @@ class TeamFolderFollowsOnlyJudgedRowsTest extends TestCase {
 			bulkGrantMapper: $bulk,
 			copies: new RecipientSecretCopyService(
 				secretMapper: $secrets,
-				copies: new RecipientSecretCopyFactory(secretMapper: $secrets, suiteMapper: $this->createMock(EncryptionSuiteMapper::class), typeService: $this->createMock(SecretTypeService::class)),
+				copies: new RecipientSecretCopyFactory(secretMapper: $secrets, suiteMapper: $this->createStub(EncryptionSuiteMapper::class), typeService: $this->createStub(SecretTypeService::class)),
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
-			notificationService: $this->createMock(NotificationService::class),
-			db: $this->createMock(IDBConnection::class),
+			notificationService: $this->createStub(NotificationService::class),
+			db: $this->createStub(IDBConnection::class),
 			logger: $this->tfLogger,
 			rowJudge: $this->judge(targets: $targets, secrets: $secrets, verdict: $verdict));
 	}//end shares()

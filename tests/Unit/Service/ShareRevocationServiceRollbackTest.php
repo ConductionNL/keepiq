@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use RuntimeException;
  * Revoking every share of a secret asks the scan first, deletes copies and rows
  * in one transaction, and rolls back and rethrows when a step fails.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRevocationServiceRollbackTest extends TestCase {
 	/** @var ShareTargetMapper&MockObject */
 	private ShareTargetMapper $mapper;
@@ -90,7 +92,7 @@ class ShareRevocationServiceRollbackTest extends TestCase {
 			mapper: $this->mapper,
 			secretMapper: $this->secrets,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $auth,
 			quarantineScan: $this->scan,
 		);
@@ -125,7 +127,7 @@ class ShareRevocationServiceRollbackTest extends TestCase {
 	public function testRevokeAllDeletesEveryCopyAndTheRowsInOneCommit(): void {
 		[$bobRow, $bobCopy] = $this->share(id: 'st-1', recipient: 'bob');
 		[$carolRow, $carolCopy] = $this->share(id: 'st-2', recipient: 'carol');
-		$this->mapper->method('findBySourceSecret')->with('src-1')->willReturn([$bobRow, $carolRow]);
+		$this->mapper->method('findBySourceSecret')->willReturnMap([['src-1', [$bobRow, $carolRow]]]);
 		$this->secrets->method('findById')->willReturnMap([['copy-of-bob', $bobCopy], ['copy-of-carol', $carolCopy]]);
 		$refused = [];
 		$this->scan->method('refuseUnjudged')->willReturnCallback(function (ShareTarget $row) use (&$refused): bool {
@@ -173,7 +175,7 @@ class ShareRevocationServiceRollbackTest extends TestCase {
 	 */
 	public function testRevokeShareRollsBackWhenTheRowDeleteFails(): void {
 		[$row, $copy] = $this->share(id: 'st-1', recipient: 'bob');
-		$this->mapper->method('findById')->with('st-1')->willReturn($row);
+		$this->mapper->method('findById')->willReturnMap([['st-1', $row]]);
 		$this->secrets->method('findById')->willReturn($copy);
 		$failure = new RuntimeException('deadlock');
 		$this->mapper->method('delete')->willThrowException($failure);

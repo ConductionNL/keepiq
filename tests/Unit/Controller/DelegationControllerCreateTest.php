@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretDelegation::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DelegationControllerCreateTest extends TestCase {
 
 	/** @var DelegationService&MockObject */
@@ -73,7 +75,7 @@ class DelegationControllerCreateTest extends TestCase {
 	private function controller(?string $uid = 'alice'): DelegationController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -81,7 +83,7 @@ class DelegationControllerCreateTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new DelegationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			delegationService: $this->service,
 			userSession: $session
 		);

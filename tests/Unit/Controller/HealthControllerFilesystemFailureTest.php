@@ -27,6 +27,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,6 +37,7 @@ use RuntimeException;
  * A throwing temp manager degrades health and names only the exception class.
  */
 #[CoversClass(HealthController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HealthControllerFilesystemFailureTest extends TestCase {
 
 	/**
@@ -44,7 +46,7 @@ class HealthControllerFilesystemFailureTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(): IDBConnection {
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		foreach (['select', 'from', 'setMaxResults'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
@@ -62,7 +64,7 @@ class HealthControllerFilesystemFailureTest extends TestCase {
 	 */
 	public function testThrowingTempManagerDegradesWithTheClassName(): void {
 		$failure = new RuntimeException('/var/secret/path is gone');
-		$temp = $this->createMock(ITempManager::class);
+		$temp = $this->createStub(ITempManager::class);
 		$temp->method('getTempBaseDir')->willThrowException($failure);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())

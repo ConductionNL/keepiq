@@ -68,8 +68,10 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -80,6 +82,7 @@ use Psr\Log\LoggerInterface;
  *   threads through many mappers; the test mirrors its constructor.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per behaviour.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderServiceTest extends TestCase {
 	use AdminAreaFixture;
 	use ShareRowJudgeFixture;
@@ -94,19 +97,19 @@ class TeamFolderServiceTest extends TestCase {
 
 	private SecretMapper&MockObject $secretMapper;
 
-	private FederatedShareMapper&MockObject $federatedShareMapper;
+	private FederatedShareMapper&Stub $federatedShareMapper;
 
-	private LinkShareMapper&MockObject $linkShareMapper;
+	private LinkShareMapper&Stub $linkShareMapper;
 
 	private ShareTargetMapper&MockObject $shareTargetMapper;
 
-	private BulkGrantShareTargetMapper&MockObject $bulkGrantMapper;
+	private BulkGrantShareTargetMapper&Stub $bulkGrantMapper;
 
 	private EncryptionSuiteMapper&MockObject $suiteMapper;
 
-	private SecretDelegationMapper&MockObject $delegationMapper;
+	private SecretDelegationMapper&Stub $delegationMapper;
 
-	private SecretTypeService&MockObject $typeService;
+	private SecretTypeService&Stub $typeService;
 
 	private IGroupManager&MockObject $groupManager;
 
@@ -119,14 +122,14 @@ class TeamFolderServiceTest extends TestCase {
 	/**
 	 * The pending share quarantine scan.
 	 *
-	 * @var ShareQuarantineScanner&MockObject
+	 * @var ShareQuarantineScanner&Stub
 	 */
-	private ShareQuarantineScanner&MockObject $scanner;
+	private ShareQuarantineScanner&Stub $scanner;
 
 	/**
 	 * The database connection the service's transactions run on.
 	 *
-	 * @var IDBConnection&MockObject
+	 * @var IDBConnection&Stub
 	 */
 	private IDBConnection&MockObject $db;
 
@@ -155,20 +158,20 @@ class TeamFolderServiceTest extends TestCase {
 		$this->memberMapper = $this->createMock(TeamFolderMemberMapper::class);
 		$this->folderMapper = $this->createMock(FolderMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->federatedShareMapper = $this->createMock(FederatedShareMapper::class);
-		$this->linkShareMapper = $this->createMock(LinkShareMapper::class);
+		$this->federatedShareMapper = $this->createStub(FederatedShareMapper::class);
+		$this->linkShareMapper = $this->createStub(LinkShareMapper::class);
 		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
-		$this->bulkGrantMapper = $this->createMock(
+		$this->bulkGrantMapper = $this->createStub(
 			BulkGrantShareTargetMapper::class
 		);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$this->delegationMapper = $this->createMock(SecretDelegationMapper::class);
-		$this->typeService = $this->createMock(SecretTypeService::class);
+		$this->delegationMapper = $this->createStub(SecretDelegationMapper::class);
+		$this->typeService = $this->createStub(SecretTypeService::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->subAdmin = $this->createMock(\OCP\Group\ISubAdmin::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
-		$this->scanner = $this->createMock(ShareQuarantineScanner::class);
+		$this->scanner = $this->createStub(ShareQuarantineScanner::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->tfLogger = $this->createMock(LoggerInterface::class);
 
@@ -190,7 +193,7 @@ class TeamFolderServiceTest extends TestCase {
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			logger: $this->tfLogger,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, scanner: $this->scanner));
 
@@ -216,14 +219,14 @@ class TeamFolderServiceTest extends TestCase {
 					rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 					delegationMapper: $this->delegationMapper,
 					ownerTransfer: new SecretOwnerTransferService(
-						db: $this->createMock(IDBConnection::class),
+						db: $this->createStub(IDBConnection::class),
 						secretMapper: $this->secretMapper,
 						federatedShares: $this->federatedShareMapper,
 						linkShares: $this->linkShareMapper,
 					),
 				),
 				areas: $this->areaAuthorizer(groupManager: $this->groupManager),
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->createStub(LoggerInterface::class),
 				audit: new TeamFolderAuditor(eventDispatcher: $this->auditDispatcher()),
 				memberMapper: $this->memberMapper,
 				memberships: $memberships,
@@ -314,7 +317,7 @@ class TeamFolderServiceTest extends TestCase {
 	private function buildGroup(array $userIds, string $groupId = ''): IGroup {
 		$users = [];
 		foreach ($userIds as $userId) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$users[] = $user;
 		}
@@ -1044,8 +1047,7 @@ class TeamFolderServiceTest extends TestCase {
 		$memberB = new TeamFolderMember();
 		$memberB->setId('m-b');
 		$this->memberMapper->method('findUserMemberships')
-			->with('dave')
-			->willReturn([$memberA, $memberB]);
+			->willReturnMap([['dave', [$memberA, $memberB]]]);
 		$deletedMemberIds = [];
 		$this->memberMapper->method('delete')->willReturnCallback(
 			static function (TeamFolderMember $row) use (&$deletedMemberIds) {
@@ -1092,7 +1094,7 @@ class TeamFolderServiceTest extends TestCase {
 		$byHank = new ShareTarget();
 		$byHank->setTargetUserId('kim');
 		$byHank->setCreatedBy('hank');
-		$this->bulkGrantMapper->method('findByTeamFolder')->with('tf-ops')->willReturn([$byOwner, $byHank]);
+		$this->bulkGrantMapper->method('findByTeamFolder')->willReturnMap([['tf-ops', [$byOwner, $byHank]]]);
 
 		$result = $this->service->reconcile(teamFolderId: 'tf-ops', userId: 'alice');
 
@@ -1120,8 +1122,8 @@ class TeamFolderServiceTest extends TestCase {
 				return [$direct];
 			}
 		);
-		$this->memberMapper->method('findGroupMemberships')->with('finance-team')->willReturn([$group]);
-		$carol = $this->createMock(IUser::class);
+		$this->memberMapper->method('findGroupMemberships')->willReturnMap([['finance-team', [$group]]]);
+		$carol = $this->createStub(IUser::class);
 		$carol->method('getUID')->willReturn('carol');
 		$this->userManager->method('get')->willReturn($carol);
 		$this->groupManager->method('getUserGroupIds')->willReturn(['finance-team']);
@@ -1209,7 +1211,7 @@ class TeamFolderServiceTest extends TestCase {
 			[$this->buildMember(type: 'group', id: 'finance-team', tfId: 'tf-finance')]
 		);
 		$this->memberMapper->method('delete')->willReturnArgument(0);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 		$this->groupManager->method('getUserGroupIds')->willReturn(['finance-team']);
 
 		$this->service->offboard(leavingUserId: 'carol', successorUserId: 'dave', adminId: 'admin');
@@ -1247,9 +1249,9 @@ class TeamFolderServiceTest extends TestCase {
 		$this->shareTargetMapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException(''));
 
-		$bob = $this->createMock(IUser::class);
+		$bob = $this->createStub(IUser::class);
 		$bob->method('isEnabled')->willReturn(true);
-		$carol = $this->createMock(IUser::class);
+		$carol = $this->createStub(IUser::class);
 		$carol->method('isEnabled')->willReturn(false);
 		$this->userManager->method('get')->willReturnCallback(
 			static fn (string $uid) => ($uid === 'carol' ? $carol : $bob)
@@ -1718,7 +1720,7 @@ class TeamFolderServiceTest extends TestCase {
 	#[DataProvider('heldBackVerdicts')]
 	public function testAManagersHeldBackRowNamesNoCopy(string $verdict): void {
 		$this->managerHoldsACopyOfTheFirstSecret();
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn($verdict);
 
 		$secrets = $this->serviceWithShareTargets(scanner: $scanner)->reconcile(teamFolderId: 'tf-1', userId: 'olga')['secrets'];
@@ -1854,7 +1856,7 @@ class TeamFolderServiceTest extends TestCase {
 				$subAdmins[$group->getGID()] ?? []
 			)
 		);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return $members;
 	}//end managedFolderWithRestrictions()
@@ -2115,7 +2117,7 @@ class TeamFolderServiceTest extends TestCase {
 		$members = $this->managedFolderWithRestrictions();
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 		$events = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function ($event) use (&$events): void {
 				$events[] = $event;
@@ -2269,7 +2271,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $userId, string $groupId): bool => in_array($userId, $groups[$groupId] ?? [], true)
 		);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return $members;
 	}//end nestedFolders()
@@ -2438,7 +2440,7 @@ class TeamFolderServiceTest extends TestCase {
 	public function testAManagersActionsCarryTheManagerAsActor(): void {
 		$this->managedFolder();
 		$events = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function ($event) use (&$events): void {
 				$events[] = $event;
@@ -2446,7 +2448,7 @@ class TeamFolderServiceTest extends TestCase {
 		);
 		$this->memberMapper->method('findMembership')->willThrowException(new DoesNotExistException(''));
 		$this->memberMapper->method('insert')->willReturnCallback(static fn ($row) => $row);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 
 		$service = $this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher));
@@ -2486,7 +2488,7 @@ class TeamFolderServiceTest extends TestCase {
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			logger: $this->tfLogger,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper));
 
@@ -2504,11 +2506,11 @@ class TeamFolderServiceTest extends TestCase {
 			),
 			memberships: $memberships,
 			shares: $shares,
-			offboarding: $this->createMock(TeamFolderOffboardingService::class),
+			offboarding: $this->createStub(TeamFolderOffboardingService::class),
 			audit: ($audit ?? new TeamFolderAuditor(eventDispatcher: null)),
 			notificationService: $this->notificationService,
-			db: $this->createMock(IDBConnection::class),
-			rowJudge: new ShareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createMock(ShareQuarantineScanner::class))),
+			db: $this->createStub(IDBConnection::class),
+			rowJudge: new ShareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createStub(ShareQuarantineScanner::class))),
 		);
 	}//end serviceWithShareTargets()
 	/**

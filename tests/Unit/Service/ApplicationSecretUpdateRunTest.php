@@ -23,14 +23,19 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ApplicationSecretUpdateRun;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One machine write-back of a secret: the version it locks on, its pre-update snapshot and what it sends.
  */
 #[CoversClass(ApplicationSecretUpdateRun::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ApplicationSecretUpdateRunTest extends TestCase {
 
 	/**

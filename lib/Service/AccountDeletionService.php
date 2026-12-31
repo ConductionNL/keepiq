@@ -186,6 +186,7 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		$this->ownSecretCleanup->purgeForOwnerUser(userId: $userId);
 
 		// Own secrets + folders.
+		$this->shareCleanup->removeTeamFolders(userId: $userId);
 		$report->secretsDeleted = $this->secretMapper->deleteByOwnerUser(ownerId: $userId);
 		$report->foldersDeleted = $this->folderMapper->deleteByOwnerUser(ownerId: $userId);
 	}//end removeOwnData()

@@ -26,6 +26,7 @@ use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Each area reads and writes only its own keys.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AdminSettingsAreaTest extends TestCase {
 	/** @var IAppConfig&MockObject */
 	private IAppConfig $appConfig;
@@ -63,9 +65,9 @@ class AdminSettingsAreaTest extends TestCase {
 
 		$this->service = new AdminSettingsService(
 			appConfig: $this->appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

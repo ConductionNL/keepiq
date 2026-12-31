@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PassworkSyncAdminController::class)]
 #[UsesClass(PassworkSyncException::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncAdminControllerTest extends TestCase {
 	/**
 	 * The controller over a mocked settings service, acting as admin.
@@ -46,12 +48,12 @@ class PassworkSyncAdminControllerTest extends TestCase {
 	 * @return PassworkSyncAdminController
 	 */
 	private function controller(PassworkSyncSettings $settings): PassworkSyncAdminController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new PassworkSyncAdminController(request: $this->createMock(IRequest::class), userSession: $session, settings: $settings);
+		return new PassworkSyncAdminController(request: $this->createStub(IRequest::class), userSession: $session, settings: $settings);
 	}//end controller()
 
 	/**

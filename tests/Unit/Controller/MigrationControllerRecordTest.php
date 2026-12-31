@@ -37,6 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,6 +46,7 @@ use RuntimeException;
  * Pins the guard order, refusals and response bodies of the three
  * per-record re-encryption endpoints.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationControllerRecordTest extends TestCase {
 
 	private MigrationService&MockObject $migrationService;
@@ -76,11 +78,11 @@ class MigrationControllerRecordTest extends TestCase {
 	 */
 	private function controller(): MigrationController {
 		return new MigrationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			migrationService: $this->migrationService,
 			workService: $this->workService,
 			suiteService: $this->suiteService,
-			envelopeService: $this->createMock(EmergencyEnvelopeInvalidationService::class),
+			envelopeService: $this->createStub(EmergencyEnvelopeInvalidationService::class),
 			userSession: $this->userSession,
 		);
 	}//end controller()
@@ -91,7 +93,7 @@ class MigrationControllerRecordTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
