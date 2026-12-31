@@ -259,16 +259,69 @@ class ExtensionPasskeyCeremony {
 	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-biometric-unlock/spec.md#requirement-unlock-the-extension-with-the-enrolled-passkey
 	 */
 	public function verifyUnlock(string $uid, ?array $pending, ?PasskeyCredential $credential, array $assertion): int {
-		if ($pending === null) {
-			$this->refuse(uid: $uid, action: 'unlock', reason: 'no app password, or no pending or an expired unlock challenge');
-		}
+		$answer  = $this->unlockAnswer(uid: $uid, pending: $pending, credential: $credential);
+		$counter = $this->verifiedCounter(uid: $uid, pending: $answer['pending'], credential: $answer['credential'], assertion: $assertion);
 
+		$this->audit(uid: $uid, eventType: AuditEventTypes::PASSKEY_UNLOCKED, metadata: ['clientKind' => 'extension']);
+
+		return $counter;
+	}//end verifyUnlock()
+
+	/**
+	 * The pending challenge and the credential that answers it, refusing an
+	 * unlock without a challenge or with a passkey of another app password.
+	 *
+	 * @param string $uid The calling owner
+	 * @param array{tokenId: int, challenge: string}|null $pending The taken challenge
+	 * @param PasskeyCredential|null $credential The answering credential
+	 *
+	 * @return array{pending: array{tokenId: int, challenge: string}, credential: PasskeyCredential}
+	 *
+	 * @throws InvalidArgumentException When refused
+	 */
+	private function unlockAnswer(string $uid, ?array $pending, ?PasskeyCredential $credential): array {
+		$pending = $this->pendingUnlock(uid: $uid, pending: $pending);
 		if ($credential === null || $credential->getTokenId() !== $pending['tokenId']) {
 			$this->refuse(uid: $uid, action: 'unlock', reason: 'the assertion names no passkey of this app password');
 		}
 
+		return ['pending' => $pending, 'credential' => $credential];
+	}//end unlockAnswer()
+
+	/**
+	 * The taken unlock challenge, refusing when there is none.
+	 *
+	 * @param string $uid The calling owner
+	 * @param array{tokenId: int, challenge: string}|null $pending The taken challenge
+	 *
+	 * @return array{tokenId: int, challenge: string}
+	 *
+	 * @throws InvalidArgumentException When there is no pending challenge
+	 */
+	private function pendingUnlock(string $uid, ?array $pending): array {
+		if ($pending === null) {
+			$this->refuse(uid: $uid, action: 'unlock', reason: 'no app password, or no pending or an expired unlock challenge');
+		}
+
+		return $pending;
+	}//end pendingUnlock()
+
+	/**
+	 * The new signature counter of a verified assertion. A counter that did
+	 * not increase suspends the credential before the unlock is refused.
+	 *
+	 * @param string $uid The calling owner
+	 * @param array{tokenId: int, challenge: string} $pending The taken challenge
+	 * @param PasskeyCredential $credential The answering credential
+	 * @param array<string,mixed> $assertion The get() PublicKeyCredential
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When the assertion does not verify
+	 */
+	private function verifiedCounter(string $uid, array $pending, PasskeyCredential $credential, array $assertion): int {
 		try {
-			$counter = $this->verifier->verifyUnlock(
+			return $this->verifier->verifyUnlock(
 				ceremony: new PasskeyCeremony(uid: (string)$credential->getUserHandle(), rpId: $this->rpId(), extension: true),
 				challenge: $pending['challenge'],
 				assertion: $assertion,
@@ -282,11 +335,7 @@ class ExtensionPasskeyCeremony {
 		} catch (PasskeyVerificationException $exception) {
 			$this->refuse(uid: $uid, action: 'unlock', reason: $exception->getMessage());
 		}
-
-		$this->audit(uid: $uid, eventType: AuditEventTypes::PASSKEY_UNLOCKED, metadata: ['clientKind' => 'extension']);
-
-		return $counter;
-	}//end verifyUnlock()
+	}//end verifiedCounter()
 
 	/**
 	 * The token id the ceremony binds to, refusing a request without an app
