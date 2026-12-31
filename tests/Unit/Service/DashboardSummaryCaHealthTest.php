@@ -88,13 +88,13 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCardNamesTheStatusInTheReadersLanguage(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
 		$labels = [];
 		foreach (['healthy', 'expiring_soon', 'action_required', 'not_configured', 'odd'] as $status) {
-			$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+			$ca = $this->createStub(CertificateAuthorityService::class);
 			$ca->method('getStatus')->willReturn(['status' => $status]);
-			$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger  = $this->createStub(LoggerInterface::class);
 			$service = new DashboardSummaryService(
 				logger: $logger,
 				caHealth: new DashboardCaHealth(caService: $ca, logger: $logger, l10n: $l10n),
