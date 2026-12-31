@@ -47,6 +47,7 @@ use OCP\DB\Exception as DbException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Keepiq\Tests\Support\SecretVersionLockDouble;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for DirectShareRegistrar.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DirectShareRegistrarTest extends TestCase {
 	use SecretVersionLockDouble;
 	use ShareRowJudgeFixture;
@@ -269,7 +271,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->copyFactory->expects($this->once())->method('createCopy')
 			->willReturn($this->recipientCopy('copy-1', 'bob'));
 
-		$violation = $this->createMock(DbException::class);
+		$violation = $this->createStub(DbException::class);
 		$violation->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 		$this->mapper->method('insert')->willThrowException($violation);
 
@@ -297,7 +299,7 @@ class DirectShareRegistrarTest extends TestCase {
 			->willThrowException(new DoesNotExistException('none'));
 		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 
-		$failure = $this->createMock(DbException::class);
+		$failure = $this->createStub(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_CONNECTION_LOST);
 		$this->mapper->method('insert')->willThrowException($failure);
 
@@ -617,7 +619,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$events = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (AuditEvent $event) use (&$events): void {
 			$events[] = $event;
 		});
@@ -763,7 +765,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$groupShare = new GroupShare();
 		$groupShare->setId('gs-1');
 		$groupShare->setSecretId('src-1');
-		$groupShareMapper = $this->createMock(GroupShareMapper::class);
+		$groupShareMapper = $this->createStub(GroupShareMapper::class);
 		$groupShareMapper->method('findById')->willReturnCallback(
 			static fn (string $id): GroupShare => ($id === 'gs-1' ? $groupShare : throw new DoesNotExistException('none'))
 		);
@@ -893,7 +895,7 @@ class DirectShareRegistrarTest extends TestCase {
 				: throw new DoesNotExistException('none'))
 		);
 		$this->mapper->expects($this->never())->method('insert');
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn(ShareQuarantineScanner::HELD_UNJUDGED);
 
 		$report = $this->registrar(
@@ -1029,11 +1031,11 @@ class DirectShareRegistrarTest extends TestCase {
 		$groupShare->setSecretId('src-1');
 		$groupShare->setGroupId('team');
 		$groupShare->setUseOnly(true);
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturn([$groupShare]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $userId, string $groupId): bool => $userId === 'dave' && $groupId === 'team');
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 		$grants = new ShareGrantReader(
 			secretMapper: $this->secretMapper,

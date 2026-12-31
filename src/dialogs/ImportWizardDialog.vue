@@ -170,8 +170,12 @@
 
 			<!-- Step: folder mapping -->
 			<div v-else-if="store.step === 'folders'" class="import-wizard__folders">
-				<fieldset class="import-wizard__destination" data-testid="import-destination">
-					<legend>{{ t('keepiq', 'Where should the import land?') }}</legend>
+				<fieldset
+					class="import-wizard__destination"
+					data-testid="import-destination">
+					<legend>
+						{{ t('keepiq', 'Where should the import land?') }}
+					</legend>
 					<NcCheckboxRadioSwitch
 						:modelValue="destinationChoice"
 						type="radio"
@@ -198,7 +202,12 @@
 						value="team-folders"
 						data-testid="import-destination-team-folders"
 						@update:modelValue="destinationChoice = $event">
-						{{ t('keepiq', 'Import each Passwork vault as a team folder') }}
+						{{
+							t(
+								'keepiq',
+								'Import each Passwork vault as a team folder',
+							)
+						}}
 					</NcCheckboxRadioSwitch>
 				</fieldset>
 				<p class="import-wizard__hint">
@@ -210,7 +219,10 @@
 					}}
 				</p>
 				<VaultTeamFolders
-					v-if="store.teamFolderVaults.length > 0 && destinationChoice === 'team-folders'" />
+					v-if="
+						store.teamFolderVaults.length > 0
+						&& destinationChoice === 'team-folders'
+					" />
 			</div>
 
 			<!-- Step: duplicates -->
@@ -431,7 +443,10 @@ import VaultTeamFolders from '../components/import/VaultTeamFolders.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
 import { isKdbx } from '../import/model.js'
 import { listParsers } from '../import/parserRegistry.js'
-import { DESTINATION_EXISTING, DESTINATION_NONE } from '../import/vaultDestinations.js'
+import {
+	DESTINATION_EXISTING,
+	DESTINATION_NONE,
+} from '../import/vaultDestinations.js'
 import { useVaultSharingStore } from '../import/vaultTeamFolders.js'
 import { useImportStore } from '../store/modules/import.js'
 import { useSessionStore } from '../store/modules/session.js'
@@ -499,7 +514,10 @@ export default {
 			 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 			 */
 			get() {
-				if (this.store.teamFolderVaults.length > 0 && useVaultSharingStore().enabled) {
+				if (
+					this.store.teamFolderVaults.length > 0
+					&& useVaultSharingStore().enabled
+				) {
 					return 'team-folders'
 				}
 				return this.underOneFolder ? 'one-folder' : 'hierarchy'
@@ -594,7 +612,10 @@ export default {
 			if (this.store.step === 'mapping') {
 				return this.store.rows.length > 0 && this.store.mappingHasName
 			}
-			if (this.store.step === 'folders' && this.store.teamFolderVaults.length > 0) {
+			if (
+				this.store.step === 'folders'
+				&& this.store.teamFolderVaults.length > 0
+			) {
 				return useVaultSharingStore().mayGoOn
 			}
 			return true
@@ -607,6 +628,9 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-field-mapping-preview
 		 */
 		nextLabel() {
+			if (this.store.loading && this.store.step === 'folders') {
+				return t('keepiq', 'Checking your vault…')
+			}
 			return this.store.step === 'duplicates'
 				? t('keepiq', 'Import')
 				: t('keepiq', 'Next')
@@ -623,12 +647,30 @@ export default {
 		 */
 		placementText(placed) {
 			if (placed.kind === DESTINATION_NONE) {
-				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault }, undefined, { escape: false })
+				return t(
+					'keepiq',
+					'{vault}: kept in your own vault, not shared',
+					{ vault: placed.vault },
+					undefined,
+					{ escape: false },
+				)
 			}
 			if (placed.kind === DESTINATION_EXISTING) {
-				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
+				return t(
+					'keepiq',
+					'{vault}: moved into the existing team folder {name}',
+					{ vault: placed.vault, name: placed.name },
+					undefined,
+					{ escape: false },
+				)
 			}
-			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
+			return t(
+				'keepiq',
+				'{vault}: shared as the new team folder {name}',
+				{ vault: placed.vault, name: placed.name },
+				undefined,
+				{ escape: false },
+			)
 		},
 
 		t,
@@ -734,8 +776,7 @@ export default {
 			if (this.store.step === 'mapping') {
 				this.store.goToStep('folders')
 			} else if (this.store.step === 'folders') {
-				await this.store.detectDuplicates()
-				this.store.goToStep('duplicates')
+				await this.checkDuplicates()
 			} else if (this.store.step === 'duplicates') {
 				try {
 					await this.store.commit({
@@ -745,6 +786,18 @@ export default {
 				} catch {
 					// store.error already surfaced.
 				}
+			}
+		},
+
+		/**
+		 * Compare the rows with the vault, and move on unless the wizard was cancelled meanwhile.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async checkDuplicates() {
+			if (await this.store.detectDuplicates()) {
+				this.store.goToStep('duplicates')
 			}
 		},
 

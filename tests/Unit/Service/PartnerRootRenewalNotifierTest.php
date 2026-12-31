@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\PartnerRootRenewalNotifier;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -41,6 +42,7 @@ use RuntimeException;
 #[CoversClass(PartnerRootRenewalNotifier::class)]
 #[UsesClass(FederationPartner::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalNotifierTest extends TestCase {
 
 	/** @var NotificationServiceInterface&MockObject */
@@ -70,15 +72,15 @@ class PartnerRootRenewalNotifierTest extends TestCase {
 	private function notifier(array $admins): PartnerRootRenewalNotifier {
 		$users = [];
 		foreach ($admins as $uid) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
 		$delegates = $this->createMock(DelegatedSettingsGroups::class);
 		$delegates->method('groupIdsFor')->willReturn([]);
 

@@ -26,13 +26,16 @@ use OCA\Keepiq\Service\LinkShareAboutService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for LinkShareAccessController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareAccessControllerTest extends TestCase {
 
 	/**
@@ -45,7 +48,7 @@ class LinkShareAccessControllerTest extends TestCase {
 	/**
 	 * The mocked link share service.
 	 *
-	 * @var LinkShareService&MockObject
+	 * @var LinkShareService&Stub
 	 */
 	private LinkShareService&MockObject $linkShareService;
 
@@ -54,7 +57,7 @@ class LinkShareAccessControllerTest extends TestCase {
 	 *
 	 * @var LinkShareAboutService&MockObject
 	 */
-	private LinkShareAboutService&MockObject $aboutService;
+	private LinkShareAboutService&Stub $aboutService;
 
 	/**
 	 * Set up test fixtures.
@@ -64,9 +67,9 @@ class LinkShareAccessControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->linkShareService = $this->createMock(LinkShareService::class);
-		$this->aboutService = $this->createMock(LinkShareAboutService::class);
+		$this->aboutService = $this->createStub(LinkShareAboutService::class);
 
 		$this->controller = new LinkShareAccessController(
 			request: $request,
@@ -139,7 +142,7 @@ class LinkShareAccessControllerTest extends TestCase {
 	public function testConfirmReturnsUsage(): void {
 		$share = $this->makeShare();
 		$share->setUsageCount(2);
-		$this->linkShareService->method('confirmAccess')->with('tok-1')->willReturn($share);
+		$this->linkShareService->method('confirmAccess')->willReturnMap([['tok-1', $share]]);
 
 		$response = $this->controller->confirm('tok-1');
 		$data = $response->getData();
@@ -164,7 +167,7 @@ class LinkShareAccessControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testConfirmReturnsNotFound()
 	public function testAboutReturnsTheMetadata(): void {
-		$this->aboutService->method('about')->with('tok')->willReturn(['senderName' => 'Noor de Vries', 'label' => 'Beheeraccount Nextcloud']);
+		$this->aboutService->method('about')->willReturnMap([['tok', ['senderName' => 'Noor de Vries', 'label' => 'Beheeraccount Nextcloud']]]);
 
 		$response = $this->controller->about(token: 'tok');
 

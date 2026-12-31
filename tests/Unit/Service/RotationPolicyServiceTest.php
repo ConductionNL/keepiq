@@ -30,12 +30,15 @@ use OCA\Keepiq\Service\RotationFlagService;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RotationPolicyService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationPolicyServiceTest extends TestCase {
 	private RotationPolicyService $service;
 
@@ -43,9 +46,9 @@ class RotationPolicyServiceTest extends TestCase {
 
 	private RotationFlagMapper&MockObject $flagMapper;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 
 	/**
 	 * Build the service with fresh mocks; admin default OFF.
@@ -56,8 +59,8 @@ class RotationPolicyServiceTest extends TestCase {
 		parent::setUp();
 		$this->policyMapper = $this->createMock(ExpiryPolicyMapper::class);
 		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -290,7 +293,7 @@ class RotationPolicyServiceTest extends TestCase {
 			$flagMapper = $this->createMock(RotationFlagMapper::class);
 			$flagMapper->method('findById')->willReturn($flagRow);
 			$flagMapper->expects($resolves === true ? $this->once() : $this->never())->method('update')->willReturnArgument(0);
-			$secretMapper = $this->createMock(SecretMapper::class);
+			$secretMapper = $this->createStub(SecretMapper::class);
 			$secretMapper->method('findById')->willReturn($secret);
 
 			$service = new RotationFlagService(flagMapper: $flagMapper, secretMapper: $secretMapper);
@@ -311,7 +314,7 @@ class RotationPolicyServiceTest extends TestCase {
 		$secret = $this->ownedSecret();
 		$secret->setKeyUpdatedAt(clone $keyAge);
 		$secret->setTotpUpdatedAt(new DateTime('2026-06-05T00:00:00Z'));
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findById')->willReturn($secret);
 
 		foreach (['policy_expiry', 'user_flagged', 'lease_revoked', 'lease_expired'] as $reason) {

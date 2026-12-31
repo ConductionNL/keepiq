@@ -28,7 +28,9 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,11 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the policy keys of SettingsService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SettingsServicePolicyTest extends TestCase {
 	private SettingsService $service;
 
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 
 	private IEventDispatcher&MockObject $dispatcher;
 
@@ -58,7 +61,7 @@ class SettingsServicePolicyTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = [];
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->appConfig->method('getValueBool')->willReturnCallback(
 			fn (string $app, string $key, bool $default = false): bool => (bool)($this->store[$key] ?? $default)
 		);
@@ -91,11 +94,11 @@ class SettingsServicePolicyTest extends TestCase {
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
-			config: $this->createMock(IConfig::class),
-			container: $this->createMock(ContainerInterface::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			config: $this->createStub(IConfig::class),
+			container: $this->createStub(ContainerInterface::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $this->dispatcher,
 		);
 	}//end setUp()

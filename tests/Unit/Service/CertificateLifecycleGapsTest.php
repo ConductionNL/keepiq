@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(CertificateLifecycleService::class)]
 #[UsesClass(CertificateMetadataService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateLifecycleGapsTest extends TestCase {
 
 	/**
@@ -85,15 +87,15 @@ class CertificateLifecycleGapsTest extends TestCase {
 		return new CertificateLifecycleService(
 			metadataMapper: $metadataMapper,
 			secretMapper: $secretMapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			caMapper: $this->createMock(CACertificateMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			caMapper: $this->createStub(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $metadataMapper,
 				secretMapper: $secretMapper,
-				typeMapper: $this->createMock(SecretTypeMapper::class),
-				secretService: $this->createMock(SecretService::class),
+				typeMapper: $this->createStub(SecretTypeMapper::class),
+				secretService: $this->createStub(SecretService::class),
 			),
-			issuanceService: $this->createMock(CertificateIssuanceService::class),
+			issuanceService: $this->createStub(CertificateIssuanceService::class),
 			eventDispatcher: null,
 		);
 	}//end service()

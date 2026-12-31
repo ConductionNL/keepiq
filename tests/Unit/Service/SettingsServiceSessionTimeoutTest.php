@@ -25,6 +25,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/vault-session-lock/spec.md#requirement-saved-session-timeout
  */
+#[AllowMockObjectsWithoutExpectations]
 class SettingsServiceSessionTimeoutTest extends TestCase {
 
 	/**
@@ -77,11 +79,11 @@ class SettingsServiceSessionTimeoutTest extends TestCase {
 		return new SettingsService(
 			appConfig: $appConfig,
 			config: $config,
-			container: $this->createMock(ContainerInterface::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			container: $this->createStub(ContainerInterface::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 		);
 	}//end service()
 

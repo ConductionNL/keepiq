@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
  * @spec openspec/specs/secret-store-api/spec.md#requirement-conditional-machine-write-back
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceApplicationWriteLockTest extends TestCase {
 
 	private SecretService $service;
@@ -122,7 +124,7 @@ class SecretServiceApplicationWriteLockTest extends TestCase {
 			}
 		);
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		foreach (['beginTransaction' => 'begin', 'commit' => 'commit', 'rollBack' => 'rollback'] as $method => $step) {
 			$db->method($method)->willReturnCallback(
 				function () use ($step): void {
@@ -136,11 +138,11 @@ class SecretServiceApplicationWriteLockTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),

@@ -9,16 +9,18 @@ use OCA\Keepiq\Service\LinkShareSenderSettings;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * keepiq-share-sender task 2.1: the dialog reads its defaults.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareSenderDefaultsControllerTest extends TestCase {
 	private function controller(LinkShareSenderSettings $settings, bool $signedIn): LinkShareSenderDefaultsController {
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn ? $this->createMock(IUser::class) : null);
-		return new LinkShareSenderDefaultsController($this->createMock(IRequest::class), $settings, $session);
+		$session->method('getUser')->willReturn($signedIn ? $this->createStub(IUser::class) : null);
+		return new LinkShareSenderDefaultsController($this->createStub(IRequest::class), $settings, $session);
 	}
 
 	public function testASignedInUserGetsTheDialogDefaults(): void {

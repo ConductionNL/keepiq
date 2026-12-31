@@ -73,10 +73,10 @@ class HandoverUnseenExpiryResendTest extends TestCase {
 		$item->setWrappedKey('wrapped');
 		$item->setExpiresAt((clone $sent)->modify('+7 days'));
 
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findById')->willReturn($handover);
 		$handovers->method('findCreatedSince')->willReturn([$handover]);
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findExpiringBetween')->willReturn([$item]);
 		$written = [];
 		$items->method('updateWhereStatus')->willReturnCallback(
@@ -86,10 +86,10 @@ class HandoverUnseenExpiryResendTest extends TestCase {
 			}
 		);
 		$items->method('findByHandoverIds')->willReturn([$item]);
-		$requests = $this->createMock(RotationRequestMapper::class);
+		$requests = $this->createStub(RotationRequestMapper::class);
 		$requests->method('findOpenByItemIds')->willReturn([]);
 
-		$expiry = new HandoverExpiry($items, $handovers, $this->createMock(HandoverAudit::class), $this->createMock(HandoverNotices::class));
+		$expiry = new HandoverExpiry($items, $handovers, $this->createStub(HandoverAudit::class), $this->createStub(HandoverNotices::class));
 		$this->assertSame(1, $expiry->expireDue($now));
 
 		$this->assertSame(HandoverStatus::EXPIRED, $item->getStatus());
@@ -99,7 +99,7 @@ class HandoverUnseenExpiryResendTest extends TestCase {
 		$this->assertNull($written['nonce']);
 		$this->assertNull($written['wrapped_key']);
 
-		$list = new HandoverListService($handovers, $items, $requests, $this->createMock(HandoverExpiry::class), $this->createMock(HandoverLog::class));
+		$list = new HandoverListService($handovers, $items, $requests, $this->createStub(HandoverExpiry::class), $this->createStub(HandoverLog::class));
 		$page = $list->page(['tab' => 'expired']);
 
 		$this->assertSame(1, $page['total']);

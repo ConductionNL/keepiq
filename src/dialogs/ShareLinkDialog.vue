@@ -411,21 +411,28 @@ function trimmed(value) {
  * @return {Array<Array<string>>} The label and value pairs.
  */
 function mailRows({ secretName, environment, expiry, now }) {
-	const rows = []
-	const label = trimmed(secretName)
-	if (label !== '') {
-		rows.push([t('keepiq', 'Label'), label])
-	}
-	const env = trimmed(environment)
-	if (env !== '') {
-		rows.push([t('keepiq', 'Environment'), env])
-	}
+	const until = expiryDate(expiry, now)
+	const rows = [
+		[t('keepiq', 'Label'), trimmed(secretName)],
+		[t('keepiq', 'Environment'), trimmed(environment)],
+		[t('keepiq', 'Valid until'), until === null ? '' : until.toLocaleString()],
+	]
+	return rows.filter(([, value]) => value !== '')
+}
+
+/**
+ * When a link with this expiry stops working.
+ *
+ * @param {string} expiry '24h', '7d' or '30d'.
+ * @param {Date} now The clock.
+ * @return {Date|null} The moment, or null for an unknown expiry.
+ */
+function expiryDate(expiry, now) {
 	const hours = EXPIRY_HOURS[expiry]
-	if (hours !== undefined) {
-		const until = new Date(now.getTime() + hours * 3600 * 1000)
-		rows.push([t('keepiq', 'Valid until'), until.toLocaleString()])
+	if (hours === undefined) {
+		return null
 	}
-	return rows
+	return new Date(now.getTime() + hours * 3600 * 1000)
 }
 
 /**
@@ -509,18 +516,15 @@ function previewForLine(name, env) {
  * @return {string} The line, empty for an unknown expiry.
  */
 function previewExpiresLine(expiry, now) {
-	const hours = EXPIRY_HOURS[expiry]
-	if (hours === undefined) {
+	const until = expiryDate(expiry, now)
+	if (until === null) {
 		return ''
 	}
 	return t('keepiq', 'The link works until {date}', {
-		date: new Date(now.getTime() + hours * 3600 * 1000).toLocaleString(
-			undefined,
-			{
-				dateStyle: 'long',
-				timeStyle: 'short',
-			},
-		),
+		date: until.toLocaleString(undefined, {
+			dateStyle: 'long',
+			timeStyle: 'short',
+		}),
 	})
 }
 
@@ -617,16 +621,23 @@ export function linkSnapshot(secret, chosen = null) {
  * @return {*} The fields to share, or null.
  */
 function chosenAdditionalFields(extra, goes) {
-	if (!extra || typeof extra !== 'object' || Array.isArray(extra)) {
+	if (!isPlainObject(extra)) {
 		return extra || null
 	}
-	const kept = {}
-	for (const [name, value] of Object.entries(extra)) {
-		if (goes('field:' + name)) {
-			kept[name] = value
-		}
-	}
+	const kept = Object.fromEntries(
+		Object.entries(extra).filter(([name]) => goes('field:' + name)),
+	)
 	return Object.keys(kept).length === 0 ? null : kept
+}
+
+/**
+ * Whether a value is a plain object rather than null, a scalar or an array.
+ *
+ * @param {*} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 export default {

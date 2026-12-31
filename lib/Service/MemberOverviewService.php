@@ -101,7 +101,8 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 	 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-lists-vault-status-per-user
 	 */
 	public function list(string $status, string $search, int $limit, int $offset): array {
-		$this->assertPage(status: $status, limit: $limit, offset: $offset);
+		$this->assertStatus(status: $status);
+		$this->assertRange(limit: $limit, offset: $offset);
 
 		$rows = $this->pageRows(status: $status, search: $search, limit: $limit, offset: $offset);
 
@@ -114,25 +115,21 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 	}//end list()
 
 	/**
-	 * Refuse an unknown status or an out-of-range page.
+	 * Refuse an unknown status.
 	 *
 	 * @param string $status The vault status filter, or ''
-	 * @param int $limit The page size
-	 * @param int $offset The page start
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException On an unknown status or an out-of-range page
+	 * @throws InvalidArgumentException On an unknown status
 	 */
-	private function assertPage(string $status, int $limit, int $offset): void {
+	private function assertStatus(string $status): void {
 		if ($status !== '' && in_array($status, self::STATUSES, true) === false) {
 			throw new InvalidArgumentException(
 				message: 'status must be one of: ' . implode(', ', self::STATUSES)
 			);
 		}
-
-		$this->assertRange(limit: $limit, offset: $offset);
-	}//end assertPage()
+	}//end assertStatus()
 
 	/**
 	 * Refuse a page size or start outside the allowed range.

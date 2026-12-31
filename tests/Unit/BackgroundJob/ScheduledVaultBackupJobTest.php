@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\ScheduledVaultBackupJob;
 use OCA\Keepiq\Backup\BackupService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use RuntimeException;
  * Tests for ScheduledVaultBackupJob.
  */
 #[CoversClass(ScheduledVaultBackupJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ScheduledVaultBackupJobTest extends TestCase {
 	/**
 	 * The backup service the job drives.
@@ -56,7 +58,7 @@ class ScheduledVaultBackupJobTest extends TestCase {
 		parent::setUp();
 		$this->backups = $this->createMock(BackupService::class);
 		$this->job = new ScheduledVaultBackupJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			backups: $this->backups,
 		);
 	}//end setUp()

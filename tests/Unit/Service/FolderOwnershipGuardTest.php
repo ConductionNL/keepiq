@@ -49,7 +49,7 @@ class FolderOwnershipGuardTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(FolderMapper::class);
+		$this->mapper = $this->createMock(type: FolderMapper::class);
 	}//end setUp()
 
 	/**

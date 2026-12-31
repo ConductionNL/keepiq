@@ -21,6 +21,7 @@ use OCP\IUserManager;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,6 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-recipient-gets-a-mail-from-conduction-without-the-secret-req-ksr-001
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareMailTest extends TestCase {
 
 	/** @var string[] Every text put into the template. */
@@ -45,7 +47,7 @@ class LinkShareMailTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->written  = [];
-		$template       = $this->createMock(IEMailTemplate::class);
+		$template       = $this->createStub(IEMailTemplate::class);
 		$capture        = function (...$args): void {
 			foreach ($args as $arg) {
 				if (is_string($arg) === true) {
@@ -74,19 +76,19 @@ class LinkShareMailTest extends TestCase {
 		$secret = new Secret();
 		$secret->setName('Beheeraccount Nextcloud');
 		$secret->setTypeId('login');
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($secret);
-		$staff = $this->createMock(IUser::class);
+		$staff = $this->createStub(IUser::class);
 		$staff->method('getEMailAddress')->willReturn($staffEmail);
 		$staff->method('getDisplayName')->willReturn('Noor de Vries');
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('getDisplayName')->willReturn('Noor de Vries');
 		$users->method('get')->willReturn($staff);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		$mail = $this->getMockBuilder(LinkShareMail::class)
-			->setConstructorArgs([$this->mailer, $this->appConfig, $users, $secrets, $l10n, $this->createMock(LoggerInterface::class)])
+			->setConstructorArgs([$this->mailer, $this->appConfig, $users, $secrets, $l10n, $this->createStub(LoggerInterface::class)])
 			->onlyMethods(['senderAddress'])
 			->getMock();
 		$mail->method('senderAddress')->willReturn('noreply@conduction.cloud');
@@ -176,7 +178,7 @@ class LinkShareMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaffMemberWithoutAnAddressGetsNoReplyTo(): void {
-		$message = $this->createMock(IMessage::class);
+		$message = $this->createMock(type: IMessage::class);
 		$message->expects($this->never())->method('setReplyTo');
 		$this->mailer->method('createMessage')->willReturn($message);
 		$this->mailer->expects($this->once())->method('send');
@@ -188,7 +190,7 @@ class LinkShareMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSendIsReportedAsNotSent(): void {
-		$this->mailer->method('createMessage')->willReturn($this->createMock(IMessage::class));
+		$this->mailer->method('createMessage')->willReturn($this->createMock(type: IMessage::class));
 		$this->mailer->method('send')->willThrowException(new \RuntimeException(message: 'fatima@zuiddrecht.example is refused'));
 
 		$this->assertFalse(condition: $this->mail(config: [])->send(linkShare: $this->share(), linkUrl: 'https://x'));

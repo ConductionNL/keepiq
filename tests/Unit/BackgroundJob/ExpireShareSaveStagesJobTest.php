@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\ExpireShareSaveStagesJob;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Tests for ExpireShareSaveStagesJob.
  */
 #[CoversClass(ExpireShareSaveStagesJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExpireShareSaveStagesJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.
@@ -66,7 +68,7 @@ class ExpireShareSaveStagesJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->stages = $this->createMock(ShareSaveStages::class);
 		$this->job = new ExpireShareSaveStagesJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			stages: $this->stages,
 			logger: $this->logger,
 		);

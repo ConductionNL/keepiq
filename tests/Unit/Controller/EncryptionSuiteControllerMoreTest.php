@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -54,6 +55,7 @@ use RuntimeException;
  */
 #[CoversClass(EncryptionSuiteController::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EncryptionSuiteControllerMoreTest extends TestCase {
 
 	/**
@@ -108,7 +110,7 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'testuser'): EncryptionSuiteController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -119,12 +121,12 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 		$twoFactor->method('blocks')->willReturn(false);
 
 		return new EncryptionSuiteController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			suiteService: $this->suiteService,
 			migrationService: $this->migrationService,
 			userSession: $session,
 			proofService: $this->proofService,
-			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class),
+			emergencyService: $this->createStub(EmergencyEnvelopeInvalidationService::class),
 			twoFactor: $twoFactor,
 			adminRevocation: $this->adminRevocation,
 		);
@@ -280,10 +282,9 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompromiseRecoveryWithAFailingSuccessorIsAServerError(): void {
-		$this->migrationService->method('isWriteLocked')->with('user', 'testuser')->willReturn(false);
+		$this->migrationService->method('isWriteLocked')->willReturnMap([['user', 'testuser', false]]);
 		$this->suiteService->method('getActiveSuite')
-			->with('user', 'testuser')
-			->willReturn($this->createMock(EncryptionSuite::class));
+			->willReturnMap([['user', 'testuser', $this->createStub(EncryptionSuite::class)]]);
 		$this->suiteService->expects($this->once())
 			->method('createSuccessorSuite')
 			->with('user', 'testuser', 'PEM', 'ENV')

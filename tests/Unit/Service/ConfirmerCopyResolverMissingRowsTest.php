@@ -50,7 +50,7 @@ final class ConfirmerCopyResolverMissingRowsTest extends TestCase {
 		$queries = $this->createMock(TeamFolderQueryService::class);
 		$queries->expects($this->never())->method('resolveGrade');
 
-		$resolver = new ConfirmerCopyResolver(queries: $queries, rowJudge: $this->createMock(ShareRowJudge::class), secretMapper: $secrets);
+		$resolver = new ConfirmerCopyResolver(queries: $queries, rowJudge: $this->createStub(ShareRowJudge::class), secretMapper: $secrets);
 
 		$this->assertNull($resolver->currentWriteCopy(sourceId: 'src', confirmerId: 'bob'));
 	}//end testAMissingSourceHasNoCopy()
@@ -77,8 +77,8 @@ final class ConfirmerCopyResolverMissingRowsTest extends TestCase {
 				throw new DoesNotExistException('gone: ' . $id);
 			}
 		);
-		$queries = $this->createMock(TeamFolderQueryService::class);
-		$queries->method('resolveGrade')->with(secret: $source, userId: 'bob')->willReturn('write');
+		$queries = $this->createStub(TeamFolderQueryService::class);
+		$queries->method('resolveGrade')->willReturnMap([[$source, 'bob', 'write']]);
 		$judge = $this->createMock(ShareRowJudge::class);
 		$judge->expects($this->once())->method('forPair')->with(sourceId: 'src', targetUserId: 'bob')
 			->willReturn(new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row));

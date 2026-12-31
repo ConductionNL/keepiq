@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -52,6 +53,7 @@ use RuntimeException;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(PartnerShareRevoker::class)]
 #[UsesClass(PartnerRecipient::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareServiceGapsTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 
@@ -105,12 +107,12 @@ class FederatedShareServiceGapsTest extends TestCase {
 		return new FederatedShareService(
 			shareMapper: $this->mapper,
 			sources: $this->sources,
-			partners: $this->createMock(FederationPartnerService::class),
+			partners: $this->createStub(FederationPartnerService::class),
 			root: $this->root,
 			cloudIdManager: $this->cloudIds,
-			messenger: $this->createMock(FederatedShareMessenger::class),
-			random: $this->createMock(ISecureRandom::class),
-			delivery: $this->createMock(FederatedNotificationDelivery::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
+			delivery: $this->createStub(FederatedNotificationDelivery::class),
 			audit: $this->audit,
 		);
 	}//end service()
@@ -152,7 +154,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 	public function testCreateReportsAMissingSecretAsNotFound(): void {
 		$service = $this->service();
 		$this->root->method('isSupported')->willReturn(true);
-		$this->sources->method('find')->with('s-404')->willThrowException(new DoesNotExistException('gone'));
+		$this->sources->expects($this->once())->method('find')->with('s-404')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('Secret not found');
@@ -212,7 +214,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 		$live->setId('fs-live');
 		$gone = new FederatedShare();
 		$gone->setId('fs-gone');
-		$this->mapper->method('findByPartner')->with(partnerId: 'p-1')->willReturn([$gone, $live]);
+		$this->mapper->method('findByPartner')->willReturnMap([['p-1', [$gone, $live]]]);
 		$this->mapper->method('updateIfActive')->willReturnCallback(
 			callback: static fn (FederatedShare $share): int => ($share->getId() === 'fs-live' ? 1 : 0)
 		);

@@ -60,12 +60,12 @@ final class ShareQuarantineServiceUnknownRowTest extends TestCase {
 
 		return new ShareQuarantineService(
 			quarantined: $quarantined,
-			mapper: $this->createMock(ShareTargetMapper::class),
-			secretMapper: $this->createMock(SecretMapper::class),
-			groupShareMapper: $this->createMock(GroupShareMapper::class),
+			mapper: $this->createStub(ShareTargetMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			groupShareMapper: $this->createStub(GroupShareMapper::class),
 			eventDispatcher: $events,
-			teamFolders: $this->createMock(TeamFolderMapper::class),
-			memberships: $this->createMock(TeamFolderMembershipResolver::class),
+			teamFolders: $this->createStub(TeamFolderMapper::class),
+			memberships: $this->createStub(TeamFolderMembershipResolver::class),
 		);
 	}//end service()
 

@@ -26,19 +26,22 @@ use OCA\Keepiq\Service\FederatedPullAnswer;
 use OCA\Keepiq\Service\FederatedValueFields;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederatedPullAnswerTest extends TestCase {
 
 	private const SECRET = 'shared-secret';
 
 	/**
-	 * @var ICloudIdManager&MockObject
+	 * @var ICloudIdManager&Stub
 	 */
 	private ICloudIdManager $cloudIds;
 
@@ -58,9 +61,9 @@ class FederatedPullAnswerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$cloudId = $this->createMock(ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getId')->willReturn('alice@home.example');
-		$this->cloudIds = $this->createMock(ICloudIdManager::class);
+		$this->cloudIds = $this->createStub(ICloudIdManager::class);
 		$this->cloudIds->method('getCloudId')->willReturn($cloudId);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->answer = new FederatedPullAnswer(cloudIdManager: $this->cloudIds, valueFields: new FederatedValueFields(), logger: $this->logger);

@@ -158,7 +158,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 		// of that type or nothing works. Probing here could disagree with the
 		// signature and hand back a FakeTable the mock then refuses — which is
 		// the exact failure this method exists to prevent.
-		$mock = $this->createMock($returnType->getName());
+		$mock = $this->createStub($returnType->getName());
 		$mock->method('hasColumn')->willReturnCallback(static fn (string $n): bool => $fake->hasColumn($n));
 		$mock->method('hasPrimaryKey')->willReturnCallback(static fn (): bool => $fake->hasPrimaryKey());
 		$mock->method('hasIndex')->willReturnCallback(static fn (string $n): bool => $fake->hasIndex($n));
@@ -179,7 +179,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 				// `reportUnmatched: false`, which is correct in both worlds. The
 				// RUNTIME class is the server's, never the stub's, and this line
 				// only executes on 35.
-				return $this->createMock(IColumn::class);
+				return $this->createStub(IColumn::class);
 			}
 		);
 
@@ -217,7 +217,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 	 * @return Version001000Date20260908000000
 	 */
 	private function migration(IDBConnection $db, string $prefix = 'oc_'): Version001000Date20260908000000 {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn($prefix);
 
 		return new Version001000Date20260908000000($db, $config);
@@ -230,7 +230,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 	 */
 	public function testChangeSchemaBuildsTheWholeSchemaOnAFreshInstall(): void {
 		$tables = [];
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(false);
 		$schema->method('createTable')->willReturnCallback(
 			function (string $name) use (&$tables): object {
@@ -244,8 +244,8 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 			}
 		);
 
-		$result = $this->migration($this->createMock(IDBConnection::class))
-			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+		$result = $this->migration($this->createStub(IDBConnection::class))
+			->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []);
 
 		$this->assertSame($schema, $result);
 
@@ -284,8 +284,8 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 		$schema->expects($this->never())->method('createTable');
 		$schema->method('getTable')->willReturn($this->tableDouble($table));
 
-		$this->migration($this->createMock(IDBConnection::class))
-			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->migration($this->createStub(IDBConnection::class))
+			->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []);
 
 		$this->assertSame([], $table->columns);
 		$this->assertSame([], $table->indexes);
@@ -300,7 +300,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 	 */
 	public function testPreSchemaChangeRenamesEveryLegacyTable(): void {
 		$statements = [];
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 		$db->method('executeStatement')->willReturnCallback(
 			static function (string $sql) use (&$statements): int {
@@ -309,12 +309,12 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 			}
 		);
 
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => str_starts_with($name, 'doriath_')
 		);
 
-		$this->migration($db)->preSchemaChange($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->migration($db)->preSchemaChange($this->createStub(IOutput::class), static fn () => $schema, []);
 
 		$this->assertCount(count($this->constant('TABLES')), $statements);
 		foreach ($statements as $sql) {
@@ -333,10 +333,10 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('executeStatement');
 
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(true);
 
-		$this->migration($db)->preSchemaChange($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->migration($db)->preSchemaChange($this->createStub(IOutput::class), static fn () => $schema, []);
 	}
 
 	/**
@@ -357,12 +357,12 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 		);
 		$db->expects($this->never())->method('executeQuery');
 
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => str_starts_with($name, 'doriath_')
 		);
 
-		$this->migration($db)->preSchemaChange($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->migration($db)->preSchemaChange($this->createStub(IOutput::class), static fn () => $schema, []);
 
 		$this->assertNotSame([], $statements);
 		foreach ($statements as $sql) {
@@ -378,7 +378,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 	 */
 	public function testPostgresAlsoRenamesSequencesAndPrimaryKeys(): void {
 		$statements = [];
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
 		$db->method('executeStatement')->willReturnCallback(
 			static function (string $sql) use (&$statements): int {
@@ -391,18 +391,18 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 				$rows = str_contains($sql, 'pg_sequences')
 					? [['name' => 'oc_doriath_audit_log_id_seq']]
 					: [['name' => 'oc_doriath_audit_log_pkey']];
-				$result = $this->createMock(\OCP\DB\IResult::class);
+				$result = $this->createStub(\OCP\DB\IResult::class);
 				$result->method('fetchAll')->willReturn($rows);
 				return $result;
 			}
 		);
 
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => $name === 'doriath_audit_log'
 		);
 
-		$this->migration($db)->preSchemaChange($this->createMock(IOutput::class), static fn () => $schema, []);
+		$this->migration($db)->preSchemaChange($this->createStub(IOutput::class), static fn () => $schema, []);
 
 		$joined = implode("\n", $statements);
 		$this->assertStringContainsString('ALTER TABLE "*PREFIX*doriath_audit_log" RENAME TO "*PREFIX*keepiq_audit_log"', $joined);
@@ -416,7 +416,7 @@ class ConsolidatedSchemaMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonIdentifierTableNameIsRefused(): void {
-		$migration = $this->migration($this->createMock(IDBConnection::class));
+		$migration = $this->migration($this->createStub(IDBConnection::class));
 		$rename = (new ReflectionClass($migration))->getMethod('renameTable');
 		$rename->setAccessible(true);
 

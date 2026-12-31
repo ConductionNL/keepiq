@@ -29,12 +29,14 @@ use OCA\Keepiq\Service\TeamFolderService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A manager reaching for what only the owner governs is refused visibly (#790).
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderMemberControllerTest extends TestCase {
 	private TeamFolderService&MockObject $service;
 	private TeamFolderMemberController $controller;
@@ -46,12 +48,12 @@ class TeamFolderMemberControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->service = $this->createMock(TeamFolderService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('olga');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->controller = new TeamFolderMemberController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			teamFolderService: $this->service,
 			userSession: $session,
 		);

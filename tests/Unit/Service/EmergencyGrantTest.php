@@ -80,7 +80,7 @@ class EmergencyGrantTest extends TestCase {
 	 */
 	public function testAFirstGrantInsertsAContact(): void {
 		$mapper = $this->createMock(EmergencyContactMapper::class);
-		$mapper->method('findByGrantorAndGrantee')->with('anne', 'bob')->willThrowException(new DoesNotExistException('none'));
+		$mapper->expects($this->once())->method('findByGrantorAndGrantee')->with('anne', 'bob')->willThrowException(new DoesNotExistException('none'));
 		$mapper->expects($this->never())->method('update');
 		$mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 		$contact = $this->grant()->save(mapper: $mapper);

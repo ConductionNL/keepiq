@@ -133,24 +133,28 @@ class ShareSaveController extends OCSController {
 	private function answerRefusingMissing(string $id, string $userId): JSONResponse {
 		try {
 			return $this->answer(id: $id, userId: $userId);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(
-				data: ['error' => 'not_found', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		} catch (WriteLockedException $e) {
-			return new JSONResponse(
-				data: ['error' => 'write_locked', 'message' => $e->getMessage()],
-				statusCode: self::STATUS_LOCKED
-			);
-		} catch (InvalidArgumentException $e) {
-			// A patch value SecretService::update refuses, such as an empty name.
-			return new JSONResponse(
-				data: ['error' => 'invalid_body', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}//end try
+		} catch (NotFoundException | WriteLockedException | InvalidArgumentException $e) {
+			return $this->refusedAnswer(refusal: $e);
+		}
 	}//end answerRefusingMissing()
+
+	/**
+	 * Answer a missing row (404), a locked write (423) or an invalid patch (400),
+	 * such as an empty name SecretService::update refuses.
+	 *
+	 * @param NotFoundException|WriteLockedException|InvalidArgumentException $refusal The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedAnswer(NotFoundException|WriteLockedException|InvalidArgumentException $refusal): JSONResponse {
+		[$error, $status] = match (true) {
+			$refusal instanceof NotFoundException => ['not_found', Http::STATUS_NOT_FOUND],
+			$refusal instanceof WriteLockedException => ['write_locked', self::STATUS_LOCKED],
+			default => ['invalid_body', Http::STATUS_BAD_REQUEST],
+		};
+
+		return new JSONResponse(data: ['error' => $error, 'message' => $refusal->getMessage()], statusCode: $status);
+	}//end refusedAnswer()
 
 	/**
 	 * Parse the body and run the chunk (202) or the save (200).

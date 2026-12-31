@@ -38,7 +38,9 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -48,6 +50,7 @@ use Stringable;
 /**
  * The credential-free failure description, through every place it lands.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemFailureLogPrivacyTest extends TestCase {
 
 	/**
@@ -58,7 +61,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	/**
 	 * Sink mapper mock.
 	 *
-	 * @var SiemSinkMapper&MockObject
+	 * @var SiemSinkMapper&Stub
 	 */
 	private SiemSinkMapper $sinkMapper;
 
@@ -90,13 +93,13 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
-		$queueMapper = $this->createMock(SiemQueueItemMapper::class);
-		$this->clientService = $this->createMock(IClientService::class);
-		$transport = new SiemTransport(crypto: $this->createMock(ICrypto::class), clientService: $this->clientService);
+		$queueMapper = $this->createStub(SiemQueueItemMapper::class);
+		$this->clientService = $this->createStub(IClientService::class);
+		$transport = new SiemTransport(crypto: $this->createStub(ICrypto::class), clientService: $this->clientService);
 		$this->sinkService = new SiemSinkService(
 			sinkMapper: $this->sinkMapper,
 			queueMapper: $queueMapper,
-			crypto: $this->createMock(ICrypto::class),
+			crypto: $this->createStub(ICrypto::class),
 			transport: $transport,
 		);
 		$this->service = new SiemService(
@@ -104,7 +107,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 			queueMapper: $queueMapper,
 			transport: $transport,
 			sinkService: $this->sinkService,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
 			logger: new class extends AbstractLogger {
 				/**
@@ -146,7 +149,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 * @return RuntimeException
 	 */
 	private function guzzleShaped(int $status): RuntimeException {
-		$response = $this->createMock(IResponse::class);
+		$response = $this->createStub(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 
 		return new class('Server error: `POST '.self::ENDPOINT.'` resulted in a `'.$status.'` response', $response) extends RuntimeException {
@@ -193,7 +196,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedDeliveryStoresNoCredential(): void {
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('post')->willThrowException($this->guzzleShaped(500));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -218,9 +221,9 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 * @return void
 	 */
 	public function testANon2xxAnswerIsDescribedByItsStatus(): void {
-		$response = $this->createMock(IResponse::class);
+		$response = $this->createStub(IResponse::class);
 		$response->method('getStatusCode')->willReturn(503);
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -240,7 +243,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 * @return void
 	 */
 	public function testATestFireAnswerCarriesNoCredential(): void {
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('post')->willThrowException($this->guzzleShaped(401));
 		$this->clientService->method('newClient')->willReturn($client);
 		$this->sinkMapper->method('findById')->willReturn($this->sink());
@@ -258,7 +261,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDrainJobLogsNoCredential(): void {
-		$siem = $this->createMock(SiemService::class);
+		$siem = $this->createStub(SiemService::class);
 		$siem->method('deliverDue')->willThrowException($this->guzzleShaped(500));
 		$lines = [];
 		$logger = new class($lines) extends AbstractLogger {
@@ -286,7 +289,7 @@ class SiemFailureLogPrivacyTest extends TestCase {
 			}//end log()
 		};
 		$job = new DeliverSiemEventsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			siemService: $siem,
 			logger: $logger,
 		);

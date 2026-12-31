@@ -105,8 +105,8 @@ class AppLinkSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReturnsTheStoredTeamId(): void {
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->with('keepiq', 'ios_team_id', '')->willReturn('ABCDE12345');
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturnMap([['keepiq', 'ios_team_id', '', 'ABCDE12345']]);
 
 		$this->assertSame(['ios_team_id' => 'ABCDE12345'], (new AppLinkSettings(appConfig: $config))->read());
 	}//end testReadReturnsTheStoredTeamId()

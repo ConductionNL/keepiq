@@ -56,14 +56,14 @@ class HandoverNoticesTest extends TestCase {
 	 */
 	public function testPortalDefaultsToEveryRecipientAndReportsAcknowledged(): void {
 		$seen = null;
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (PortalHandoverNoticeEvent $event) use (&$seen): void {
 				$seen = $event;
 				$event->acknowledge();
 			}
 		);
-		$notices = new HandoverNotices($dispatcher, $this->createMock(IManager::class), $this->createMock(LoggerInterface::class));
+		$notices = new HandoverNotices($dispatcher, $this->createStub(IManager::class), $this->createStub(LoggerInterface::class));
 
 		$this->assertTrue($notices->portal(kind: 'waiting', handover: $this->handover(), waiting: 3));
 		$this->assertSame(['a', 'b'], $seen->getRecipientRefs());
@@ -79,7 +79,7 @@ class HandoverNoticesTest extends TestCase {
 	public function testPortalLogsWhenNobodyAcknowledges(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		$notices = new HandoverNotices($this->createMock(IEventDispatcher::class), $this->createMock(IManager::class), $logger);
+		$notices = new HandoverNotices($this->createStub(IEventDispatcher::class), $this->createStub(IManager::class), $logger);
 
 		$this->assertFalse($notices->portal(kind: 'waiting', handover: $this->handover(), waiting: 1, refs: ['a']));
 	}//end testPortalLogsWhenNobodyAcknowledges()
@@ -90,11 +90,11 @@ class HandoverNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPortalSwallowsListenerFailure(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('boom'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		$notices = new HandoverNotices($dispatcher, $this->createMock(IManager::class), $logger);
+		$notices = new HandoverNotices($dispatcher, $this->createStub(IManager::class), $logger);
 
 		$this->assertFalse($notices->portal(kind: 'waiting', handover: $this->handover(), waiting: 1));
 	}//end testPortalSwallowsListenerFailure()
@@ -107,14 +107,14 @@ class HandoverNoticesTest extends TestCase {
 	public function testStaffNotifiesAndSkipsEmptyUid(): void {
 		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
-		$notification->method('setUser')->with('alice')->willReturnSelf();
+		$notification->expects($this->once())->method('setUser')->with('alice')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
-		$notification->method('setObject')->with(HandoverNotices::OBJECT_ITEM, 'i-1')->willReturnSelf();
-		$notification->method('setSubject')->with('shown', ['label' => 'x'])->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with(HandoverNotices::OBJECT_ITEM, 'i-1')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')->with('shown', ['label' => 'x'])->willReturnSelf();
 		$manager = $this->createMock(IManager::class);
 		$manager->method('createNotification')->willReturn($notification);
 		$manager->expects($this->once())->method('notify')->with($notification);
-		$notices = new HandoverNotices($this->createMock(IEventDispatcher::class), $manager, $this->createMock(LoggerInterface::class));
+		$notices = new HandoverNotices($this->createStub(IEventDispatcher::class), $manager, $this->createStub(LoggerInterface::class));
 
 		$notices->staff(uid: '', subject: 'shown', params: [], object: new NoticeObject(id: 'i-1'));
 		$notices->staff(uid: 'alice', subject: 'shown', params: ['label' => 'x'], object: new NoticeObject(id: 'i-1'));
@@ -126,11 +126,11 @@ class HandoverNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testStaffIsFailSoft(): void {
-		$manager = $this->createMock(IManager::class);
+		$manager = $this->createStub(IManager::class);
 		$manager->method('createNotification')->willThrowException(new RuntimeException('down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		$notices = new HandoverNotices($this->createMock(IEventDispatcher::class), $manager, $logger);
+		$notices = new HandoverNotices($this->createStub(IEventDispatcher::class), $manager, $logger);
 
 		$notices->staff(uid: 'alice', subject: 'shown', params: [], object: new NoticeObject(id: 'i-1'));
 		$this->assertTrue(true);
@@ -159,7 +159,7 @@ class HandoverNoticesTest extends TestCase {
 				$event->acknowledge();
 			}
 		);
-		$notices = new HandoverNotices($dispatcher, $this->createMock(IManager::class), $this->createMock(LoggerInterface::class));
+		$notices = new HandoverNotices($dispatcher, $this->createStub(IManager::class), $this->createStub(LoggerInterface::class));
 
 		$this->assertTrue($notices->portal(kind: PortalHandoverNoticeEvent::KIND_WAITING, handover: $handover, waiting: 3));
 		$this->assertSame(PortalHandoverNoticeEvent::KIND_WAITING, $seen->getKind());

@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -61,6 +62,7 @@ use Throwable;
 #[UsesClass(FolderTreeService::class)]
 #[UsesClass(SecretChildDataCleaner::class)]
 #[UsesClass(FolderPlace::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class FolderDeletionGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

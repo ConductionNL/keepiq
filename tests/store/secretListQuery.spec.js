@@ -174,3 +174,21 @@ describe('secret store — the stored list query, served from cache', () => {
 		expect(store.secrets).toHaveLength(3)
 	})
 })
+
+describe('secret store — fetchAllSecrets paging', () => {
+	it('reads the whole vault when the server caps a page below the requested size', async () => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		const store = useSecretStore()
+		const vault = Array.from({ length: 250 }, (_, i) => ({ id: `s-${i}`, name: `Secret ${i}` }))
+		vi.spyOn(axios, 'get').mockImplementation(async (url, config) => {
+			const page = config.params.page
+			return { data: { items: vault.slice((page - 1) * 40, page * 40), total: 250, page } }
+		})
+
+		const all = await store.fetchAllSecrets()
+
+		expect(all).toHaveLength(250)
+		expect(store.totalCount).toBe(250)
+	})
+})

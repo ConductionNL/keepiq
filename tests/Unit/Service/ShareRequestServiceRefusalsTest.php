@@ -98,10 +98,10 @@ final class ShareRequestServiceRefusalsTest extends TestCase {
 	 */
 	private function service(): ShareRequestService {
 		return new ShareRequestService(
-			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
 			secretMapper: $this->secrets,
 			notificationService: $this->notifications,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 }//end class

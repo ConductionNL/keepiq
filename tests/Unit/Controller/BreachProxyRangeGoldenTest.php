@@ -30,6 +30,7 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,7 @@ use RuntimeException;
  * reads, fetches, caches, reports and logs, in order.
  */
 #[CoversClass(BreachProxyController::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class BreachProxyRangeGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -113,13 +115,13 @@ final class BreachProxyRangeGoldenTest extends TestCase {
 	 */
 	private function controller(bool $signedIn, bool $enabled, ?string $cached, string $upstream): BreachProxyController {
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
+		$session->method('getUser')->willReturn($signedIn === true ? $this->createStub(IUser::class) : null);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueBool')->willReturnCallback(function (string $app, string $key, bool $default) use ($enabled): bool {
 			$this->calls[] = ['gate', $app, $key, $default];
 			return $enabled;
 		});
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		$cache->method('get')->willReturnCallback(function (string $key) use ($cached): ?string {
 			$this->calls[] = ['cacheGet', $key];
 			return $cached;
@@ -130,7 +132,7 @@ final class BreachProxyRangeGoldenTest extends TestCase {
 		});
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $uri, array $options) use ($upstream): IResponse {
 			$this->calls[] = ['get', $uri, $options];
 			if ($upstream === 'throw') {
@@ -158,6 +160,6 @@ final class BreachProxyRangeGoldenTest extends TestCase {
 			return true;
 		});
 
-		return new BreachProxyController($this->createMock(IRequest::class), $config, $clients, $caches, $session, $logger, $reporter);
+		return new BreachProxyController($this->createStub(IRequest::class), $config, $clients, $caches, $session, $logger, $reporter);
 	}//end controller()
 }//end class

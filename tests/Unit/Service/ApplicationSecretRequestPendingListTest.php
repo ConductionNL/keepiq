@@ -51,11 +51,11 @@ final class ApplicationSecretRequestPendingListTest extends TestCase {
 	private function service(SecretRequestMapper&MockObject $mapper): ApplicationSecretRequestService {
 		return new ApplicationSecretRequestService(
 			mapper: $mapper,
-			policy: $this->createMock(SecretRequestPolicy::class),
-			outbox: $this->createMock(SecretRequestOutbox::class),
-			writeLockService: $this->createMock(WriteLockService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			container: $this->createMock(ContainerInterface::class),
+			policy: $this->createStub(SecretRequestPolicy::class),
+			outbox: $this->createStub(SecretRequestOutbox::class),
+			writeLockService: $this->createStub(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
 		);
 	}//end service()
 

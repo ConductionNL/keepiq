@@ -58,9 +58,9 @@ class RefreshSiteDirectoryJobTest extends TestCase {
 		$service = $this->createMock(SiteDirectoryService::class);
 		$service->expects($this->once())->method('refresh')->willReturn(true);
 		$job = new RefreshSiteDirectoryJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			service: $service,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		$this->runJob(job: $job);
@@ -74,11 +74,11 @@ class RefreshSiteDirectoryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedNotThrown(): void {
-		$service = $this->createMock(SiteDirectoryService::class);
+		$service = $this->createStub(SiteDirectoryService::class);
 		$service->method('refresh')->willThrowException(new RuntimeException('app data unavailable'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('app data unavailable'));
 
-		$this->runJob(job: new RefreshSiteDirectoryJob(time: $this->createMock(ITimeFactory::class), service: $service, logger: $logger));
+		$this->runJob(job: new RefreshSiteDirectoryJob(time: $this->createStub(ITimeFactory::class), service: $service, logger: $logger));
 	}//end testAFailureIsLoggedNotThrown()
 }//end class

@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\Passwork\PassworkReadPaths;
 use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -65,6 +66,7 @@ class FakeConnectionCallEvent extends Event {
 	}
 }
 
+#[AllowMockObjectsWithoutExpectations]
 class PassworkCallProxyTest extends TestCase {
 
 	private PassworkSyncSettings&MockObject $settings;

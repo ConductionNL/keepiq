@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -43,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * reclaiming nothing.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class DelegationControllerTest extends TestCase {
 
 	/**
@@ -84,7 +86,7 @@ class DelegationControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -96,7 +98,7 @@ class DelegationControllerTest extends TestCase {
 	 */
 	private function controller(): DelegationController {
 		return new DelegationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			delegationService: $this->delegationService,
 			userSession: $this->userSession
 		);

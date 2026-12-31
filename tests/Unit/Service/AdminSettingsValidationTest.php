@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCA\Keepiq\Service\PasswordPolicyService;
 use OCA\Keepiq\Service\AppLinkSettings;
 use OCA\Keepiq\Service\SiteImageSettings;
@@ -30,6 +31,7 @@ use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,6 +51,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(ExtensionSettings::class)]
 #[UsesClass(StorageLimitSettings::class)]
+#[UsesClass(MachineLeaseSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class AdminSettingsValidationTest extends TestCase {
 
 	/**
@@ -79,9 +83,9 @@ final class AdminSettingsValidationTest extends TestCase {
 
 		return new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 

@@ -30,12 +30,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The endpoints run the real service: only the database layer is a double.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretOrganisationControllerTest extends TestCase {
 	/** @var SecretMapper&MockObject */
 	private SecretMapper $mapper;
@@ -78,14 +80,14 @@ class SecretOrganisationControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new SecretOrganisationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			organisation: new SecretOrganisationService(
 				mapper: $this->mapper,
 				tagMapper: $this->tags,

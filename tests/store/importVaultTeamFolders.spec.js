@@ -99,7 +99,15 @@ describe('Passwork vaults as team folders', () => {
 		])
 		const result = await shareVaultTeamFolders(['Ops', 'Finance'], '')
 
-		expect(result).toEqual({ shared: 2, failed: [], kept: [], placed: [{ vault: 'Ops', kind: 'new', name: 'Ops' }, { vault: 'Finance', kind: 'new', name: 'Finance' }] })
+		expect(result).toEqual({
+			shared: 2,
+			failed: [],
+			kept: [],
+			placed: [
+				{ vault: 'Ops', kind: 'new', name: 'Ops' },
+				{ vault: 'Finance', kind: 'new', name: 'Finance' },
+			],
+		})
 		expect(spies.shareFolder.mock.calls).toEqual([['f-ops'], ['f-fin']])
 		expect(spies.addMember.mock.calls).toEqual([['tf-f-ops', 'group', 'ops']])
 		// A vault with nobody picked is a team folder with only its owner.
@@ -115,7 +123,12 @@ describe('Passwork vaults as team folders', () => {
 	it('lists a vault whose sharing fails and goes on with the others', async () => {
 		const spies = mockStores(new Set(['f-ops']))
 		const result = await shareVaultTeamFolders(['Ops', 'Missing', 'Finance'], '')
-		expect(result).toEqual({ shared: 1, failed: ['Ops', 'Missing'], kept: [], placed: [{ vault: 'Finance', kind: 'new', name: 'Finance' }] })
+		expect(result).toEqual({
+			shared: 1,
+			failed: ['Ops', 'Missing'],
+			kept: [],
+			placed: [{ vault: 'Finance', kind: 'new', name: 'Finance' }],
+		})
 		expect(spies.shareFolder).toHaveBeenCalledWith('f-fin')
 	})
 
@@ -123,25 +136,45 @@ describe('Passwork vaults as team folders', () => {
 		const spies = mockStores()
 		useVaultSharingStore().setDestination('Ops', { kind: 'none', name: 'Ops' })
 		const result = await shareVaultTeamFolders(['Ops', 'Finance'], '')
-		expect(result).toEqual({ shared: 1, failed: [], kept: ['Ops'], placed: [{ vault: 'Ops', kind: 'none', name: 'Ops' }, { vault: 'Finance', kind: 'new', name: 'Finance' }] })
+		expect(result).toEqual({
+			shared: 1,
+			failed: [],
+			kept: ['Ops'],
+			placed: [
+				{ vault: 'Ops', kind: 'none', name: 'Ops' },
+				{ vault: 'Finance', kind: 'new', name: 'Finance' },
+			],
+		})
 		expect(spies.shareFolder.mock.calls).toEqual([['f-fin']])
 	})
 
 	it('renames a vault folder to the name chosen for its new team folder before sharing', async () => {
 		const spies = mockStores()
-		const rename = vi.spyOn(useFolderStore(), 'updateFolder').mockResolvedValue({})
-		useVaultSharingStore().setDestination('Ops', { kind: 'new', name: 'Operations' })
+		const rename = vi
+			.spyOn(useFolderStore(), 'updateFolder')
+			.mockResolvedValue({})
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'new',
+			name: 'Operations',
+		})
 		const result = await shareVaultTeamFolders(['Ops'], '')
 		expect(rename.mock.calls).toEqual([['f-ops', { name: 'Operations' }]])
-		expect(result.placed).toEqual([{ vault: 'Ops', kind: 'new', name: 'Operations' }])
+		expect(result.placed).toEqual([
+			{ vault: 'Ops', kind: 'new', name: 'Operations' },
+		])
 		expect(spies.shareFolder.mock.calls).toEqual([['f-ops']])
 		expect(result.shared).toBe(1)
 	})
 
 	it('lists a vault whose rename fails and does not share it', async () => {
 		const spies = mockStores()
-		vi.spyOn(useFolderStore(), 'updateFolder').mockRejectedValue(new Error('refused'))
-		useVaultSharingStore().setDestination('Ops', { kind: 'new', name: 'Operations' })
+		vi.spyOn(useFolderStore(), 'updateFolder').mockRejectedValue(
+			new Error('refused'),
+		)
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'new',
+			name: 'Operations',
+		})
 		const result = await shareVaultTeamFolders(['Ops'], '')
 		expect(result.failed).toEqual(['Ops'])
 		expect(spies.shareFolder).not.toHaveBeenCalled()
@@ -156,15 +189,29 @@ describe('Passwork vaults as team folders', () => {
 			{ id: 's2', folderId: 'f-ops' },
 			{ id: 's3', folderId: 'f-elsewhere' },
 		])
-		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({ ...item, name: 'open ' + item.id }))
-		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({
+			...item,
+			name: 'open ' + item.id,
+		}))
+		const contribute = vi
+			.spyOn(secrets, 'contributeSecret')
+			.mockResolvedValue({})
 		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
 		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
-		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
-		expect(result).toEqual({ shared: 1, failed: [], kept: [], placed: [{ vault: 'Ops', kind: 'existing', name: 'Algemeen' }] })
+		expect(result).toEqual({
+			shared: 1,
+			failed: [],
+			kept: [],
+			placed: [{ vault: 'Ops', kind: 'existing', name: 'Algemeen' }],
+		})
 		expect(contribute.mock.calls).toEqual([
 			['tf-alg', { id: 's1', folderId: 'f-alg', name: 'open s1' }],
 			['tf-alg', { id: 's2', folderId: 'f-alg', name: 'open s2' }],
@@ -184,13 +231,24 @@ describe('Passwork vaults as team folders', () => {
 			{ id: 's3', folderId: 'f-elsewhere' },
 		])
 		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
-		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		const contribute = vi
+			.spyOn(secrets, 'contributeSecret')
+			.mockResolvedValue({})
 		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
-		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
-		expect(result).toEqual({ shared: 1, failed: [], kept: [], placed: [{ vault: 'Ops', kind: 'existing', name: 'Algemeen' }] })
+		expect(result).toEqual({
+			shared: 1,
+			failed: [],
+			kept: [],
+			placed: [{ vault: 'Ops', kind: 'existing', name: 'Algemeen' }],
+		})
 		expect(update.mock.calls).toEqual([
 			['s1', { folderId: 'f-alg' }],
 			['s2', { folderId: 'f-alg' }],
@@ -207,15 +265,25 @@ describe('Passwork vaults as team folders', () => {
 		const folderStore = useFolderStore()
 		const reparent = vi.spyOn(folderStore, 'updateFolder').mockResolvedValue({})
 		const secrets = useSecretStore()
-		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-fin' }])
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([
+			{ id: 's1', folderId: 'f-fin' },
+		])
 		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
-		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
-		useVaultSharingStore().setDestination('Finance', { kind: 'existing', teamFolderId: '7', name: 'Algemeen' })
+		const contribute = vi
+			.spyOn(secrets, 'contributeSecret')
+			.mockResolvedValue({})
+		useVaultSharingStore().setDestination('Finance', {
+			kind: 'existing',
+			teamFolderId: '7',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Finance'], '')
 
 		expect(result.failed).toEqual([])
-		expect(reparent.mock.calls).toEqual([['f-sub', { parentId: 'f-alg', move: true }]])
+		expect(reparent.mock.calls).toEqual([
+			['f-sub', { parentId: 'f-alg', move: true }],
+		])
 		expect(update.mock.calls).toEqual([['s1', { folderId: 'f-alg' }]])
 		expect(spies.runFanOut).toHaveBeenCalledWith('7')
 		expect(contribute).not.toHaveBeenCalled()
@@ -225,10 +293,18 @@ describe('Passwork vaults as team folders', () => {
 		mockStores()
 		useTeamFolderStore().memberOf = [{ id: 'tf-alg', folderId: 'f-alg' }]
 		const secrets = useSecretStore()
-		const fetch = vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-fin' }])
-		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		const fetch = vi
+			.spyOn(secrets, 'fetchAllSecrets')
+			.mockResolvedValue([{ id: 's1', folderId: 'f-fin' }])
+		const contribute = vi
+			.spyOn(secrets, 'contributeSecret')
+			.mockResolvedValue({})
 		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
-		useVaultSharingStore().setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Finance', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Finance'], '')
 
@@ -243,9 +319,15 @@ describe('Passwork vaults as team folders', () => {
 		mockStores()
 		useTeamFolderStore().owned = [{ id: 'tf-alg' }]
 		const secrets = useSecretStore()
-		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-ops' }])
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([
+			{ id: 's1', folderId: 'f-ops' },
+		])
 		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
-		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
@@ -258,9 +340,15 @@ describe('Passwork vaults as team folders', () => {
 		mockStores()
 		useTeamFolderStore().owned = [{ id: 'tf-alg', folderId: 'f-alg' }]
 		const secrets = useSecretStore()
-		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-ops' }])
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([
+			{ id: 's1', folderId: 'f-ops' },
+		])
 		vi.spyOn(secrets, 'updateSecret').mockRejectedValue(new Error('refused'))
-		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
@@ -270,11 +358,19 @@ describe('Passwork vaults as team folders', () => {
 	it('keeps an item whose move into the existing team folder fails and lists the vault', async () => {
 		mockStores()
 		const secrets = useSecretStore()
-		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-ops' }])
-		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({ ...item }))
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([
+			{ id: 's1', folderId: 'f-ops' },
+		])
+		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({
+			...item,
+		}))
 		vi.spyOn(secrets, 'contributeSecret').mockRejectedValue(new Error('refused'))
 		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
-		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		useVaultSharingStore().setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
@@ -284,17 +380,29 @@ describe('Passwork vaults as team folders', () => {
 
 	it('goes on only once two vaults landing in one place are confirmed as a merge', () => {
 		const sharing = useVaultSharingStore()
-		sharing.setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		sharing.setDestination('Ops', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 		sharing.setDestination('Finance', { kind: 'new', name: 'Finance' })
 		expect(sharing.mayGoOn).toBe(true)
 
-		sharing.setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		sharing.setDestination('Finance', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 		expect(sharing.mayGoOn).toBe(false)
 
 		sharing.mergeConfirmed = true
 		expect(sharing.mayGoOn).toBe(true)
 
-		sharing.setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		sharing.setDestination('Finance', {
+			kind: 'existing',
+			teamFolderId: 'tf-alg',
+			name: 'Algemeen',
+		})
 		expect(sharing.mayGoOn).toBe(false)
 
 		sharing.enabled = false

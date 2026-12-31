@@ -74,9 +74,9 @@ class HandoverRemindersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->items     = $this->createMock(HandoverItemMapper::class);
-		$this->handovers = $this->createMock(HandoverMapper::class);
-		$this->notices   = $this->createMock(HandoverNotices::class);
+		$this->items     = $this->createMock(type: HandoverItemMapper::class);
+		$this->handovers = $this->createMock(type: HandoverMapper::class);
+		$this->notices   = $this->createMock(type: HandoverNotices::class);
 		$this->reminders = new HandoverReminders(items: $this->items, handovers: $this->handovers, notices: $this->notices);
 	}//end setUp()
 

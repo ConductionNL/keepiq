@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\FederatedCopyDeclineService;
@@ -30,6 +31,8 @@ use OCA\Keepiq\Service\FederatedInboundService;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +40,9 @@ use PHPUnit\Framework\TestCase;
  * Accepting and declining a federated share is only possible for the recipient, while it is pending.
  */
 #[CoversClass(FederatedInboundService::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedInboundServiceTest extends TestCase {
 
 	/**
@@ -80,10 +86,10 @@ class FederatedInboundServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(FederatedInboundMapper::class);
-		$this->copies   = $this->createMock(FederatedCopyService::class);
-		$this->audit    = $this->createMock(FederatedShareAuditTrail::class);
-		$this->declines = $this->createMock(FederatedCopyDeclineService::class);
+		$this->mapper   = $this->createMock(type: FederatedInboundMapper::class);
+		$this->copies   = $this->createMock(type: FederatedCopyService::class);
+		$this->audit    = $this->createMock(type: FederatedShareAuditTrail::class);
+		$this->declines = $this->createMock(type: FederatedCopyDeclineService::class);
 		$this->service  = new FederatedInboundService(
 			inboundMapper: $this->mapper,
 			copies: $this->copies,

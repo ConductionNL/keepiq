@@ -133,22 +133,22 @@ class ExtensionPasskeyTest extends TestCase {
 	 * @return PasskeyService
 	 */
 	private function service(): PasskeyService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->enabled);
 		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->origins);
 		$origins = new TrustedExtensionOrigins(appConfig: $appConfig);
 		$verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: $origins));
 
-		$clock = $this->createMock(ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(static fn (int $length): string => random_bytes($length));
 		$challenges = new ExtensionChallengeStore(mapper: $this->challengeTable(), random: $random, timeFactory: $clock);
 
 		$appPassword = $this->createMock(ExtensionAppPassword::class);
 		$appPassword->method('tokenId')->willReturnCallback(fn (): ?int => $this->tokenId);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getServerHost')->willReturn(WebAuthnFixture::RP_ID . ':443');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
@@ -177,7 +177,7 @@ class ExtensionPasskeyTest extends TestCase {
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$webChallenges = new PasskeyChallengeStore(session: $this->createMock(ISession::class), timeFactory: $clock);
+		$webChallenges = new PasskeyChallengeStore(session: $this->createStub(ISession::class), timeFactory: $clock);
 		$enrolment = new PasskeyEnrolmentCeremony(challenges: $webChallenges, verifier: $verifier, request: $request, logger: $logger);
 
 		return new PasskeyService(

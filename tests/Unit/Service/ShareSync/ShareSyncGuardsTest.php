@@ -41,6 +41,7 @@ use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCA\Keepiq\Service\SyncTerms;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -63,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareSaveRefusal::class)]
 #[UsesClass(LockedSync::class)]
 #[UsesClass(SyncTerms::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSyncGuardsTest extends TestCase {
 	private ShareRowJudge&MockObject $rowJudge;
 

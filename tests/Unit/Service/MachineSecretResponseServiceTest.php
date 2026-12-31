@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,6 +48,7 @@ use ReflectionProperty;
 #[UsesClass(MachineLease::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MachineSecretResponseServiceTest extends TestCase {
 	private IRequest&MockObject $request;
 
@@ -136,7 +138,7 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlockedLeaseRefusesTheFetch(): void {
-		$this->leases->method('fetchBlocked')->with('app-1', 'secret-1')->willReturn(true);
+		$this->leases->method('fetchBlocked')->willReturnMap([['app-1', 'secret-1', true]]);
 		$this->leases->expects($this->never())->method('grantOrReuse');
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 

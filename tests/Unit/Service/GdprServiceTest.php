@@ -32,11 +32,13 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\GdprService;
 use OCA\Keepiq\Service\SettingsService;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for GdprService::collectMetadata.
  */
+#[AllowMockObjectsWithoutExpectations]
 class GdprServiceTest extends TestCase {
 	use ShareTargetDatabase;
 
@@ -47,10 +49,10 @@ class GdprServiceTest extends TestCase {
 	 */
 	private function build(): array {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareMapper = $this->createMock(ShareTargetMapper::class);
-		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
-		$linkShareMapper = $this->createMock(LinkShareMapper::class);
-		$requestMapper = $this->createMock(SecretRequestMapper::class);
+		$shareMapper = $this->createStub(ShareTargetMapper::class);
+		$delegationMapper = $this->createStub(SecretDelegationMapper::class);
+		$linkShareMapper = $this->createStub(LinkShareMapper::class);
+		$requestMapper = $this->createStub(SecretRequestMapper::class);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$settingsService = $this->createMock(SettingsService::class);
 
@@ -141,13 +143,13 @@ class GdprServiceTest extends TestCase {
 		$link->setCreatedBy('dave');
 		$link->setOriginalCreatedBy('alice');
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findAllByOwner')->willReturn([]);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getUserPreferences')->willReturn([]);
-		$linkShareMapper = $this->createMock(LinkShareMapper::class);
+		$linkShareMapper = $this->createStub(LinkShareMapper::class);
 		$linkShareMapper->method('findByCreatedBy')->willReturnCallback(
 			static fn (string $userId): array => array_values(array_filter([$link], static fn (LinkShare $row): bool => $row->getCreatedBy() === $userId))
 		);
@@ -157,10 +159,10 @@ class GdprServiceTest extends TestCase {
 
 		$service = new GdprService(
 			secretMapper: $secretMapper,
-			shareMapper: $this->createMock(ShareTargetMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			shareMapper: $this->createStub(ShareTargetMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			linkShareMapper: $linkShareMapper,
-			requestMapper: $this->createMock(SecretRequestMapper::class),
+			requestMapper: $this->createStub(SecretRequestMapper::class),
 			suiteMapper: $suiteMapper,
 			settingsService: $settingsService,
 		);
@@ -241,11 +243,11 @@ class GdprServiceTest extends TestCase {
 			$doc = (new GdprService(
 				secretMapper: new SecretMapper(db: $this->db),
 				shareMapper: new ShareTargetMapper(db: $this->db),
-				delegationMapper: $this->createMock(SecretDelegationMapper::class),
-				linkShareMapper: $this->createMock(LinkShareMapper::class),
-				requestMapper: $this->createMock(SecretRequestMapper::class),
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				settingsService: $this->createMock(SettingsService::class),
+				delegationMapper: $this->createStub(SecretDelegationMapper::class),
+				linkShareMapper: $this->createStub(LinkShareMapper::class),
+				requestMapper: $this->createStub(SecretRequestMapper::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				settingsService: $this->createStub(SettingsService::class),
 				quarantinedMapper: new QuarantinedShareTargetMapper(db: $this->db),
 			))->collectMetadata($subject);
 

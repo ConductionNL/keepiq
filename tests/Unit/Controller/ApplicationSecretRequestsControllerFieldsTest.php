@@ -35,6 +35,7 @@ use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretRequest::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSecretRequestsControllerFieldsTest extends TestCase {
 
 	/**
@@ -84,13 +86,13 @@ class ApplicationSecretRequestsControllerFieldsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $k, $d = null) => ($this->params[$k] ?? $d)
 		);
 		$this->service = $this->createMock(ApplicationSecretRequestServiceInterface::class);
 		$this->folderMapper = $this->createMock(FolderMapper::class);
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturn('/route');
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => 'https://nc.example' . $path
