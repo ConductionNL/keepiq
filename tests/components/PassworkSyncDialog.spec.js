@@ -243,6 +243,55 @@ describe('PassworkSyncDialog', () => {
 		expect(wrapper.vm.report.created).toBe(1)
 	})
 
+	it('offers a secret from beyond the vault list page once the owner searches', async () => {
+		const wrapper = await mountDialog()
+		let answer
+		axios.get.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
+
+		const searching = wrapper.vm.searchSecrets('far away')
+		expect(wrapper.vm.secretOptions).toEqual([])
+
+		answer({ data: { items: [{ id: 's9', name: 'Far away master' }] } })
+		await searching
+		expect(axios.get).toHaveBeenLastCalledWith(
+			expect.stringContaining('/apps/keepiq/api/v1/secrets'),
+			{ params: { search: 'far away', limit: 20 } },
+		)
+		expect(wrapper.vm.secretOptions).toEqual([
+			{ id: 's9', name: 'Far away master' },
+		])
+
+		await wrapper.vm.searchSecrets('  ')
+		expect(wrapper.vm.secretOptions).toEqual([
+			{ id: 's1', name: 'Passwork master' },
+		])
+	})
+
+	it('keeps the matching secrets of the page and drops a stale search answer', async () => {
+		const wrapper = await mountDialog()
+		let stale
+		axios.get
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					stale = resolve
+				}),
+			)
+			.mockRejectedValueOnce(new Error('offline'))
+
+		const first = wrapper.vm.searchSecrets('far')
+		await wrapper.vm.searchSecrets('passwork')
+		stale({ data: { items: [{ id: 's9', name: 'Far away master' }] } })
+		await first
+
+		expect(wrapper.vm.secretOptions).toEqual([
+			{ id: 's1', name: 'Passwork master' },
+		])
+	})
+
 	it('drops the opened session on close', async () => {
 		const wrapper = await mountDialog()
 		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({ key: 'pw' })

@@ -289,6 +289,19 @@ class ShareQuarantineService implements ShareQuarantineServiceInterface {
 			$reasons[] = $holder;
 		}
 
+		return array_merge($reasons, $this->sourceAndEndReasons(row: $row, copy: $copy));
+	}//end forceReasons()
+
+	/**
+	 * The reasons a release needs --force that come from the copy being shared on, or ending.
+	 *
+	 * @param ShareTarget $row  The quarantined row
+	 * @param Secret|null $copy The row's copy, null when it is gone
+	 *
+	 * @return array<int, string>
+	 */
+	private function sourceAndEndReasons(ShareTarget $row, ?Secret $copy): array {
+		$reasons = [];
 		if ($this->mapper->findBySourceSecret(sourceSecretId: $row->getSecretId()) !== []) {
 			$reasons[] = 'its copy is the source of a live share, which a share copy may no longer be, so it is most likely its holder\'s own secret';
 		}
@@ -299,7 +312,7 @@ class ShareQuarantineService implements ShareQuarantineServiceInterface {
 		}
 
 		return $reasons;
-	}//end forceReasons()
+	}//end sourceAndEndReasons()
 
 	/**
 	 * Why an access end date makes a release need --force.

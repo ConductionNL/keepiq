@@ -114,7 +114,8 @@ export default {
 		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		async onSubmit() {
-			this.error = this.selected === null ? t('keepiq', 'Group is required') : null
+			this.error =
+				this.selected === null ? t('keepiq', 'Group is required') : null
 			if (this.error !== null) {
 				return
 			}
@@ -137,7 +138,11 @@ export default {
 		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		shareWithSelected() {
-			return this.store.shareWithGroup(this.secretId, this.selected.id, restrictionPayload(this.restriction))
+			return this.store.shareWithGroup(
+				this.secretId,
+				this.selected.id,
+				restrictionPayload(this.restriction),
+			)
 		},
 
 		/**
@@ -149,7 +154,11 @@ export default {
 		 * @spec openspec/specs/sharing-group/spec.md#requirement-share-with-a-group
 		 */
 		failureText(e) {
-			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to share')
+			return (
+				e?.response?.data?.message
+				|| e?.message
+				|| t('keepiq', 'Failed to share')
+			)
 		},
 	},
 }

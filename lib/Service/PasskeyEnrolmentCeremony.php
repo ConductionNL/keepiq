@@ -104,8 +104,15 @@ class PasskeyEnrolmentCeremony {
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkey-enrollment-requires-an-unlocked-vault
 	 */
 	public function verify(string $uid, ?array $pending, ?string $clientRpId, array $dto): VerifiedPasskey {
-		$attestation = $this->requiredProof(uid: $uid, pending: $pending, dto: $dto, key: 'attestation');
-		$assertion = $this->requiredProof(uid: $uid, pending: $pending, dto: $dto, key: 'assertion');
+		if ($pending === null) {
+			$this->refuse(uid: $uid, reason: 'no pending or an expired enrolment challenge');
+		}
+
+		$attestation = $dto['attestation'] ?? null;
+		$assertion = $dto['assertion'] ?? null;
+		if (is_array($attestation) === false || is_array($assertion) === false) {
+			$this->refuse(uid: $uid, reason: 'attestation or assertion missing');
+		}
 
 		$verified = $this->verifiedOrRefused(
 			uid: $uid,
@@ -125,32 +132,6 @@ class PasskeyEnrolmentCeremony {
 
 		return $verified;
 	}//end verify()
-
-	/**
-	 * One proof part of the enrolment request, refusing the request when
-	 * there is no pending challenge or the part is missing.
-	 *
-	 * @param string                                                     $uid     The calling owner
-	 * @param array{challenge: string, assertionChallenge: string}|null $pending The taken challenge pair
-	 * @param array<string,mixed>                                        $dto     The enrolment request
-	 * @param string                                                     $key     The request key of the part
-	 *
-	 * @return array<string,mixed>
-	 *
-	 * @throws InvalidArgumentException When there is no pending challenge or the part is missing
-	 */
-	private function requiredProof(string $uid, ?array $pending, array $dto, string $key): array {
-		if ($pending === null) {
-			$this->refuse(uid: $uid, reason: 'no pending or an expired enrolment challenge');
-		}
-
-		$part = $dto[$key] ?? null;
-		if (is_array($part) === false) {
-			$this->refuse(uid: $uid, reason: 'attestation or assertion missing');
-		}
-
-		return $part;
-	}//end requiredProof()
 
 	/**
 	 * Run the verifier on the enrolment proof, refusing it when the verifier does.

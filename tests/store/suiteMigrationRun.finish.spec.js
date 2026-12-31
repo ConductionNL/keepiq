@@ -39,8 +39,18 @@ describe('finishRun', () => {
 
 		const outcome = finishRun(finished)
 
-		expect(outcome).toEqual({ migrated: 12, failed: 0, droppedVersions: 3, failures: [], usedWorker: true })
-		expect(finished.suiteStore.migrationProgress).toEqual({ done: 12, total: 12, phase: 'done' })
+		expect(outcome).toEqual({
+			migrated: 12,
+			failed: 0,
+			droppedVersions: 3,
+			failures: [],
+			usedWorker: true,
+		})
+		expect(finished.suiteStore.migrationProgress).toEqual({
+			done: 12,
+			total: 12,
+			phase: 'done',
+		})
 	})
 
 	it('counts the failures of a run that finished with some', () => {
@@ -54,7 +64,11 @@ describe('finishRun', () => {
 	})
 
 	it('sets the progress to halted and throws when the run was halted', () => {
-		const halted = run({ halted: 'The server refused a write', migrated: 5, failures: [{ id: 'x' }] })
+		const halted = run({
+			halted: 'The server refused a write',
+			migrated: 5,
+			failures: [{ id: 'x' }],
+		})
 
 		let thrown = null
 		try {
@@ -67,7 +81,11 @@ describe('finishRun', () => {
 		expect(thrown.message).toBe('The server refused a write')
 		expect(thrown.migrated).toBe(5)
 		expect(thrown.failures).toEqual([{ id: 'x' }])
-		expect(halted.suiteStore.migrationProgress).toEqual({ done: 5, total: 5, phase: 'halted' })
+		expect(halted.suiteStore.migrationProgress).toEqual({
+			done: 5,
+			total: 5,
+			phase: 'halted',
+		})
 	})
 })
 
@@ -76,7 +94,12 @@ describe('unnamedJobs', () => {
 		const section = { records: [{ id: 'r1', data: 1 }, { id: 'r2' }] }
 
 		expect(unnamedJobs(section, 'secrets')).toEqual([
-			{ store: 'secrets', id: 'r1', name: null, record: { id: 'r1', data: 1 } },
+			{
+				store: 'secrets',
+				id: 'r1',
+				name: null,
+				record: { id: 'r1', data: 1 },
+			},
 			{ store: 'secrets', id: 'r2', name: null, record: { id: 'r2' } },
 		])
 	})

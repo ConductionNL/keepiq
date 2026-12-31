@@ -117,7 +117,17 @@
 					:inputLabel="t('keepiq', 'Scope')"
 					:options="scopeOptions"
 					:reduce="(opt) => opt.value"
-					:clearable="false" />
+					:clearable="false">
+					<!-- Plain labels in all three selects: the default option
+					     splits a name of ten or more characters in two for
+					     ellipsising, which also splits its accessible name. -->
+					<template #option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 				<NcSelect
 					v-if="scopeKind === 'folders'"
 					v-model="scopeFolderIds"
@@ -125,7 +135,14 @@
 					multiple
 					:inputLabel="t('keepiq', 'Folders')"
 					:options="folderOptions"
-					:reduce="(opt) => opt.value" />
+					:reduce="(opt) => opt.value">
+					<template #option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 				<NcSelect
 					v-if="scopeKind === 'types' || scopeKind === 'folders'"
 					v-model="scopeTypeIds"
@@ -133,7 +150,14 @@
 					multiple
 					:inputLabel="t('keepiq', 'Types')"
 					:options="typeOptions"
-					:reduce="(opt) => opt.value" />
+					:reduce="(opt) => opt.value">
+					<template #option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="export-dialog__option">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 				<fieldset
 					class="export-dialog__omit"
 					data-testid="export-omit-fields">
@@ -664,6 +688,12 @@ export default {
 	gap: 12px;
 	padding: 8px 4px;
 	min-width: 320px;
+}
+
+.export-dialog__option {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .export-dialog__skipped {
