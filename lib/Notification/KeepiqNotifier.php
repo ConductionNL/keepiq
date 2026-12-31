@@ -372,27 +372,34 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool True when this renderer recognised the subject.
 	 */
 	private function renderSecretLifecycleSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'secret_compromised':
-				return $this->renderSecretCompromised(r: $r);
-			case 'shared_secret_compromised':
-				return $this->renderSharedSecretCompromised(r: $r);
-			case 'request_fulfilled':
-				$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-				$r->notification->setParsedSubject((string)$r->l->t('Secret request fulfilled'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('Your request for "%s" has been filled in.', [$secretName])
-				);
-				$this->withSecretLink(notification: $r->notification, params: $r->params);
-				return true;
-			case 'secret_expiring':
-				return $this->renderSecretExpiring(r: $r);
-			case 'secret_rotation_due':
-				return $this->renderSecretRotationDue(r: $r);
-		}//end switch
+		$render = match ($r->subject) {
+			'secret_compromised' => $this->renderSecretCompromised(...),
+			'shared_secret_compromised' => $this->renderSharedSecretCompromised(...),
+			'request_fulfilled' => $this->renderRequestFulfilled(...),
+			'secret_expiring' => $this->renderSecretExpiring(...),
+			'secret_rotation_due' => $this->renderSecretRotationDue(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render(r: $r);
 	}//end renderSecretLifecycleSubject()
+
+	/**
+	 * Render the notice that a secret request has been filled in.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject was rendered.
+	 */
+	private function renderRequestFulfilled(SubjectRendering $r): bool {
+		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
+		$r->notification->setParsedSubject((string)$r->l->t('Secret request fulfilled'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('Your request for "%s" has been filled in.', [$secretName])
+		);
+		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		return true;
+	}//end renderRequestFulfilled()
 
 	/**
 	 * Render the administrator-facing subjects. All of them link to the admin section.
