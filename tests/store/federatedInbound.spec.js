@@ -15,7 +15,8 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
-const { useFederatedInboundStore } = await import('../../src/store/modules/federatedInbound.js')
+const { useFederatedInboundStore } =
+	await import('../../src/store/modules/federatedInbound.js')
 
 beforeEach(() => {
 	setActivePinia(createPinia())
@@ -25,16 +26,20 @@ beforeEach(() => {
 
 describe('federated inbound shares', () => {
 	it('loads the list and says which shares still wait for an answer', async () => {
-		http.get.mockResolvedValue({ data: [
-			{ id: 'a', status: 'pending' },
-			{ id: 'b', status: 'accepted' },
-			{ id: 'c', status: 'pending' },
-		] })
+		http.get.mockResolvedValue({
+			data: [
+				{ id: 'a', status: 'pending' },
+				{ id: 'b', status: 'accepted' },
+				{ id: 'c', status: 'pending' },
+			],
+		})
 		const store = useFederatedInboundStore()
 
 		await store.fetch()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/keepiq/api/v1/federation/incoming')
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/keepiq/api/v1/federation/incoming',
+		)
 		expect(store.shares).toHaveLength(3)
 		expect(store.pending.map((share) => share.id)).toEqual(['a', 'c'])
 		expect(store.loading).toBe(false)
@@ -53,7 +58,9 @@ describe('federated inbound shares', () => {
 	it('shows the server message when the list cannot be loaded, then the thrown message, then a code', async () => {
 		const store = useFederatedInboundStore()
 
-		http.get.mockRejectedValueOnce({ response: { data: { message: 'Federation is off' } } })
+		http.get.mockRejectedValueOnce({
+			response: { data: { message: 'Federation is off' } },
+		})
 		await store.fetch()
 		expect(store.error).toBe('Federation is off')
 
@@ -68,23 +75,37 @@ describe('federated inbound shares', () => {
 	})
 
 	it('answers a share and puts the answered share in the list in its place', async () => {
-		http.get.mockResolvedValue({ data: [{ id: 'a', status: 'pending' }, { id: 'b', status: 'pending' }] })
+		http.get.mockResolvedValue({
+			data: [
+				{ id: 'a', status: 'pending' },
+				{ id: 'b', status: 'pending' },
+			],
+		})
 		const store = useFederatedInboundStore()
 		await store.fetch()
 		http.post.mockResolvedValue({ data: { id: 'a', status: 'accepted' } })
 
 		const answered = await store.answer('a', 'accept')
 
-		expect(http.post).toHaveBeenCalledWith('/apps/keepiq/api/v1/federation/incoming/a/accept')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/keepiq/api/v1/federation/incoming/a/accept',
+		)
 		expect(answered).toEqual({ id: 'a', status: 'accepted' })
-		expect(store.shares).toEqual([{ id: 'a', status: 'accepted' }, { id: 'b', status: 'pending' }])
+		expect(store.shares).toEqual([
+			{ id: 'a', status: 'accepted' },
+			{ id: 'b', status: 'pending' },
+		])
 		expect(store.pending.map((share) => share.id)).toEqual(['b'])
 		expect(store.busyId).toBeNull()
 	})
 
 	it('marks the share busy while it is answered', async () => {
 		let release
-		http.post.mockReturnValue(new Promise((resolve) => { release = resolve }))
+		http.post.mockReturnValue(
+			new Promise((resolve) => {
+				release = resolve
+			}),
+		)
 		const store = useFederatedInboundStore()
 
 		const answering = store.answer('a', 'decline')

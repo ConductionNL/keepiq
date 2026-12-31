@@ -443,12 +443,16 @@ test.describe('secret import', () => {
 		})
 
 		const placements = page.getByTestId('import-vault-placement')
-		await expect(placements.filter({
-			hasText: `${existing}: moved into the existing team folder ${existing}`,
-		})).toHaveCount(1)
-		await expect(placements.filter({
-			hasText: `${fresh}: shared as the new team folder ${fresh}`,
-		})).toHaveCount(1)
+		await expect(
+			placements.filter({
+				hasText: `${existing}: moved into the existing team folder ${existing}`,
+			}),
+		).toHaveCount(1)
+		await expect(
+			placements.filter({
+				hasText: `${fresh}: shared as the new team folder ${fresh}`,
+			}),
+		).toHaveCount(1)
 		await expect(page.getByTestId('import-team-folder-failures')).toHaveCount(0)
 
 		// The matched vault's item now lives in the existing team folder, and the
@@ -460,6 +464,8 @@ test.describe('secret import', () => {
 			folder.body.id,
 		)
 		expect(inFolder).toContain(`${existing} item`)
-		expect(await teamFolderNames(page)).toEqual(expect.arrayContaining([existing, fresh]))
+		expect(await teamFolderNames(page)).toEqual(
+			expect.arrayContaining([existing, fresh]),
+		)
 	})
 })

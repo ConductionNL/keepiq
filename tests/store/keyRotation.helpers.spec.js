@@ -63,7 +63,10 @@ describe('key rotation helpers', () => {
 	})
 
 	it('carries an unknown new suite as undefined rather than failing', () => {
-		const rotation = { ...ROTATION, started: { ...ROTATION.started, newSuite: undefined } }
+		const rotation = {
+			...ROTATION,
+			started: { ...ROTATION.started, newSuite: undefined },
+		}
 
 		expect(carriedContacts(rotation).newSuiteId).toBeUndefined()
 	})
@@ -77,7 +80,7 @@ describe('key rotation helpers', () => {
 		})
 	})
 
-	it('completes a resumed migration against the migration\'s old suite', () => {
+	it("completes a resumed migration against the migration's old suite", () => {
 		expect(resumeCompletion(RESUME, { oldSuiteId: 's-old' })).toEqual({
 			suiteId: 's-old',
 			encryptedPrivateKey: 'old-enc',
@@ -101,14 +104,24 @@ describe('key rotation helpers', () => {
 	})
 
 	it('refuses a session unlocked against another suite', () => {
-		expect(() => assertSessionOnSuite({ suiteId: 's-old' }, { id: 's-new' })).toThrow('Lock and unlock the vault')
-		expect(() => assertSessionOnSuite({ suiteId: 's-new' }, { id: 's-new' })).not.toThrow()
+		expect(() =>
+			assertSessionOnSuite({ suiteId: 's-old' }, { id: 's-new' }),
+		).toThrow('Lock and unlock the vault')
+		expect(() =>
+			assertSessionOnSuite({ suiteId: 's-new' }, { id: 's-new' }),
+		).not.toThrow()
 	})
 
 	it('refuses to resume without a migration or without an unlocked vault', () => {
-		expect(() => assertResumable(null, { cryptoKey: 'KEY' })).toThrow('There is no migration to resume')
-		expect(() => assertResumable({ id: 'm1' }, { cryptoKey: null })).toThrow('Unlock the vault before resuming')
-		expect(() => assertResumable({ id: 'm1' }, { cryptoKey: 'KEY' })).not.toThrow()
+		expect(() => assertResumable(null, { cryptoKey: 'KEY' })).toThrow(
+			'There is no migration to resume',
+		)
+		expect(() => assertResumable({ id: 'm1' }, { cryptoKey: null })).toThrow(
+			'Unlock the vault before resuming',
+		)
+		expect(() =>
+			assertResumable({ id: 'm1' }, { cryptoKey: 'KEY' }),
+		).not.toThrow()
 	})
 
 	it('reads the old and the new suite of a migration', async () => {

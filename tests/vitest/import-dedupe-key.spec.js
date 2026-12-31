@@ -19,6 +19,8 @@ describe('dedupeKey', () => {
 	})
 
 	it('keeps different names apart', () => {
-		expect(dedupeKey({ name: 'a', url: '' })).not.toBe(dedupeKey({ name: 'b', url: '' }))
+		expect(dedupeKey({ name: 'a', url: '' })).not.toBe(
+			dedupeKey({ name: 'b', url: '' }),
+		)
 	})
 })
