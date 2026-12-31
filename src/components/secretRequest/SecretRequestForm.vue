@@ -147,14 +147,21 @@ export default {
 		 * @spec openspec/specs/secret-requests/spec.md#requirement-optional-expiry
 		 */
 		async onSubmit() {
-			this.error = this.selectedFields.length === 0 ? t('keepiq', 'Pick at least one field') : null
+			this.error =
+				this.selectedFields.length === 0
+					? t('keepiq', 'Pick at least one field')
+					: null
 			if (this.error !== null) {
 				return
 			}
 
 			this.busy = true
 			try {
-				this.onCreated(await useSecretRequestStore().createRequest(this.requestPayload()))
+				this.onCreated(
+					await useSecretRequestStore().createRequest(
+						this.requestPayload(),
+					),
+				)
 			} catch (e) {
 				this.error = this.failureText(e)
 			} finally {
@@ -185,7 +192,11 @@ export default {
 		 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 		 */
 		failureText(e) {
-			return e?.response?.data?.message || e?.message || t('keepiq', 'Failed to create request')
+			return (
+				e?.response?.data?.message
+				|| e?.message
+				|| t('keepiq', 'Failed to create request')
+			)
 		},
 
 		/**

@@ -142,12 +142,11 @@ class CertificateAuthorityStatusService {
 	 * @return string `healthy`, `expiring_soon` or `action_required`
 	 */
 	private function health(CACertificate $root, CACertificate $intermediate): string {
-		$now = new DateTime();
-		if ($this->expiresWithin(expiry: $root->getExpiresAt(), now: $now, days: 90) === true || $intermediate->getRevokedAt() !== null) {
+		if ($this->expiresWithin(expiry: $root->getExpiresAt(), days: 90) === true || $intermediate->getRevokedAt() !== null) {
 			return 'action_required';
 		}
 
-		if ($this->expiresWithin(expiry: $intermediate->getExpiresAt(), now: $now, days: 30) === true) {
+		if ($this->expiresWithin(expiry: $intermediate->getExpiresAt(), days: 30) === true) {
 			return 'expiring_soon';
 		}
 
@@ -157,14 +156,13 @@ class CertificateAuthorityStatusService {
 	/**
 	 * Whether a certificate's expiry lies fewer than the given days from now.
 	 *
-	 * @param DateTime|null $expiry     The expiry, or null when unknown
-	 * @param DateTime               $now    The reference time
-	 * @param int                    $days   The threshold in days
+	 * @param DateTime|null $expiry The expiry, or null when unknown
+	 * @param int           $days   The threshold in days
 	 *
 	 * @return bool
 	 */
-	private function expiresWithin(?DateTime $expiry, DateTime $now, int $days): bool {
-		return $expiry !== null && $expiry->diff($now)->days < $days;
+	private function expiresWithin(?DateTime $expiry, int $days): bool {
+		return $expiry !== null && $expiry->diff(new DateTime())->days < $days;
 	}//end expiresWithin()
 
 	/**

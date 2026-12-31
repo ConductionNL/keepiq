@@ -121,7 +121,6 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **AND** the seed text is shown nowhere on the page
 
 #### Scenario: A malformed seed
-@e2e exclude Covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (the invalid-seed state shows and no code element exists) (vitest).
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
@@ -154,7 +153,6 @@ The system MUST let a login hold passkeys in its own `passkeys` field, RSA-encry
 The detail sidebar MUST list a secret's passkeys, for any type whose row holds a value, with relying party, user name and created date, and MUST NOT show or offer to copy any passkey's private key, in any mode.
 
 #### Scenario: A vault user sees the passkeys of a login
-@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'lists the passkeys without a private key, with Delete for its owner' and "shows each passkey's site, user name and created date, read like a standalone passkey" (both passkeys are listed with site, user name and created date, and the private key text is nowhere in the page) (vitest).
 
 - **GIVEN** a login whose `passkeys` field holds two credentials
 - **WHEN** the user opens it in the secret detail sidebar
@@ -185,7 +183,6 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 On a use-only copy, the web app MUST show and allow copying the current code and MUST list the passkeys by their metadata, and MUST NOT show the seed or any passkey private key. On view-only, read-only and federated read-only copies, the code and passkey rows MUST follow the login's existing rules: no Delete action on a passkey and no editing of the seed.
 
 #### Scenario: A use-only recipient copies the code
-@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys are shown, neither the seed nor the private key is in the page, and no Delete is offered) (vitest).
 
 - **GIVEN** Bob with a use-only copy of a login that holds a seed and a passkey
 - **WHEN** he opens it in the secret list at /secrets
@@ -218,7 +215,6 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
-@e2e exclude Covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' ('Authenticator key set' shows and the seed text is not in the page) and 'lists the passkeys by metadata, without a private key or Delete' (vitest).
 
 - **GIVEN** a version of a login that holds a seed and a passkey
 - **WHEN** the owner opens its details
