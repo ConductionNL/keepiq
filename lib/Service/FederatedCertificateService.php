@@ -266,7 +266,7 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 	 *
 	 * @param FederationPartner                        $partner The outbound partner
 	 * @param array{recipient: string, owner: string} $ids     The recipient's resolved cloud id, sent as `cloudId`,
-	 *                                                          and the owner asking, whose cloud id is sent as `sender`
+	 *                                                         and the owner asking, whose cloud id is sent as `sender`
 	 *
 	 * @return array{0:int,1:mixed} The status and the decoded body
 	 */
