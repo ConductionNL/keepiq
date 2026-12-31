@@ -180,10 +180,19 @@ describe('secret store — fetchAllSecrets paging', () => {
 		setActivePinia(createPinia())
 		vi.restoreAllMocks()
 		const store = useSecretStore()
-		const vault = Array.from({ length: 250 }, (_, i) => ({ id: `s-${i}`, name: `Secret ${i}` }))
+		const vault = Array.from({ length: 250 }, (_, i) => ({
+			id: `s-${i}`,
+			name: `Secret ${i}`,
+		}))
 		vi.spyOn(axios, 'get').mockImplementation(async (url, config) => {
 			const page = config.params.page
-			return { data: { items: vault.slice((page - 1) * 40, page * 40), total: 250, page } }
+			return {
+				data: {
+					items: vault.slice((page - 1) * 40, page * 40),
+					total: 250,
+					page,
+				},
+			}
 		})
 
 		const all = await store.fetchAllSecrets()
