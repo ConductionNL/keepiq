@@ -38,7 +38,6 @@ Keepiq SHALL declare a `src/menu-layout.json` that places configuration, definit
 Keepiq SHALL render its left navigation rail from the effective manifest's `menu[]`: entries sorted by `order` (entries without one last), split into the main scrollable section, the footer, and the settings foldout by each entry's `section`. Route entries MUST navigate through the SPA router, external `href` entries MUST render as real anchors (opened in a new tab for scheme-prefixed URLs), the entry matching the current route MUST be marked active, and entries carrying `action: "user-settings"` MUST open the host's settings dialog instead of navigating.
 
 #### Scenario: App navigation renders
-@e2e exclude Covered by component tests over the real manifest (vitest): tests/components/KeepiqAppNav.logic.spec.js 'orders visible entries by order, unordered last, and splits them by section', tests/components/KeepiqAppNav.entries.spec.js 'renders the main, footer and settings entries' and 'opens the host settings for a user-settings entry and prevents the link', and tests/components/NavMenuEntry.more.spec.js 'renders a route entry active on its own route, with its icon' and 'renders an external entry as a plain href, inactive and without icon'.
 
 - **GIVEN** a user with an unlocked vault
 - **WHEN** they open Keepiq
