@@ -125,14 +125,9 @@ class PasskeyUnlockCeremony {
 			$this->refuse(uid: $uid, reason: 'the assertion names no offered passkey');
 		}
 
-		$rpId = $this->enrolment->webRpId();
-		if ($credential->getClientKind() === 'extension') {
-			$rpId = (string)$credential->getRpId();
-		}
-
 		try {
 			return $this->verifier->verifyUnlock(
-				ceremony: new PasskeyCeremony(uid: $uid, rpId: $rpId, extension: false),
+				ceremony: new PasskeyCeremony(uid: $uid, rpId: $this->rpIdOf(credential: $credential), extension: false),
 				challenge: $challenge,
 				assertion: $assertion,
 				enrolled: $credential->enrolled(),
@@ -141,6 +136,22 @@ class PasskeyUnlockCeremony {
 			$this->refuse(uid: $uid, reason: $exception->getMessage());
 		}
 	}//end verify()
+
+	/**
+	 * The relying party an unlock is verified against: the credential's own
+	 * for an extension credential, this server's host otherwise.
+	 *
+	 * @param PasskeyCredential $credential The answering credential
+	 *
+	 * @return string
+	 */
+	private function rpIdOf(PasskeyCredential $credential): string {
+		if ($credential->getClientKind() === 'extension') {
+			return (string)$credential->getRpId();
+		}
+
+		return $this->enrolment->webRpId();
+	}//end rpIdOf()
 
 	/**
 	 * Log a refused unlock and refuse it with a generic message.
