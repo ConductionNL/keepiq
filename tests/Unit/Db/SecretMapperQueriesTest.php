@@ -273,7 +273,7 @@ class SecretMapperQueriesTest extends TestCase {
 
 		$this->assertSame(expected: ['s1'], actual: $this->ids(secrets: $found));
 		$ops = $this->opsOf(index: 0);
-		$this->assertSame(expected: ['orderBy(name, DESC)', 'setMaxResults(10)', 'setFirstResult(20)'], actual: array_slice($ops, -3));
+		$this->assertSame(expected: ['orderBy(name, DESC)', 'addOrderBy(id, ASC)', 'setMaxResults(10)', 'setFirstResult(20)'], actual: array_slice($ops, -4));
 		$this->assertContains(needle: 'andWhere(orX(isNull(access_expires_at), gt(access_expires_at, :p2)))', haystack: $ops);
 		$this->assertInstanceOf(expected: DateTime::class, actual: $this->paramsOf(index: 0)[':p2']);
 		$this->assertSame(expected: IQueryBuilder::PARAM_DATETIME_MUTABLE, actual: $this->queries[0]['types'][':p2']);
@@ -288,8 +288,8 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->mapper()->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice'), window: new SecretRowWindow(sort: 'created_at'));
 
 		$this->assertSame(
-			expected: ['orderBy(created_at, ASC)', 'addOrderBy(name, ASC)', 'setMaxResults(1000)', 'setFirstResult(0)'],
-			actual: array_slice($this->opsOf(index: 0), -4)
+			expected: ['orderBy(created_at, ASC)', 'addOrderBy(name, ASC)', 'addOrderBy(id, ASC)', 'setMaxResults(1000)', 'setFirstResult(0)'],
+			actual: array_slice($this->opsOf(index: 0), -5)
 		);
 	}//end testFindByOwnerKeepsAnAllowedSortColumn()
 
@@ -303,8 +303,8 @@ class SecretMapperQueriesTest extends TestCase {
 
 		$ops = $this->opsOf(index: 0);
 		$this->assertSame(
-			expected: ['orderBy(name, ASC)', 'setMaxResults(100000)', 'setFirstResult(0)'],
-			actual: array_slice($ops, -3)
+			expected: ['orderBy(name, ASC)', 'addOrderBy(id, ASC)', 'setMaxResults(100000)', 'setFirstResult(0)'],
+			actual: array_slice($ops, -4)
 		);
 		$this->assertSame(expected: SecretMapper::ALL_ROWS, actual: 100000);
 		$this->assertContains(needle: 'alice', haystack: $this->paramsOf(index: 0));
