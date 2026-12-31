@@ -702,7 +702,12 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 		 */
 		async flushFanOut(run) {
 			const rows = run.chunk.splice(0)
-			const created = await postFanOutChunk(this, run.teamFolderId, rows, run.ctx)
+			const created = await postFanOutChunk(
+				this,
+				run.teamFolderId,
+				rows,
+				run.ctx,
+			)
 			this.fanOut.done += rows.length
 			return created
 		},
@@ -743,7 +748,10 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 				}
 
 				const ctx = fanOutContext(state, { secretStore, shareStore })
-				const created = await this.postFanOutCopies(teamFolderId, { missing, ctx })
+				const created = await this.postFanOutCopies(teamFolderId, {
+					missing,
+					ctx,
+				})
 
 				return {
 					created,

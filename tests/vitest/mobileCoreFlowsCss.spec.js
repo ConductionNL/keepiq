@@ -13,7 +13,10 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const css = fs.readFileSync(path.resolve(__dirname, '../../src/assets/app.css'), 'utf8')
+const css = fs.readFileSync(
+	path.resolve(__dirname, '../../src/assets/app.css'),
+	'utf8',
+)
 
 /** The body of the narrow-viewport media block, braces balanced. */
 function mobileBlock() {
@@ -29,14 +32,18 @@ function mobileBlock() {
 
 /** The declarations of the rule whose selector list contains the given selector. */
 function ruleFor(block, selector) {
-	const rule = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, selectors]) => selectors.includes(selector))
+	const rule = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, selectors]) =>
+		selectors.includes(selector),
+	)
 	expect(rule, `a rule for ${selector}`).toBeTruthy()
 	return rule[2]
 }
 
 describe('mobile core flows (app.css)', () => {
 	it('never lets the page force horizontal scroll', () => {
-		const rule = css.match(/#content,\s*#content \[data-testid='cn-page'\][^{]*\{([^}]*)\}/)
+		const rule = css.match(
+			/#content,\s*#content \[data-testid='cn-page'\][^{]*\{([^}]*)\}/,
+		)
 		expect(rule?.[1]).toMatch(/max-width:\s*100%/)
 		expect(rule?.[1]).toMatch(/overflow-x:\s*hidden/)
 	})

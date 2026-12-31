@@ -64,7 +64,10 @@ describe('masterPasswordCheck mixin', () => {
 			const vm = dialog({ masterPassword: 'secret' })
 
 			expect(await vm.masterPasswordVerified()).toBe(true)
-			expect(verifyMasterPassword).toHaveBeenCalledWith('wrapped-key', 'secret')
+			expect(verifyMasterPassword).toHaveBeenCalledWith(
+				'wrapped-key',
+				'secret',
+			)
 			expect(vm.error).toBeNull()
 		})
 
@@ -121,7 +124,9 @@ describe('masterPasswordCheck mixin', () => {
 				throw new Error('crypto unavailable')
 			})
 
-			await expect(vm.masterPasswordChecked()).rejects.toThrow('crypto unavailable')
+			await expect(vm.masterPasswordChecked()).rejects.toThrow(
+				'crypto unavailable',
+			)
 			expect(busyDuringCheck).toBe(true)
 			expect(vm.busy).toBe(false)
 			expect(vm.masterPassword).toBe('')

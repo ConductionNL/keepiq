@@ -405,7 +405,10 @@ function unarmour(text) {
  * @return {Uint8Array}
  */
 function pemDer(lines) {
-	const body = lines.filter((line) => !line.includes(':')).join('').replace(/\s+/g, '')
+	const body = lines
+		.filter((line) => !line.includes(':'))
+		.join('')
+		.replace(/\s+/g, '')
 	return fromBase64(body)
 }
 
@@ -416,7 +419,9 @@ function pemDer(lines) {
  * @return {boolean}
  */
 function pemEncrypted(lines) {
-	return lines.some((line) => line.includes(':') && /^Proc-Type:.*ENCRYPTED/.test(line))
+	return lines.some(
+		(line) => line.includes(':') && /^Proc-Type:.*ENCRYPTED/.test(line),
+	)
 }
 
 /**
@@ -514,9 +519,16 @@ const PKCS8_ALGORITHMS = [
  * The builders it calls are function declarations, so their order does not matter.
  */
 const JWK_BLOBS = {
-	OKP: { accepts: (jwk) => jwk.crv === 'Ed25519', build: (jwk) => concat([sshString('ssh-ed25519'), sshString(fromBase64Url(jwk.x))]) },
+	OKP: {
+		accepts: (jwk) => jwk.crv === 'Ed25519',
+		build: (jwk) =>
+			concat([sshString('ssh-ed25519'), sshString(fromBase64Url(jwk.x))]),
+	},
 	RSA: { accepts: () => true, build: (jwk) => rsaBlobOfJwk(jwk) },
-	EC: { accepts: (jwk) => Boolean(EC_CURVES[jwk.crv]), build: (jwk) => ecBlobOfJwk(jwk) },
+	EC: {
+		accepts: (jwk) => Boolean(EC_CURVES[jwk.crv]),
+		build: (jwk) => ecBlobOfJwk(jwk),
+	},
 }
 
 /**
