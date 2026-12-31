@@ -351,24 +351,37 @@ class LegacyRegisterPlanner {
 
 		$stale = [];
 		foreach ($this->configurationsByApp() as $row) {
-			$registers = $this->idLists->decode(stored: $row['registers'] ?? null);
-			$schemas = $this->idLists->decode(stored: $row['schemas'] ?? null);
-			$registerIds = $this->idLists->numericIds(list: $registers);
-			$schemaIds = $this->idLists->numericIds(list: $schemas);
-			$liveSchemas = array_diff($schemaIds, $this->missingSchemaIds(ids: $schemaIds), $removedSchemas);
-			if (count($registerIds) !== count($registers)
-				|| count($schemaIds) !== count($schemas)
-				|| array_intersect($registerIds, $keptRegisters) !== []
-				|| $liveSchemas !== []
-			) {
-				continue;
+			if ($this->isStale(row: $row, keptRegisters: $keptRegisters, removedSchemas: $removedSchemas) === true) {
+				$stale[(int)$row['id']] = $row;
 			}
-
-			$stale[(int)$row['id']] = $row;
 		}
 
 		return $stale;
 	}//end staleConfigurations()
+
+	/**
+	 * Whether a configuration names only numeric ids, none of them a kept
+	 * register or a schema that stays.
+	 *
+	 * @param array<string,mixed> $row            The configuration row
+	 * @param array<int>          $keptRegisters  Register ids that stay
+	 * @param array<int>          $removedSchemas Schema ids this run removes
+	 *
+	 * @return bool
+	 */
+	private function isStale(array $row, array $keptRegisters, array $removedSchemas): bool {
+		$registers   = $this->idLists->decode(stored: $row['registers'] ?? null);
+		$schemas     = $this->idLists->decode(stored: $row['schemas'] ?? null);
+		$registerIds = $this->idLists->numericIds(list: $registers);
+		$schemaIds   = $this->idLists->numericIds(list: $schemas);
+		if (count($registerIds) !== count($registers) || count($schemaIds) !== count($schemas)) {
+			return false;
+		}
+
+		$liveSchemas = array_diff($schemaIds, $this->missingSchemaIds(ids: $schemaIds), $removedSchemas);
+
+		return array_intersect($registerIds, $keptRegisters) === [] && $liveSchemas === [];
+	}//end isStale()
 
 	/**
 	 * OpenRegister configuration entries of a Keepiq app id (column `app`).
