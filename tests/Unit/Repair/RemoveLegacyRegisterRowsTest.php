@@ -454,6 +454,24 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	}//end testRemovesConfigurationsLeftByAnEarlierCleanup()
 
 	/**
+	 * A configuration that names a register or a schema by anything but a
+	 * numeric id cannot be resolved, so it is kept even when every numeric
+	 * entry beside it is gone.
+	 *
+	 * @return void
+	 */
+	public function testKeepsAConfigurationWithAnEntryItCannotResolve(): void {
+		$this->seedDevInstance();
+		unset($this->registers[20], $this->registers[30], $this->schemas[66], $this->dataTables['openregister_table_20_66']);
+		$this->configurations[9]['schemas']    = [66, 'example'];
+		$this->configurations[14]['registers'] = [30, 'keepiq'];
+
+		$this->step()->run($this->createStub(IOutput::class));
+
+		self::assertSame([9, 14, 15], array_keys($this->configurations));
+	}//end testKeepsAConfigurationWithAnEntryItCannotResolve()
+
+	/**
 	 * When the data tables cannot be listed, nothing is removed.
 	 *
 	 * @return void

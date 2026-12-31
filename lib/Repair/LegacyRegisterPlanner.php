@@ -138,10 +138,7 @@ class LegacyRegisterPlanner {
 			'schemas'        => $schemas,
 			'registers'      => $sweep->removed,
 			'rewrites'       => $sweep->rewrites,
-			'configurations' => $this->staleConfigurations(
-				keptRegisters: $sweep->keptRegisters(),
-				removedSchemas: $sweep->removedSchemas
-			),
+			'configurations' => $this->staleConfigurations(sweep: $sweep),
 			'dropTables'     => array_values(
 				array_unique(array_merge(array_merge([], ...array_column($schemas, 'tables')), $sweep->removedTables()))
 			),
@@ -339,36 +336,47 @@ class LegacyRegisterPlanner {
 	 * earlier one removed them. A non-numeric entry cannot be resolved here,
 	 * so it counts as existing and keeps the entry.
 	 *
-	 * @param int[] $keptRegisters  The ids of the registers that remain
-	 * @param int[] $removedSchemas The ids of the schemas this run removes
+	 * @param LegacyRegisterSweep $sweep The finished sweep: kept registers and removed schemas
 	 *
 	 * @return array<int,array<string,mixed>> Stale configurations by id
 	 */
-	private function staleConfigurations(array $keptRegisters, array $removedSchemas): array {
+	private function staleConfigurations(LegacyRegisterSweep $sweep): array {
 		if ($this->db->tableExists('openregister_configurations') === false) {
 			return [];
 		}
 
 		$stale = [];
 		foreach ($this->configurationsByApp() as $row) {
-			$registers = $this->idLists->decode(stored: $row['registers'] ?? null);
-			$schemas = $this->idLists->decode(stored: $row['schemas'] ?? null);
-			$registerIds = $this->idLists->numericIds(list: $registers);
-			$schemaIds = $this->idLists->numericIds(list: $schemas);
-			$liveSchemas = array_diff($schemaIds, $this->missingSchemaIds(ids: $schemaIds), $removedSchemas);
-			if (count($registerIds) !== count($registers)
-				|| count($schemaIds) !== count($schemas)
-				|| array_intersect($registerIds, $keptRegisters) !== []
-				|| $liveSchemas !== []
-			) {
-				continue;
+			if ($this->isStale(row: $row, sweep: $sweep) === true) {
+				$stale[(int)$row['id']] = $row;
 			}
-
-			$stale[(int)$row['id']] = $row;
 		}
 
 		return $stale;
 	}//end staleConfigurations()
+
+	/**
+	 * Whether a configuration names only numeric ids, none of them a kept
+	 * register or a schema that stays.
+	 *
+	 * @param array<string,mixed> $row   The configuration row
+	 * @param LegacyRegisterSweep $sweep The finished sweep: kept registers and removed schemas
+	 *
+	 * @return bool
+	 */
+	private function isStale(array $row, LegacyRegisterSweep $sweep): bool {
+		$registers   = $this->idLists->decode(stored: $row['registers'] ?? null);
+		$schemas     = $this->idLists->decode(stored: $row['schemas'] ?? null);
+		$registerIds = $this->idLists->numericIds(list: $registers);
+		$schemaIds   = $this->idLists->numericIds(list: $schemas);
+		if (count($registerIds) !== count($registers) || count($schemaIds) !== count($schemas)) {
+			return false;
+		}
+
+		$liveSchemas = array_diff($schemaIds, $this->missingSchemaIds(ids: $schemaIds), $sweep->removedSchemas);
+
+		return array_intersect($registerIds, $sweep->keptRegisters()) === [] && $liveSchemas === [];
+	}//end isStale()
 
 	/**
 	 * OpenRegister configuration entries of a Keepiq app id (column `app`).
