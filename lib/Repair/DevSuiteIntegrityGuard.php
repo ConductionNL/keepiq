@@ -131,12 +131,23 @@ class DevSuiteIntegrityGuard {
 			return false;
 		}
 
-		try {
-			$privatePem = $this->decryptService->decryptPrivateKey($wrappedKey, $masterPassword);
-		} catch (Exception) {
+		$privatePem = $this->unwrapPrivateKey(wrappedKey: $wrappedKey, masterPassword: $masterPassword);
+		if ($privatePem === null) {
 			return false;
 		}
 
+		return $this->modulusMatches(privatePem: $privatePem, certificate: $certificate);
+	}//end suiteKeyPairMatches()
+
+	/**
+	 * Whether a private key PEM and a certificate share one RSA modulus.
+	 *
+	 * @param string $privatePem  The private key PEM
+	 * @param string $certificate The certificate PEM
+	 *
+	 * @return bool
+	 */
+	private function modulusMatches(string $privatePem, string $certificate): bool {
 		$privateModulus = $this->modulusOf(key: openssl_pkey_get_private($privatePem));
 		$publicModulus = $this->modulusOf(key: openssl_pkey_get_public($certificate));
 		if ($privateModulus === null || $publicModulus === null) {
@@ -144,7 +155,23 @@ class DevSuiteIntegrityGuard {
 		}
 
 		return hash_equals($privateModulus, $publicModulus);
-	}//end suiteKeyPairMatches()
+	}//end modulusMatches()
+
+	/**
+	 * The private key PEM the master password unwraps, or null when it cannot.
+	 *
+	 * @param string $wrappedKey     The wrapped private key
+	 * @param string $masterPassword The dev master password
+	 *
+	 * @return string|null
+	 */
+	private function unwrapPrivateKey(string $wrappedKey, string $masterPassword): ?string {
+		try {
+			return $this->decryptService->decryptPrivateKey($wrappedKey, $masterPassword);
+		} catch (Exception) {
+			return null;
+		}
+	}//end unwrapPrivateKey()
 
 	/**
 	 * The RSA modulus of a parsed key, or null when the key did not parse or has none.
