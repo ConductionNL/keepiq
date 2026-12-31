@@ -55,6 +55,7 @@
 					<NcSelect
 						v-model="masterSecret"
 						:options="secretOptions"
+						:filterable="false"
 						label="name"
 						:inputLabel="
 							t(
@@ -62,7 +63,8 @@
 								'Secret that holds the Passwork master password',
 							)
 						"
-						data-testid="passwork-sync-master-secret" />
+						data-testid="passwork-sync-master-secret"
+						@search="searchSecrets" />
 					<NcButton
 						:disabled="busy || !masterSecret"
 						data-testid="passwork-sync-open"
@@ -147,6 +149,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { INTEGRIQ_CONNECTIONS_PATH } from '../services/connectionRegistry.js'
@@ -208,6 +211,8 @@ export default {
 			problem: null,
 			busy: false,
 			masterSecret: null,
+			found: null,
+			searchSeq: 0,
 			client: null,
 			privateKey: null,
 			unlocked: false,
@@ -233,12 +238,15 @@ export default {
 		},
 
 		/**
-		 * Secrets to pick the master password from.
+		 * Secrets to pick the master password from: the vault's search answer
+		 * once the owner types, else the secrets the vault list shows.
 		 *
 		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-browser-opens-passworks-keys-and-re-encrypts-for-keepiq-req-pws-004
 		 */
 		secretOptions() {
-			return this.secrets.filter((row) => row && row.id && row.name)
+			return (this.found ?? this.secrets).filter(
+				(row) => row && row.id && row.name,
+			)
 		},
 
 		/**
@@ -393,6 +401,43 @@ export default {
 				this.fail(error)
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * Search the whole vault for the master password secret. The list
+		 * the dialog is given holds one page only, so a secret on another
+		 * page could not be picked otherwise. Until the server answers, the
+		 * given list is narrowed by name, so no unrelated secret is offered;
+		 * an answer that arrives after a newer search is dropped.
+		 *
+		 * @param {string} term What the owner typed.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-browser-opens-passworks-keys-and-re-encrypts-for-keepiq-req-pws-004
+		 * @return {Promise<void>}
+		 */
+		async searchSecrets(term) {
+			const seq = ++this.searchSeq
+			const search = String(term ?? '').trim()
+			if (search === '') {
+				this.found = null
+				return
+			}
+			const needle = search.toLowerCase()
+			this.found = this.secrets.filter((row) =>
+				String(row?.name ?? '')
+					.toLowerCase()
+					.includes(needle),
+			)
+			try {
+				const response = await axios.get(
+					generateUrl('/apps/keepiq/api/v1/secrets'),
+					{ params: { search, limit: 20 } },
+				)
+				if (seq === this.searchSeq) {
+					this.found = response.data?.items ?? []
+				}
+			} catch {
+				// The narrowed list stays: it is all the dialog can offer.
 			}
 		},
 
