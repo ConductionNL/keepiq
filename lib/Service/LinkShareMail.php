@@ -89,12 +89,7 @@ class LinkShareMail {
 		}
 
 		try {
-			$message = $this->mailer->createMessage();
-			$message->setFrom([$this->senderAddress() => self::SENDER_NAME]);
-			$message->setTo([$to => trim((string) $linkShare->getRecipientName())]);
-			$this->addReplyTo(message: $message, linkShare: $linkShare);
-			$message->useTemplate($this->render(linkShare: $linkShare, linkUrl: $linkUrl));
-			$this->mailer->send($message);
+			$this->mailer->send($this->compose(linkShare: $linkShare, linkUrl: $linkUrl));
 		} catch (Throwable $e) {
 			// Only the class of the failure: the mail's words name the recipient.
 			$this->logger->warning('Keepiq: the share mail for link share {id} was not sent ({error})', ['id' => $linkShare->getId(), 'error' => $e::class]);
@@ -103,6 +98,26 @@ class LinkShareMail {
 
 		return true;
 	}//end send()
+
+	/**
+	 * The share mail as a message: from Conduction, to the recipient, with a
+	 * reply-to for the staff member and the rendered template.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 * @param string    $linkUrl   The absolute link
+	 *
+	 * @return IMessage
+	 */
+	private function compose(LinkShare $linkShare, string $linkUrl): IMessage {
+		$to      = trim((string) $linkShare->getRecipientEmail());
+		$message = $this->mailer->createMessage();
+		$message->setFrom([$this->senderAddress() => self::SENDER_NAME]);
+		$message->setTo([$to => trim((string) $linkShare->getRecipientName())]);
+		$this->addReplyTo(message: $message, linkShare: $linkShare);
+		$message->useTemplate($this->render(linkShare: $linkShare, linkUrl: $linkUrl));
+
+		return $message;
+	}//end compose()
 
 	/**
 	 * Let a reply reach the staff member who made the link share, when they have an address.
@@ -133,23 +148,54 @@ class LinkShareMail {
 	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-share-mail-tells-how-to-check-it-and-takes-its-company-data-from-configuration-req-ksr-005
 	 */
 	public function render(LinkShare $linkShare, string $linkUrl): IEMailTemplate {
-		$l     = $this->l10n;
-		// A deleted secret leaves the mail without a label.
-		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
-
-		$staff     = $this->userManager->getDisplayName($linkShare->getCreatedBy()) ?? self::SENDER_NAME;
-		$recipient = trim((string) $linkShare->getRecipientName());
+		$staff = $this->userManager->getDisplayName($linkShare->getCreatedBy()) ?? self::SENDER_NAME;
 
 		$template = $this->mailer->createEMailTemplate(emailId: AppIdentity::APP_ID.'.linkShare', data: ['linkShareId' => $linkShare->getId()]);
-		$template->setSubject($l->t('%s shared access with you', [$staff]));
+		$template->setSubject($this->l10n->t('%s shared access with you', [$staff]));
 		$template->addHeader();
-		$greeting  = $l->t('Hello,');
-		if ($recipient !== '') {
-			$greeting = $l->t('Hello %s,', [$recipient]);
+		$template->addHeading($this->greeting(linkShare: $linkShare));
+		$template->addBodyText($this->l10n->t('%s shared access with you through Keepiq. The link works once.', [$staff]));
+		$this->addDetails(template: $template, linkShare: $linkShare);
+
+		$template->addBodyButton(text: $this->l10n->t('Open the link'), url: $linkUrl);
+		foreach ($this->closingTexts(staff: $staff, linkUrl: $linkUrl) as $text) {
+			$template->addBodyText($text);
 		}
 
-		$template->addHeading($greeting);
-		$template->addBodyText($l->t('%s shared access with you through Keepiq. The link works once.', [$staff]));
+		$template->addFooter(text: $this->footer());
+
+		return $template;
+	}//end render()
+
+	/**
+	 * The greeting: the recipient's name when the link share has one.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return string
+	 */
+	private function greeting(LinkShare $linkShare): string {
+		$recipient = trim((string) $linkShare->getRecipientName());
+		if ($recipient === '') {
+			return $this->l10n->t('Hello,');
+		}
+
+		return $this->l10n->t('Hello %s,', [$recipient]);
+	}//end greeting()
+
+	/**
+	 * Add the secret's label, type, environment and expiry as list items,
+	 * leaving out the ones that are empty.
+	 *
+	 * @param IEMailTemplate $template  The share mail's template
+	 * @param LinkShare      $linkShare The link share
+	 *
+	 * @return void
+	 */
+	private function addDetails(IEMailTemplate $template, LinkShare $linkShare): void {
+		$l = $this->l10n;
+		// A deleted secret leaves the mail without a label.
+		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
 		$rows = [
 			$l->t('Label')       => $label,
@@ -162,16 +208,27 @@ class LinkShareMail {
 				$template->addBodyListItem(text: trim((string) $value), metaInfo: $name);
 			}
 		}
+	}//end addDetails()
 
-		$template->addBodyButton(text: $l->t('Open the link'), url: $linkUrl);
-		$template->addBodyText($l->t('Or copy this link into your browser: %s', [$linkUrl]));
-		$template->addBodyText($l->t('You get the passphrase from %s in another way, never in this mail.', [$staff]));
-		$template->addBodyText($l->t('Not sure this mail is from Conduction? Reply to it, or call us before you open the link.'));
-		$template->addBodyText($l->t('Kind regards, %s', [$staff]));
-		$template->addFooter(text: $this->footer());
+	/**
+	 * The paragraphs under the button: the link as text, where the passphrase
+	 * comes from, how to check the mail and the sign-off.
+	 *
+	 * @param string $staff   The display name of the staff member who shared
+	 * @param string $linkUrl The absolute link
+	 *
+	 * @return string[]
+	 */
+	private function closingTexts(string $staff, string $linkUrl): array {
+		$l = $this->l10n;
 
-		return $template;
-	}//end render()
+		return [
+			$l->t('Or copy this link into your browser: %s', [$linkUrl]),
+			$l->t('You get the passphrase from %s in another way, never in this mail.', [$staff]),
+			$l->t('Not sure this mail is from Conduction? Reply to it, or call us before you open the link.'),
+			$l->t('Kind regards, %s', [$staff]),
+		];
+	}//end closingTexts()
 
 	/**
 	 * The footer: "Conduction" and the company lines app config holds; a line
