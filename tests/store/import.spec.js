@@ -189,7 +189,9 @@ describe('useImportStore', () => {
 			store.reset()
 			secretStore.secrets = [{ name: 'GitHub', url: 'https://github.com' }]
 		})
-		store.rows = [{ sourceRow: 1, name: 'GitHub', url: 'https://github.com', errors: [] }]
+		store.rows = [
+			{ sourceRow: 1, name: 'GitHub', url: 'https://github.com', errors: [] },
+		]
 		store.step = 'folders'
 		expect(await store.detectDuplicates()).toBe(false)
 		expect(store.step).toBe('pick')

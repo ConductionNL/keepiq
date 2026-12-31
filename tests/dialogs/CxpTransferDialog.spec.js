@@ -174,7 +174,7 @@ describe('CxpTransferDialog.typeNamesById', () => {
 		await wrapper.vm.doSend()
 
 		expect(wrapper.vm.typeNamesById).toEqual({ t1: 'Login', t2: 'Card' })
-		expect(sealed.mock.calls[0][4]).toEqual({
+		expect(sealed.mock.calls[0][0].options).toEqual({
 			typeNamesById: { t1: 'Login', t2: 'Card' },
 			dryRun: true,
 		})
@@ -395,13 +395,13 @@ describe('CxpTransferDialog with another provider (portability-cxp-cross-provide
 		await vi.waitFor(() => expect(download).toHaveBeenCalled())
 
 		expect(sealed).toHaveBeenCalledTimes(2)
-		expect(sealed.mock.calls[1][0]).toEqual({
+		expect(sealed.mock.calls[1][0].request).toEqual({
 			v: 'doriath-cxp-v1',
 			requesterPublicKey: 'pk',
 			nonce: 'n',
 			requestedFormat: 'CXF',
 		})
-		expect(sealed.mock.calls[1][3]).toEqual({
+		expect(sealed.mock.calls[1][0].scope).toEqual({
 			mode: 'folders',
 			folderIds: ['f1'],
 		})

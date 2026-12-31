@@ -207,20 +207,21 @@ export const useExportStore = defineStore('export', {
 		 * The caller MUST have already gated on the fresh master-password re-auth
 		 * (cxf-import-export D5), exactly as the file-based CXF export does.
 		 *
-		 * @param {object} request The peer's CXP request { v, requesterPublicKey, nonce, requestedFormat }
-		 * @param {Array} secrets The vault secrets
-		 * @param {Array} folders The folders
-		 * @param {object} scope The export scope
-		 * @param {object} options Options ({ dryRun, typeNamesById })
+		 * @param {object} transfer What to seal.
+		 * @param {object} transfer.request The peer's CXP request { v, requesterPublicKey, nonce, requestedFormat }
+		 * @param {Array} transfer.secrets The vault secrets
+		 * @param {Array} transfer.folders The folders
+		 * @param {object} [transfer.scope] The export scope
+		 * @param {object} [transfer.options] Options ({ dryRun, typeNamesById })
 		 * @return {Promise<{ envelope: object|null, unmapped: Array, itemCount: number }>}
 		 */
-		async exportCxpSealed(
+		async exportCxpSealed({
 			request,
 			secrets,
 			folders,
 			scope = { mode: 'vault' },
 			options = {},
-		) {
+		}) {
 			this.loading = true
 			this.error = null
 			try {

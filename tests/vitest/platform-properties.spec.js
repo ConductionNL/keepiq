@@ -107,7 +107,10 @@ describe('keepiq/no-bare-hex-color', () => {
 		const bare = results.flatMap((result) =>
 			result.warnings
 				.filter((warning) => warning.rule === ruleName)
-				.map((warning) => `${path.relative(ROOT, result.source)}:${warning.line}`),
+				.map(
+					(warning) =>
+						`${path.relative(ROOT, result.source)}:${warning.line}`,
+				),
 		)
 		expect(results.length).toBeGreaterThan(50)
 		expect(bare).toEqual([])

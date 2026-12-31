@@ -89,11 +89,12 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * and salt. The password is stored transiently for a single display and
 		 * is never transmitted to the server.
 		 *
-		 * @param {string} secretId The secret ID
-		 * @param {object} snapshot The plaintext snapshot fields (key, login, additionalFields)
-		 * @param {number} usageLimit The usage limit (1-10)
-		 * @param {string|null} expiresAt Optional ISO-8601 expiry timestamp
-		 * @param {object} [choices] What the share-via-link dialog chose
+		 * @param {object} share What to share.
+		 * @param {string} share.secretId The secret ID
+		 * @param {object} share.snapshot The plaintext snapshot fields (key, login, additionalFields)
+		 * @param {number} [share.usageLimit] The usage limit (1-10)
+		 * @param {string|null} [share.expiresAt] Optional ISO-8601 expiry timestamp
+		 * @param {object} [share.choices] What the share-via-link dialog chose
 		 *   (keepiq-share-sender): `passphrase` (the read-out passphrase the
 		 *   snapshot is encrypted with; never sent), `expiry` ('24h', '7d' or
 		 *   '30d'), `passphraseDelivery` ('phone' or 'known'), `recipientName`,
@@ -104,13 +105,13 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-kdf-for-snapshot-encryption
 		 * @spec openspec/specs/link-sharing/spec.md
 		 */
-		async createLinkShare(
+		async createLinkShare({
 			secretId,
 			snapshot,
 			usageLimit = 1,
 			expiresAt = null,
 			choices = {},
-		) {
+		}) {
 			this.loading = true
 			try {
 				const chosen =

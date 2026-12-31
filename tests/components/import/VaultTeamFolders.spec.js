@@ -59,9 +59,7 @@ const stubs = {
 function memberPickers(wrapper) {
 	return wrapper
 		.findAllComponents({ name: 'NcSelect' })
-		.filter((p) =>
-			String(p.props('ariaLabelCombobox')).startsWith('Members of'),
-		)
+		.filter((p) => String(p.props('ariaLabelCombobox')).startsWith('Members of'))
 }
 
 /**
@@ -95,7 +93,9 @@ describe('VaultTeamFolders', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia())
 		vi.useFakeTimers()
-		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockResolvedValue(undefined)
+		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockResolvedValue(
+			undefined,
+		)
 	})
 
 	afterEach(() => {
@@ -155,38 +155,59 @@ describe('VaultTeamFolders', () => {
 		const rows = wrapper.findAll('tbody tr')
 		expect(rows.map((row) => row.find('th').text())).toEqual(['Ops', 'Finance'])
 		expect(rows.map((row) => row.findAll('td')[0].text())).toEqual(['1', '1'])
-		expect(destinationPickers(wrapper).map((p) => p.props('modelValue')?.label)).toEqual([
-			'New: Ops',
-			'New: Finance',
-		])
+		expect(
+			destinationPickers(wrapper).map((p) => p.props('modelValue')?.label),
+		).toEqual(['New: Ops', 'New: Finance'])
 	})
 
 	it('proposes an existing team folder of the same name, with its members read-only', async () => {
-		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockImplementation(async function() {
-			this.owned = [{ id: 'tf-ops', name: 'Ops', members: [{ displayName: 'Olga' }] }]
-		})
+		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockImplementation(
+			async function () {
+				this.owned = [
+					{
+						id: 'tf-ops',
+						name: 'Ops',
+						members: [{ displayName: 'Olga' }],
+					},
+				]
+			},
+		)
 		const { wrapper } = mountStep()
 		await flushPromises()
-		expect(destinationPickers(wrapper)[0].props('modelValue')?.label).toBe('Existing: Ops')
-		expect(wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text()).toBe('Olga')
+		expect(destinationPickers(wrapper)[0].props('modelValue')?.label).toBe(
+			'Existing: Ops',
+		)
+		expect(
+			wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text(),
+		).toBe('Olga')
 		expect(
 			memberPickers(wrapper).map((p) => p.props('ariaLabelCombobox')),
 		).toEqual(['Members of Finance'])
 	})
 
 	it('names a member of an existing team folder by its user or group id', async () => {
-		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockImplementation(async function() {
-			this.owned = [
-				{
-					id: 'tf-ops',
-					name: 'Ops',
-					members: [{ id: 'membership-1', memberType: 'user', memberId: 'olga' }],
-				},
-			]
-		})
+		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockImplementation(
+			async function () {
+				this.owned = [
+					{
+						id: 'tf-ops',
+						name: 'Ops',
+						members: [
+							{
+								id: 'membership-1',
+								memberType: 'user',
+								memberId: 'olga',
+							},
+						],
+					},
+				]
+			},
+		)
 		const { wrapper } = mountStep()
 		await flushPromises()
-		expect(wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text()).toBe('olga')
+		expect(
+			wrapper.find('[data-testid="import-vault-existing-members-Ops"]').text(),
+		).toBe('olga')
 	})
 
 	it('asks for the labels unescaped, so a name keeps its ampersand', async () => {
@@ -207,9 +228,14 @@ describe('VaultTeamFolders', () => {
 		const { wrapper } = mountStep()
 		await flushPromises()
 		const finance = destinationPickers(wrapper)[1]
-		useVaultSharingStore().setDestination('Finance', { kind: 'new', name: 'ops' })
+		useVaultSharingStore().setDestination('Finance', {
+			kind: 'new',
+			name: 'ops',
+		})
 		await finance.vm.$nextTick()
-		expect(wrapper.find('[data-testid="import-vault-collision"]').text()).toContain('Ops, Finance')
+		expect(
+			wrapper.find('[data-testid="import-vault-collision"]').text(),
+		).toContain('Ops, Finance')
 	})
 
 	it('hides the pickers when the wizard turns the option off', async () => {
