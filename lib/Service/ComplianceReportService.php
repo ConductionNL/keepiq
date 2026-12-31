@@ -306,6 +306,28 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * @return array<string,int>
 	 */
 	private function secretsPerUserSection(): array {
+		$counts     = $this->sortedSecretCountsPerUser();
+		$ownerCount = count($counts);
+		if ($ownerCount === 0) {
+			return ['totalSecrets' => 0, 'ownersWithSecrets' => 0, 'minPerOwner' => 0, 'medianPerOwner' => 0, 'maxPerOwner' => 0];
+		}
+
+		return [
+			'totalSecrets'      => array_sum($counts),
+			'ownersWithSecrets' => $ownerCount,
+			'minPerOwner'       => $counts[0],
+			'medianPerOwner'    => $counts[intdiv($ownerCount, 2)],
+			'maxPerOwner'       => $counts[($ownerCount - 1)],
+		];
+	}//end secretsPerUserSection()
+
+	/**
+	 * How many secrets each user owns, lowest first; users without secrets
+	 * are not in the list.
+	 *
+	 * @return int[]
+	 */
+	private function sortedSecretCountsPerUser(): array {
 		$counts = [];
 		$result = $this->db->executeQuery(
 			'SELECT COUNT(*) AS c FROM *PREFIX*keepiq_secrets WHERE owner_type = ? GROUP BY owner_id',
@@ -317,27 +339,9 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 
 		$result->closeCursor();
 		sort($counts);
-		$ownerCount = count($counts);
-		$median = 0;
-		if ($ownerCount > 0) {
-			$median = $counts[intdiv($ownerCount, 2)];
-		}
 
-		$min = 0;
-		$max = 0;
-		if ($ownerCount > 0) {
-			$min = $counts[0];
-			$max = $counts[($ownerCount - 1)];
-		}
-
-		return [
-			'totalSecrets' => array_sum($counts),
-			'ownersWithSecrets' => $ownerCount,
-			'minPerOwner' => $min,
-			'medianPerOwner' => $median,
-			'maxPerOwner' => $max,
-		];
-	}//end secretsPerUserSection()
+		return $counts;
+	}//end sortedSecretCountsPerUser()
 
 	/**
 	 * The rotation-posture section (§2.2/§2.3) — degrades to
