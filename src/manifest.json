@@ -778,10 +778,53 @@
 		{
 			"id": "ApplicationDetail",
 			"route": "/applications/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Application",
-			"component": "ApplicationDetail",
-			"_note": "Per-application detail page. Shows metadata, EncryptionSuite info, application-attributed secrets list, and the write-secret-for-app dialog. Owner sees own + active; admin sees all (server enforces)."
+			"config": {
+				"_note": "keepiq#2978: one application, read from GET /api/v1/applications/{id}. The server answers 403 or 404 for a reader who may not see it (an owner sees own and active ones, an admin sees all), which the page shows as its not-found state. The encryption suite, the attributed secrets with their write-secret dialog, the leases and the admin-only outstanding requests are body sections over registered components.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/applications/{id}"
+				},
+				"titleField": "name",
+				"headerActions": [
+					{
+						"id": "delete",
+						"label": "Delete application",
+						"icon": "TrashCanOutline",
+						"type": "api-call",
+						"method": "DELETE",
+						"url": "/apps/keepiq/api/v1/applications/@objectId",
+						"confirm": true,
+						"variant": "error",
+						"errorMessage": "Delete failed"
+					}
+				],
+				"widgets": [
+					{
+						"id": "facts",
+						"type": "facts",
+						"title": "Application",
+						"content": {
+							"fields": [
+								{ "label": "Status", "path": "status", "map": { "active": "Active", "pending": "Pending" } },
+								{ "label": "Description", "path": "description" },
+								{ "label": "Type", "path": "type" },
+								{ "label": "Registered by", "path": "registered_by" },
+								{ "label": "Approved by", "path": "approved_by" },
+								{ "label": "Created at", "path": "created_at", "format": "date" },
+								{ "label": "Approved at", "path": "approved_at", "format": "date" }
+							]
+						}
+					}
+				],
+				"bodyWidgets": [
+					{ "id": "suite", "component": "ApplicationSuiteCard", "placement": "after-data", "colSpan": 12, "props": { "applicationId": "@objectId" } },
+					{ "id": "secrets", "component": "ApplicationSecretsSection", "placement": "after-data", "colSpan": 12, "props": { "applicationId": "@objectId", "name": "@object.name", "status": "@object.status" } },
+					{ "id": "leases", "component": "ApplicationLeasesPanel", "placement": "after-data", "colSpan": 12, "props": { "applicationId": "@objectId" } },
+					{ "id": "requests", "component": "ApplicationRequestsSection", "placement": "after-data", "colSpan": 12, "props": { "applicationId": "@objectId" } }
+				]
+			}
 		},
 		{
 			"id": "SecretRequestFill",
