@@ -16,8 +16,6 @@ The system MUST let an administrator create a SIEM sink with one of these connec
 
 #### Scenario: Administrator creates a Splunk connector
 
-@e2e exclude Admin API rule with no UI surface in the scenario; covered by SiemSinkServiceConnectorTest::testSplunkSinkIsAccepted (stored enabled, token encrypted, hasCredential true, no token in the serialized sink) (phpunit).
-
 - **GIVEN** an administrator on the SIEM section of the Nextcloud admin settings
 - **WHEN** they call `POST /api/v1/siem/sinks` with `type` `splunk_hec`, an `https://` HEC endpoint and a HEC token
 - **THEN** the sink MUST be stored as enabled and eligible for delivery

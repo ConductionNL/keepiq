@@ -10,7 +10,6 @@ Find exact and likely duplicate logins in the browser, over the decrypted vault,
 The system MUST detect duplicate secrets among the secrets the user owns, in the browser, while the vault is unlocked, as part of the password health analysis. Secrets with the same address host, the same decrypted username and the same decrypted value MUST be grouped as exact duplicates; secrets with the same host and username and a different value MUST be grouped as likely duplicates. Passkey and authenticator secrets and recipient copies of other people's secrets MUST NOT be grouped. No group, digest or count MUST be sent to the server.
 
 #### Scenario: A vault user sees duplicate logins
-@e2e exclude Covered in part by tests/vitest/health-duplicates.spec.js 'groups the same host, username and value as an exact duplicate' (two logins of one host with the same username and value form one exact group, a third on another host stays out) and 'reports no value and no digest' (the group carries only id, name and folder), and by tests/components/HealthDuplicates.spec.js 'renders the exact list alone, with host, username and folder' (the Duplicates section lists the group). No test asserts that no request leaves the browser while the section is built; the grouping is a pure function of the loaded vault, so nothing in it can send one (vitest).
 
 - **GIVEN** a vault user who owns two logins for `github.com` with the same username and password, saved from two browser imports
 - **WHEN** the user opens the password health report at /password-health
