@@ -33,18 +33,21 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\TwoFactorGate;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Offline snapshot outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class OfflineManifestTest extends TestCase {
 
 	/**
 	 * The suite mapper.
 	 *
-	 * @var EncryptionSuiteMapper&MockObject
+	 * @var EncryptionSuiteMapper&Stub
 	 */
 	private EncryptionSuiteMapper $suites;
 
@@ -92,7 +95,7 @@ class OfflineManifestTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
-		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createStub(EncryptionSuiteMapper::class);
 		$this->suites->method('findActiveByOwner')->willReturnCallback(
 			static fn (string $type, string $owner): EncryptionSuite => $type === 'user' && $owner === 'alice'
 				? $suite
@@ -112,18 +115,18 @@ class OfflineManifestTest extends TestCase {
 			static fn (array $ids): array => $ids === ['s-source'] ? ['s-source' => $source] : []
 		);
 
-		$folders = $this->createMock(FolderMapper::class);
+		$folders = $this->createStub(FolderMapper::class);
 		$folders->method('findByOwner')->willReturnCallback(
 			fn (string $type, string $owner): array => $type === 'user' && $owner === 'alice' ? [$this->serialises(data: ['id' => 'f-1'])] : []
 		);
-		$types = $this->createMock(SecretTypeMapper::class);
+		$types = $this->createStub(SecretTypeMapper::class);
 		$types->method('findAvailableForUser')->willReturnCallback(
 			fn (string $userId): array => $userId === 'alice' ? [$this->serialises(data: ['id' => 'type-login'])] : []
 		);
 		$target = new ShareTarget();
 		$target->setSecretId('s-copy');
 		$target->setSourceSecretId('s-source');
-		$shareTargets = $this->createMock(ShareTargetMapper::class);
+		$shareTargets = $this->createStub(ShareTargetMapper::class);
 		$shareTargets->method('findByTargetUser')->willReturnCallback(
 			static fn (string $userId): array => $userId === 'alice' ? [$target] : []
 		);

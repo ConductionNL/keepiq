@@ -29,12 +29,13 @@ use OCA\Keepiq\Backup\BackupSettings;
 use OCA\Keepiq\Controller\BackupAdminController;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\BackupAdminController
- */
+#[CoversClass(BackupAdminController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class BackupAdminControllerTest extends TestCase {
 
 	/**

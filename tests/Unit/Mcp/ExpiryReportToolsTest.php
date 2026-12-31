@@ -26,26 +26,28 @@ use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Mcp\ExpiryReportTools;
 use OCA\Keepiq\Mcp\McpToolContext;
+use OCA\Keepiq\Mcp\MetadataAllowList;
 use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ExpiryReportTools: window bounds, date fallbacks, de-duplication and day arithmetic.
- *
- * @covers \OCA\Keepiq\Mcp\ExpiryReportTools
- * @uses   \OCA\Keepiq\Mcp\McpToolContext
- * @uses   \OCA\Keepiq\Mcp\MetadataAllowList
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Db\Secret
  */
+#[CoversClass(ExpiryReportTools::class)]
+#[UsesClass(McpToolContext::class)]
+#[UsesClass(MetadataAllowList::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(Secret::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class ExpiryReportToolsTest extends TestCase {
@@ -64,20 +66,19 @@ class ExpiryReportToolsTest extends TestCase {
 	 * @return ExpiryReportTools
 	 */
 	private function tools(array $stored, array $secrets = []): ExpiryReportTools {
-		$certificates = $this->createMock(CertificateLifecycleService::class);
-		$certificates->method('inventory')->with('alice', false)->willReturn(['stored' => $stored, 'suites' => [], 'ca' => []]);
-		$mapper = $this->createMock(SecretMapper::class);
+		$certificates = $this->createStub(CertificateLifecycleService::class);
+		$certificates->method('inventory')->willReturnMap([['alice', false, ['stored' => $stored, 'suites' => [], 'ca' => []]]]);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findByOwner')
-			->with(new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE))
-			->willReturn($secrets);
-		$time = $this->createMock(ITimeFactory::class);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 1) == [new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE)] ? $secrets : null);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => new DateTime(self::NOW));
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->audits[] = $event;
 		});

@@ -934,48 +934,11 @@ export default {
 		 */
 		async prefill() {
 			if (this.rotationRequestId) {
-				const request = await handoverApi.rotationRequest(
-					this.rotationRequestId,
-				)
-				await this.chooseClient(request.clientOrganisationId)
-				this.environmentRef =
-					this.environments.find(
-						(env) => env.label === request.environmentLabel,
-					)?.ref ?? ''
-				const notify = (request.notify ?? []).map(
-					(person) => person.subjectRef,
-				)
-				this.recipients = this.adminRefs().filter((ref) =>
-					notify.includes(ref),
-				)
-				if (request.secret?.id) {
-					await this.addSecret(request.secret.id, {
-						label: request.label,
-						type: request.item?.type,
-					})
-				}
+				await this.prefillFromRotation()
 				return
 			}
 			if (this.resendOf) {
-				const { item } = await handoverApi.item(this.resendOf)
-				await this.chooseClient(item.clientOrganisationId)
-				if (
-					this.environments.some((env) => env.ref === item.environmentRef)
-				) {
-					this.environmentRef = item.environmentRef
-				}
-				const names = item.recipients ?? []
-				this.recipients = this.contacts
-					.filter(
-						(contact) =>
-							contact.isAdministrator && names.includes(contact.name),
-					)
-					.map((contact) => contact.subjectRef)
-				this.confirmationRequired = item.confirmationRequired !== false
-				await this.addSecret(item.secretId, {
-					label: item.label,
-					type: item.type,
-				})
+				await this.prefillFromResend()
 				return
 			}
 			const query = this.$route?.query ?? {}
@@ -985,6 +948,49 @@ export default {
 			if (typeof query.secretId === 'string' && query.secretId !== '') {
 				await this.addSecret(query.secretId)
 			}
+		},
+
+		/**
+		 * Fill the form from the rotation request named in the address.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
+		 */
+		async prefillFromRotation() {
+			const request = await handoverApi.rotationRequest(this.rotationRequestId)
+			await this.chooseClient(request.clientOrganisationId)
+			this.environmentRef =
+				this.environments.find(
+					(env) => env.label === request.environmentLabel,
+				)?.ref ?? ''
+			const notify = (request.notify ?? []).map((person) => person.subjectRef)
+			this.recipients = this.adminRefs().filter((ref) => notify.includes(ref))
+			if (request.secret?.id) {
+				await this.addSecret(request.secret.id, {
+					label: request.label,
+					type: request.item?.type,
+				})
+			}
+		},
+
+		/**
+		 * Fill the form from the handover item that is resent.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-resend-from-the-vault-and-remind-req-pho-009
+		 */
+		async prefillFromResend() {
+			const { item } = await handoverApi.item(this.resendOf)
+			await this.chooseClient(item.clientOrganisationId)
+			if (this.environments.some((env) => env.ref === item.environmentRef)) {
+				this.environmentRef = item.environmentRef
+			}
+			const names = item.recipients ?? []
+			this.recipients = this.contacts
+				.filter((c) => c.isAdministrator && names.includes(c.name))
+				.map((c) => c.subjectRef)
+			this.confirmationRequired = item.confirmationRequired !== false
+			await this.addSecret(item.secretId, item)
 		},
 
 		/**
@@ -1194,25 +1200,9 @@ export default {
 				return t('keepiq', 'Add at least one secret.')
 			}
 			for (const item of this.items) {
-				if (item.label.trim() === '') {
-					return t('keepiq', 'Give every secret a label for the client.')
-				}
-				if (!item.fields.some((field) => field.include)) {
-					return t('keepiq', 'Choose at least one field of {name}.', {
-						name: item.name,
-					})
-				}
-				if (
-					item.type === ENVIRONMENT_LOGIN
-					&& (!item.secret?.login
-						|| !item.secret?.url
-						|| String(item.secret.login).toLowerCase() === 'admin')
-				) {
-					return t(
-						'keepiq',
-						'An environment login needs a user name other than admin and a URL: {name}.',
-						{ name: item.name },
-					)
+				const problem = this.itemProblem(item)
+				if (problem) {
+					return problem
 				}
 			}
 			if (this.noteHasSecret) {
@@ -1222,6 +1212,46 @@ export default {
 				)
 			}
 			return ''
+		},
+
+		/**
+		 * What is wrong with one item of the handover, or ''.
+		 *
+		 * @param {object} item The item.
+		 * @return {string}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		itemProblem(item) {
+			if (item.label.trim() === '') {
+				return t('keepiq', 'Give every secret a label for the client.')
+			}
+			if (!item.fields.some((field) => field.include)) {
+				return t('keepiq', 'Choose at least one field of {name}.', {
+					name: item.name,
+				})
+			}
+			return item.type === ENVIRONMENT_LOGIN ? this.loginProblem(item) : ''
+		},
+
+		/**
+		 * What is wrong with an environment login item, or '' for a valid one.
+		 *
+		 * @param {object} item The item.
+		 * @return {string}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		loginProblem(item) {
+			const login = String(item.secret?.login ?? '')
+			const valid =
+				login !== '' && item.secret?.url && login.toLowerCase() !== 'admin'
+			if (valid) {
+				return ''
+			}
+			return t(
+				'keepiq',
+				'An environment login needs a user name other than admin and a URL: {name}.',
+				{ name: item.name },
+			)
 		},
 
 		/**
@@ -1260,64 +1290,80 @@ export default {
 			try {
 				const sealedItems = []
 				for (const item of this.items) {
-					const id = newItemId()
-					const chosen = item.fields.filter((field) => field.include)
-					const sealed = await sealFields(
-						chosen.map((field) => ({
-							label: field.label,
-							value: field.value,
-						})),
-						id,
-						this.clientId,
-					)
-					sealedItems.push({
-						...this.clearFieldsOf(item),
-						id,
-						secretId: item.secretId,
-						label: item.label.trim(),
-						type: item.type,
-						fieldLabels: chosen.map((field) => field.label),
-						...sealed,
-					})
+					sealedItems.push(await this.sealItem(item))
 				}
-				const body = {
-					clientOrganisationId: this.clientId,
-					environmentRef: this.environmentRef,
-					recipients: [...this.recipients],
-					items: sealedItems,
-					expiryHours: this.hasEnvironmentLogin
-						? Math.min(this.expiryHours, 168)
-						: this.expiryHours,
-
-					confirmationRequired:
-						this.hasEnvironmentLogin || this.confirmationRequired,
-
-					rotationAllowed: this.rotationAllowed,
-					note: this.note.trim(),
-				}
-				if (this.resendOf) {
-					body.resendOf = this.resendOf
-				}
-				if (this.rotationRequestId) {
-					body.rotationRequestId = this.rotationRequestId
-				}
-				this.created = await handoverApi.create(body)
+				this.created = await handoverApi.create(
+					this.handoverBody(sealedItems),
+				)
 				this.forgetValues()
 			} catch (e) {
-				if (e instanceof PayloadTooLargeError) {
-					this.submitError = t(
-						'keepiq',
-						'A secret is larger than 16 KiB with the chosen fields. Leave out a field.',
-					)
-				} else {
-					this.submitError = errorMessage(
-						e,
-						t('keepiq', 'The handover could not be created.'),
-					)
-				}
+				this.submitError = this.submitFailure(e)
 			} finally {
 				this.submitting = false
 			}
+		},
+
+		/**
+		 * Seal the chosen fields of one item in this browser.
+		 *
+		 * @param {object} item The item.
+		 * @return {Promise<object>} The item as the create call takes it.
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		async sealItem(item) {
+			const id = newItemId()
+			const chosen = item.fields.filter((field) => field.include)
+			const values = chosen.map(({ label, value }) => ({ label, value }))
+			const sealed = await sealFields(values, id, this.clientId)
+			return {
+				...this.clearFieldsOf(item),
+				id,
+				secretId: item.secretId,
+				label: item.label.trim(),
+				type: item.type,
+				fieldLabels: chosen.map((field) => field.label),
+				...sealed,
+			}
+		},
+
+		/**
+		 * The request body of the create call.
+		 *
+		 * @param {Array<object>} sealedItems The sealed items.
+		 * @return {object}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		handoverBody(sealedItems) {
+			const login = this.hasEnvironmentLogin
+			return {
+				clientOrganisationId: this.clientId,
+				environmentRef: this.environmentRef,
+				recipients: [...this.recipients],
+				items: sealedItems,
+				expiryHours: Math.min(this.expiryHours, login ? 168 : Infinity),
+				confirmationRequired: login || this.confirmationRequired,
+				rotationAllowed: this.rotationAllowed,
+				note: this.note.trim(),
+				resendOf: this.resendOf || undefined,
+				rotationRequestId: this.rotationRequestId || undefined,
+			}
+		},
+
+		/**
+		 * The message for a handover that could not be created.
+		 *
+		 * @param {Error} e What went wrong.
+		 * @return {string}
+		 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+		 */
+		submitFailure(e) {
+			if (e instanceof PayloadTooLargeError) {
+				return t(
+					'keepiq',
+					'A secret is larger than 16 KiB with the chosen fields. Leave out a field.',
+				)
+			}
+			return errorMessage(e, t('keepiq', 'The handover could not be created.'))
 		},
 
 		/**

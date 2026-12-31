@@ -26,12 +26,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SettingsControllerTest extends TestCase {
 
 	/**
@@ -44,7 +47,7 @@ class SettingsControllerTest extends TestCase {
 	/**
 	 * Mock IRequest.
 	 *
-	 * @var IRequest&MockObject
+	 * @var IRequest&Stub
 	 */
 	private IRequest&MockObject $request;
 
@@ -60,7 +63,7 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @var IUserSession&MockObject
 	 */
-	private IUserSession&MockObject $userSession;
+	private IUserSession&Stub $userSession;
 
 	/**
 	 * Set up test fixtures.
@@ -72,9 +75,9 @@ class SettingsControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 

@@ -63,8 +63,10 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -74,6 +76,7 @@ use Throwable;
  * Alice owns `src`, shared with Bob (`c-bob`) and Carol (`c-carol`) and with
  * Dave at a partner instance (`fs-1`).
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -84,7 +87,7 @@ class ShareSaveServiceTest extends TestCase {
 	private SecretMapper&MockObject $secretMapper;
 	private ShareTargetMapper&MockObject $targets;
 	private FederatedShareMapper&MockObject $federatedMapper;
-	private EncryptionSuiteMapper&MockObject $suites;
+	private EncryptionSuiteMapper&Stub $suites;
 	private ShareAuthorizationService&MockObject $auth;
 	private FederatedShareService&MockObject $federated;
 	private FederatedNotificationDelivery&MockObject $delivery;
@@ -149,7 +152,7 @@ class ShareSaveServiceTest extends TestCase {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->targets = $this->createMock(ShareTargetMapper::class);
 		$this->federatedMapper = $this->createMock(FederatedShareMapper::class);
-		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createStub(EncryptionSuiteMapper::class);
 		$this->auth = $this->createMock(ShareAuthorizationService::class);
 		$this->federated = $this->createMock(FederatedShareService::class);
 		$this->delivery = $this->createMock(FederatedNotificationDelivery::class);
@@ -352,7 +355,7 @@ class ShareSaveServiceTest extends TestCase {
 		?ShareQuarantineScanner $scanner = null,
 		?LoggerInterface $logger = null,
 	): ShareSaveService {
-		$judge = new ShareRowJudge(targets: $this->targets, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createMock(ShareQuarantineScanner::class)));
+		$judge = new ShareRowJudge(targets: $this->targets, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createStub(ShareQuarantineScanner::class)));
 		$guards = new ShareSyncGuards(
 			secrets: $this->secretMapper,
 			suites: $this->suites,
@@ -1506,7 +1509,7 @@ class ShareSaveServiceTest extends TestCase {
 
 	public function testARestoreReachesEveryCopyAndIsAuditedInTheTransaction(): void {
 		$this->delivery->method('deliver')->willReturn(true);
-		$this->versionHistory->method('getVersion')->with('v-1', 'alice')->willReturn($this->version());
+		$this->versionHistory->method('getVersion')->willReturnMap([['v-1', 'alice', $this->version()]]);
 		$this->versionHistory->expects($this->once())->method('recordRestored')->willReturnCallback(
 			function (Secret $secret, SecretVersion $version, string $userId, ?string $via = null): void {
 				// The client re-encrypted the value: the version is its claim.

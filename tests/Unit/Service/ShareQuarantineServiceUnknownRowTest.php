@@ -25,21 +25,23 @@ use OCA\Keepiq\Db\QuarantinedShareTargetMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Db\TeamFolderMapper;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\ShareQuarantineService;
 use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * Release and drop refuse an id that names no single quarantined row, and
  * change nothing.
- *
- * @covers \OCA\Keepiq\Service\ShareQuarantineService
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(ShareQuarantineService::class)]
+#[UsesClass(AuditEventFactory::class)]
 final class ShareQuarantineServiceUnknownRowTest extends TestCase {
 	/**
 	 * A service whose lookup throws the given exception and which never writes.
@@ -58,12 +60,12 @@ final class ShareQuarantineServiceUnknownRowTest extends TestCase {
 
 		return new ShareQuarantineService(
 			quarantined: $quarantined,
-			mapper: $this->createMock(ShareTargetMapper::class),
-			secretMapper: $this->createMock(SecretMapper::class),
-			groupShareMapper: $this->createMock(GroupShareMapper::class),
+			mapper: $this->createStub(ShareTargetMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			groupShareMapper: $this->createStub(GroupShareMapper::class),
 			eventDispatcher: $events,
-			teamFolders: $this->createMock(TeamFolderMapper::class),
-			memberships: $this->createMock(TeamFolderMembershipResolver::class),
+			teamFolders: $this->createStub(TeamFolderMapper::class),
+			memberships: $this->createStub(TeamFolderMembershipResolver::class),
 		);
 	}//end service()
 

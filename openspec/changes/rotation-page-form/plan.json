@@ -1,0 +1,15 @@
+{
+  "change": "rotation-page-form",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 5234,
+  "feature_branch": "feature/5234/rotation-form-options",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1.1 Rotation actions declare field labels and options.", "status": "done"},
+    {"id": 2, "title": "1.2 Page-level rotateCredential action.", "status": "done"},
+    {"id": 3, "title": "1.3 Handover page action block.", "status": "done"},
+    {"id": 4, "title": "1.4 Unit tests.", "status": "done"}
+  ]
+}

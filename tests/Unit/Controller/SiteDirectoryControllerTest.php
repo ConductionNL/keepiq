@@ -31,8 +31,10 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -41,11 +43,12 @@ use ReflectionProperty;
  * GET /api/v1/site-directory: 404 while off, the copy with an ETag while on.
  */
 #[CoversClass(SiteDirectoryController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiteDirectoryControllerTest extends TestCase {
 
 	private const COPY = '{"fetchedAt":"2026-11-14T10:00:00+00:00","totp":{"github.com":""},"passkeys":{}}';
 
-	/** @var IRequest&MockObject */
+	/** @var IRequest&Stub */
 	private IRequest $request;
 
 	/** @var SiteDirectoryService&MockObject */
@@ -63,7 +66,7 @@ class SiteDirectoryControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request     = $this->createMock(IRequest::class);
+		$this->request     = $this->createStub(IRequest::class);
 		$this->directory   = $this->createMock(SiteDirectoryService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->controller  = new SiteDirectoryController(
@@ -79,7 +82,7 @@ class SiteDirectoryControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedIn(): void {
-		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createStub(IUser::class));
 	}//end signedIn()
 
 	/**
@@ -119,7 +122,7 @@ class SiteDirectoryControllerTest extends TestCase {
 		$this->signedIn();
 		$this->directory->method('isEnabled')->willReturn(true);
 		$this->directory->method('current')->willReturn(self::COPY);
-		$this->request->method('getHeader')->with('If-None-Match')->willReturn('');
+		$this->request->method('getHeader')->willReturnMap([['If-None-Match', '']]);
 
 		$response = $this->controller->index();
 
@@ -140,7 +143,7 @@ class SiteDirectoryControllerTest extends TestCase {
 		$this->signedIn();
 		$this->directory->method('isEnabled')->willReturn(true);
 		$this->directory->method('current')->willReturn(self::COPY);
-		$this->request->method('getHeader')->with('If-None-Match')->willReturn('"' . hash('sha256', self::COPY) . '"');
+		$this->request->method('getHeader')->willReturnMap([['If-None-Match', '"' . hash('sha256', self::COPY) . '"']]);
 
 		$response = $this->controller->index();
 

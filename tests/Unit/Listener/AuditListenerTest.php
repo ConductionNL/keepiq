@@ -24,6 +24,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Listener\AuditListener;
 use OCA\Keepiq\Service\AuditService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,7 @@ use RuntimeException;
 /**
  * Tests for AuditListener — records AuditEvents and is fail-soft.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuditListenerTest extends TestCase {
 
 	/**

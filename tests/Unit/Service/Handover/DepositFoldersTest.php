@@ -34,7 +34,7 @@ class DepositFoldersTest extends TestCase {
 	 */
 	public function testADepositFolderPerClient(): void {
 		$values = [];
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return (string)($values[$key] ?? $default);

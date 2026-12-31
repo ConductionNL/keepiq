@@ -33,11 +33,12 @@ use OCA\Keepiq\Service\AttachmentUpload;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\AppData\IAppDataFactory;
-use OCP\Files\NotFoundException;
 use OCP\Files\IAppData;
+use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the service ctor.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentServiceTest extends TestCase {
 	private AttachmentService $service;
 
@@ -66,17 +68,17 @@ class AttachmentServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: AttachmentMapper::class);
-		$this->grantMapper = $this->createMock(originalClassName: AttachmentGrantMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$this->mapper = $this->createMock(AttachmentMapper::class);
+		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException(''));
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 
-		$this->folder = $this->createMock(originalClassName: ISimpleFolder::class);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$this->folder = $this->createMock(ISimpleFolder::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($this->folder);
-		$appDataFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appDataFactory = $this->createStub(IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);
 
 		$this->service = new AttachmentService(
@@ -86,7 +88,7 @@ class AttachmentServiceTest extends TestCase {
 			suiteMapper: $suiteMapper,
 			appDataFactory: $appDataFactory,
 			appConfig: $this->appConfig,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: null,
 		);
 	}//end setUp()
@@ -182,7 +184,7 @@ class AttachmentServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($this->ownedSecret());
 		$this->limits(maxBytes: 1000, quota: 1000);
 
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(ISimpleFile::class);
 		$file->expects($this->once())->method('putContent')->with('CIPHERTEXT');
 		$this->folder->method('newFile')->willReturn($file);
 		$this->mapper->method('insert')->willReturnArgument(0);
@@ -246,13 +248,13 @@ class AttachmentServiceTest extends TestCase {
 		$this->grantMapper->method('findForRecipient')->willReturn(new AttachmentGrant());
 
 		// Current namespace: relocation never happened, so the blob is absent.
-		$current = $this->createMock(originalClassName: ISimpleFolder::class);
+		$current = $this->createStub(ISimpleFolder::class);
 		$current->method('getFile')->willThrowException(new NotFoundException());
 
 		// Pre-rename namespace: still holding the bytes.
-		$legacyFile = $this->createMock(originalClassName: ISimpleFile::class);
+		$legacyFile = $this->createStub(ISimpleFile::class);
 		$legacyFile->method('getContent')->willReturn('LEGACY-CIPHERTEXT');
-		$legacy = $this->createMock(originalClassName: ISimpleFolder::class);
+		$legacy = $this->createStub(ISimpleFolder::class);
 		$legacy->method('getFile')->willReturn($legacyFile);
 
 		$service = $this->serviceWithNamespaces(current: $current, legacy: $legacy);
@@ -267,22 +269,22 @@ class AttachmentServiceTest extends TestCase {
 	 * Build a service whose two AppData namespaces hold different folders.
 	 *
 	 * @param ISimpleFolder $current The keepiq namespace folder.
-	 * @param ISimpleFolder $legacy  The doriath namespace folder.
+	 * @param ISimpleFolder $legacy The doriath namespace folder.
 	 *
 	 * @return AttachmentService The service under test.
 	 */
 	private function serviceWithNamespaces(ISimpleFolder $current, ISimpleFolder $legacy): AttachmentService {
-		$currentAppData = $this->createMock(originalClassName: IAppData::class);
+		$currentAppData = $this->createStub(IAppData::class);
 		$currentAppData->method('getFolder')->willReturn($current);
-		$legacyAppData = $this->createMock(originalClassName: IAppData::class);
+		$legacyAppData = $this->createStub(IAppData::class);
 		$legacyAppData->method('getFolder')->willReturn($legacy);
 
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(IAppDataFactory::class);
 		$factory->method('get')->willReturnCallback(
 			static fn (string $ns): IAppData => ($ns === 'doriath') ? $legacyAppData : $currentAppData
 		);
 
-		$suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException(''));
 
 		return new AttachmentService(
@@ -292,7 +294,7 @@ class AttachmentServiceTest extends TestCase {
 			suiteMapper: $suiteMapper,
 			appDataFactory: $factory,
 			appConfig: $this->appConfig,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: null,
 		);
 	}//end serviceWithNamespaces()
@@ -317,7 +319,7 @@ class AttachmentServiceTest extends TestCase {
 		// After the grant delete the reference count is zero → blob unlinked.
 		$this->grantMapper->method('countByAttachment')->willReturn(0);
 
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(ISimpleFile::class);
 		$file->expects($this->once())->method('delete');
 		$this->folder->method('getFile')->willReturn($file);
 		$this->mapper->expects($this->once())->method('delete');

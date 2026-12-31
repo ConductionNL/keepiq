@@ -25,12 +25,19 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\GroupShareController;
 use OCA\Keepiq\Db\GroupShare;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\GroupShareService;
+use OCA\Keepiq\Service\ShareRestriction;
+use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,13 +47,13 @@ use PHPUnit\Framework\TestCase;
  * user, a forbidden create is a 403, a refused revoke is a 403 with the
  * reason and a successful one answers deleted, and anonymous callers are 401
  * on every endpoint without touching the service.
- *
- * @covers \OCA\Keepiq\Controller\GroupShareController
- * @uses   \OCA\Keepiq\Db\GroupShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- * @uses   \OCA\Keepiq\Service\ShareRestrictionRules
  */
+#[CoversClass(GroupShareController::class)]
+#[UsesClass(GroupShare::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(ShareRestrictionRules::class)]
+#[AllowMockObjectsWithoutExpectations]
 class GroupShareControllerAccessTest extends TestCase {
 
 	/** @var GroupShareService&MockObject */
@@ -58,7 +65,7 @@ class GroupShareControllerAccessTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: GroupShareService::class);
+		$this->service = $this->createMock(GroupShareService::class);
 	}//end setUp()
 
 	/**
@@ -71,15 +78,15 @@ class GroupShareControllerAccessTest extends TestCase {
 	private function controller(?string $uid = 'alice'): GroupShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new GroupShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			groupShareService: $this->service,
 			userSession: $session
 		);

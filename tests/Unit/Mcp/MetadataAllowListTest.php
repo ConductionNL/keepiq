@@ -21,14 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Mcp;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Mcp\MetadataAllowList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * MetadataAllowList::project keeps allow-listed scalar keys in list order.
- *
- * @covers \OCA\Keepiq\Mcp\MetadataAllowList
  */
+#[CoversClass(MetadataAllowList::class)]
 class MetadataAllowListTest extends TestCase {
 
 	/**

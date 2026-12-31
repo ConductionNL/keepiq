@@ -331,15 +331,16 @@ export async function seal(pkRraw, info, aad, plaintext) {
  * recipient private key. The recipient public key `pkRraw` must be supplied so
  * the KEM context matches Encap.
  *
- * @param {CryptoKey} skR     Recipient X25519 private key
- * @param {Uint8Array} pkRraw Recipient X25519 public key (raw 32 bytes)
- * @param {Uint8Array} enc    Encapsulated key
- * @param {Uint8Array} info   Context info (must equal the seal-time info)
- * @param {Uint8Array} aad    Additional authenticated data
- * @param {Uint8Array} ciphertext
+ * @param {object} sealed
+ * @param {CryptoKey} sealed.skR     Recipient X25519 private key
+ * @param {Uint8Array} sealed.pkRraw Recipient X25519 public key (raw 32 bytes)
+ * @param {Uint8Array} sealed.enc    Encapsulated key
+ * @param {Uint8Array} sealed.info   Context info (must equal the seal-time info)
+ * @param {Uint8Array} sealed.aad    Additional authenticated data
+ * @param {Uint8Array} sealed.ciphertext
  * @return {Promise<Uint8Array>} plaintext
  */
-export async function open(skR, pkRraw, enc, info, aad, ciphertext) {
+export async function open({ skR, pkRraw, enc, info, aad, ciphertext }) {
 	const sharedSecret = await decap(enc, skR, pkRraw)
 	const { key, baseNonce } = await keySchedule(sharedSecret, info)
 	const aeadK = await aeadKey(key)

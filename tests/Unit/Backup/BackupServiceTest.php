@@ -38,12 +38,14 @@ use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Settings bounds, due and not-due runs, retention and audit.
  */
+#[AllowMockObjectsWithoutExpectations]
 class BackupServiceTest extends TestCase {
 
 	/** @var array<string,mixed> */
@@ -69,7 +71,7 @@ class BackupServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(fn ($a, $k, $d = false) => (bool)($this->store[$k] ?? $d));
 		$appConfig->method('getValueInt')->willReturnCallback(fn ($a, $k, $d = 0) => (int)($this->store[$k] ?? $d));
 		$appConfig->method('getValueString')->willReturnCallback(fn ($a, $k, $d = '') => (string)($this->store[$k] ?? $d));
@@ -80,7 +82,7 @@ class BackupServiceTest extends TestCase {
 			});
 		}
 
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturnCallback(function (): array {
 			$list = [];
 			foreach (array_keys($this->files) as $name) {
@@ -102,12 +104,12 @@ class BackupServiceTest extends TestCase {
 			});
 			return $file;
 		});
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
 
-		$writer = $this->createMock(ArchiveWriter::class);
+		$writer = $this->createStub(ArchiveWriter::class);
 		$writer->method('write')->willReturnCallback(function (string $zipPath): array {
 			if ($this->writerFails === true) {
 				throw new \RuntimeException('disk full');
@@ -116,12 +118,12 @@ class BackupServiceTest extends TestCase {
 			return [];
 		});
 
-		$temp = $this->createMock(ITempManager::class);
+		$temp = $this->createStub(ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(static fn () => tempnam(sys_get_temp_dir(), 'kqb'));
 		$temp->method('getTemporaryFolder')->willReturn(sys_get_temp_dir());
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
-		$audit = $this->createMock(AuditService::class);
+		$audit = $this->createStub(AuditService::class);
 		$audit->method('record')->willReturnCallback(function (AuditEvent $event) {
 			$this->events[] = $event;
 			return new \OCA\Keepiq\Db\AuditEntry();
@@ -132,11 +134,11 @@ class BackupServiceTest extends TestCase {
 			writer: $writer,
 			cipher: new ArchiveCipher(),
 			settings: $this->settings,
-			store: new \OCA\Keepiq\Backup\ArchiveStore(appDataFactory: $factory, config: $this->createMock(IConfig::class), tempManager: $temp),
+			store: new \OCA\Keepiq\Backup\ArchiveStore(appDataFactory: $factory, config: $this->createStub(IConfig::class), tempManager: $temp),
 			appConfig: $appConfig,
 			time: $time,
 			audit: $audit,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -263,7 +265,7 @@ class BackupServiceTest extends TestCase {
 		$backups = $this->createMock(BackupService::class);
 		$backups->method('isDue')->willReturnOnConsecutiveCalls(false, true);
 		$backups->expects($this->once())->method('createBackup')->willThrowException(new \RuntimeException('x'));
-		$job = new ScheduledVaultBackupJob(time: $this->createMock(ITimeFactory::class), backups: $backups);
+		$job = new ScheduledVaultBackupJob(time: $this->createStub(ITimeFactory::class), backups: $backups);
 		$run = new \ReflectionMethod($job, 'run');
 
 		$run->invoke($job, null);

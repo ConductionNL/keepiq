@@ -25,22 +25,27 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DeviceApprovalController;
 use OCA\Keepiq\Db\DeviceApproval;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\DeviceApprovalService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of DeviceApprovalController.
- *
- * @covers \OCA\Keepiq\Controller\DeviceApprovalController
- * @uses   \OCA\Keepiq\Db\DeviceApproval
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(DeviceApprovalController::class)]
+#[UsesClass(DeviceApproval::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DeviceApprovalControllerMoreTest extends TestCase {
 
 	/**
@@ -58,7 +63,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->approvals = $this->createMock(originalClassName: DeviceApprovalService::class);
+		$this->approvals = $this->createMock(DeviceApprovalService::class);
 	}//end setUp()
 
 	/**
@@ -71,15 +76,15 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): DeviceApprovalController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DeviceApprovalController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			approvals: $this->approvals,
 			userSession: $session,
 		);

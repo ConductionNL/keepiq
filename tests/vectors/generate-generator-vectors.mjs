@@ -14,7 +14,7 @@
  *
  *   node tests/vectors/generate-generator-vectors.mjs
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-send-and-generator/spec.md#requirement-generate-passwords-and-passphrases
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-send-and-generator/spec.md#requirement-generate-passwords-and-passphrases
  */
 
 import { writeFileSync } from 'node:fs'

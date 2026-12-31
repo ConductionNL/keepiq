@@ -164,9 +164,7 @@ class ApplicationLifecycleService {
 		// (if any) at approval time too, so a malformed or weak CSR
 		// surfaced before the EncryptionSuite signer ever runs.
 		$storedCsr = $entity->getCsr();
-		if ($storedCsr !== null && $storedCsr !== '') {
-			$this->validateCsr(csr: $storedCsr);
-		}
+		$this->validateCsrIfPresent(csr: $storedCsr);
 
 		$entity->setStatus(Application::STATUS_ACTIVE);
 		$entity->setApprovedBy($adminUserId);
@@ -263,10 +261,25 @@ class ApplicationLifecycleService {
 			throw new InvalidArgumentException(message: 'type must be internal or external');
 		}
 
-		if ($isAdmin === true && $csr !== null && $csr !== '') {
-			$this->validateCsr(csr: $csr);
+		if ($isAdmin === true) {
+			$this->validateCsrIfPresent(csr: $csr);
 		}
 	}//end assertRegistrable()
+
+	/**
+	 * Validate a CSR when one was supplied; none is not an error here.
+	 *
+	 * @param string|null $csr The PKCS#10 CSR, or null or empty when none was supplied
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On a malformed or weak CSR
+	 */
+	private function validateCsrIfPresent(?string $csr): void {
+		if ($csr !== null && $csr !== '') {
+			$this->validateCsr(csr: $csr);
+		}
+	}//end validateCsrIfPresent()
 
 	/**
 	 * Build the unpersisted Application row. An admin registration is active
@@ -311,15 +324,7 @@ class ApplicationLifecycleService {
 	 * @return void
 	 */
 	private function runPostRegistrationHooks(Application $persisted, ?string $csr, ?string $userId): void {
-		// §9.1 — Provision an EncryptionSuite for any application that
-		// becomes active immediately (admin auto-approval with CSR).
-		// Pending rows wait for the admin approval path to call
-		// `provision()` above. The hook is best-effort: suite provisioning
-		// failure logs + leaves the row active but suite-less; the admin
-		// queue can retry via re-approval.
-		if ($persisted->isActive() === true && $csr !== null && $csr !== '') {
-			$this->suiteProvisioner->provision(applicationId: $persisted->getId(), csr: $csr);
-		}
+		$this->provisionSuiteWhenActive(persisted: $persisted, csr: $csr);
 
 		$this->logger->info(
 			'Registered application ' . $persisted->getId() . ' (' . $persisted->getName() . ') status=' . $persisted->getStatus(),
@@ -338,6 +343,25 @@ class ApplicationLifecycleService {
 			$this->dispatchAdminPendingNotification(application: $persisted, registeredBy: $userId);
 		}
 	}//end runPostRegistrationHooks()
+
+	/**
+	 * Provision an EncryptionSuite for an application that became active at once.
+	 *
+	 * §9.1: an admin auto-approval with a CSR. Pending rows wait for the admin
+	 * approval path to call `provision()`. The hook is best-effort: a
+	 * provisioning failure logs and leaves the row active but suite-less; the
+	 * admin queue can retry via re-approval.
+	 *
+	 * @param Application $persisted The persisted application row
+	 * @param string|null $csr The PKCS#10 CSR, when supplied
+	 *
+	 * @return void
+	 */
+	private function provisionSuiteWhenActive(Application $persisted, ?string $csr): void {
+		if ($persisted->isActive() === true && $csr !== null && $csr !== '') {
+			$this->suiteProvisioner->provision(applicationId: $persisted->getId(), csr: $csr);
+		}
+	}//end provisionSuiteWhenActive()
 
 	/**
 	 * Notify every admin that a pending application is waiting for

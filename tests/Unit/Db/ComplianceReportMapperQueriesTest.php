@@ -24,19 +24,26 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\ComplianceReport;
 use OCA\Keepiq\Db\ComplianceReportMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each ComplianceReportMapper query builds: lookup by id, and the newest reports
  * capped at 100 by default or at the limit given.
- *
- * @covers \OCA\Keepiq\Db\ComplianceReportMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\ComplianceReport
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ComplianceReportMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(ComplianceReport::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ComplianceReportMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

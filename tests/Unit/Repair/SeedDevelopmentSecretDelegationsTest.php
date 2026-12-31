@@ -40,12 +40,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for SeedDevelopmentSecretDelegations.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	/**
 	 * Build a dev Secret with the given ID.
@@ -88,20 +90,20 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenDebugDisabled(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 
 		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
 		$delegationMapper->expects($this->never())->method('insert');
 
 		$step = new SeedDevelopmentSecretDelegations(
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			delegationMapper: $delegationMapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenDebugDisabled()
 
 	/**
@@ -110,23 +112,23 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenSuiteMissing(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('no'));
 
 		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
 		$delegationMapper->expects($this->never())->method('insert');
 
 		$step = new SeedDevelopmentSecretDelegations(
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			delegationMapper: $delegationMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenSuiteMissing()
 
 	/**
@@ -136,10 +138,10 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenVersionMarkerMatchesInstalledVersion(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') {
@@ -162,13 +164,13 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 		$delegationMapper->expects($this->never())->method('insert');
 
 		$step = new SeedDevelopmentSecretDelegations(
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			delegationMapper: $delegationMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $appConfig),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenVersionMarkerMatchesInstalledVersion()
 
 	/**
@@ -177,15 +179,15 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdempotencyWhenFirstSecretAlreadyDelegated(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturn([$this->devSecret('s-1')]);
 
 		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
@@ -197,9 +199,9 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 			delegationMapper: $delegationMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testIdempotencyWhenFirstSecretAlreadyDelegated()
 
 	/**
@@ -209,15 +211,15 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testHappyPathInsertsOneTemporaryDelegation(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturn([$this->devSecret('s-github')]);
 
 		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
@@ -238,9 +240,9 @@ class SeedDevelopmentSecretDelegationsTest extends TestCase {
 			delegationMapper: $delegationMapper,
 			suiteMapper: $suiteMapper,
 			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertNotNull($inserted);
 		$this->assertSame('s-github', $inserted->getSecretId());

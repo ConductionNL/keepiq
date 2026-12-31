@@ -27,15 +27,18 @@ use InvalidArgumentException;
 use OCA\Keepiq\Controller\AdminAreaSettingsController;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCA\Keepiq\Service\SettingsService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\AdminAreaSettingsController
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(AdminAreaSettingsController::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AdminAreaSettingsControllerTest extends TestCase {
 
 	/**

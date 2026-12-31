@@ -34,6 +34,7 @@ use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\TeamFolder;
+use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
@@ -91,21 +92,74 @@ class TeamFolderMembershipResolver {
 		}
 
 		if ($memberType === 'group') {
-			if ($this->groupManager->get($memberId) === null) {
-				throw new InvalidArgumentException(message: 'Group not found');
-			}
+			$this->assertGroupExists(groupId: $memberId);
 
 			return;
 		}
 
-		if ($memberId === $teamFolder->getOwnerId()) {
+		$this->assertUserAddable(teamFolder: $teamFolder, userId: $memberId);
+	}//end assertMemberAddable()
+
+	/**
+	 * Reject a group that does not exist.
+	 *
+	 * @param string $groupId The Nextcloud group ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the group does not exist
+	 */
+	private function assertGroupExists(string $groupId): void {
+		if ($this->groupManager->get($groupId) === null) {
+			throw new InvalidArgumentException(message: 'Group not found');
+		}
+	}//end assertGroupExists()
+
+	/**
+	 * Reject the folder owner and a user that does not exist.
+	 *
+	 * @param TeamFolder $teamFolder The team folder receiving the member
+	 * @param string $userId The Nextcloud user ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the user is the folder owner or does not exist
+	 */
+	private function assertUserAddable(TeamFolder $teamFolder, string $userId): void {
+		if ($userId === $teamFolder->getOwnerId()) {
 			throw new InvalidArgumentException(message: 'Cannot add the folder owner as a member');
 		}
 
-		if ($this->userManager->get($memberId) === null) {
+		if ($this->userManager->get($userId) === null) {
 			throw new InvalidArgumentException(message: 'User not found');
 		}
-	}//end assertMemberAddable()
+	}//end assertUserAddable()
+
+	/**
+	 * Load a membership of a team folder by its id.
+	 *
+	 * @param string $teamFolderId The team folder's id
+	 * @param string $memberId The membership's id
+	 *
+	 * @return TeamFolderMember
+	 *
+	 * @throws InvalidArgumentException When it does not exist or belongs to another team folder
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
+	 */
+	public function loadMembership(string $teamFolderId, string $memberId): TeamFolderMember {
+		try {
+			$member = $this->memberMapper->findById($memberId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		if ($member->getTeamFolderId() !== $teamFolderId) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		return $member;
+	}//end loadMembership()
 
 	/**
 	 * Expand a membership to concrete user IDs (a group expands to its

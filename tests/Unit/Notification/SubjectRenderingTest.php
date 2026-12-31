@@ -22,13 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Notification;
 use OCA\Keepiq\Notification\SubjectRendering;
 use OCP\IL10N;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SubjectRendering::text reads a parameter and translates the fallback only when it is missing.
- *
- * @covers \OCA\Keepiq\Notification\SubjectRendering
  */
+#[CoversClass(SubjectRendering::class)]
 class SubjectRenderingTest extends TestCase {
 	/**
 	 * A rendering with the given parameters whose translator expects the given number of calls.
@@ -44,7 +44,7 @@ class SubjectRenderingTest extends TestCase {
 			static fn (string $text): string => 'translated ' . $text
 		);
 
-		return new SubjectRendering($this->createMock(INotification::class), 'any', $params, $l10n);
+		return new SubjectRendering($this->createStub(INotification::class), 'any', $params, $l10n);
 	}//end rendering()
 
 	/**

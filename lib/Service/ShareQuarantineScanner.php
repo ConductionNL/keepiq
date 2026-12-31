@@ -88,6 +88,8 @@ use Throwable;
  *   them, and that record is scan state, read with the completion it waits for.
  */
 class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
+	use DescribesCopyRestrictions;
+
 
 	/**
 	 * The app config key that records the generation a full pass completed in.
@@ -629,16 +631,12 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		$gap    = ($times['row']->getTimestamp() - $times['copy']->getTimestamp());
 		$reason = $this->signalFor(row: $row, rowCreatedAt: $times['row']);
-		if ($reason === null && $gap > self::MINT_WINDOW_SECONDS) {
-			// No signal about the share rows holds, but the copy predates its row by more than the mint window.
-			$reason = self::REASON_COPY_PREDATES_ROW;
+		if ($reason !== null || $gap > self::MINT_WINDOW_SECONDS) {
+			// Without a signal about the share rows, the reason is a copy that predates its row by more than the mint window.
+			return ['reason' => ($reason ?? self::REASON_COPY_PREDATES_ROW), 'gap' => $gap];
 		}
 
-		if ($reason === null) {
-			return null;
-		}
-
-		return ['reason' => $reason, 'gap' => $gap];
+		return null;
 	}//end verdict()
 
 	/**
@@ -836,29 +834,4 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 			]
 		);
 	}//end report()
-
-	/**
-	 * The restrictions the copy carries, for a report: a planted row's
-	 * restriction may have been written onto the target's own secret.
-	 *
-	 * @param array<string,string> $row The row, as candidatePage() reads it
-	 *
-	 * @return string '' when the copy carries none
-	 */
-	private function restrictionNote(array $row): string {
-		$notes = [];
-		if ($row['copyUseOnly'] === '1') {
-			$notes[] = 'is use-only';
-		}
-
-		if ($row['copyAccessEndsAt'] !== '') {
-			$notes[] = 'has its access end at '.$row['copyAccessEndsAt'];
-		}
-
-		if ($notes === []) {
-			return '';
-		}
-
-		return '; the copy '.implode(' and ', $notes);
-	}//end restrictionNote()
 }//end class

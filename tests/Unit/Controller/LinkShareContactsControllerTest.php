@@ -10,6 +10,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -17,17 +18,18 @@ use RuntimeException;
 /**
  * keepiq-share-sender REQ-KSS-006: the share dialog's recipient comes from the contact-person app.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareContactsControllerTest extends TestCase {
 	private function controller(IEventDispatcher $dispatcher, bool $signedIn=true): LinkShareContactsController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('jules');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
 		return new LinkShareContactsController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$dispatcher,
 			$session,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}
 
@@ -61,7 +63,7 @@ class LinkShareContactsControllerTest extends TestCase {
 	}
 
 	public function testAtMostTwentyContacts(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (LinkShareContactsRequestedEvent $event): void {
 				$rows = [];
@@ -83,10 +85,10 @@ class LinkShareContactsControllerTest extends TestCase {
 	}
 
 	public function testNobodyAnsweringOrAFailingListenerGivesNoRows(): void {
-		$silent = $this->createMock(IEventDispatcher::class);
+		$silent = $this->createStub(IEventDispatcher::class);
 		$this->assertSame(['contacts' => [], 'answered' => false], $this->controller($silent)->index('fatima')->getData());
 
-		$failing = $this->createMock(IEventDispatcher::class);
+		$failing = $this->createStub(IEventDispatcher::class);
 		$failing->method('dispatchTyped')->willThrowException(new RuntimeException('pipelinq down'));
 		$this->assertSame(['contacts' => [], 'answered' => false], $this->controller($failing)->index('fatima')->getData());
 	}

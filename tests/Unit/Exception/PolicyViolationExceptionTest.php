@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PolicyViolationException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PolicyViolationException.
- *
- * @covers \OCA\Keepiq\Exception\PolicyViolationException
  */
+#[CoversClass(PolicyViolationException::class)]
 class PolicyViolationExceptionTest extends TestCase {
 	/**
 	 * The policy code is exposed both as property and through policyCode().

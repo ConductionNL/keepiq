@@ -14,7 +14,15 @@
 
 import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
+import { useSecretStore } from '../store/modules/secret.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
+import {
+	DESTINATION_EXISTING,
+	DESTINATION_NEW,
+	DESTINATION_NONE,
+	destinationCollisions,
+	proposeDestinations,
+} from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -78,7 +86,29 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		enabled: true,
 		/** @type {Object<string, Array<{type: string, id: string, label: string}>>} */
 		members: {},
+		/** @type {Object<string, {kind: string, teamFolderId?: string, name: string}>} Where each vault lands (keepiq#2962). */
+		destinations: {},
+		/** @type {boolean} Whether the importer confirmed that colliding vaults merge into one place (keepiq#2962). */
+		mergeConfirmed: false,
 	}),
+
+	getters: {
+		/**
+		 * Whether the folders step may go on: no two vaults land in one place
+		 * without the importer confirming the merge.
+		 *
+		 * @param {object} state The store state.
+		 * @return {boolean}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		mayGoOn(state) {
+			return (
+				!state.enabled
+				|| state.mergeConfirmed
+				|| destinationCollisions(state.destinations).length === 0
+			)
+		},
+	},
 
 	actions: {
 		/**
@@ -91,6 +121,33 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		 */
 		setMembers(vault, members) {
 			this.members = { ...this.members, [vault]: [...members] }
+		},
+
+		/**
+		 * Propose a destination for every vault by matching its name with the
+		 * writable team folders, keeping a choice already made for a vault.
+		 *
+		 * @param {Array<string>} vaults The vault names.
+		 * @param {Array<object>} teamFolders The writable team folders.
+		 * @return {void}
+		 */
+		proposeDestinations(vaults, teamFolders) {
+			this.destinations = {
+				...proposeDestinations(vaults, teamFolders),
+				...this.destinations,
+			}
+		},
+
+		/**
+		 * Set where one vault lands.
+		 *
+		 * @param {string} vault The vault name.
+		 * @param {{kind: string, teamFolderId?: string, name: string}} destination The destination.
+		 * @return {void}
+		 */
+		setDestination(vault, destination) {
+			this.destinations = { ...this.destinations, [vault]: { ...destination } }
+			this.mergeConfirmed = false
 		},
 	},
 })
@@ -135,6 +192,180 @@ async function sharedVault(folder, members) {
 }
 
 /**
+ * The name a vault's folder takes for its new team folder; '' when there is
+ * nothing to rename (another destination, no folder, or an unchanged name).
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {{kind: string, name: string}|undefined} destination The vault's destination.
+ * @return {string} The new name, or ''.
+ */
+function newTeamFolderName(folder, destination) {
+	if (!folder || destination?.kind !== DESTINATION_NEW) {
+		return ''
+	}
+	const name = String(destination.name ?? '').trim()
+	return name === folder.name ? '' : name
+}
+
+/**
+ * Give a vault's folder the name the importer chose for its new team folder.
+ * Nothing to do for another destination or an unchanged name.
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {{kind: string, name: string}|undefined} destination The vault's destination.
+ * @return {Promise<boolean>} False only when the rename failed.
+ */
+async function renamedForNewTeamFolder(folder, destination) {
+	const name = newTeamFolderName(folder, destination)
+	if (name === '') {
+		return true
+	}
+	try {
+		await useFolderStore().updateFolder(folder.id, { name })
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
+ * A team folder the user owns or is a member of, with whether they own it; null when unknown.
+ *
+ * @param {string} teamFolderId The team folder.
+ * @return {{folderId: string, owned: boolean}|null} The folder its items sit in, and ownership.
+ */
+function knownTeamFolder(teamFolderId) {
+	const teamFolders = useTeamFolderStore()
+	const owned = (teamFolders.owned ?? []).find(
+		(tf) => String(tf.id) === String(teamFolderId),
+	)
+	if (owned) {
+		return { folderId: owned.folderId ?? null, owned: true }
+	}
+	const member = (teamFolders.memberOf ?? []).find(
+		(tf) => String(tf.id) === String(teamFolderId),
+	)
+	return member ? { folderId: member.folderId ?? null, owned: false } : null
+}
+
+/**
+ * The items directly in a vault's own folder.
+ *
+ * @param {object} folder The vault's folder.
+ * @return {Promise<Array<object>>} The items.
+ */
+async function vaultItems(folder) {
+	const items = await useSecretStore().fetchAllSecrets({ folderId: folder.id })
+	return items.filter((it) => it.folderId === folder.id)
+}
+
+/**
+ * Move a vault into a team folder the user owns: its sub-folders beneath the
+ * team folder's folder, its items into it, then the fan-out to the members.
+ *
+ * @param {object} folder The vault's folder.
+ * @param {{target: {teamFolderId: string, folderId?: string}, children: Array<object>}} plan The team folder and the vault's sub-folders.
+ * @return {Promise<boolean>} False when the team folder's folder is unknown.
+ */
+async function movedIntoOwned(folder, { target, children }) {
+	if (!target.folderId) {
+		return false
+	}
+	const items = await vaultItems(folder)
+	for (const child of children) {
+		await useFolderStore().updateFolder(child.id, {
+			parentId: target.folderId,
+			move: true,
+		})
+	}
+	for (const item of items) {
+		await useSecretStore().updateSecret(item.id, { folderId: target.folderId })
+	}
+	await useTeamFolderStore().runFanOut(target.teamFolderId)
+	return true
+}
+
+/**
+ * Contribute a vault's items to a team folder the user is a member of, each
+ * removed from the vault only once it is saved there. A vault with sub-folders
+ * is refused before anything moves.
+ *
+ * @param {object} folder The vault's folder.
+ * @param {{target: {teamFolderId: string, folderId?: string}, children: Array<object>}} plan The team folder and the vault's sub-folders.
+ * @return {Promise<boolean>} False when the vault has sub-folders.
+ */
+async function contributedIntoShared(folder, { target, children }) {
+	if (children.length > 0) {
+		return false
+	}
+	const secrets = useSecretStore()
+	for (const item of await vaultItems(folder)) {
+		const plain = await secrets.decryptSecret(item)
+		await secrets.contributeSecret(target.teamFolderId, {
+			...plain,
+			folderId: target.folderId ?? null,
+		})
+		await secrets.deleteSecret(item.id)
+	}
+	return true
+}
+
+/**
+ * Move the items of a vault matched to an existing team folder into that team
+ * folder (keepiq#2962). Into a team folder the user owns, the vault's
+ * sub-folders move beneath the team folder's folder, each top-level item moves
+ * into it, and the members get their copies through the fan-out, as the
+ * ownership findings do: the contribution route refuses the owner. Into a team
+ * folder the user is a member of, each item is opened, saved into the team
+ * folder for its owner and every member, and only then removed from the
+ * vault's own folder; a vault with sub-folders is refused there before
+ * anything moves, because their items cannot follow, so it is listed as failed
+ * rather than reported as moved. A failure stops the move and keeps every item
+ * not yet moved.
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {{destination: {kind: string, teamFolderId?: string}, folders: Array<object>}} move The vault's destination and the user's folders ({ id, name, parentId }).
+ * @return {Promise<boolean>} False when the folder is missing or a move failed.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+ */
+async function movedIntoTeamFolder(folder, { destination, folders }) {
+	if (!folder || !destination?.teamFolderId) {
+		return false
+	}
+	const target = {
+		...knownTeamFolder(destination.teamFolderId),
+		teamFolderId: destination.teamFolderId,
+	}
+	const plan = {
+		target,
+		children: (folders ?? []).filter((f) => (f.parentId ?? null) === folder.id),
+	}
+	try {
+		return target.owned === true
+			? await movedIntoOwned(folder, plan)
+			: await contributedIntoShared(folder, plan)
+	} catch {
+		return false
+	}
+}
+
+/**
+ * Where a vault went, for the summary: its destination kind and the team folder's name.
+ *
+ * @param {string} vault The vault name.
+ * @param {{kind: string, name: string}|undefined} destination The vault's destination.
+ * @return {{vault: string, kind: string, name: string}} The placement.
+ */
+function placement(vault, destination) {
+	const name = String(destination?.name ?? '').trim()
+	return {
+		vault,
+		kind: destination?.kind ?? DESTINATION_NEW,
+		name: name === '' ? vault : name,
+	}
+}
+
+/**
  * The user's folders, freshly read; none when they cannot be read.
  *
  * @return {Promise<Array<object>>} The folders.
@@ -161,27 +392,70 @@ function vaultPath(rootFolder, vault) {
 }
 
 /**
+ * What happened to one vault: kept private, placed in a team folder, or failed.
+ *
+ * @param {string} vault The vault name.
+ * @param {{sharing: object, folders: Array<object>, rootFolder: string}} context The sharing store, the user's folders and the import root.
+ * @return {Promise<{kept?: boolean, failed?: boolean, placed?: {vault: string, kind: string, name: string}}>} The outcome.
+ */
+async function vaultOutcome(vault, context) {
+	const destination = context.sharing.destinations[vault]
+	if (destination?.kind === DESTINATION_NONE) {
+		return { kept: true, placed: { vault, kind: DESTINATION_NONE, name: vault } }
+	}
+	const folder = folderAt(context.folders, vaultPath(context.rootFolder, vault))
+	const done =
+		destination?.kind === DESTINATION_EXISTING
+			? await movedIntoTeamFolder(folder, {
+					destination,
+					folders: context.folders,
+				})
+			: (await renamedForNewTeamFolder(folder, destination))
+				&& (await sharedVault(folder, context.sharing.members[vault]))
+	return done ? { placed: placement(vault, destination) } : { failed: true }
+}
+
+/**
+ * Record one vault's outcome in the result.
+ *
+ * @param {{shared: number, failed: Array<string>, kept: Array<string>, placed: Array<object>}} result The result so far.
+ * @param {{vault: string, outcome: object}} entry The vault and its outcome.
+ * @return {void}
+ */
+function addOutcome(result, { vault, outcome }) {
+	if (outcome.failed) {
+		result.failed.push(vault)
+		return
+	}
+	result.placed.push(outcome.placed)
+	if (outcome.kept) {
+		result.kept.push(vault)
+	} else {
+		result.shared += 1
+	}
+}
+
+/**
  * Share each vault's top-level folder as a team folder with its picked
  * members. Runs after the items are created; a vault that fails is listed
  * and the others go on.
  *
  * @param {Array<string>} vaults The vault names.
  * @param {string} rootFolder The folder the import went beneath, or ''.
- * @return {Promise<{shared: number, failed: Array<string>}>} The result.
+ * @return {Promise<{shared: number, failed: Array<string>, kept: Array<string>, placed: Array<{vault: string, kind: string, name: string}>}>} The result; `kept` names the vaults the importer chose not to share, `placed` says per vault where it went.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
 export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const sharing = useVaultSharingStore()
 	const wanted = sharing.enabled ? vaults : []
-	const folders = wanted.length > 0 ? await currentFolders() : []
-	const result = { shared: 0, failed: [] }
+	const context = {
+		sharing,
+		rootFolder,
+		folders: wanted.length > 0 ? await currentFolders() : [],
+	}
+	const result = { shared: 0, failed: [], kept: [], placed: [] }
 	for (const vault of wanted) {
-		const folder = folderAt(folders, vaultPath(rootFolder, vault))
-		if (await sharedVault(folder, sharing.members[vault])) {
-			result.shared += 1
-		} else {
-			result.failed.push(vault)
-		}
+		addOutcome(result, { vault, outcome: await vaultOutcome(vault, context) })
 	}
 	return result
 }

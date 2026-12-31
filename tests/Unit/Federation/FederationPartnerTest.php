@@ -55,12 +55,14 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 require_once __DIR__ . '/FederationFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederationPartnerTest extends TestCase {
 	use FederationFixtures;
 
@@ -101,17 +103,17 @@ class FederationPartnerTest extends TestCase {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(json_encode($document));
 		$response->method('getStatusCode')->willReturnCallback(fn (): int => $this->discoveryStatus);
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $url, array $options) use ($response): IResponse {
 			$this->fetched[] = $url;
 			$this->fetchOptions[] = $options;
 			return $response;
 		});
-		$clients = $this->createMock(IClientService::class);
+		$clients = $this->createStub(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn($allowLocal);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->audited[] = $event;
 		});
@@ -286,11 +288,11 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	public function testTheDiscoveryDocumentPublishesTheRootFingerprint(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 		$discovery = new DiscoveryController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$urls,
 			null,
 			null,
@@ -310,10 +312,10 @@ class FederationPartnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiscoveryDocumentAnnouncesARootRenewal(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$document = static fn (FederationRootService $root): array => (new DiscoveryController(
 			$request,
 			$urls,
@@ -336,10 +338,10 @@ class FederationPartnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiscoveryDocumentStopsAnnouncingTheRenewalThirtyDaysAfterIt(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$document = static fn (FederationRootService $root): array => (new DiscoveryController(
 			$request,
 			$urls,
@@ -366,7 +368,7 @@ class FederationPartnerTest extends TestCase {
 		$mapper->findRoot()->setPredecessorSignature(null);
 		$this->assertNull(($this->rootService($mapper))->localRootRenewal());
 
-		$orphan = $this->createMock(\OCA\Keepiq\Db\CACertificateMapper::class);
+		$orphan = $this->createStub(\OCA\Keepiq\Db\CACertificateMapper::class);
 		$root = new \OCA\Keepiq\Db\CACertificate();
 		$root->setId('root-new');
 		$root->setCertificate(self::ROOT_PEM);
@@ -573,19 +575,19 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	public function testBelowNextcloud33NoPartnerCanBeAdded(): void {
-		$root = $this->createMock(FederationRootService::class);
+		$root = $this->createStub(FederationRootService::class);
 		$root->method('isSupported')->willReturn(false);
 		$partners = $this->createMock(FederationPartnerService::class);
 		$partners->expects($this->never())->method('add');
 		$partners->method('all')->willReturn([]);
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createStub(IUser::class));
 		$controller = new FederationPartnerController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$partners,
 			$root,
 			$session,
-			$this->createMock(\OCA\Keepiq\Service\FederationPartnerChanges::class)
+			$this->createStub(\OCA\Keepiq\Service\FederationPartnerChanges::class)
 		);
 
 		$this->assertSame(Http::STATUS_CONFLICT, $controller->create('https://cloud.partner.example', str_repeat('cd', 32), true, true)->getStatus());

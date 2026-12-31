@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Event\Handover;
 
 use OCA\Keepiq\Event\Handover\PortalSubjectForgottenEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The forgotten-subject event carries the subject reference.
- *
- * @covers \OCA\Keepiq\Event\Handover\PortalSubjectForgottenEvent
  */
+#[CoversClass(PortalSubjectForgottenEvent::class)]
 class PortalSubjectForgottenEventTest extends TestCase {
 	/**
 	 * The subject reference given is the one read back.

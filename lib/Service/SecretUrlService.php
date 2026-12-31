@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
+use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -86,6 +87,27 @@ class SecretUrlService {
 			throw new InvalidArgumentException('additionalUrls must be a list of addresses');
 		}
 
+		$list = $this->distinctEntries(urls: $urls);
+
+		if (count($list) > self::MAX_URLS) {
+			throw new InvalidArgumentException('A login carries at most ' . self::MAX_URLS . ' extra addresses');
+		}
+
+		return $list;
+	}//end normalise()
+
+	/**
+	 * The entries trimmed, without empty ones or repeats (ignoring case), in the order given.
+	 *
+	 * @param array<mixed> $urls The entries of the list
+	 *
+	 * @return list<string>
+	 *
+	 * @throws InvalidArgumentException When an entry is not text or too long
+	 *
+	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
+	 */
+	private function distinctEntries(array $urls): array {
 		$list = [];
 		foreach ($urls as $url) {
 			$url = $this->entry(url: $url);
@@ -95,14 +117,8 @@ class SecretUrlService {
 			}
 		}
 
-		$list = array_values($list);
-
-		if (count($list) > self::MAX_URLS) {
-			throw new InvalidArgumentException('A login carries at most ' . self::MAX_URLS . ' extra addresses');
-		}
-
-		return $list;
-	}//end normalise()
+		return array_values($list);
+	}//end distinctEntries()
 
 	/**
 	 * One entry of the list, trimmed.
@@ -194,19 +210,49 @@ class SecretUrlService {
 		}
 
 		foreach ($this->rowJudge->rowsOfSource(sourceId: $source->getId())->notHeldBack() as $row) {
-			try {
-				$copy = $this->secretMapper->findById((string)$row->getSecretId());
-			} catch (DoesNotExistException) {
-				continue;
+			$copy = $this->copyHeldBy(row: $row, source: $source);
+			if ($copy !== null) {
+				$this->mapper->replaceForSecret(secretId: $copy->getId(), ownerId: $copy->getOwnerId(), urls: $urls);
 			}
-
-			if ($copy->getId() === $source->getId() || $row->isHeldByTarget(copy: $copy) === false) {
-				continue;
-			}
-
-			$this->mapper->replaceForSecret(secretId: $copy->getId(), ownerId: $copy->getOwnerId(), urls: $urls);
 		}
 	}//end replaceOnCopies()
+
+	/**
+	 * The recipient copy a share row points at, null when it is gone, is the source itself or its target does
+	 * not hold it.
+	 *
+	 * @param ShareTarget $row    The share row
+	 * @param Secret      $source The owner's login
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
+	 */
+	private function copyHeldBy(ShareTarget $row, Secret $source): ?Secret {
+		$copy = $this->copyOf(row: $row);
+		if ($copy === null || $copy->getId() === $source->getId() || $row->isHeldByTarget(copy: $copy) === false) {
+			return null;
+		}
+
+		return $copy;
+	}//end copyHeldBy()
+
+	/**
+	 * The recipient copy a share row points at, null when it is gone or no secret mapper is wired.
+	 *
+	 * @param ShareTarget $row The share row
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
+	 */
+	private function copyOf(ShareTarget $row): ?Secret {
+		try {
+			return $this->secretMapper?->findById((string)$row->getSecretId());
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end copyOf()
 
 	/**
 	 * Serialised secrets with their `additionalUrls`, an empty list for one

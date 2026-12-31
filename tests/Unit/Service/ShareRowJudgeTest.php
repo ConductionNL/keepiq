@@ -31,12 +31,14 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bob holds V; a row `{S_a, bob, V}` names it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRowJudgeTest extends TestCase {
 
 	/**
@@ -147,13 +149,13 @@ class ShareRowJudgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPairLookupFailsClosed(): void {
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findBySourceSecretAndTargetUser')->willThrowException(new MultipleObjectsReturnedException('two'));
 		$ambiguous = $this->judge(answer: null, targets: $targets)->forPair(sourceId: 'S_a', targetUserId: 'bob');
 		$this->assertSame(ShareRowVerdict::AMBIGUOUS, $ambiguous->state);
 		$this->assertNull($ambiguous->trustedRow());
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$gone = $this->judge(answer: null, secrets: $secrets)->forPair(sourceId: 'S_a', targetUserId: 'bob');
 		$this->assertSame(ShareRowVerdict::FOREIGN, $gone->state);
@@ -206,8 +208,8 @@ class ShareRowJudgeTest extends TestCase {
 		$scanner->expects($this->once())->method('heldBack')->with($this->row)
 			->willReturn(ShareQuarantineScanner::HELD_UNJUDGED);
 		$rows = (new ShareRowJudge(
-			targets: $this->createMock(ShareTargetMapper::class),
-			secrets: $this->createMock(SecretMapper::class),
+			targets: $this->createStub(ShareTargetMapper::class),
+			secrets: $this->createStub(SecretMapper::class),
 			scanner: $scanner
 		))->judgeRows(rows: [$this->row, $other]);
 

@@ -59,6 +59,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -68,6 +69,7 @@ use PHPUnit\Framework\TestCase;
  * `read` member, group ops-team (kim) a `read` member. Secret db-root sits in
  * the folder; hank and jack hold copies, kim waits.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderConfirmationServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -136,10 +138,10 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 		];
 		$this->members = $members;
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->switchOn);
 
-		$mapper = $this->createMock(TeamFolderMapper::class);
+		$mapper = $this->createStub(TeamFolderMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			static fn (string $id) => ($id === 'tf-ops' ? $teamFolder : throw new DoesNotExistException(''))
 		);
@@ -150,7 +152,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			static fn (string $folderId) => ($folderId === 'folder-ops' ? $teamFolder : throw new DoesNotExistException(''))
 		);
 
-		$memberMapper = $this->createMock(TeamFolderMemberMapper::class);
+		$memberMapper = $this->createStub(TeamFolderMemberMapper::class);
 		$memberMapper->method('findByTeamFolder')->willReturnCallback(fn (): array => $this->members);
 		$memberMapper->method('findUserMemberships')->willReturnCallback(
 			fn (string $uid): array => array_values(
@@ -161,11 +163,11 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			static fn (string $gid): array => ($gid === 'ops-team' ? [$members[2]] : [])
 		);
 
-		$kim = $this->createMock(IUser::class);
+		$kim = $this->createStub(IUser::class);
 		$kim->method('getUID')->willReturn('kim');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$kim]);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('get')->willReturn($group);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => $uid === 'kim' && $gid === 'ops-team'
@@ -174,7 +176,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			static fn (IUser $user): array => ($user->getUID() === 'kim' ? ['ops-team'] : [])
 		);
 
-		$userManager = $this->createMock(IUserManager::class);
+		$userManager = $this->createStub(IUserManager::class);
 		$userManager->method('get')->willReturnCallback(function (string $uid) {
 			if (isset($this->enabled[$uid]) === false) {
 				return null;
@@ -189,11 +191,11 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 		$folder = new Folder();
 		$folder->setId('folder-ops');
 		$folder->setParentId(null);
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('getSubtreeIds')->willReturn(['folder-ops']);
 		$folderMapper->method('findById')->willReturn($folder);
 
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturnCallback(
 			fn (SecretListFilter $filter): array => ($filter->ownerId === 'iris' ? [$this->secrets['db-root']] : [])
 		);
@@ -208,10 +210,10 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setId('suite');
 		$suite->setCertificate('-----BEGIN CERTIFICATE-----');
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$shareTargetMapper->method('findBySourceSecretAndTargetUser')->willReturnCallback(
 			function (string $sourceSecretId, string $targetUserId) {
 				$copyId = ($this->shareRows[$sourceSecretId . '|' . $targetUserId] ?? null);
@@ -228,16 +230,16 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 		);
 		$shareTargetMapper->method('insert')->willReturnArgument(0);
 
-		$typeService = $this->createMock(SecretTypeService::class);
+		$typeService = $this->createStub(SecretTypeService::class);
 		$typeService->method('resolveTypeForSecret')->willReturn('type-login');
 
-		$notificationService = $this->createMock(NotificationService::class);
+		$notificationService = $this->createStub(NotificationService::class);
 		$notificationService->method('notify')->willReturnCallback(function (...$args): bool {
 			$this->notifications[] = $args;
 			return true;
 		});
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->auditEvents[] = $event;
@@ -254,15 +256,15 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 		);
 		$shares = new TeamFolderShareService(
 			shareTargetMapper: $shareTargetMapper,
-			bulkGrantMapper: $this->createMock(BulkGrantShareTargetMapper::class),
+			bulkGrantMapper: $this->createStub(BulkGrantShareTargetMapper::class),
 			copies: new RecipientSecretCopyService(
 				secretMapper: $secretMapper,
 				copies: new RecipientSecretCopyFactory(secretMapper: $secretMapper, suiteMapper: $suiteMapper, typeService: $typeService),
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $notificationService,
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(\Psr\Log\LoggerInterface::class),
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper));
 		$this->teamFolders = $this->createMock(TeamFolderService::class);
 
@@ -273,7 +275,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			secretMapper: $secretMapper,
 			groupManager: $groupManager,
 			memberships: $memberships,
-			subAdmin: $this->createMock(\OCP\Group\ISubAdmin::class),
+			subAdmin: $this->createStub(\OCP\Group\ISubAdmin::class),
 		);
 		$this->service = new TeamFolderConfirmationService(
 			appConfig: $appConfig,
@@ -286,7 +288,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 				rowJudge: new \OCA\Keepiq\Service\ShareRowJudge(
 					targets: $shareTargetMapper,
 					secrets: $secretMapper,
-					scanner: $this->createMock(\OCA\Keepiq\Service\ShareQuarantineScanner::class)
+					scanner: $this->createStub(\OCA\Keepiq\Service\ShareQuarantineScanner::class)
 				),
 				secretMapper: $secretMapper,
 			),
@@ -366,6 +368,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			$pending[0]['missing']
 		);
 		$this->assertSame(['kim'], array_column($pending[0]['recipients'], 'userId'));
+		$this->assertSame('-----BEGIN CERTIFICATE-----', $pending[0]['recipients'][0]['certificate']);
 	}//end testWriteMemberSeesWaitingColleague()
 
 	/**

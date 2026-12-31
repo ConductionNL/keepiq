@@ -20,17 +20,21 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The handover item lookups and the status-guarded update.
- *
- * @covers \OCA\Keepiq\Db\HandoverItemMapper
- * @uses   \OCA\Keepiq\Db\HandoverItem
  */
+#[CoversClass(HandoverItemMapper::class)]
+#[UsesClass(HandoverItem::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HandoverItemMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

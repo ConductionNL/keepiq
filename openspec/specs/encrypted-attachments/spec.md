@@ -105,6 +105,8 @@ The system MUST enforce an admin-configurable per-attachment maximum size (defau
 The system MUST include attachments in the GDPR personal-data export and in the suite-independent encrypted backup, with metadata and wrapped keys server-side and decrypted content assembled client-side.
 
 #### Scenario: Encrypted backup restores attachments
+@e2e exclude Server-side restore with no screen of its own; covered by tests/Unit/Backup/ArchiveTest.php::testWriteThenVerifyRoundTrip (the attachment blob is archived as the stored ciphertext) and tests/Unit/Backup/RestoreCommandTest.php::testRestoreWarnsConfirmsAndReplacesEveryTable (the attachment rows and blobs come back as archived) (phpunit)
+
 - GIVEN a backup produced from a vault containing attachments
 - WHEN it is restored with the correct passphrase
 - THEN each secret's attachments MUST be reproduced, decryptable from the passphrase alone

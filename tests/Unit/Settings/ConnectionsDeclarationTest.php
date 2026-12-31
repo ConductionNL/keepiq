@@ -28,16 +28,16 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Settings;
 
+use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
-use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Guards lib/Settings/connections.json against hydra connection-registry D2 and D12.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -74,8 +74,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ANCHOR_COMPONENTS = [
-		'section-breach-check'  => 'BreachCheckSection',
-		'section-siem'          => 'SiemSection',
+		'section-breach-check' => 'BreachCheckSection',
+		'section-siem' => 'SiemSection',
 		'section-passwork-sync' => 'PassworkSyncSection',
 	];
 
@@ -122,7 +122,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	private function connectionsByKey(): array {
 		$byKey = [];
 		foreach ($this->declaration()['connections'] as $connection) {
-			$byKey[(string) $connection['key']] = $connection;
+			$byKey[(string)$connection['key']] = $connection;
 		}
 
 		return $byKey;
@@ -144,7 +144,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			$errors = (new ErrorFormatter())->format($result->error());
 		}
 
-		$this->assertTrue(condition: $result->isValid(), message: (string) json_encode($errors, JSON_PRETTY_PRINT));
+		$this->assertTrue(condition: $result->isValid(), message: (string)json_encode($errors, JSON_PRETTY_PRINT));
 	}//end testTheFileValidatesAgainstIntegriqsSchema()
 
 	/**
@@ -182,8 +182,8 @@ class ConnectionsDeclarationTest extends TestCase {
 		$infoXml = simplexml_load_string($this->read(path: 'appinfo/info.xml'));
 
 		$this->assertNotFalse(condition: $infoXml);
-		$this->assertSame(expected: 'keepiq', actual: (string) $infoXml->id);
-		$this->assertSame(expected: (string) $infoXml->id, actual: $this->declaration()['app']);
+		$this->assertSame(expected: 'keepiq', actual: (string)$infoXml->id);
+		$this->assertSame(expected: (string)$infoXml->id, actual: $this->declaration()['app']);
 	}//end testTheFileNamesThisApp()
 
 	/**
@@ -196,7 +196,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testTheKeysAreUniqueAndOrdered(): void {
 		$connections = $this->declaration()['connections'];
-		$keys        = array_column($connections, 'key');
+		$keys = array_column($connections, 'key');
 
 		$this->assertSame(expected: array_values(array_unique($keys)), actual: $keys, message: 'a key is declared twice');
 		$this->assertSame(expected: self::DECLARED_KEYS, actual: $keys);
@@ -221,7 +221,7 @@ class ConnectionsDeclarationTest extends TestCase {
 		$this->assertStringNotContainsString(needle: '--', haystack: $raw);
 
 		foreach ($this->declaration()['connections'] as $connection) {
-			foreach (array_slice(explode(' ', (string) $connection['title']), 1) as $word) {
+			foreach (array_slice(explode(' ', (string)$connection['title']), 1) as $word) {
 				$this->assertTrue(
 					condition: $word === mb_strtolower($word) || $word === mb_strtoupper($word),
 					message: $connection['key'] . ' title is not sentence case: ' . $word
@@ -253,22 +253,22 @@ class ConnectionsDeclarationTest extends TestCase {
 		// Settings.vue renders the sections of one admin area, listed per area
 		// in adminAreas.js (admin-scoped-roles D3).
 		$settings = $this->read(path: 'src/views/settings/adminAreas.js');
-		$linked   = [];
+		$linked = [];
 		$unlinked = [];
 		foreach ($this->declaration()['connections'] as $connection) {
 			if (isset($connection['settingsUrl']) === false) {
-				$unlinked[] = (string) $connection['key'];
+				$unlinked[] = (string)$connection['key'];
 				continue;
 			}
 
-			$url = (string) $connection['settingsUrl'];
+			$url = (string)$connection['settingsUrl'];
 			$this->assertMatchesRegularExpression(
 				pattern: '~^/settings/admin/keepiq#section-[a-z0-9-]+$~',
 				string: $url,
 				message: $connection['key'] . ' links somewhere other than a Keepiq admin section'
 			);
 
-			$anchor = substr($url, ((int) strpos($url, '#') + 1));
+			$anchor = substr($url, ((int)strpos($url, '#') + 1));
 			$this->assertArrayHasKey(key: $anchor, array: self::ANCHOR_COMPONENTS, message: $connection['key'] . ' links to an unknown anchor');
 			$component = self::ANCHOR_COMPONENTS[$anchor];
 

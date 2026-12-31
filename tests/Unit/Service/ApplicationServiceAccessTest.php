@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ApplicationService::class)]
 #[UsesClass(Application::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationServiceAccessTest extends TestCase {
 
 	/** @var ApplicationMapper&MockObject */
@@ -76,11 +78,11 @@ class ApplicationServiceAccessTest extends TestCase {
 	private function service(): ApplicationService {
 		return new ApplicationService(
 			mapper: $this->mapper,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			lifecycle: $this->createMock(ApplicationLifecycleService::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			logger: $this->createStub(LoggerInterface::class),
+			lifecycle: $this->createStub(ApplicationLifecycleService::class),
 			suiteProvisioner: $this->provisioner,
-			auditTrail: $this->createMock(ApplicationAuditTrail::class),
+			auditTrail: $this->createStub(ApplicationAuditTrail::class),
 			dataCleanup: $this->cleanup,
 		);
 	}//end service()
@@ -206,8 +208,8 @@ class ApplicationServiceAccessTest extends TestCase {
 		$ownPending = $this->app('a1', Application::STATUS_PENDING, 'bob');
 		$ownActive  = $this->app('a2', Application::STATUS_ACTIVE, 'bob');
 		$other      = $this->app('a3', Application::STATUS_ACTIVE, 'alice');
-		$this->mapper->method('findByRegistrant')->with('bob')->willReturn([$ownPending, $ownActive]);
-		$this->mapper->method('findAll')->with(status: Application::STATUS_ACTIVE)->willReturn([$ownActive, $other]);
+		$this->mapper->method('findByRegistrant')->willReturnMap([['bob', [$ownPending, $ownActive]]]);
+		$this->mapper->method('findAll')->willReturnMap([[Application::STATUS_ACTIVE, [$ownActive, $other]]]);
 
 		$this->assertSame([$ownPending, $ownActive, $other], $this->service()->listForUser(userId: 'bob', isAdmin: false));
 	}//end testAUserListsOwnAndActiveApplicationsOnce()

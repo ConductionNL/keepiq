@@ -294,33 +294,47 @@ class AuditService implements AuditServiceInterface {
 		$this->mapper->anonymizeActor($userId);
 
 		// Scrub user-referencing whitelisted metadata fields.
-		$candidates = $this->mapper->findMetadataReferencing($userId);
-		foreach ($candidates as $entry) {
+		foreach ($this->mapper->findMetadataReferencing($userId) as $entry) {
 			$metadata = $entry->getMetadataArray();
-			$changed = false;
-
-			foreach (AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS as $key) {
-				if (array_key_exists($key, $metadata) === false) {
-					continue;
-				}
-
-				$scrubbed = $this->scrubbed(value: $metadata[$key], userId: $userId);
-				if ($scrubbed !== $metadata[$key]) {
-					$metadata[$key] = $scrubbed;
-					$changed = true;
-				}
+			$scrubbed = $this->scrubbedMetadata(metadata: $metadata, userId: $userId);
+			if ($scrubbed !== $metadata) {
+				$this->mapper->rewriteMetadata((int)$entry->getId(), $this->encodedMetadata(metadata: $scrubbed));
 			}
-
-			if ($changed === true) {
-				$json = null;
-				if (count($metadata) > 0) {
-					$json = (string)json_encode($metadata);
-				}
-
-				$this->mapper->rewriteMetadata((int)$entry->getId(), $json);
-			}
-		}//end foreach
+		}
 	}//end anonymizeUser()
+
+	/**
+	 * The metadata with the user id replaced in every user-referencing field it has.
+	 *
+	 * @param array<string,mixed> $metadata The entry's metadata
+	 * @param string $userId The deleted user id
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function scrubbedMetadata(array $metadata, string $userId): array {
+		foreach (AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS as $key) {
+			if (array_key_exists($key, $metadata) === true) {
+				$metadata[$key] = $this->scrubbed(value: $metadata[$key], userId: $userId);
+			}
+		}
+
+		return $metadata;
+	}//end scrubbedMetadata()
+
+	/**
+	 * The metadata as the JSON that is stored, null when there is none.
+	 *
+	 * @param array<string,mixed> $metadata The metadata
+	 *
+	 * @return string|null
+	 */
+	private function encodedMetadata(array $metadata): ?string {
+		if (count($metadata) === 0) {
+			return null;
+		}
+
+		return (string)json_encode($metadata);
+	}//end encodedMetadata()
 
 	/**
 	 * A metadata value with the user id replaced by the deleted-account

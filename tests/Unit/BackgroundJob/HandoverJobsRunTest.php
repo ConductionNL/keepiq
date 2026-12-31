@@ -59,7 +59,7 @@ class HandoverJobsRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpiryJobRunsEveryStepEvenWhenOneFails(): void {
-		$expiry = $this->createMock(HandoverExpiry::class);
+		$expiry = $this->createStub(HandoverExpiry::class);
 		$expiry->method('expireDue')->willReturn(2);
 		$reminders = $this->createMock(HandoverReminders::class);
 		$reminders->method('remindClients')->willThrowException(new RuntimeException('down'));
@@ -68,7 +68,7 @@ class HandoverJobsRunTest extends TestCase {
 		$logger->expects($this->once())->method('info');
 		$logger->expects($this->once())->method('error');
 
-		$job = new ExpireHandoversJob($this->createMock(ITimeFactory::class), $expiry, $reminders, $logger);
+		$job = new ExpireHandoversJob($this->createStub(ITimeFactory::class), $expiry, $reminders, $logger);
 		$this->assertSame(3600, $job->getInterval());
 		$this->runJob($job);
 	}//end testExpiryJobRunsEveryStepEvenWhenOneFails()
@@ -79,20 +79,20 @@ class HandoverJobsRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testRetentionJobLogsAndSurvivesFailure(): void {
-		$retention = $this->createMock(HandoverRetention::class);
+		$retention = $this->createStub(HandoverRetention::class);
 		$retention->method('purge')->willReturnOnConsecutiveCalls(5, 0);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info');
-		$job = new HandoverRetentionJob($this->createMock(ITimeFactory::class), $retention, $logger);
+		$job = new HandoverRetentionJob($this->createStub(ITimeFactory::class), $retention, $logger);
 		$this->assertSame(86400, $job->getInterval());
 		$this->runJob($job);
 		$this->runJob($job);
 
-		$failing = $this->createMock(HandoverRetention::class);
+		$failing = $this->createStub(HandoverRetention::class);
 		$failing->method('purge')->willThrowException(new RuntimeException('db'));
 		$errors = $this->createMock(LoggerInterface::class);
 		$errors->expects($this->once())->method('error');
-		$this->runJob(new HandoverRetentionJob($this->createMock(ITimeFactory::class), $failing, $errors));
+		$this->runJob(new HandoverRetentionJob($this->createStub(ITimeFactory::class), $failing, $errors));
 	}//end testRetentionJobLogsAndSurvivesFailure()
 
 	/**
@@ -106,18 +106,18 @@ class HandoverJobsRunTest extends TestCase {
 	 * @return HandoverAuditReconcileJob
 	 */
 	private function reconcile(array|RuntimeException $answer, HandoverNotices $notices, LoggerInterface $logger, array $admins = []): HandoverAuditReconcileJob {
-		$reconciler = $this->createMock(HandoverReconciler::class);
+		$reconciler = $this->createStub(HandoverReconciler::class);
 		if ($answer instanceof RuntimeException) {
 			$reconciler->method('missing')->willThrowException($answer);
 		} else {
 			$reconciler->method('missing')->willReturn($answer);
 		}
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($admins);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
-		return new HandoverAuditReconcileJob($this->createMock(ITimeFactory::class), $reconciler, $notices, $groups, $logger);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
+		return new HandoverAuditReconcileJob($this->createStub(ITimeFactory::class), $reconciler, $notices, $groups, $logger);
 	}//end reconcile()
 
 	/**
@@ -131,7 +131,7 @@ class HandoverJobsRunTest extends TestCase {
 			$ids['item-' . $i] = true;
 		}
 
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('root');
 		$notices = $this->createMock(HandoverNotices::class);
 		$notices->expects($this->once())->method('staff')->with(

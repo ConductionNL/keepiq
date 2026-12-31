@@ -22,15 +22,16 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestArguments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for refusing a new secret request that misses an argument.
- *
- * @covers \OCA\Keepiq\Service\SecretRequestArguments
- * @uses \OCA\Keepiq\Service\RequestedFields
  */
+#[CoversClass(SecretRequestArguments::class)]
+#[UsesClass(RequestedFields::class)]
 class SecretRequestArgumentsTest extends TestCase {
 	public function testCompleteArgumentsPass(): void {
 		(new SecretRequestArguments())->requireComplete(

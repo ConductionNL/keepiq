@@ -24,19 +24,24 @@ use InvalidArgumentException;
 use OCA\Keepiq\Command\ShareQuarantine;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareQuarantineService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * ShareQuarantine over a mocked quarantine service: usage, release, drop and the list table.
- *
- * @covers \OCA\Keepiq\Command\ShareQuarantine
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareQuarantine::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareQuarantineOutputTest extends TestCase {
 
 	/** @var ShareQuarantineService&MockObject */

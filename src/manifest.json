@@ -348,6 +348,32 @@
 						}
 					},
 					{
+						"id": "kpi-ca-health",
+						"type": "stat",
+						"showTitle": false,
+						"visibleWhen": {
+							"endpoint": "/apps/keepiq/api/dashboard/summary",
+							"field": "ca_health.status",
+							"op": "notEmpty"
+						},
+						"_note": "The admin CA card (dashboard spec, CA Health Status Card). The summary sends ca_health only to an admin, so visibleWhen collapses the cell for everyone else. The tile counts down to the intermediate certificate's expiry and turns warning at 29 days left, the same moment the CA reports expiring_soon (fewer than 30 days); the caption is the CA status in the reader's language (statusLabel, translated server side, because overrides need a detail-page record and variantWhen tests the shown value). The tile links to the Keepiq admin settings, where the CA is managed.",
+						"content": {
+							"label": "Certificate authority",
+							"icon": "CertificateOutline",
+							"display": "countdown",
+							"endpointSource": {
+								"url": "/apps/keepiq/api/dashboard/summary"
+							},
+							"valueField": "ca_health.intermediateExpiresAt",
+							"countdown": {
+								"unit": "days",
+								"warnAt": 29
+							},
+							"caption": "{ca_health.statusLabel}",
+							"link": "/index.php/settings/admin/keepiq"
+						}
+					},
+					{
 						"id": "recent-activity-feed",
 						"type": "object-table",
 						"title": "Recent activity",
@@ -516,6 +542,14 @@
 						"gridY": 10,
 						"gridWidth": 6,
 						"gridHeight": 4
+					},
+					{
+						"id": 11,
+						"widgetId": "kpi-ca-health",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 2
 					}
 				]
 			}
@@ -564,10 +598,25 @@
 		{
 			"id": "PersonalActivity",
 			"route": "/my-activity",
-			"type": "custom",
+			"type": "index",
 			"title": "My activity",
-			"component": "PersonalActivityView",
-			"_note": "The session user's own audit-trail entries (add-secret-audit-trail §5.3). type:\"custom\" — a simple actor-scoped feed view, no built-in page type models it."
+			"config": {
+				"_note": "declarative-pages (keepiq#2977): the session user's own audit-trail entries (add-secret-audit-trail §5.3), read from GET /api/v1/audit/me, which is actor-scoped at the API. Read-only; the event label and the time come from the auditEvent, auditObject and auditTime formatters registered in src/utils/auditFormatters.js.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/audit/me",
+					"rowsPath": "entries"
+				},
+				"rowKey": "id",
+				"showAdd": false,
+				"selectable": false,
+				"emptyText": "No activity recorded yet",
+				"columns": [
+					{ "key": "eventType", "label": "Event", "formatter": "auditEvent" },
+					{ "key": "objectName", "label": "Object", "formatter": "auditObject" },
+					{ "key": "occurredAt", "label": "When", "formatter": "auditTime" }
+				]
+			}
 		},
 		{
 			"id": "ShareApproval",

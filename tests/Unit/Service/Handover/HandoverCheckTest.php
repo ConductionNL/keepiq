@@ -25,12 +25,14 @@ use OCA\Keepiq\Service\Handover\HandoverCheck;
 use OCA\Keepiq\Service\Handover\HandoverDraft;
 use OCA\Keepiq\Service\Handover\HandoverPermission;
 use OCA\Keepiq\Service\Handover\HandoverSettings;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The checks a handover draft passes before it is sealed.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverCheckTest extends TestCase {
 	/**
 	 * @var HandoverSettings&MockObject
@@ -133,8 +135,8 @@ class HandoverCheckTest extends TestCase {
 	public function testDisabledFeatureRefuses(): void {
 		$check = new HandoverCheck(
 			$this->createConfiguredMock(HandoverSettings::class, ['isEnabled' => false]),
-			$this->createMock(HandoverPermission::class),
-			$this->createMock(ClientDirectory::class)
+			$this->createStub(HandoverPermission::class),
+			$this->createStub(ClientDirectory::class)
 		);
 		$this->assertRefusedBy(fn () => $check->check($this->draft(), 'alice'), 'disabled');
 	}//end testDisabledFeatureRefuses()
@@ -148,7 +150,7 @@ class HandoverCheckTest extends TestCase {
 		$check = new HandoverCheck(
 			$this->createConfiguredMock(HandoverSettings::class, ['isEnabled' => true]),
 			$this->createConfiguredMock(HandoverPermission::class, ['canHandOver' => false]),
-			$this->createMock(ClientDirectory::class)
+			$this->createStub(ClientDirectory::class)
 		);
 		$this->assertRefusedBy(fn () => $check->check($this->draft(), 'alice'), 'permission');
 	}//end testPermissionRefuses()

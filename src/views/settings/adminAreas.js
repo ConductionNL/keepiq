@@ -37,6 +37,7 @@ export const ADMIN_AREAS = [
 			'BreachCheckSection',
 			'SiteDirectorySection',
 			'SiteImagesSection',
+			'AppLinksSection',
 			'DeviceApprovalSection',
 			'ItemTypesSection',
 			'VaultBackupSection',
@@ -66,8 +67,6 @@ export const ADMIN_AREAS = [
 		label: 'People and offboarding',
 		sections: [
 			'MemberOverviewSection',
-			'OffboardingSection',
-			'AdminSuiteSection',
 			'AccountRecoverySection',
 			'HandoverGateSection',
 			'DepositFoldersSection',

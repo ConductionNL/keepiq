@@ -21,11 +21,16 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\DelegatedSettingsGroups;
 use OCA\Keepiq\Db\FederationPartner;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Keepiq\Service\PartnerRootRenewalNotifier;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,11 +38,11 @@ use RuntimeException;
 
 /**
  * A notification or a dismissal that fails is logged; the rest still goes out.
- *
- * @covers \OCA\Keepiq\Service\PartnerRootRenewalNotifier
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PartnerRootRenewalNotifier::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalNotifierTest extends TestCase {
 
 	/** @var NotificationServiceInterface&MockObject */
@@ -67,15 +72,15 @@ class PartnerRootRenewalNotifierTest extends TestCase {
 	private function notifier(array $admins): PartnerRootRenewalNotifier {
 		$users = [];
 		foreach ($admins as $uid) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
 		$delegates = $this->createMock(DelegatedSettingsGroups::class);
 		$delegates->method('groupIdsFor')->willReturn([]);
 

@@ -96,7 +96,12 @@ describe('useLinkShareStore', () => {
 				additionalFields: { note: 'rotate quarterly' },
 			}
 
-			await store.createLinkShare('secret-42', snapshot, 1, null)
+			await store.createLinkShare({
+				secretId: 'secret-42',
+				snapshot,
+				usageLimit: 1,
+				expiresAt: null,
+			})
 
 			expect(post).toHaveBeenCalledOnce()
 			const [url, body] = post.mock.calls[0]
@@ -141,7 +146,12 @@ describe('useLinkShareStore', () => {
 			expect(store.createdPassword).toBeNull()
 			expect(store.createdLinkUrl).toBeNull()
 
-			await store.createLinkShare('secret-1', { key: 'x' }, 3, null)
+			await store.createLinkShare({
+				secretId: 'secret-1',
+				snapshot: { key: 'x' },
+				usageLimit: 3,
+				expiresAt: null,
+			})
 
 			expect(store.linkShares).toHaveLength(1)
 			expect(store.linkShares[0].id).toBe('ls-002')
@@ -169,7 +179,12 @@ describe('useLinkShareStore', () => {
 			vi.stubGlobal('sessionStorage', session)
 
 			const store = useLinkShareStore()
-			await store.createLinkShare('secret-1', { key: 'x' }, 1, null)
+			await store.createLinkShare({
+				secretId: 'secret-1',
+				snapshot: { key: 'x' },
+				usageLimit: 1,
+				expiresAt: null,
+			})
 
 			// The dialog flow MUST be the only place the password ever lives.
 			// A write to localStorage / sessionStorage would survive a tab
@@ -290,15 +305,21 @@ describe('createLinkShare with the share dialog choices (keepiq-share-sender)', 
 			data: { id: 'ls-010', token: 't', linkUrl: '/u' },
 		})
 		const store = useLinkShareStore()
-		await store.createLinkShare('secret-9', { key: 'x' }, 1, null, {
-			passphrase: ' tulp molen kade fiets 42 ',
-			expiry: '24h',
-			passphraseDelivery: 'phone',
-			recipientName: 'Bram Kok',
-			recipientEmail: 'b.kok@example.nl',
-			environment: '',
-			note: 'Voor de koppeling',
-			usageLimit: 9,
+		await store.createLinkShare({
+			secretId: 'secret-9',
+			snapshot: { key: 'x' },
+			usageLimit: 1,
+			expiresAt: null,
+			choices: {
+				passphrase: ' tulp molen kade fiets 42 ',
+				expiry: '24h',
+				passphraseDelivery: 'phone',
+				recipientName: 'Bram Kok',
+				recipientEmail: 'b.kok@example.nl',
+				environment: '',
+				note: 'Voor de koppeling',
+				usageLimit: 9,
+			},
 		})
 		const [, body] = post.mock.lastCall
 		expect(store.createdPassword).toBe('tulp molen kade fiets 42')
@@ -318,8 +339,12 @@ describe('createLinkShare with the share dialog choices (keepiq-share-sender)', 
 			data: { id: 'ls-011', token: 't', linkUrl: '/u' },
 		})
 		const store = useLinkShareStore()
-		await store.createLinkShare('secret-9', { key: 'x' }, 1, null, {
-			passphrase: '   ',
+		await store.createLinkShare({
+			secretId: 'secret-9',
+			snapshot: { key: 'x' },
+			usageLimit: 1,
+			expiresAt: null,
+			choices: { passphrase: '   ' },
 		})
 		expect(store.createdPassword).toHaveLength(20)
 	})

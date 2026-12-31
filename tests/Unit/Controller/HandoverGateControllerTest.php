@@ -29,6 +29,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,6 +37,7 @@ use RuntimeException;
 /**
  * The admin gate for client handovers: every change is audited, a refusal lists what is open.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverGateControllerTest extends TestCase {
 	/**
 	 * @var HandoverSettings&MockObject
@@ -53,14 +55,14 @@ class HandoverGateControllerTest extends TestCase {
 	 * @return HandoverGateController
 	 */
 	private function controller(): HandoverGateController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('root');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->settings = $this->createMock(HandoverSettings::class);
 		$this->settings->method('gate')->willReturn(['enabled' => false, 'openItems' => ['evidence']]);
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
-		return new HandoverGateController($this->createMock(IRequest::class), $session, $this->settings, new AuditEventFactory(), $this->dispatcher);
+		return new HandoverGateController($this->createStub(IRequest::class), $session, $this->settings, new AuditEventFactory(), $this->dispatcher);
 	}//end controller()
 
 	/**
@@ -122,6 +124,50 @@ class HandoverGateControllerTest extends TestCase {
 		$this->assertSame(['evidence'], $response->getData()['openItems']);
 		$this->assertSame('gate', $response->getData()['check']);
 	}//end testARefusalListsTheOpenItems()
+
+	/**
+	 * Each change names what it changed in its audit event, and enable and disable carry the resulting switch.
+	 *
+	 * @return void
+	 */
+	public function testEveryChangeNamesItselfInTheAuditEvent(): void {
+		$controller = $this->controller();
+		$events = [];
+		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
+			function (AuditEvent $event) use (&$events): void {
+				$events[] = $event->getMetadata();
+			}
+		);
+
+		$controller->evidence('dpia', 'https://x', 'n');
+		$controller->clearEvidence('pentest');
+		$controller->acceptance('Bob', 'ok');
+		$controller->enable();
+		$controller->disable();
+
+		$this->assertSame(['evidence', 'evidence_cleared', 'acceptance', 'enabled', 'disabled'], array_column($events, 'change'));
+		$this->assertSame('dpia', $events[0]['gateItem']);
+		$this->assertSame('pentest', $events[1]['gateItem']);
+		$this->assertArrayNotHasKey('gateItem', $events[2]);
+		$this->assertFalse($events[4]['enabled']);
+	}//end testEveryChangeNamesItselfInTheAuditEvent()
+
+	/**
+	 * A refused evidence change keeps its 400 status and is not audited.
+	 *
+	 * @return void
+	 */
+	public function testARefusedEvidenceChangeKeepsItsStatus(): void {
+		$controller = $this->controller();
+		$this->settings->method('recordEvidence')->willThrowException(new HandoverException(message: 'Unknown item', status: 400, check: 'item'));
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$response = $controller->evidence('nope', '', '');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('Unknown item', $response->getData()['message']);
+		$this->assertSame('item', $response->getData()['check']);
+	}//end testARefusedEvidenceChangeKeepsItsStatus()
 
 	/**
 	 * A failing audit dispatch never undoes the change.

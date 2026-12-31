@@ -128,7 +128,7 @@ class ShareSaveVersionLockTest extends TestCase {
 		$target->setCreatedAt(new DateTime(self::BASE));
 		$targets->insert($target);
 
-		$auth = $this->createMock(\OCA\Keepiq\Service\ShareAuthorizationService::class);
+		$auth = $this->createStub(\OCA\Keepiq\Service\ShareAuthorizationService::class);
 		$auth->method('loadSecret')->willReturnCallback(static fn (string $id): Secret => $mapper->findById($id));
 		$auth->method('isOwnerOrDelegate')->willReturnCallback(
 			function () use ($mapper, $source): bool {
@@ -143,7 +143,7 @@ class ShareSaveVersionLockTest extends TestCase {
 			secretMapper: $mapper,
 			db: $this->db,
 			auth: $auth,
-			versionService: $this->createMock(\OCA\Keepiq\Service\SecretVersionService::class),
+			versionService: $this->createStub(\OCA\Keepiq\Service\SecretVersionService::class),
 			guards: new \OCA\Keepiq\Service\ShareSync\ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $targets, secrets: $mapper), secrets: $mapper, suites: $suites, auth: $auth),
 			contexts: new \OCA\Keepiq\Service\ShareSync\ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $targets), suites: $suites, auth: $auth),
 		);
@@ -224,8 +224,8 @@ class ShareSaveVersionLockTest extends TestCase {
 	public function testASlowUpdateNeverReplacesARevokesPendingUnshare(int $attempts, bool $byRetryJob, bool $updateArrives): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$row = $this->committedShareSave(mapper: $mapper, attempts: $attempts);
-		$messenger = $this->createMock(FederatedShareMessenger::class);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$messenger = $this->createStub(FederatedShareMessenger::class);
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 		$sent = [];
 		$messenger->method('notify')->willReturnCallback(
 			function (FederatedShare $notified, string $type) use (&$sent, $row, $mapper, $delivery, $updateArrives): string {
@@ -267,13 +267,13 @@ class ShareSaveVersionLockTest extends TestCase {
 		return new FederatedShareService(
 			shareMapper: $mapper,
 			sources: new FederatedShareSources(secretMapper: new SecretMapper(db: $this->db), rowJudge: $this->shareRowJudge()),
-			partners: $this->createMock(FederationPartnerService::class),
-			root: $this->createMock(FederationRootService::class),
-			cloudIdManager: $this->createMock(ICloudIdManager::class),
-			messenger: $this->createMock(FederatedShareMessenger::class),
-			random: $this->createMock(ISecureRandom::class),
+			partners: $this->createStub(FederationPartnerService::class),
+			root: $this->createStub(FederationRootService::class),
+			cloudIdManager: $this->createStub(ICloudIdManager::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
 			delivery: $delivery,
-			audit: $this->createMock(FederatedShareAuditTrail::class),
+			audit: $this->createStub(FederatedShareAuditTrail::class),
 		);
 	}
 
@@ -285,7 +285,7 @@ class ShareSaveVersionLockTest extends TestCase {
 	public function testANotifyAfterARevokeLeavesItsUnshareQueued(): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$row = $this->committedShareSave(mapper: $mapper);
-		$messenger = $this->createMock(FederatedShareMessenger::class);
+		$messenger = $this->createStub(FederatedShareMessenger::class);
 		$sent = [];
 		$messenger->method('notify')->willReturnCallback(
 			function (FederatedShare $notified, string $type) use (&$sent): string {
@@ -293,7 +293,7 @@ class ShareSaveVersionLockTest extends TestCase {
 				return FederatedShareMessenger::UNREACHABLE;
 			}
 		);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 
 		$this->shareService(mapper: $mapper, delivery: $delivery)->revoke(shareId: $row->getId(), userId: 'share-save-test');
 		$this->assertFalse($delivery->deliver(row: $row, type: FederatedNotificationDelivery::SHARE_UPDATED));
@@ -313,8 +313,8 @@ class ShareSaveVersionLockTest extends TestCase {
 	public function testTheRetryJobSkipsANotificationWhoseFirstSendIsRunning(): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$row = $mapper->findById($this->insertPartnerShare(status: FederatedShare::STATUS_ACTIVE, pending: null)->getId());
-		$messenger = $this->createMock(FederatedShareMessenger::class);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$messenger = $this->createStub(FederatedShareMessenger::class);
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 		$sent = 0;
 		$messenger->method('notify')->willReturnCallback(
 			function (FederatedShare $notified) use (&$sent, $row, $delivery): string {
@@ -361,8 +361,8 @@ class ShareSaveVersionLockTest extends TestCase {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$sourceId = Uuid::uuid4()->toString();
 		$share = $mapper->findById($this->insertPartnerShare(status: FederatedShare::STATUS_ACTIVE, pending: null, sourceSecretId: $sourceId)->getId());
-		$messenger = $this->createMock(FederatedShareMessenger::class);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$messenger = $this->createStub(FederatedShareMessenger::class);
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 		$service = $this->shareService(mapper: $mapper, delivery: $delivery);
 		$sent = [];
 		$messenger->method('notify')->willReturnCallback(
@@ -398,9 +398,9 @@ class ShareSaveVersionLockTest extends TestCase {
 	public function testADeliveryStoresItsOutcomeAndARetryOfTheStoredRowClearsIt(): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$row = $this->committedShareSave(mapper: $mapper);
-		$messenger = $this->createMock(FederatedShareMessenger::class);
+		$messenger = $this->createStub(FederatedShareMessenger::class);
 		$messenger->method('notify')->willReturnOnConsecutiveCalls(FederatedShareMessenger::UNREACHABLE, FederatedShareMessenger::TAKEN);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 
 		$this->assertFalse($delivery->deliver(row: $row, type: FederatedNotificationDelivery::SHARE_UPDATED));
 		$stored = $mapper->findById($row->getId());
@@ -435,7 +435,7 @@ class ShareSaveVersionLockTest extends TestCase {
 		$mapper->update($share);
 
 		$writeMeanwhile = true;
-		$messenger = $this->createMock(FederatedShareMessenger::class);
+		$messenger = $this->createStub(FederatedShareMessenger::class);
 		$messenger->method('notify')->willReturnCallback(
 			function (FederatedShare $notified) use (&$writeMeanwhile, $share, $mapper): string {
 				if ($writeMeanwhile === true && $notified->getId() === $share->getId()) {
@@ -448,7 +448,7 @@ class ShareSaveVersionLockTest extends TestCase {
 			}
 		);
 		$failed = [];
-		$audit = $this->createMock(FederatedShareAuditTrail::class);
+		$audit = $this->createStub(FederatedShareAuditTrail::class);
 		$audit->method('recordOutbound')->willReturnCallback(
 			function (string $eventType, FederatedShare $row) use (&$failed): void {
 				$failed[] = $row->getId();
@@ -494,7 +494,7 @@ class ShareSaveVersionLockTest extends TestCase {
 	public function testASuspendClearsTheQueuedUpdate(): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		$row = $this->committedShareSave(mapper: $mapper, attempts: 2);
-		$delivery = new FederatedNotificationDelivery($mapper, $this->createMock(FederatedShareMessenger::class), $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$delivery = new FederatedNotificationDelivery($mapper, $this->createStub(FederatedShareMessenger::class), $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 
 		$this->shareService(mapper: $mapper, delivery: $delivery)->suspend(shareId: $row->getId(), userId: 'share-save-test', reason: 'partner_removed');
 
@@ -526,7 +526,7 @@ class ShareSaveVersionLockTest extends TestCase {
 		$this->assertNotContains($suspended->getId(), $found);
 		$this->assertNotContains($declined->getId(), $found);
 
-		$messenger = $this->createMock(FederatedShareMessenger::class);
+		$messenger = $this->createStub(FederatedShareMessenger::class);
 		$sent = [];
 		$messenger->method('notify')->willReturnCallback(
 			function (FederatedShare $notified, string $type) use (&$sent): string {
@@ -534,7 +534,7 @@ class ShareSaveVersionLockTest extends TestCase {
 				return FederatedShareMessenger::TAKEN;
 			}
 		);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 		$delivery->retryDue(now: $due, limit: 10000);
 
 		$this->assertSame(FederatedNotificationDelivery::SHARE_UNSHARED, $sent[$revoked->getId()] ?? null);
@@ -579,14 +579,14 @@ class ShareSaveVersionLockTest extends TestCase {
 		$row->setSharedSecretHash(hash('sha256', 'the-shared-secret'));
 		$mapper->update($row);
 
-		$messenger = $this->createMock(FederatedShareMessenger::class);
+		$messenger = $this->createStub(FederatedShareMessenger::class);
 		$messenger->method('notify')->willReturn(FederatedShareMessenger::UNREACHABLE);
-		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createMock(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
+		$delivery = new FederatedNotificationDelivery($mapper, $messenger, $this->createStub(FederatedShareAuditTrail::class), new SecretMapper(db: $this->db));
 		$service = $this->shareService(mapper: $mapper, delivery: $delivery);
 
 		$signed = $this->createMock(IIncomingSignedRequest::class);
 		$signed->method('getOrigin')->willReturn('partner.example');
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('getIncomingSignedRequest')->willReturnCallback(
 			function () use ($service, $row, $signed, $meanwhile): IIncomingSignedRequest {
 				$meanwhile($service, $row);
@@ -595,7 +595,7 @@ class ShareSaveVersionLockTest extends TestCase {
 		);
 		$partner = new FederationPartner();
 		$partner->setId('p-1');
-		$partners = $this->createMock(FederationPartnerService::class);
+		$partners = $this->createStub(FederationPartnerService::class);
 		$partners->method('outboundPartnerForRemote')->willReturn($partner);
 
 		return [
@@ -603,7 +603,7 @@ class ShareSaveVersionLockTest extends TestCase {
 				shareMapper: $mapper,
 				partners: $partners,
 				ocmDiscovery: $ocm,
-				audit: $this->createMock(FederatedShareAuditTrail::class),
+				audit: $this->createStub(FederatedShareAuditTrail::class),
 			),
 			$row,
 		];

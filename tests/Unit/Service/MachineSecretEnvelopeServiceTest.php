@@ -26,12 +26,14 @@ use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the doriath-machine-secret-v1 envelope, ETag derivation, and
  * certificate fingerprinting.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MachineSecretEnvelopeServiceTest extends TestCase {
 
 	private EncryptionSuiteMapper $suiteMapper;
@@ -242,8 +244,8 @@ class MachineSecretEnvelopeServiceTest extends TestCase {
 		] as $case => $pem) {
 			$suite = new EncryptionSuite();
 			$suite->setCertificate($pem);
-			$mapper = $this->createMock(EncryptionSuiteMapper::class);
-			$mapper->method('findById')->with('suite-1')->willReturn($suite);
+			$mapper = $this->createStub(EncryptionSuiteMapper::class);
+			$mapper->method('findById')->willReturnMap([['suite-1', $suite]]);
 			$service = new MachineSecretEnvelopeService(suiteMapper: $mapper, folderMapper: $this->folderMapper);
 
 			$this->assertNull($service->certificateFingerprint('suite-1'), $case);

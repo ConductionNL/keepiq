@@ -31,6 +31,7 @@ use OCA\Keepiq\Repair\SeedDevelopmentSecrets;
 use OCA\Keepiq\Repair\SeedDevelopmentShares;
 use OCA\Keepiq\Repair\SeedSecretTypes;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -39,16 +40,15 @@ use ReflectionClass;
  * Each repair step reports the name `occ maintenance:repair` prints for it.
  * getName() reads no dependency, so the steps are built without their
  * constructors.
- *
- * @covers \OCA\Keepiq\Repair\RemoveLegacyRegisterRows
- * @covers \OCA\Keepiq\Repair\ReownTransferredLinkShares
- * @covers \OCA\Keepiq\Repair\ReownTransferredPartnerShares
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentApplications
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecretDelegations
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecrets
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentShares
- * @covers \OCA\Keepiq\Repair\SeedSecretTypes
  */
+#[CoversClass(RemoveLegacyRegisterRows::class)]
+#[CoversClass(ReownTransferredLinkShares::class)]
+#[CoversClass(ReownTransferredPartnerShares::class)]
+#[CoversClass(SeedDevelopmentApplications::class)]
+#[CoversClass(SeedDevelopmentSecretDelegations::class)]
+#[CoversClass(SeedDevelopmentSecrets::class)]
+#[CoversClass(SeedDevelopmentShares::class)]
+#[CoversClass(SeedSecretTypes::class)]
 class RepairStepNamesTest extends TestCase {
 	/**
 	 * Every step with its expected name.
@@ -57,14 +57,14 @@ class RepairStepNamesTest extends TestCase {
 	 */
 	public static function steps(): array {
 		return [
-			'secret types'      => [SeedSecretTypes::class, 'Seed Keepiq system secret types'],
-			'dev secrets'       => [SeedDevelopmentSecrets::class, 'Seed Keepiq development secrets (debug only)'],
-			'dev delegations'   => [SeedDevelopmentSecretDelegations::class, 'Seed Keepiq development secret delegations (debug only)'],
-			'dev applications'  => [SeedDevelopmentApplications::class, 'Seed Keepiq development applications (debug only)'],
-			'reown shares'      => [ReownTransferredPartnerShares::class, 'Hand partner shares to the current owner of their secret'],
-			'legacy register'   => [RemoveLegacyRegisterRows::class, 'Remove the empty register Keepiq used to create in OpenRegister'],
-			'dev shares'        => [SeedDevelopmentShares::class, 'Seed Keepiq development user shares (debug only)'],
-			'reown links'       => [ReownTransferredLinkShares::class, 'Hand a former owner\'s link shares to the current owner of their secret'],
+			'secret types' => [SeedSecretTypes::class, 'Seed Keepiq system secret types'],
+			'dev secrets' => [SeedDevelopmentSecrets::class, 'Seed Keepiq development secrets (debug only)'],
+			'dev delegations' => [SeedDevelopmentSecretDelegations::class, 'Seed Keepiq development secret delegations (debug only)'],
+			'dev applications' => [SeedDevelopmentApplications::class, 'Seed Keepiq development applications (debug only)'],
+			'reown shares' => [ReownTransferredPartnerShares::class, 'Hand partner shares to the current owner of their secret'],
+			'legacy register' => [RemoveLegacyRegisterRows::class, 'Remove the empty register Keepiq used to create in OpenRegister'],
+			'dev shares' => [SeedDevelopmentShares::class, 'Seed Keepiq development user shares (debug only)'],
+			'reown links' => [ReownTransferredLinkShares::class, 'Hand a former owner\'s link shares to the current owner of their secret'],
 		];
 	}//end steps()
 
@@ -72,7 +72,7 @@ class RepairStepNamesTest extends TestCase {
 	 * The step reports its name.
 	 *
 	 * @param class-string<IRepairStep> $class The step
-	 * @param string                    $name  The expected name
+	 * @param string $name The expected name
 	 *
 	 * @return void
 	 */

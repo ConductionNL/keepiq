@@ -67,14 +67,31 @@ class FederatedPullAnswer
 	public function answer(FederatedShare $row, array $pull): ?array
 	{
 		$partner = $pull['partner'];
-		if ($partner === null || $partner->getId() !== $row->getPartnerId() || $this->holdsSecret(row: $row, payload: $pull['payload']) === false
-			|| $this->servable(row: $row, pull: ['source' => $pull['source'], 'partner' => $partner, 'payload' => $pull['payload']]) === false
-		) {
+		if ($partner === null) {
+			return null;
+		}
+
+		if ($this->mayServe(row: $row, pull: ['source' => $pull['source'], 'partner' => $partner, 'payload' => $pull['payload']]) === false) {
 			return null;
 		}
 
 		return ($this->shareFields(row: $row) + $this->sourceFields(source: $pull['source']));
 	}//end answer()
+
+	/**
+	 * Whether the partner on the pull owns the share and the share may be served on it.
+	 *
+	 * @param FederatedShare $row  The share
+	 * @param array{source: Secret, partner: FederationPartner, payload: array<array-key,mixed>} $pull The secret, partner, request
+	 *
+	 * @return bool
+	 */
+	private function mayServe(FederatedShare $row, array $pull): bool
+	{
+		return $pull['partner']->getId() === $row->getPartnerId()
+			&& $this->holdsSecret(row: $row, payload: $pull['payload']) === true
+			&& $this->servable(row: $row, pull: $pull) === true;
+	}//end mayServe()
 
 	/**
 	 * Whether the pull carries the secret this share was made with.

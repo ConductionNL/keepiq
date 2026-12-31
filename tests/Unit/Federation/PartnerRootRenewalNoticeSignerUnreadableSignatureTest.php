@@ -26,16 +26,29 @@ use OCA\Keepiq\Service\PartnerRootRenewalNoticeSigner;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\OCM\IOCMDiscoveryService;
+use OCP\Security\Signature\IIncomingSignedRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A notice whose signature check throws names no signed partner.
- *
- * @covers \OCA\Keepiq\Service\PartnerRootRenewalNoticeSigner
- * @uses   \OCA\Keepiq\Db\FederationPartner
  */
+#[CoversClass(PartnerRootRenewalNoticeSigner::class)]
+#[UsesClass(FederationPartner::class)]
 final class PartnerRootRenewalNoticeSignerUnreadableSignatureTest extends TestCase {
+	/**
+	 * Skip on a Nextcloud without signed OCM requests.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		if (interface_exists(IIncomingSignedRequest::class) === false) {
+			$this->markTestSkipped(message: 'Signed OCM requests need Nextcloud 33 or later.');
+		}
+	}//end setUp()
+
 	/**
 	 * A throwing signature check yields null, and the host is never compared.
 	 *
@@ -45,16 +58,16 @@ final class PartnerRootRenewalNoticeSignerUnreadableSignatureTest extends TestCa
 		$partner = new FederationPartner();
 		$partner->setHost('partner.example');
 
-		$cloudId = $this->createMock(ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getRemote')->willReturn('https://partner.example');
-		$cloudIds = $this->createMock(ICloudIdManager::class);
-		$cloudIds->method('isValidCloudId')->with('keepiq@partner.example')->willReturn(true);
-		$cloudIds->method('resolveCloudId')->with('keepiq@partner.example')->willReturn($cloudId);
+		$cloudIds = $this->createStub(ICloudIdManager::class);
+		$cloudIds->method('isValidCloudId')->willReturnMap([['keepiq@partner.example', true]]);
+		$cloudIds->method('resolveCloudId')->willReturnMap([['keepiq@partner.example', $cloudId]]);
 
 		$partners = $this->createMock(FederationPartnerService::class);
 		$partners->expects($this->once())->method('hostOf')->with(url: 'https://partner.example')->willReturn('partner.example');
-		$mapper = $this->createMock(FederationPartnerMapper::class);
-		$mapper->method('findByHost')->with(host: 'partner.example')->willReturn($partner);
+		$mapper = $this->createStub(FederationPartnerMapper::class);
+		$mapper->method('findByHost')->willReturnMap([['partner.example', $partner]]);
 
 		$ocm = $this->createMock(IOCMDiscoveryService::class);
 		$ocm->expects($this->once())->method('getIncomingSignedRequest')->with('keepiq@partner.example')

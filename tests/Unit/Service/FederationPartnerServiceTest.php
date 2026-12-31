@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * A URL without a host normalises to null; a host keeps its port; update()
  * writes both directions onto the stored partner.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederationPartnerServiceTest extends TestCase {
 
 	/**
@@ -59,8 +61,8 @@ class FederationPartnerServiceTest extends TestCase {
 		$this->mapper = $this->createMock(FederationPartnerMapper::class);
 		$this->service = new FederationPartnerService(
 			partnerMapper: $this->mapper,
-			clientService: $this->createMock(IClientService::class),
-			config: $this->createMock(IConfig::class),
+			clientService: $this->createStub(IClientService::class),
+			config: $this->createStub(IConfig::class),
 		);
 	}//end setUp()
 
@@ -75,6 +77,8 @@ class FederationPartnerServiceTest extends TestCase {
 		$this->assertNull($this->service->hostOf('http:///no-host'));
 		$this->assertSame('cloud.example.org', $this->service->hostOf('Cloud.Example.org/index.php'));
 		$this->assertSame('cloud.example.org:8443', $this->service->hostOf('https://cloud.example.org:8443/x'));
+		$this->assertSame('cloud.example.org:8443', $this->service->hostOf('Cloud.Example.org:8443'));
+		$this->assertSame('cloud.example.org', $this->service->hostOf('HTTP://Cloud.Example.org'));
 	}//end testHostOf()
 
 	/**
@@ -87,7 +91,7 @@ class FederationPartnerServiceTest extends TestCase {
 		$partner->setId('p-1');
 		$partner->setAllowOutbound(false);
 		$partner->setAllowInbound(true);
-		$this->mapper->method('findById')->with('p-1')->willReturn($partner);
+		$this->mapper->method('findById')->willReturnMap([['p-1', $partner]]);
 		$this->mapper->expects($this->once())->method('update')->with($partner)->willReturnArgument(0);
 
 		$updated = $this->service->update(id: 'p-1', allowOutbound: true, allowInbound: false);

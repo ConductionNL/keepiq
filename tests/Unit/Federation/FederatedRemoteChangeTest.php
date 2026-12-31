@@ -49,12 +49,15 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/FederationFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedRemoteChangeTest extends TestCase {
 	use FederationFixtures;
 
@@ -70,7 +73,7 @@ class FederatedRemoteChangeTest extends TestCase {
 
 	private int $pulls = 0;
 
-	private IOCMDiscoveryService&MockObject $ocm;
+	private IOCMDiscoveryService&Stub $ocm;
 
 	/** @var array<int,string|null> The OCM addresses the signature check was asked with */
 	private array $askedWith = [];
@@ -112,7 +115,7 @@ class FederatedRemoteChangeTest extends TestCase {
 	 * @return KeepiqSecretFederationProvider
 	 */
 	private function bob(?string $signer): KeepiqSecretFederationProvider {
-		$this->ocm = $this->createMock(IOCMDiscoveryService::class);
+		$this->ocm = $this->createStub(IOCMDiscoveryService::class);
 		$signed = null;
 		if ($signer !== null) {
 			$signed = $this->createMock(IIncomingSignedRequest::class);
@@ -143,7 +146,7 @@ class FederatedRemoteChangeTest extends TestCase {
 			}
 		);
 
-		$inbound = $this->createMock(FederatedInboundMapper::class);
+		$inbound = $this->createStub(FederatedInboundMapper::class);
 		$inbound->method('findByRemoteShareId')->willReturnCallback(
 			fn (string $remoteId): array => ($remoteId === self::REMOTE_ID) ? [$this->row] : []
 		);
@@ -154,7 +157,7 @@ class FederatedRemoteChangeTest extends TestCase {
 			}
 		);
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => ($this->copy !== null && $id === $this->copy->getId()) ? $this->copy : throw new DoesNotExistException('none')
 		);
@@ -172,17 +175,17 @@ class FederatedRemoteChangeTest extends TestCase {
 			}
 		);
 
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willReturnCallback(
 			static fn (string $c): string => ($c === 'undecryptable') ? throw new \RuntimeException('bad key') : substr($c, 4, -1)
 		);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$partnerMapper = $this->partnerMapper([$this->partner('cloud.city.example', true, true), $this->partner('cloud.other.example', true, true)]);
 		$partnerMapper->method('findById')->willReturnCallback(
 			fn (string $id) => $this->partner(substr($id, 2), true, true)
 		);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
@@ -192,19 +195,19 @@ class FederatedRemoteChangeTest extends TestCase {
 
 		$changes = new FederatedRemoteChangeService(
 			inboundMapper: $inbound,
-			partners: new FederationPartnerService($partnerMapper, $this->createMock(IClientService::class), $config),
+			partners: new FederationPartnerService($partnerMapper, $this->createStub(IClientService::class), $config),
 			ocmDiscovery: $this->ocm,
 			crypto: $crypto,
 			copies: new FederatedCopyService(
 				puller: new FederatedSharePuller($partnerMapper, $this->ocm, $crypto, $this->cloudIdManager()),
 				secretMapper: $secrets,
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				typeService: $this->createMock(SecretTypeService::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				typeService: $this->createStub(SecretTypeService::class),
 			),
 			audit: $audit,
 		);
 
-		return new KeepiqSecretFederationProvider($this->createMock(FederatedShareReceiver::class), $changes);
+		return new KeepiqSecretFederationProvider($this->createStub(FederatedShareReceiver::class), $changes);
 	}
 
 	/**
@@ -285,6 +288,12 @@ class FederatedRemoteChangeTest extends TestCase {
 		$this->assertIdentifiersOnly();
 	}
 
+	/**
+	 * Bob's server deletes the copy when the verified unshare for it arrives.
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-revocation-removes-bobs-copy
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-deleting-the-secret-for-good-removes-bobs-copy
+	 */
 	public function testARevocationDeletesTheCopy(): void {
 		$this->bob('cloud.city.example')->notificationReceived('SHARE_UNSHARED', self::REMOTE_ID, $this->notification());
 

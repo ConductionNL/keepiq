@@ -23,15 +23,19 @@ use OCA\Keepiq\Notification\SubjectRendering;
 use OCA\Keepiq\Notification\UnlinkedSubjects;
 use OCP\IL10N;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * UnlinkedSubjects renders the team folder and emergency subjects without a link.
- *
- * @covers \OCA\Keepiq\Notification\UnlinkedSubjects
- * @uses   \OCA\Keepiq\Notification\SubjectRendering
  */
+#[CoversClass(UnlinkedSubjects::class)]
+#[UsesClass(SubjectRendering::class)]
+#[AllowMockObjectsWithoutExpectations]
 class UnlinkedSubjectsTest extends TestCase {
 	/**
 	 * The notification whose parsed fields are recorded.
@@ -53,7 +57,7 @@ class UnlinkedSubjectsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->parsed       = [];
+		$this->parsed = [];
 		$this->notification = $this->createMock(INotification::class);
 		foreach (['setParsedSubject' => 'subject', 'setParsedMessage' => 'message', 'setLink' => 'link'] as $method => $key) {
 			$this->notification->method($method)->willReturnCallback(
@@ -68,13 +72,13 @@ class UnlinkedSubjectsTest extends TestCase {
 	/**
 	 * A rendering of the subject with the given parameters and a pass-through translator.
 	 *
-	 * @param string               $subject The subject.
-	 * @param array<string, mixed> $params  The parameters.
+	 * @param string $subject The subject.
+	 * @param array<string, mixed> $params The parameters.
 	 *
 	 * @return SubjectRendering
 	 */
 	private function rendering(string $subject, array $params): SubjectRendering {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $p = []): string => vsprintf($text, $p)
 		);
@@ -131,15 +135,15 @@ class UnlinkedSubjectsTest extends TestCase {
 	/**
 	 * Every subject renders its subject and message and sets no link.
 	 *
-	 * @param string                $subject The subject.
-	 * @param array<string, string> $params  The parameters.
-	 * @param string                $title   The expected parsed subject.
-	 * @param string                $message The expected parsed message.
+	 * @param string $subject The subject.
+	 * @param array<string, string> $params The parameters.
+	 * @param string $title The expected parsed subject.
+	 * @param string $message The expected parsed message.
 	 *
-	 * @dataProvider subjects
 	 *
 	 * @return void
 	 */
+	#[DataProvider('subjects')]
 	public function testRendersWithoutLink(string $subject, array $params, string $title, string $message): void {
 		$rendered = (new UnlinkedSubjects())->render(r: $this->rendering(subject: $subject, params: $params));
 

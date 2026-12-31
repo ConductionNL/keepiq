@@ -22,21 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\RecoveryKey;
 use OCA\Keepiq\Db\RecoveryKeyMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RecoveryKeyMapper query builds: lookup by id and the keys in one status,
  * newest first.
- *
- * @covers \OCA\Keepiq\Db\RecoveryKeyMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\RecoveryKey
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryKeyMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(RecoveryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKeyMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

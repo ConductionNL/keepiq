@@ -92,8 +92,8 @@ describe('ShareLinkDialog', () => {
 		await wrapper.vm.send()
 
 		expect(create).toHaveBeenCalledTimes(1)
-		const [secretId, snapshot, usageLimit, expiresAt, choices] =
-			create.mock.calls[0]
+		const { secretId, snapshot, usageLimit, expiresAt, choices } =
+			create.mock.calls[0][0]
 		expect(secretId).toBe('secret-7')
 		expect(snapshot).not.toHaveProperty('totp')
 		expect(usageLimit).toBe(1)
@@ -222,8 +222,10 @@ describe('ShareLinkDialog environments (REQ-KSS-006)', () => {
 		await wrapper.vm.send()
 
 		expect(create).toHaveBeenCalledTimes(1)
-		expect(create.mock.calls[0][4].recipientEmail).toBe('fatima@zuiddrecht.nl')
-		expect(create.mock.calls[0][4].environment ?? '').toBe('')
+		expect(create.mock.calls[0][0].choices.recipientEmail).toBe(
+			'fatima@zuiddrecht.nl',
+		)
+		expect(create.mock.calls[0][0].choices.environment ?? '').toBe('')
 		expect(wrapper.vm.sent).toBe(true)
 	})
 

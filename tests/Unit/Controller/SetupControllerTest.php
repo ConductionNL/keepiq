@@ -24,6 +24,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * Status, pick and the two actions of the setup contract.
  */
 #[CoversClass(SetupController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SetupControllerTest extends TestCase {
 	/** @var array<string,string> */
 	private array $config = [];
@@ -73,11 +75,13 @@ class SetupControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($params[$key] ?? $default));
 
-		return new SetupController($request, $appConfig, $this->loader, $this->createMock(LoggerInterface::class), $this->locks);
+		return new SetupController($request, $appConfig, $this->loader, $this->createStub(LoggerInterface::class), $this->locks);
 	}//end controller()
 
 	/**
 	 * A fresh install reports the step open, offers None first and never gates the app.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-fresh-install
 	 *
 	 * @return void
 	 */
@@ -92,6 +96,8 @@ class SetupControllerTest extends TestCase {
 
 	/**
 	 * Declining answers the step and loads nothing.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-declining
 	 *
 	 * @return void
 	 */
@@ -154,6 +160,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * A second load while one runs answers 409.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-concurrent-load
+	 *
 	 * @return void
 	 */
 	public function testConcurrentLoadAnswersConflict(): void {
@@ -187,4 +195,30 @@ class SetupControllerTest extends TestCase {
 		self::assertSame(['example_set' => 'zuiddrecht'], $response->getData()['config']);
 		self::assertSame('zuiddrecht', $this->config['example_set']);
 	}//end testSaveConfigStoresAKnownPick()
+
+	/**
+	 * Saving without a pick answers success and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testSaveConfigWithoutAPickStoresNothing(): void {
+		$response = $this->controller()->saveConfig();
+
+		self::assertSame(['success' => true, 'config' => []], $response->getData());
+		self::assertSame([], $this->config);
+	}//end testSaveConfigWithoutAPickStoresNothing()
+
+	/**
+	 * Loading a set the app does not ship is refused before anything is installed.
+	 *
+	 * @return void
+	 */
+	public function testLoadingAnUnknownSetIsRefused(): void {
+		$this->loader->expects($this->never())->method('load');
+		$response = $this->controller(['dataset' => 'nope'])->runAction('load-example-set');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame('Unknown example set.', $response->getData()['message']);
+		self::assertSame([], $this->config);
+	}//end testLoadingAnUnknownSetIsRefused()
 }//end class

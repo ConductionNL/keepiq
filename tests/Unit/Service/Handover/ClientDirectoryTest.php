@@ -27,6 +27,7 @@ use OCA\Keepiq\Event\Handover\ClientOrganisationsRequestedEvent;
 use OCA\Keepiq\Service\Handover\ClientDirectory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +35,7 @@ use RuntimeException;
 /**
  * The client directory, asked and never copied.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ClientDirectoryTest extends TestCase {
 	/**
 	 * A directory whose dispatcher runs one listener.
@@ -53,7 +55,7 @@ class ClientDirectoryTest extends TestCase {
 			}
 		);
 
-		return new ClientDirectory(dispatcher: $dispatcher, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new ClientDirectory(dispatcher: $dispatcher, logger: ($logger ?? $this->createStub(LoggerInterface::class)));
 	}//end directory()
 
 	/**
