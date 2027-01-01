@@ -45,6 +45,7 @@ use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\IRequest;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -54,6 +55,7 @@ use Throwable;
 /**
  * Nothing keepiq writes while revealing holds the value or the key.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverRevealLogScanTest extends TestCase {
 	private const ITEM = '7d1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f';
 	private const CLIENT = 'client-zuiddrecht';
@@ -177,7 +179,7 @@ class HandoverRevealLogScanTest extends TestCase {
 	 * @return PortalHandoverController
 	 */
 	private function controller(HandoverItem $item): PortalHandoverController {
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willReturnCallback(
 			function (string $wrapped): string {
 				if ($this->unwrappable === false) {
@@ -189,10 +191,10 @@ class HandoverRevealLogScanTest extends TestCase {
 		);
 
 		$handover = $this->handover();
-		$scope    = $this->createMock(PortalItemScope::class);
+		$scope    = $this->createStub(PortalItemScope::class);
 		$scope->method('find')->willReturnCallback(fn (): array => [$item, $handover]);
 
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('updateWhereStatus')->willReturnCallback(
 			function (...$args): int {
 				$this->record(where: 'row', args: $args);
@@ -202,16 +204,16 @@ class HandoverRevealLogScanTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(HandoverAudit::class);
+		$audit = $this->createStub(HandoverAudit::class);
 		$audit->method('item')->willReturnCallback(fn (...$args) => $this->record(where: 'audit', args: $args));
-		$expiry = $this->createMock(HandoverExpiry::class);
+		$expiry = $this->createStub(HandoverExpiry::class);
 		$expiry->method('expire')->willReturnCallback(
 			function (...$args): bool {
 				$this->record(where: 'expiry', args: $args);
 				return true;
 			}
 		);
-		$notices = $this->createMock(HandoverNotices::class);
+		$notices = $this->createStub(HandoverNotices::class);
 		$notices->method('staff')->willReturnCallback(fn (...$args) => $this->record(where: 'notice', args: $args));
 
 		$service = new PortalHandoverService(
@@ -221,18 +223,18 @@ class HandoverRevealLogScanTest extends TestCase {
 			expiry: $expiry,
 			audit: $audit,
 			notices: $notices,
-			rotation: $this->createMock(RotationRequestService::class),
+			rotation: $this->createStub(RotationRequestService::class),
 		);
 
 		$gate = $this->createMock(PortalRequestGate::class);
 		$gate->method('admit')->willReturn(new PortalSubject(subjectRef: 'portal:fatima', clientOrganisationId: self::CLIENT, trust: 'substantial', name: 'Fatima el Idrissi'));
 
 		return new PortalHandoverController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$gate,
-			$this->createMock(PortalHandoverList::class),
+			$this->createStub(PortalHandoverList::class),
 			$service,
-			$this->createMock(RotationRequestService::class),
+			$this->createStub(RotationRequestService::class),
 			$this->logger()
 		);
 	}//end controller()
@@ -365,7 +367,7 @@ class HandoverRevealLogScanTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSealersExceptionTraceHoldsNoKey(): void {
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willReturnCallback(fn (string $wrapped): string => (string)base64_decode(substr($wrapped, 8)));
 		$sealer = new HandoverSealer(crypto: $crypto);
 

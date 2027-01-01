@@ -32,23 +32,26 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sync owner's marked write is a sync write and its audit entry holds no
  * name; an unmarked write, or a marked one by anyone else, keeps its name.
- *
- * @covers \OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope
- * @covers \OCA\Keepiq\Service\AuditService
- * @uses   \OCA\Keepiq\Db\AuditEntry
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  */
+#[CoversClass(PassworkSyncWriteScope::class)]
+#[CoversClass(AuditService::class)]
+#[UsesClass(AuditEntry::class)]
+#[UsesClass(AuditEvent::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncWriteScopeTest extends TestCase {
 	/**
 	 * A scope for a request with this header value, signed in as this user.
 	 *
-	 * @param string      $header The X-Keepiq-Sync value
-	 * @param string|null $uid    The signed-in user, null for nobody
+	 * @param string $header The X-Keepiq-Sync value
+	 * @param string|null $uid The signed-in user, null for nobody
 	 *
 	 * @return PassworkSyncWriteScope
 	 */
@@ -56,9 +59,9 @@ class PassworkSyncWriteScopeTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'X-Keepiq-Sync' ? $header : ''));
 		$session = $this->createMock(IUserSession::class);
-		$user    = null;
+		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -112,7 +115,7 @@ class PassworkSyncWriteScopeTest extends TestCase {
 	 * @return string|null
 	 */
 	private function recordedName(?PassworkSyncWriteScope $scope): ?string {
-		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper = $this->createStub(AuditEntryMapper::class);
 		$mapper->method('insert')->willReturnArgument(0);
 		$service = new AuditService(mapper: $mapper, syncWrites: $scope);
 

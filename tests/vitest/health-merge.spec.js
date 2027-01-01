@@ -84,6 +84,7 @@ describe('merging a duplicate group', () => {
 		expect((await loadGroup(['b', 'a'])).map((s) => s.id)).toEqual(['b', 'a'])
 	})
 
+	// @spec openspec/specs/vault-duplicates/spec.md#scenario-a-vault-user-merges-an-exact-duplicate-group
 	it('saves the kept secret with the folded fields, then deletes the others', async () => {
 		const result = await mergeGroup(secrets.a, [secrets.b, secrets.c])
 		expect(result).toEqual({ removed: ['b', 'c'] })
@@ -181,6 +182,7 @@ describe('merging a duplicate group', () => {
 		expect(calls.some(([op]) => op === 'update')).toBe(false)
 	})
 
+	// @spec openspec/specs/vault-duplicates/spec.md#scenario-merging-away-a-shared-item-is-announced
 	it("counts the distinct people who lose access through the removed items' shares", async () => {
 		expect(await peopleLosingAccess(['b', 'c'])).toBe(2)
 		expect(await peopleLosingAccess([])).toBe(0)

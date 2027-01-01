@@ -201,24 +201,55 @@ class FederatedCopyDeclineService implements FederatedCopyDeclineServiceInterfac
 			return null;
 		}
 
+		// Revoked, or a copy whose link a revocation or an older decline
+		// dropped: nothing to take back.
+		return $this->recipientOutcome(secret: $secret, userId: $userId) ?? self::RESTORE_ENDED;
+	}//end copyRestored()
+
+	/**
+	 * The restore outcome of the first inbound row of this recipient that has one.
+	 *
+	 * @param Secret $secret The read-only federated copy
+	 * @param string $userId The recipient
+	 *
+	 * @return string|null The outcome, or null when no row of the recipient has one
+	 */
+	private function recipientOutcome(Secret $secret, string $userId): ?string {
 		foreach ($this->inboundMapper->findBySecretId(secretId: $secret->getId()) as $row) {
 			if ($row->getRecipientUid() !== $userId) {
 				continue;
 			}
 
-			if ($row->getStatus() === FederatedInbound::STATUS_DECLINED) {
-				return $this->takeBack(row: $row, userId: $userId);
-			}
-
-			if ($row->getStatus() === FederatedInbound::STATUS_ACCEPTED) {
-				return self::RESTORE_RESUMED;
+			$outcome = $this->restoreOutcome(row: $row, userId: $userId);
+			if ($outcome !== null) {
+				return $outcome;
 			}
 		}
 
-		// Revoked, or a copy whose link a revocation or an older decline
-		// dropped: nothing to take back.
-		return self::RESTORE_ENDED;
-	}//end copyRestored()
+		return null;
+	}//end recipientOutcome()
+
+	/**
+	 * What restoring the copy does for one of the recipient's share rows:
+	 * a declined share is taken back, an accepted one keeps following, any
+	 * other row says nothing.
+	 *
+	 * @param FederatedInbound $row The recipient's share row
+	 * @param string $userId The recipient
+	 *
+	 * @return string|null One of the RESTORE_ constants, or null
+	 */
+	private function restoreOutcome(FederatedInbound $row, string $userId): ?string {
+		if ($row->getStatus() === FederatedInbound::STATUS_DECLINED) {
+			return $this->takeBack(row: $row, userId: $userId);
+		}
+
+		if ($row->getStatus() === FederatedInbound::STATUS_ACCEPTED) {
+			return self::RESTORE_RESUMED;
+		}
+
+		return null;
+	}//end restoreOutcome()
 
 	/**
 	 * Ask the owner's instance to take a declined share back, and follow

@@ -25,10 +25,12 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
+use OCA\Keepiq\Service\TeamFolderGradeRules;
 use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -36,6 +38,7 @@ use OCP\Group\ISubAdmin;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,8 +49,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TeamFolderQueryService::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(TeamFolder::class)]
 #[UsesClass(TeamFolderMember::class)]
+#[UsesClass(TeamFolderGradeRules::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderQueryEdgesTest extends TestCase {
 	/**
 	 * Folder parent ids by folder id; a missing id has vanished.

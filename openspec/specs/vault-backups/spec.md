@@ -75,6 +75,8 @@ After a restore, every user MUST unlock with the master password that was valid 
 
 #### Scenario: User unlocks the restored vault
 
+@e2e exclude The restore itself is server-side; covered by tests/Unit/Backup/RestoreCommandTest.php::testRestoreWarnsConfirmsAndReplacesEveryTable (a secret key changed after the backup is replaced by the archived one, every table equals the archive) and tests/Unit/Backup/ArchiveTest.php::testASecretValueOccursOnlyAsCiphertextInTheArchive (the archived ciphertext decrypts back to the value) (phpunit)
+
 - **GIVEN** a backup ran, then vault owner `alice` changed a secret value
 - **WHEN** an administrator restores that backup and `alice` unlocks on the lock screen at `/lock` with her master password from backup time
 - **THEN** `alice` MUST see the secret value from before her change

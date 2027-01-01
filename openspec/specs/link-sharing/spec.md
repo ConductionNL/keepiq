@@ -45,6 +45,7 @@ The system MUST allow a user to create a link share for a secret they own, or ma
 A public link widens the audience beyond what the owner chose, so only the secret's owner, or a recipient whose share permits re-sharing, MUST be able to create a link share for it (keepiq#214). On development a share permits re-sharing when its recipient is an active delegate of the secret (delegation grants share management rights). A use-only recipient MUST NEVER create a link share. A received copy is owned by its recipient, so `LinkShareService::create()` MUST judge a copy by its source secret. A delegate is judged on their own copy whether they name it or the source, and with no copy or two they MUST be refused. Everyone else MUST be refused with `404`, the same answer as a missing secret.
 
 #### Scenario: The owner creates a link share
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN user A owns secret S
 - WHEN A creates a link share for S
 - THEN the link share MUST be created
@@ -65,18 +66,21 @@ A public link widens the audience beyond what the owner chose, so only the secre
 The system MUST allow anyone with the link and password to decrypt and retrieve the secret.
 
 #### Scenario: Valid access
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN a link share exists and has not reached its usage limit
 - WHEN the recipient provides the correct token and password
 - THEN the system MUST decrypt and return the secret snapshot
 - AND increment the usage count by 1
 
 #### Scenario: Usage limit reached
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN the usage count equals the usage limit
 - WHEN the token is accessed
 - THEN the system MUST return an error and MUST NOT return any secret data
 - AND MUST delete the link share
 
 #### Scenario: Wrong password
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN a valid token
 - WHEN the recipient provides an incorrect password
 - THEN decryption fails and the system MUST return an error without exposing any secret data
@@ -113,6 +117,7 @@ The system MUST rate-limit password attempts by token. After **5 consecutive fai
 A link share captures a snapshot of the secret at the moment of creation. If the original secret is updated after the link is created, the link MUST continue to serve the snapshot value. This is intentional — the owner must revoke and re-create the link to share an updated value.
 
 #### Scenario: Updated secret does not change the snapshot
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN a link share was created from a secret
 - WHEN the original secret is subsequently updated
 - THEN the link MUST continue to serve the original snapshot value until revoked and re-created
@@ -131,6 +136,7 @@ A secret MAY have multiple active link shares simultaneously, and the system MUS
 The secret owner MUST be able to revoke a link share before the usage limit is reached.
 
 #### Scenario: Owner revokes a link before the limit
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - GIVEN an active link share that has not reached its usage limit
 - WHEN the owner revokes it
 - THEN subsequent requests with that token MUST return a "not found" error
@@ -175,6 +181,7 @@ The secret page MUST offer "Deel via link met een klant", opening a dialog from 
 - **AND** the preview shows the mail and page with Fatima's name and no field value
 
 #### Scenario: The sent dialog shows what the link carries
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a staff member shares the fields "Login" and "API key" with a note
 - **WHEN** the link is sent
 - **THEN** the sent dialog shows "Wat de link toont" with the two field names and the note
@@ -225,11 +232,13 @@ The secret page MUST have a "Delen" tab listing the item's link shares with reci
 Each live share in the "Delen" tab MUST offer herinner (through `HandoverReminders`), opnieuw sturen and intrekken (the existing revoke). The sender MUST be able to record "wachtwoordzin telefonisch doorgegeven", which adds an audit entry. The tab MUST show the share's log through `LinkShareAuditTrail`.
 
 #### Scenario: Revoking a share
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a live link share for Fatima
 - **WHEN** the staff member chooses intrekken
 - **THEN** the share shows ingetrokken and its link answers the generic not-found
 
 #### Scenario: Recording that the passphrase was read out
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **WHEN** the staff member records "wachtwoordzin telefonisch doorgegeven"
 - **THEN** the log shows that entry with the staff member and the time, and no passphrase
 
@@ -287,6 +296,7 @@ The share mail MUST explain how to check that it comes from Conduction and end w
 The public endpoint for a live link share token MUST return the sender's display name, the label, the item type, the recipient's name, the environment, the expiry and the note. It MUST NOT return the value or any decrypted field. A token that is unknown, expired, used up or revoked MUST answer the same generic "not found" as today, and the page MUST then show one generic gone page that does not say which of these it was.
 
 #### Scenario: The recipient sees the share before typing
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a live link share from Noor de Vries labelled "Beheeraccount Nextcloud" for environment "Zuiddrecht productie"
 - **WHEN** the recipient opens the link
 - **THEN** the page shows Noor de Vries, the label, the type, the environment, the expiry and the note
@@ -294,6 +304,7 @@ The public endpoint for a live link share token MUST return the sender's display
 - **AND** no field value is in the page or in the answer
 
 #### Scenario: A dead link is one generic page
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a token that has expired, been used, been revoked or never existed
 - **WHEN** the recipient opens the link
 - **THEN** the endpoint answers the generic "not found"
@@ -313,6 +324,7 @@ The public answer for a live token MUST include `attemptsLeft`: how many more se
 After the passphrase decrypts the snapshot in the browser, the page MUST show the fields in the shared reveal component, each with a copy button, with a countdown and a "Verberg nu" button that hides the values. A confirm checkbox MUST lead to the existing confirm request, and the page MUST then show the done state. The same component MUST serve the portal handover reveal.
 
 #### Scenario: The recipient reveals, copies and confirms
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a live link share and its passphrase
 - **WHEN** the recipient enters the passphrase, copies the password, ticks that they saved it and confirms
 - **THEN** the confirm request is sent once
@@ -322,6 +334,7 @@ After the passphrase decrypts the snapshot in the browser, the page MUST show th
 When the serve that reaches a link share's usage limit or its attempt cap has been read, the server MUST wipe the encrypted snapshot and the salt at once and MUST keep the share's row for at most 24 hours (or until its own expiry, whichever is sooner), so the recipient's confirm still records the `bevestigd` step of the sender's status chain. A burnt share MUST answer every read, about and serve request with the generic 404, MUST be deleted when its confirm or a failed decrypt arrives, and MUST be deleted on any access after its window. It MUST NOT appear in the sender's list of link shares.
 
 #### Scenario: The recipient confirms a one-use link
+@e2e tests/e2e/workflows/link-share-sender-recipient.spec.ts
 - **GIVEN** a link share with a usage limit of 1
 - **WHEN** the recipient opens it, decrypts the snapshot and confirms that they saved it
 - **THEN** the confirm request answers 200 and the `bevestigd` step is recorded

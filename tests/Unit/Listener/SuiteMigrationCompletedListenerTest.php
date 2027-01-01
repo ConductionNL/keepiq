@@ -58,7 +58,7 @@ class SuiteMigrationCompletedListenerTest extends TestCase {
 		);
 
 		$listener = new SuiteMigrationCompletedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationCompletedEvent('old-suite', 'new-suite', 'mig-1'));
@@ -82,7 +82,7 @@ class SuiteMigrationCompletedListenerTest extends TestCase {
 		);
 
 		$listener = new SuiteMigrationCompletedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationCompletedEvent('same', 'same', 'mig-1'));
@@ -100,7 +100,7 @@ class SuiteMigrationCompletedListenerTest extends TestCase {
 		$logger->expects($this->never())->method($this->anything());
 
 		$listener = new SuiteMigrationCompletedListener(
-			new SecretRequestSuiteLockService($mapper, $this->createMock(LoggerInterface::class)),
+			new SecretRequestSuiteLockService($mapper, $this->createStub(LoggerInterface::class)),
 			$logger
 		);
 		$listener->handle(new SuiteMigrationStartedEvent('old', 'new', 'mig-1'));

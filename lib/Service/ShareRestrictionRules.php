@@ -46,7 +46,7 @@ class ShareRestrictionRules {
 	 * @spec openspec/specs/expiring-shares/spec.md#requirement-shares-and-memberships-can-carry-an-end-date
 	 */
 	public function fromRequest(mixed $useOnly, mixed $expiresAt, DateTime $now): ShareRestriction {
-		$flag = ($useOnly === true || $useOnly === 1 || $useOnly === '1' || $useOnly === 'true');
+		$flag = in_array($useOnly, [true, 1, '1', 'true'], true);
 
 		if ($expiresAt === null || $expiresAt === '') {
 			return new ShareRestriction(useOnly: $flag, expiresAt: null);
@@ -118,18 +118,12 @@ class ShareRestrictionRules {
 	 * @return DateTime|null
 	 */
 	private function latestEnd(array $grants): ?DateTime {
-		$latest = null;
-		foreach ($grants as $grant) {
-			if ($grant->expiresAt === null) {
-				return null;
-			}
-
-			if ($latest === null || $grant->expiresAt > $latest) {
-				$latest = $grant->expiresAt;
-			}
+		$ends = array_map(static fn (ShareRestriction $grant): ?DateTime => $grant->expiresAt, $grants);
+		if ($ends === [] || in_array(null, $ends, true) === true) {
+			return null;
 		}
 
-		return $latest;
+		return max($ends);
 	}//end latestEnd()
 
 }//end class

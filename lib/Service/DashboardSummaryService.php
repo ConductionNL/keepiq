@@ -67,8 +67,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	 * @param ApplicationMapper|null $applicationMapper Pending-application counter
 	 * @param RotationFlagMapper|null $rotationFlagMapper Rotation-due counter (rotation-expiry-policies
 	 *                                                    §7.2)
-	 * @param CertificateAuthorityService|null $caService The CA service (admin CA-health card,
-	 *                                                    certificate-lifecycle §5.1)
+	 * @param DashboardCaHealth|null $caHealth The admin CA-health card (certificate-lifecycle §5.1)
 	 * @param HoneyAlertMapper|null $honeyAlertMapper Open honey-alert counter (honey-credentials)
 	 *
 	 * @return void
@@ -80,7 +79,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		private ?ShareTargetMapper $shareTargetMapper = null,
 		private ?ApplicationMapper $applicationMapper = null,
 		private ?RotationFlagMapper $rotationFlagMapper = null,
-		private ?CertificateAuthorityService $caService = null,
+		private ?DashboardCaHealth $caHealth = null,
 		private ?HoneyAlertMapper $honeyAlertMapper = null,
 	) {
 	}//end __construct()
@@ -167,7 +166,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 				counter: fn () => $this->applicationMapper?->countPending() ?? 0,
 				metricId: 'pending_apps_count',
 			),
-			'ca_health' => $this->caHealthCard(),
+			'ca_health' => $this->caHealth?->card(),
 			'honey_alert_count' => $this->safeCount(
 				counter: fn () => $this->honeyAlertMapper?->countUnacknowledged() ?? 0,
 				metricId: 'honey_alert_count',
@@ -215,38 +214,6 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 
 		return count($this->folderMapper->findByOwner('user', $userId));
 	}//end foldersCount()
-
-	/**
-	 * The admin-only CA-health card (certificate-lifecycle §5.1):
-	 * status + root/intermediate expiry + issued-certificate counts.
-	 * Fail-soft — a CA error yields null rather than breaking the
-	 * whole summary.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function caHealthCard(): ?array {
-		if ($this->caService === null) {
-			return null;
-		}
-
-		try {
-			$status = $this->caService->getStatus();
-
-			return [
-				'status' => $status['status'],
-				'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
-				'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
-				'issued' => ($status['issued'] ?? null),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'Keepiq: CA-health card unavailable: ' . $exception->getMessage(),
-				['app' => 'keepiq']
-			);
-
-			return null;
-		}
-	}//end caHealthCard()
 
 	/**
 	 * Run a counter callback, logging+degrading to zero on failure.

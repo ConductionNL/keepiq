@@ -93,6 +93,24 @@ describe('SecretDetailSidebar — additional fields', () => {
 		expect(wrapper.text()).toContain('acme-4711')
 	})
 
+	it('lists a member named totp, otp or otpauth as any other field, and derives no code row from it', async () => {
+		const wrapper = await mountDetail({
+			totp: 'GEZDGNBVGY3TQOJQ',
+			otp: 'JBSWY3DPEHPK3PXP',
+			otpauth: 'imported-note',
+		})
+
+		expect(wrapper.vm.hasAdditionalFields).toBe(true)
+		for (const name of ['totp', 'otp', 'otpauth']) {
+			expect(wrapper.text()).toContain(name)
+		}
+		expect(wrapper.text()).toContain('imported-note')
+		expect(
+			wrapper.find('[data-testid="secret-detail-login-totp"]').exists(),
+		).toBe(false)
+		expect(wrapper.find('[data-testid="totp-display"]').exists()).toBe(false)
+	})
+
 	it('shows NO additional-fields section for an empty blob', async () => {
 		// `{}` is truthy AND an object, so a guard testing only those two things
 		// reports "has additional fields" and renders the heading with nothing

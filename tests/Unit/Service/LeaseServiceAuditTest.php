@@ -37,12 +37,14 @@ use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the audit events and the rotation trigger of LeaseService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeaseServiceAuditTest extends TestCase {
 
 	/**
@@ -76,25 +78,25 @@ class LeaseServiceAuditTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->leaseMapper = $this->createMock(originalClassName: MachineLeaseMapper::class);
+		$this->leaseMapper = $this->createMock(MachineLeaseMapper::class);
 		$this->leaseMapper->method('insert')->willReturnArgument(0);
 		$this->leaseMapper->method('update')->willReturnArgument(0);
-		$policyMapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$policyMapper = $this->createStub(ApplicationLeasePolicyMapper::class);
 		$policyMapper->method('findByApplication')->willThrowException(new DoesNotExistException('none'));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default = false): bool => $default
 		);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->events[] = $event;
 			}
 		);
-		$this->rotation = $this->createMock(originalClassName: RotationPolicyService::class);
+		$this->rotation = $this->createMock(RotationPolicyService::class);
 
 		$this->service = new LeaseService(
 			leaseMapper: $this->leaseMapper,
@@ -147,6 +149,7 @@ class LeaseServiceAuditTest extends TestCase {
 
 		$this->assertCount(2, $this->events);
 		$this->assertIdentifiersOnly(event: $this->events[1], type: AuditEventTypes::LEASE_EXPIRED, keys: ['leaseId', 'secretId', 'expiresAt']);
+		$this->assertSame(expected: 'system', actual: $this->events[1]->getActorId(), message: 'an expiry is attributed to the system');
 		$this->assertSame($lease->getId(), $this->events[1]->getObjectId());
 	}//end testGrantAndExpiryAreAuditedWithoutSecretMaterial()
 

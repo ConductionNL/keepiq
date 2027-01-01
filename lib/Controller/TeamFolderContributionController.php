@@ -165,13 +165,8 @@ class TeamFolderContributionController extends Controller {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$data = [];
-		foreach (['name', 'url', 'typeId', 'folderId', 'key', 'login', 'additionalFields', 'totp', 'passkeys', 'copies'] as $field) {
-			$data[$field] = $this->request->getParam($field);
-		}
-
 		try {
-			$result = $this->contributions->contribute(teamFolderId: $id, data: $data, userId: $userId);
+			$result = $this->contributions->contribute(teamFolderId: $id, data: $this->contributionPayload(), userId: $userId);
 		} catch (NotFoundException $exception) {
 			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (ForbiddenException $exception) {
@@ -185,4 +180,18 @@ class TeamFolderContributionController extends Controller {
 			statusCode: Http::STATUS_CREATED
 		);
 	}//end contribute()
+
+	/**
+	 * The request parameters a contribution carries, by field name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function contributionPayload(): array {
+		$data = [];
+		foreach (['name', 'url', 'typeId', 'folderId', 'key', 'login', 'additionalFields', 'totp', 'passkeys', 'copies'] as $field) {
+			$data[$field] = $this->request->getParam($field);
+		}
+
+		return $data;
+	}//end contributionPayload()
 }//end class

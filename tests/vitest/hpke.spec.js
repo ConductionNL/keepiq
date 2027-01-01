@@ -41,14 +41,14 @@ describe('HPKE base mode', () => {
 		expect(encapsulated.length).toBe(32)
 		expect(ciphertext.length).toBe(pt.length + 16) // AES-GCM tag
 
-		const recovered = await open(
-			privateKey,
-			publicKeyRaw,
-			encapsulated,
+		const recovered = await open({
+			skR: privateKey,
+			pkRraw: publicKeyRaw,
+			enc: encapsulated,
 			info,
 			aad,
 			ciphertext,
-		)
+		})
 		expect(new TextDecoder().decode(recovered)).toBe(
 			new TextDecoder().decode(pt),
 		)
@@ -64,7 +64,14 @@ describe('HPKE base mode', () => {
 			enc.encode('secret'),
 		)
 		await expect(
-			open(privateKey, publicKeyRaw, e, enc.encode('info-B'), aad, ciphertext),
+			open({
+				skR: privateKey,
+				pkRraw: publicKeyRaw,
+				enc: e,
+				info: enc.encode('info-B'),
+				aad,
+				ciphertext,
+			}),
 		).rejects.toBeTruthy()
 	})
 
@@ -78,14 +85,14 @@ describe('HPKE base mode', () => {
 			enc.encode('secret'),
 		)
 		await expect(
-			open(
-				privateKey,
-				publicKeyRaw,
-				e,
+			open({
+				skR: privateKey,
+				pkRraw: publicKeyRaw,
+				enc: e,
 				info,
-				enc.encode('32.1.1'),
+				aad: enc.encode('32.1.1'),
 				ciphertext,
-			),
+			}),
 		).rejects.toBeTruthy()
 	})
 
@@ -102,7 +109,14 @@ describe('HPKE base mode', () => {
 		)
 		// Opening with B's private key against A's ciphertext must fail.
 		await expect(
-			open(b.privateKey, a.publicKeyRaw, e, info, aad, ciphertext),
+			open({
+				skR: b.privateKey,
+				pkRraw: a.publicKeyRaw,
+				enc: e,
+				info,
+				aad,
+				ciphertext,
+			}),
 		).rejects.toBeTruthy()
 	})
 })

@@ -31,12 +31,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Audit events, compliance reports and SIEM sinks through the admin API.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AdminAuditControllerTest extends TestCase {
 	/** @var AuditService&MockObject */
 	private AuditService $audit;

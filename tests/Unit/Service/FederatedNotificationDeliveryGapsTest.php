@@ -25,25 +25,31 @@ use DateTime;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Service\FederatedNotificationAttempt;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\FederatedNotificationDelivery
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Service\FederatedNotificationAttempt
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- */
+#[CoversClass(FederatedNotificationDelivery::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(FederatedNotificationAttempt::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
 	/**
 	 * The shareMapper under test or mocked
 	 *
-	 * @var FederatedShareMapper&MockObject
+	 * @var FederatedShareMapper&Stub
 	 */
 	private FederatedShareMapper&MockObject $shareMapper;
 
@@ -66,7 +72,7 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 *
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	/**
 	 * The delivery under test or mocked
@@ -82,11 +88,11 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->shareMapper  = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->messenger    = $this->createMock(originalClassName: FederatedShareMessenger::class);
-		$this->audit        = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->delivery     = new FederatedNotificationDelivery(
+		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
+		$this->messenger = $this->createMock(FederatedShareMessenger::class);
+		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
+		$this->delivery = new FederatedNotificationDelivery(
 			shareMapper: $this->shareMapper,
 			messenger: $this->messenger,
 			audit: $this->audit,
@@ -128,7 +134,7 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	public function testTheRetrySweepSendsAPendingUpdate(): void {
 		$row = $this->share(status: FederatedShare::STATUS_ACTIVE, pending: FederatedNotificationDelivery::SHARE_UPDATED, attempts: 1);
 		$this->shareMapper->method('findDueNotifications')->willReturn([$row]);
-		$this->shareMapper->method('findById')->with('share-1')->willReturn($row);
+		$this->shareMapper->method('findById')->willReturnMap([['share-1', $row]]);
 		$this->shareMapper->method('updateIfUnchanged')->willReturn(1);
 		$this->messenger->expects($this->once())
 			->method('notify')
@@ -224,6 +230,6 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 		$now = new DateTime();
 		$this->assertSame(expected: 0, actual: $this->delivery->retryDue(now: $now));
 		$this->assertNotNull(actual: $row->getNextNotifyAt());
-		$this->assertGreaterThan(expected: $now, actual: $row->getNextNotifyAt());
+		$this->assertGreaterThan($now, $row->getNextNotifyAt());
 	}//end testADeletedSecretsUnshareWithoutAVersionKeepsRetrying()
 }//end class

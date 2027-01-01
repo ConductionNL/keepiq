@@ -24,14 +24,15 @@ use OCA\Keepiq\Db\EmergencyContactMapper;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A contact that is already invalidated is neither re-invalidated nor counted.
- *
- * @covers \OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService
- * @uses   \OCA\Keepiq\Db\EmergencyContact
  */
+#[CoversClass(EmergencyEnvelopeInvalidationService::class)]
+#[UsesClass(EmergencyContact::class)]
 final class EmergencyEnvelopeInvalidationSkipsTest extends TestCase {
 	/**
 	 * An invalidated contact.
@@ -58,7 +59,7 @@ final class EmergencyEnvelopeInvalidationSkipsTest extends TestCase {
 
 		return new EmergencyEnvelopeInvalidationService(
 			mapper: $mapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			auditTrail: $audit,
 		);
 	}//end service()

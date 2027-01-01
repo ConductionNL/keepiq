@@ -21,6 +21,7 @@ The extension MUST sync an account when it unlocks, when the popup opens with a 
 - **GIVEN** a fresh snapshot and an unchanged vault
 - **WHEN** a scheduled sync runs
 - **THEN** only the latest-secret request is made
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts 'costs the probe and the suite list when nothing changed' (the probe asks for the latest secret and the total, plus the policy and suite checks, and no list or manifest is fetched; the stored snapshot stays as it was) (vitest, run green locally)
 
 #### Scenario: Unlock and lock
 - **GIVEN** a paired account
@@ -35,6 +36,7 @@ When the server cannot be reached the extension MUST keep serving the snapshot: 
 - **GIVEN** a synced account and no connection to the server
 - **WHEN** the user opens a login page and the Vault tab
 - **THEN** the saved login is offered, the vault is listed, and New item is disabled with the offline note
+- @e2e exclude covered in part by browser-extension/src/vault/sync.test.ts 'reports offline without a network and recovers on the next success' (the sync keeps the snapshot and reports offline), browser-extension/entrypoints/popup/views/VaultList.test.tsx 'shows the offline banner with the last sync and Sync now' (the vault list shows with its banner) and browser-extension/entrypoints/popup/views/ItemForm.test.tsx 'disables Save and explains why, with a way to retry' (a new item cannot be saved, with the offline note); no test offers the saved login on a page while offline, and the New button itself stays enabled, the form is what refuses to save (vitest, run green locally)
 
 ### Requirement: A changed suite discards the snapshot
 When the synced active suite differs from the one the vault is unlocked with, the extension MUST discard the snapshot and lock the account, so a fresh unlock and sync come first. An authentication failure MUST lock the account; a key-migration lock MUST keep the snapshot and try again later.

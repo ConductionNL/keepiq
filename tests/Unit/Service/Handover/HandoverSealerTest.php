@@ -25,12 +25,14 @@ use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Service\Handover\HandoverSealer;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Sealing, wrapping and opening of handover items.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverSealerTest extends TestCase {
 	private const ITEM_ID = '5b0c8f3e-7a1d-4c2e-9f00-1234567890ab';
 	private const OTHER_ITEM_ID = '5b0c8f3e-7a1d-4c2e-9f00-ba0987654321';

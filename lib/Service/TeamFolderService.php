@@ -782,15 +782,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $ownerId);
 
-		try {
-			$member = $this->memberMapper->findById($memberId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
-
-		if ($member->getTeamFolderId() !== $teamFolderId) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
+		$member = $this->memberships->loadMembership(teamFolderId: $teamFolderId, memberId: $memberId);
 
 		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $member, userId: $ownerId, leaving: false);
 		$this->queries->assertCoversNoManager(
@@ -804,13 +796,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		}
 
 		$member->setGrade($grade);
-		$restriction = $change->restriction;
-		if ($restriction === null && $grade !== 'read') {
-			// Use-only is a read-grade option; an editor sees the value.
-			$restriction = new ShareRestriction(useOnly: false, expiresAt: $member->getExpiresAt());
-		}
-
-		$member = $this->applyRestriction(membership: $member, restriction: $restriction);
+		$member = $this->applyRestriction(membership: $member, restriction: $change->restrictionKeeping(expiresAt: $member->getExpiresAt()));
 		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
 
 		return $member;
@@ -874,8 +860,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			return;
 		}
 
-		$ownMembership = ($membership->getMemberType() === 'user' && $membership->getMemberId() === $userId);
-		if ($leaving === true && $ownMembership === true) {
+		if ($leaving === true && $membership->isUserMember(userId: $userId) === true) {
 			return;
 		}
 

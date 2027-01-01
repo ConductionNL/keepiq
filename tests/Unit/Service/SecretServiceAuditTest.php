@@ -34,7 +34,9 @@ use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,12 +44,13 @@ use Psr\Log\LoggerInterface;
  * Tests that SecretService emits secret.* audit events at the right sites and
  * NOT on list/search (audit-trail §3.1, §7.6).
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceAuditTest extends TestCase {
 
 	/**
 	 * The mocked secret mapper.
 	 *
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper $mapper;
 
@@ -80,11 +83,11 @@ class SecretServiceAuditTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$this->dispatcher = $this->createMock(IEventDispatcher::class);
-		$typeService = $this->createMock(SecretTypeService::class);
-		$migrationService = $this->createMock(MigrationService::class);
-		$linkShareService = $this->createMock(LinkShareService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$this->dispatcher = $this->createStub(IEventDispatcher::class);
+		$typeService = $this->createStub(SecretTypeService::class);
+		$migrationService = $this->createStub(MigrationService::class);
+		$linkShareService = $this->createStub(LinkShareService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$migrationService->method('isWriteLocked')->willReturn(false);
 
@@ -95,7 +98,7 @@ class SecretServiceAuditTest extends TestCase {
 			migrationService: $migrationService,
 			linkShareService: $linkShareService,
 			logger: $logger,
-			db: $this->createMock(\OCP\IDBConnection::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: null,

@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\AccessRequestMapper;
 use OCA\Keepiq\Db\PrivilegedLoginMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PrivilegedLoginMapper::class)]
 #[CoversClass(AccessRequestMapper::class)]
 #[UsesClass(AccessRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedAccessMappersTest extends TestCase {
 	use RecordingDatabase;
 
@@ -52,6 +54,24 @@ class PrivilegedAccessMappersTest extends TestCase {
 		$this->assertSame(['s1', 's2'], $this->paramsOf(0)[':p0']);
 		$this->assertSame(IQueryBuilder::PARAM_STR_ARRAY, $this->queries[0]['types'][':p0']);
 	}//end testPrivilegedAmongReturnsTheMarkedSources()
+
+	/**
+	 * More than 500 sources run one query per chunk of 500, and the results of every chunk come back.
+	 *
+	 * @return void
+	 */
+	public function testPrivilegedAmongQueriesPerChunkOfFiveHundredAndMergesTheResults(): void {
+		$this->queueRows([['secret_id' => 's1']]);
+		$this->queueRows([['secret_id' => 's500']]);
+		$ids = array_map(static fn (int $i): string => 's' . $i, range(0, 500));
+
+		$found = (new PrivilegedLoginMapper($this->recordingConnection()))->privilegedAmong(secretIds: $ids);
+
+		$this->assertSame(['s1', 's500'], $found);
+		$this->assertCount(2, $this->queries);
+		$this->assertCount(500, array_values($this->paramsOf(0))[0]);
+		$this->assertSame(['s500'], array_values($this->paramsOf(1))[0]);
+	}//end testPrivilegedAmongQueriesPerChunkOfFiveHundredAndMergesTheResults()
 
 	/**
 	 * No sources asked: no query at all.

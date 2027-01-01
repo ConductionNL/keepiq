@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Event\Audit;
 
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The policy tables keep their contents.
- *
- * @covers \OCA\Keepiq\Event\Audit\AuditMetadataPolicy
  */
+#[CoversClass(AuditMetadataPolicy::class)]
 class AuditMetadataPolicyTest extends TestCase {
 
 	/**

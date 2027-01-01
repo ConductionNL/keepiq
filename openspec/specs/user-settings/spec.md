@@ -23,7 +23,7 @@ No new entities. User settings use Nextcloud's `OCP\IConfig` for per-user storag
 | `notify_group_shares` | bool | true | V1 | Notification for group share additions |
 | `notify_security` | bool | true | V1 | Notification for compromise/security alerts, and when a group member can now change my secret |
 | `default_secret_type` | string | `login` | V1 | Default type when creating a new secret |
-| `default_view` | string | `list` | V1 | Default vault view (list or folders) |
+| `default_view` | string | `list` | V1 | Default vault view (list, cards or table) |
 
 See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the notification event mapping.
 
@@ -33,6 +33,7 @@ See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the notification event map
 The app MUST provide user settings via `NcAppSettingsDialog` (NOT `NcDialog`), accessible from the app navigation gear icon.
 
 #### Scenario: User opens settings
+@e2e tests/e2e/spec-coverage/keepiq-coverage.spec.ts
 - GIVEN a user clicks the gear icon in the Keepiq navigation
 - WHEN the dialog opens
 - THEN the system MUST display `NcAppSettingsDialog` with user preference sections
@@ -80,10 +81,11 @@ The user MUST be able to set a default secret type for new secrets.
 ### Requirement: Default View Preference [V1]
 The user MUST be able to choose between list view and folder tree view as their default vault display.
 
-#### Scenario: User prefers folder view
-- GIVEN a user sets `default_view` to `folders`
+#### Scenario: User prefers cards view
+- GIVEN a user sets `default_view` to `cards`
 - WHEN they navigate to the vault
-- THEN the system SHOULD display the folder tree view by default
+- THEN the system SHOULD display the card view by default
+- @e2e exclude covered by tests/views/SecretList.defaultView.spec.js 'opens in the saved view' and 'opens in the list view when nothing usable was saved' (vitest)
 
 ## User Stories
 

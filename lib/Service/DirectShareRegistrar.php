@@ -39,8 +39,6 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersionLock;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
-use OCA\Keepiq\Exception\ForbiddenException;
-use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleShareSourceException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\Exception as DbException;
@@ -56,6 +54,9 @@ use Throwable;
  *   the restriction and the audit entry; each collaborator is one of those.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same cause: each refusal of a row is a status the batch reports,
  *   and the copy is minted and linked in one transaction (GHSA-m5p9-6pw7-pf3g).
+ * @SuppressWarnings(PHPMD.TooManyMethods) 26 against a threshold of 25. The unit-size
+ *   refactoring gave each refusal of a row its own small named check, so a row
+ *   refusal reads as one line in refusalFor() and each check stays testable.
  */
 class DirectShareRegistrar {
 
@@ -242,24 +243,14 @@ class DirectShareRegistrar {
 	 * @return array{sourceSecretId:string,targetUserId:string,status:string,recipientSecretId?:string}
 	 */
 	private function createDirectShare(DirectShareRow $share): array {
-		// Per-item owner guard: a foreign secret is skipped, never a
-		// whole-batch failure and never an oracle. A use-only or expiring
-		// copy is never a share source (D4), and a malformed restriction is
-		// reported, not guessed.
-		$source = $this->loadOwnedSource(sourceSecretId: $share->sourceSecretId, userId: $share->userId);
-		$restriction = $this->parseRestriction(row: $share->row);
-		$refusal = $this->refusalFor(source: $source, restriction: $restriction, userId: $share->userId, row: $share->row);
-		if ($refusal !== null || $source === null || $restriction === null) {
-			return $share->outcome(status: ($refusal ?? 'invalid'));
+		$mint = $this->admit(share: $share);
+		if ($mint instanceof DirectShareMint === false) {
+			return $mint;
 		}
 
-		$mint = new DirectShareMint(share: $share, source: $source, restriction: $restriction);
-		if ($this->alreadyShared(mint: $mint) === true) {
-			return $share->outcome(status: 'exists');
-		}
-
-		if ($this->sourceVersions()?->sent(row: $share->row) === '') {
-			return $share->outcome(status: 'invalid');
+		$status = $this->preflightStatus(mint: $mint);
+		if ($status !== null) {
+			return $share->outcome(status: $status);
 		}
 
 		try {
@@ -274,13 +265,54 @@ class DirectShareRegistrar {
 
 		$this->auditTrail->recordBulkShareGranted(
 			userId: $share->userId,
-			sourceSecretId: $source->getId(),
-			secretName: $source->getName(),
+			sourceSecretId: $mint->source->getId(),
+			secretName: $mint->source->getName(),
 			recipientId: $share->targetUserId,
 		);
 
 		return $share->created(copy: $copy);
 	}//end createDirectShare()
+
+	/**
+	 * Resolve a row's source and restriction into the mint, or the outcome that refuses it.
+	 *
+	 * @param DirectShareRow $share The validated row
+	 *
+	 * @return DirectShareMint|array{sourceSecretId:string,targetUserId:string,status:string}
+	 */
+	private function admit(DirectShareRow $share): DirectShareMint|array {
+		// Per-item owner guard: a foreign secret is skipped, never a
+		// whole-batch failure and never an oracle. A use-only or expiring
+		// copy is never a share source (D4), and a malformed restriction is
+		// reported, not guessed.
+		$source = $this->loadOwnedSource(sourceSecretId: $share->sourceSecretId, userId: $share->userId);
+		$restriction = $this->parseRestriction(row: $share->row);
+		$refusal = $this->refusalFor(source: $source, restriction: $restriction, userId: $share->userId, row: $share->row);
+		if ($refusal !== null || $source === null || $restriction === null) {
+			return $share->outcome(status: ($refusal ?? 'invalid'));
+		}
+
+		return new DirectShareMint(share: $share, source: $source, restriction: $restriction);
+	}//end admit()
+
+	/**
+	 * The status that ends a row before anything is minted: it already exists, or it names no source version.
+	 *
+	 * @param DirectShareMint $mint The row and its resolved source
+	 *
+	 * @return string|null `exists`, `invalid` or null when the row may be minted
+	 */
+	private function preflightStatus(DirectShareMint $mint): ?string {
+		if ($this->alreadyShared(mint: $mint) === true) {
+			return 'exists';
+		}
+
+		if ($this->sourceVersions()?->sent(row: $mint->share->row) === '') {
+			return 'invalid';
+		}
+
+		return null;
+	}//end preflightStatus()
 
 	/**
 	 * Idempotency: a live share of the source with this recipient, of any
@@ -338,20 +370,34 @@ class DirectShareRegistrar {
 			$this->connection?->commit();
 		} catch (Throwable $exception) {
 			$this->connection?->rollBack();
-			// Defensive guard for the unique index on secret_id: if a copy is
-			// somehow already linked to a share, report it as an existing share
-			// rather than a 500 — the copy minted above is gone with the rollback.
-			if ($exception instanceof DbException
-				&& $exception->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION
-			) {
-				return 'exists';
-			}
 
-			throw $exception;
+			return $this->existsOrRethrow(exception: $exception);
 		}//end try
 
 		return $copy;
 	}//end mintAndLink()
+
+	/**
+	 * The `exists` status for a unique-index violation, otherwise the exception again.
+	 *
+	 * Defensive guard for the unique index on secret_id: if a copy is somehow already linked to a share,
+	 * report it as an existing share rather than a 500; the copy minted by the caller is gone with its rollback.
+	 *
+	 * @param Throwable $exception What the mint and link threw
+	 *
+	 * @return string The status `exists`
+	 *
+	 * @throws Throwable The exception, when it is not a unique-index violation
+	 */
+	private function existsOrRethrow(Throwable $exception): string {
+		if ($exception instanceof DbException
+			&& $exception->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION
+		) {
+			return 'exists';
+		}
+
+		throw $exception;
+	}//end existsOrRethrow()
 
 	/**
 	 * The source version check over this registrar's connection, made on first use; none without one.
@@ -465,21 +511,33 @@ class DirectShareRegistrar {
 			return null;
 		}
 
-		if ($this->authorization !== null) {
-			$source = $this->authorization->resolveShareSource(secret: $source, userId: $userId);
-			if ($this->authorization->isOwnerOrDelegate(secret: $source, userId: $userId) === false) {
-				return null;
-			}
-
-			return $source;
+		if ($this->authorization === null) {
+			return $this->ownedBy(secret: $source, userId: $userId);
 		}
 
-		if ($source->getOwnerType() !== 'user' || $source->getOwnerId() !== $userId) {
+		$source = $this->authorization->resolveShareSource(secret: $source, userId: $userId);
+		if ($this->authorization->isOwnerOrDelegate(secret: $source, userId: $userId) === false) {
 			return null;
 		}
 
 		return $source;
 	}//end loadOwnedSource()
+
+	/**
+	 * The secret when the user owns it outright, else null.
+	 *
+	 * @param Secret $secret The secret
+	 * @param string $userId The sharing owner
+	 *
+	 * @return Secret|null
+	 */
+	private function ownedBy(Secret $secret, string $userId): ?Secret {
+		if ($secret->getOwnerType() === 'user' && $secret->getOwnerId() === $userId) {
+			return $secret;
+		}
+
+		return null;
+	}//end ownedBy()
 
 	/**
 	 * A row's use-only flag and end date, or null when the date is refused.
@@ -520,6 +578,20 @@ class DirectShareRegistrar {
 			return 'not_owned';
 		}
 
+		return $this->copyRefusal(source: $source, userId: $userId)
+			?? $this->restrictionRefusal(restriction: $restriction)
+			?? $this->groupShareRefusal(source: $source, row: $row);
+	}//end refusalFor()
+
+	/**
+	 * Why the source or the caller's own grant keeps the row from being minted, or null.
+	 *
+	 * @param Secret $source The caller's own source
+	 * @param string $userId The sharing owner or delegate
+	 *
+	 * @return string|null
+	 */
+	private function copyRefusal(Secret $source, string $userId): ?string {
 		$sourceRefusal = $this->sourceRefusal(source: $source);
 		if ($sourceRefusal !== null) {
 			return $sourceRefusal;
@@ -528,17 +600,39 @@ class DirectShareRegistrar {
 		// A delegate borrows the owner's authority but keeps their own copy's
 		// limits: a use-only, expiring or read-only copy may not mint a full one
 		// (GHSA-m5p9-6pw7-pf3g).
-		$callerRefusal = $this->callerCopyRefusal(source: $source, userId: $userId);
-		if ($callerRefusal !== null) {
-			return $callerRefusal;
-		}
+		return $this->callerCopyRefusal(source: $source, userId: $userId);
+	}//end copyRefusal()
 
-		if ($restriction === null || $this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
+	/**
+	 * `invalid` when the row's restriction did not parse.
+	 *
+	 * @param ShareRestriction|null $restriction The parsed restriction, or null
+	 *
+	 * @return string|null
+	 */
+	private function restrictionRefusal(?ShareRestriction $restriction): ?string {
+		if ($restriction === null) {
 			return 'invalid';
 		}
 
 		return null;
-	}//end refusalFor()
+	}//end restrictionRefusal()
+
+	/**
+	 * `invalid` when the row's group share is not the source's own.
+	 *
+	 * @param Secret $source The caller's own source
+	 * @param array<string,mixed> $row The row (its optional groupShareId)
+	 *
+	 * @return string|null
+	 */
+	private function groupShareRefusal(Secret $source, array $row): ?string {
+		if ($this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
+			return 'invalid';
+		}
+
+		return null;
+	}//end groupShareRefusal()
 
 	/**
 	 * Why the source itself cannot be shared: a restricted copy, a row the scan
@@ -588,7 +682,7 @@ class DirectShareRegistrar {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
 	private function callerCopyRefusal(Secret $source, string $userId): ?string {
-		if ($source->getOwnerType() === 'user' && $source->getOwnerId() === $userId) {
+		if ($this->ownedBy(secret: $source, userId: $userId) !== null) {
 			return null;
 		}
 
@@ -596,15 +690,7 @@ class DirectShareRegistrar {
 			return 'restricted';
 		}
 
-		try {
-			$this->authorization->assertMayShareOnward(source: $source, userId: $userId);
-		} catch (ShareScanPendingException) {
-			return 'share_scan_pending';
-		} catch (InvalidArgumentException|ForbiddenException) {
-			return 'restricted';
-		}
-
-		return null;
+		return $this->authorization->onwardRefusal(source: $source, userId: $userId);
 	}//end callerCopyRefusal()
 
 	/**

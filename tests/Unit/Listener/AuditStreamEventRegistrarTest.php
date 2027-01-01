@@ -45,7 +45,7 @@ class AuditStreamEventRegistrarTest extends TestCase {
 	 */
 	public function testTheFlowListenersAreBoundNextToTheSiemListener(): void {
 		$bound = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$bound): void {
 				$bound[] = [$event, $listener];

@@ -110,11 +110,11 @@ class OcsRefusalPipelineTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(IRequest::class);
-		$this->proofService = $this->createMock(VaultKeyProofService::class);
-		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->proofService = $this->createStub(VaultKeyProofService::class);
+		$this->suiteService = $this->createStub(EncryptionSuiteService::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -198,8 +198,8 @@ class OcsRefusalPipelineTest extends TestCase {
 				userSession: $this->userSession,
 				suiteService: $this->suiteService,
 				proofService: $this->proofService,
-				migrationMapper: $this->createMock(SuiteMigrationMapper::class),
-				logger: $this->createMock(LoggerInterface::class),
+				migrationMapper: $this->createStub(SuiteMigrationMapper::class),
+				logger: $this->createStub(LoggerInterface::class),
 			),
 			new OcsRefusalMiddleware(),
 		];

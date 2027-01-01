@@ -28,13 +28,15 @@ use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A claim inserts the nonce once; a constraint violation means it was claimed before.
- *
- * @covers \OCA\Keepiq\Db\UsedProofNonceMapper
  */
+#[CoversClass(UsedProofNonceMapper::class)]
+#[AllowMockObjectsWithoutExpectations]
 class UsedProofNonceMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -59,7 +61,7 @@ class UsedProofNonceMapperQueriesTest extends TestCase {
 	 */
 	public function testDeleteExpiredReturnsTheAffectedRows(): void {
 		$this->affected[] = 3;
-		$mapper           = new UsedProofNonceMapper(db: $this->recordingConnection());
+		$mapper = new UsedProofNonceMapper(db: $this->recordingConnection());
 
 		$this->assertSame(3, $mapper->deleteExpired(now: 1700000100));
 		$this->assertSame(['delete(keepiq_used_proofs)', 'where(lt(expires_at, :p0))'], $this->opsOf(0));
@@ -99,13 +101,13 @@ class UsedProofNonceMapperQueriesTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function throwingConnection(int $reason): IDBConnection {
-		$failure = $this->createMock(DbException::class);
+		$failure = $this->createStub(DbException::class);
 		$failure->method('getReason')->willReturn($reason);
 
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		$qb->method('insert')->willReturnSelf();
 		$qb->method('values')->willReturnSelf();
-		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
+		$qb->method('expr')->willReturn($this->createStub(IExpressionBuilder::class));
 		$qb->method('executeStatement')->willThrowException($failure);
 
 		$db = $this->createMock(IDBConnection::class);

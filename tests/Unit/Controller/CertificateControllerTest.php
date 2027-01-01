@@ -44,17 +44,17 @@ class CertificateControllerTest extends TestCase {
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 */
 	public function testASecretThatMovesTwiceDuringTheSubmitAnswers409(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(CertificateLifecycleService::class);
+		$service = $this->createStub(CertificateLifecycleService::class);
 		$service->method('submitMetadata')->willThrowException(new StaleWriteException(current: new Secret()));
 		$controller = new CertificateController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $service,
 			userSession: $session,
-			areas: $this->createMock(AdminAreaAuthorizer::class),
+			areas: $this->createStub(AdminAreaAuthorizer::class),
 		);
 
 		$response = $controller->submitMetadata(secretId: 'secret-1', notAfter: '2030-01-01T00:00:00Z');

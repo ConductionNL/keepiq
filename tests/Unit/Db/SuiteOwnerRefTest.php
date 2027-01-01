@@ -24,13 +24,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The suite, owner type and owner id each become one condition, in that order.
- *
- * @covers \OCA\Keepiq\Db\SuiteOwnerRef
  */
+#[CoversClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SuiteOwnerRefTest extends TestCase {
 	use RecordingDatabase;
 
@@ -40,7 +42,7 @@ class SuiteOwnerRefTest extends TestCase {
 	 * @return void
 	 */
 	public function testNarrowAddsSuiteAndOwnerConditions(): void {
-		$qb  = $this->recordingQueryBuilder();
+		$qb = $this->recordingQueryBuilder();
 		$ref = new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'group', ownerId: 'finance');
 
 		$this->assertSame($qb, $ref->narrow(qb: $qb));

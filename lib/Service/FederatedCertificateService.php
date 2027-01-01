@@ -38,6 +38,7 @@ use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedCertificateServiceInterface;
+use OCA\Keepiq\Support\FailedRequestStatus;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
@@ -224,31 +225,9 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			throw new RuntimeException('federation_unavailable');
 		}
 
-		try {
-			$resolved = $this->cloudIdManager->resolveCloudId($cloudId);
-		} catch (InvalidArgumentException) {
-			throw new InvalidArgumentException('unknown_recipient');
-		}
-
-		$partner = $this->partners->requireOutboundPartner(remote: $resolved->getRemote());
-
-		try {
-			$response = $this->ocmDiscovery->requestRemoteOcmEndpoint(
-				self::OCM_CAPABILITY,
-				$partner->getBaseUrl(),
-				self::OCM_CAPABILITY . '/recipient-certificate',
-				// Nextcloud 35 verifies an RFC 9421 signature on /ocm/<capability>
-				// only when the body names an OCM address (`owner`, `sender` or
-				// `sharedBy`) to take the signer's origin from.
-				['cloudId' => $resolved->getId(), 'sender' => $this->cloudIdManager->getCloudId($userId, null)->getId()],
-				'post',
-			);
-			$status = $response->getStatusCode();
-			$body = json_decode((string)$response->getBody(), true);
-		} catch (Throwable $exception) {
-			$status = $this->statusOf(exception: $exception);
-			$body = null;
-		}
+		$resolved = $this->recipient(cloudId: $cloudId);
+		$partner  = $this->partners->requireOutboundPartner(remote: $resolved->getRemote());
+		[$status, $body] = $this->askPartner(partner: $partner, ids: ['recipient' => $resolved->getId(), 'owner' => $userId]);
 
 		$answer = $this->parseAnswer(status: $status, body: $body, partner: $partner->getBaseUrl());
 		$this->renewals?->announcedInLookup(partner: $partner, announcement: $body['rootRenewal'] ?? null);
@@ -261,6 +240,56 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			'valueFields' => $this->recordValueFields(partner: $partner, advertised: $body['valueFields'] ?? null),
 		];
 	}//end lookup()
+
+	/**
+	 * The recipient's resolved cloud id.
+	 *
+	 * @param string $cloudId The recipient's cloud id, `bob@cloud.partner.example`
+	 *
+	 * @return ICloudId
+	 *
+	 * @throws InvalidArgumentException `unknown_recipient`
+	 */
+	private function recipient(string $cloudId): ICloudId {
+		try {
+			return $this->cloudIdManager->resolveCloudId($cloudId);
+		} catch (InvalidArgumentException) {
+			throw new InvalidArgumentException('unknown_recipient');
+		}
+	}//end recipient()
+
+	/**
+	 * Send the signed certificate request to the partner and read its answer;
+	 * a failed call gives the status its exception stands for and no body.
+	 *
+	 * The asking owner's cloud id is worked out inside the guarded call, as before,
+	 * so a failure there reads as an unreachable partner and not as a raw exception.
+	 *
+	 * @param FederationPartner                        $partner The outbound partner
+	 * @param array{recipient: string, owner: string} $ids     The recipient's resolved cloud id, sent as `cloudId`,
+	 *                                                         and the owner asking, whose cloud id is sent as `sender`
+	 *
+	 * @return array{0:int,1:mixed} The status and the decoded body
+	 */
+	private function askPartner(FederationPartner $partner, array $ids): array {
+		try {
+			$request  = ['cloudId' => $ids['recipient'], 'sender' => $this->cloudIdManager->getCloudId($ids['owner'], null)->getId()];
+			$response = $this->ocmDiscovery->requestRemoteOcmEndpoint(
+				self::OCM_CAPABILITY,
+				$partner->getBaseUrl(),
+				self::OCM_CAPABILITY . '/recipient-certificate',
+				// Nextcloud 35 verifies an RFC 9421 signature on /ocm/<capability>
+				// only when the body names an OCM address (`owner`, `sender` or
+				// `sharedBy`) to take the signer's origin from.
+				$request,
+				'post',
+			);
+
+			return [$response->getStatusCode(), json_decode((string)$response->getBody(), true)];
+		} catch (Throwable $exception) {
+			return [(new FailedRequestStatus())->statusOf(exception: $exception), null];
+		}
+	}//end askPartner()
 
 	/**
 	 * Store the value fields a partner advertised in its lookup answer, so a share to it can be refused when it cannot hold them.
@@ -351,18 +380,28 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 	 * @return list<string>|null
 	 */
 	private function chainOf(mixed $chain): ?array {
-		if (is_array($chain) === false || array_is_list($chain) === false || count($chain) !== self::CHAIN_LENGTH) {
+		if (self::isPemPair(chain: $chain) === false) {
 			return null;
-		}
-
-		foreach ($chain as $pem) {
-			if (is_string($pem) === false) {
-				return null;
-			}
 		}
 
 		return $chain;
 	}//end chainOf()
+
+	/**
+	 * Whether a chain is a list of exactly an intermediate and a root, each a string.
+	 *
+	 * @param mixed $chain The `chain` of the answer
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true list<string> $chain
+	 * @psalm-assert-if-true list<string> $chain
+	 */
+	private static function isPemPair(mixed $chain): bool {
+		return is_array($chain) === true && array_is_list($chain) === true
+			&& count($chain) === self::CHAIN_LENGTH
+			&& count(array_filter($chain, 'is_string')) === self::CHAIN_LENGTH;
+	}//end isPemPair()
 
 	/**
 	 * The local user a cloud id names, or null when it names no user of this
@@ -424,22 +463,4 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 
 		return $own->getUser() === $userId && $ownHost !== null && $ownHost === $this->partners->hostOf(url: $remote);
 	}//end isOwnCloudId()
-
-	/**
-	 * The HTTP status a failed partner request carried, or 0.
-	 *
-	 * @param Throwable $exception The failure
-	 *
-	 * @return int
-	 */
-	private function statusOf(Throwable $exception): int {
-		if (method_exists($exception, 'getResponse') === true) {
-			$response = $exception->getResponse();
-			if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
-				return (int)$response->getStatusCode();
-			}
-		}
-
-		return 0;
-	}//end statusOf()
 }//end class

@@ -21,14 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use DateTime;
 use OCA\Keepiq\Exception\StaleShareSourceException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The stale-source refusal carries the source's current version as an ATOM time.
- *
- * @covers \OCA\Keepiq\Exception\StaleShareSourceException
  */
+#[CoversClass(StaleShareSourceException::class)]
 class StaleShareSourceExceptionTest extends TestCase {
 	/**
 	 * The current version is the source's update time in ATOM form, under a fixed message.

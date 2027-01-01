@@ -32,22 +32,26 @@ use OCA\Keepiq\Service\StoredDateTime;
 use OCA\Keepiq\Service\SiemService;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Keepiq\Service\ShareQuarantineCandidateReader;
 
 /**
  * The scan gate as callers meet it before the scan has finished.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(ShareQuarantineCandidateReader::class)]
 #[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ConflictException::class)]
 #[UsesClass(ShareScanPendingException::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareQuarantineScannerGateTest extends TestCase {
 
 	/**
@@ -83,7 +87,7 @@ final class ShareQuarantineScannerGateTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				$this->assertSame('keepiq', $app);
@@ -115,8 +119,8 @@ final class ShareQuarantineScannerGateTest extends TestCase {
 			$this->db,
 			$appConfig,
 			$this->logger,
-			$this->createMock(AuditService::class),
-			$this->createMock(SiemService::class)
+			$this->createStub(AuditService::class),
+			$this->createStub(SiemService::class)
 		);
 
 	}//end setUp()

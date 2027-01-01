@@ -40,6 +40,7 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveRequiredGuardTest extends TestCase {
 	private ShareRowJudge&MockObject $rowJudge;
 
@@ -242,12 +244,12 @@ class ShareSaveRequiredGuardTest extends TestCase {
 	private function service(SecretMapper $secrets, ViewOnlyCopyGuard $viewOnlyCopies): SecretService {
 		return new SecretService(
 			mapper: $secrets,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $viewOnlyCopies,
 			shareSaveRequired: $this->guard(),
 		);
@@ -304,7 +306,7 @@ class ShareSaveRequiredGuardTest extends TestCase {
 	 */
 	public function testUpdateAloneGuardsOnlyAChangedValue(): void {
 		$this->copies = ['copy' => ['secretId' => 'copy', 'holder' => 'recipient', 'targetUserId' => 'bob']];
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(fn (): Secret => $this->row());
 		$secrets->method('advanceVersion')->willReturn(1);
 		$secrets->method('update')->willReturnArgument(0);

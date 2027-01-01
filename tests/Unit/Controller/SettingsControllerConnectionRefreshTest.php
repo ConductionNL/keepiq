@@ -32,25 +32,30 @@ use InvalidArgumentException;
 use OCA\Keepiq\AppInfo\DomainOverrideRegistrar;
 use OCA\Keepiq\Controller\AdminAreaSettingsController;
 use OCA\Keepiq\Controller\SettingsController;
+use OCA\Keepiq\Controller\SettingsControllerFactory;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCA\Keepiq\Service\SettingsService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Unit tests for the connection refresh of SettingsController::updateAdminSettings().
- *
- * @covers \OCA\Keepiq\Controller\SettingsController
- * @covers \OCA\Keepiq\AppInfo\DomainOverrideRegistrar
- * @covers \OCA\Keepiq\Controller\SettingsControllerFactory
- * @uses   \OCA\Keepiq\Controller\AdminAreaSettingsController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(SettingsController::class)]
+#[CoversClass(DomainOverrideRegistrar::class)]
+#[CoversClass(SettingsControllerFactory::class)]
+#[UsesClass(AdminAreaSettingsController::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SettingsControllerConnectionRefreshTest extends TestCase {
 
 	/**
@@ -80,9 +85,9 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request         = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->reporter        = $this->createMock(originalClassName: ConnectionReporter::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->reporter = $this->createMock(ConnectionReporter::class);
 	}//end setUp()
 
 	/**
@@ -170,7 +175,7 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 	 */
 	public function testTheContainerFactoryPassesTheAreaCheck(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -180,20 +185,20 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 		(new DomainOverrideRegistrar())->register(context: $context);
 		$this->assertArrayHasKey(key: SettingsController::class, array: $factories);
 
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createStub(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('helpdesk');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$areas = $this->createMock(originalClassName: \OCA\Keepiq\Service\AdminAreaAuthorizer::class);
-		$areas->method('areasOf')->with('helpdesk')->willReturn(['people']);
+		$areas = $this->createStub(\OCA\Keepiq\Service\AdminAreaAuthorizer::class);
+		$areas->method('areasOf')->willReturnMap([['helpdesk', ['people']]]);
 		$services = [
-			IRequest::class           => $this->request,
-			SettingsService::class    => $this->settingsService,
-			IUserSession::class       => $session,
+			IRequest::class => $this->request,
+			SettingsService::class => $this->settingsService,
+			IUserSession::class => $session,
 			\OCA\Keepiq\Service\AdminAreaAuthorizer::class => $areas,
-			\OCA\Keepiq\Service\TwoFactorGate::class => $this->createMock(originalClassName: \OCA\Keepiq\Service\TwoFactorGate::class),
+			\OCA\Keepiq\Service\TwoFactorGate::class => $this->createStub(\OCA\Keepiq\Service\TwoFactorGate::class),
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => $services[$id]
 		);

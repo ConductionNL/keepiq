@@ -52,11 +52,11 @@ class VaultKeyProofCrossImplTest extends TestCase {
 
 		// signedMessage() is deterministic and needs no live collaborators.
 		$service = new VaultKeyProofService(
-			config: $this->createMock(IConfig::class),
-			secureRandom: $this->createMock(ISecureRandom::class),
-			timeFactory: $this->createMock(ITimeFactory::class),
-			usedNonces: $this->createMock(UsedProofNonceMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			config: $this->createStub(IConfig::class),
+			secureRandom: $this->createStub(ISecureRandom::class),
+			timeFactory: $this->createStub(ITimeFactory::class),
+			usedNonces: $this->createStub(UsedProofNonceMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$message = $service->signedMessage(
@@ -86,11 +86,11 @@ class VaultKeyProofCrossImplTest extends TestCase {
 		);
 
 		$service = new VaultKeyProofService(
-			config: $this->createMock(IConfig::class),
-			secureRandom: $this->createMock(ISecureRandom::class),
-			timeFactory: $this->createMock(ITimeFactory::class),
-			usedNonces: $this->createMock(UsedProofNonceMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			config: $this->createStub(IConfig::class),
+			secureRandom: $this->createStub(ISecureRandom::class),
+			timeFactory: $this->createStub(ITimeFactory::class),
+			usedNonces: $this->createStub(UsedProofNonceMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		// Same signature, but the server rebuilds the message with a changed

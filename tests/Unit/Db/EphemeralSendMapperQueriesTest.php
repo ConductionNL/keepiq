@@ -23,9 +23,17 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\EphemeralSend;
 use OCA\Keepiq\Db\EphemeralSendMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,12 +41,12 @@ use PHPUnit\Framework\TestCase;
  * brute-force brake: one conditional UPDATE that counts a view only while
  * views remain and failed attempts are under the cap, and that also counts
  * the attempt when asked. Purging takes expired or used-up sends, bounded.
- *
- * @covers \OCA\Keepiq\Db\EphemeralSendMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\EphemeralSend
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(EphemeralSendMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(EphemeralSend::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

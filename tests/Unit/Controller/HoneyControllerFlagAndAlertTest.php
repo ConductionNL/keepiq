@@ -40,16 +40,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class HoneyControllerFlagAndAlertTest extends TestCase {
 
 	/**
 	 * The mocked honey credential service.
 	 *
-	 * @var HoneyCredentialService&MockObject
+	 * @var HoneyCredentialService&Stub
 	 */
 	private HoneyCredentialService&MockObject $service;
 
@@ -65,7 +68,7 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 *
 	 * @var AdminAreaAuthorizer&MockObject
 	 */
-	private AdminAreaAuthorizer&MockObject $areas;
+	private AdminAreaAuthorizer&Stub $areas;
 
 	/**
 	 * The controller under test.
@@ -81,11 +84,11 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: HoneyCredentialService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(HoneyCredentialService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createStub(AdminAreaAuthorizer::class);
 		$this->controller = new HoneyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -100,10 +103,10 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);
+		$this->areas->method('holds')->willReturnMap([['alice', AuditAdminSettings::class, $isAdmin]]);
 	}//end signIn()
 
 	/**

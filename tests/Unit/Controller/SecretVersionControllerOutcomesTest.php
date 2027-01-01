@@ -33,24 +33,27 @@ use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\SecretVersionController
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PolicyViolationException
- * @uses   \OCA\Keepiq\Exception\StaleWriteException
- * @uses   \OCA\Keepiq\Exception\ViewOnlyCopyException
- * @uses   \OCA\Keepiq\Middleware\OcsRefusalMiddleware
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(SecretVersionController::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PolicyViolationException::class)]
+#[UsesClass(StaleWriteException::class)]
+#[UsesClass(ViewOnlyCopyException::class)]
+#[UsesClass(OcsRefusalMiddleware::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionControllerOutcomesTest extends TestCase {
 
 	/**
@@ -85,7 +88,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	private function controller(): SecretVersionController {
 		return new SecretVersionController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			versionService: $this->service,
 			userSession: $this->session,
 		);
@@ -99,7 +102,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -108,7 +111,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 * A version with the given name and ciphertext key.
 	 *
 	 * @param string $name The version name
-	 * @param string $key  The ciphertext key blob
+	 * @param string $key The ciphertext key blob
 	 *
 	 * @return SecretVersion
 	 */
@@ -207,7 +210,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	public function testRestorePassesTheBaseAndAnswersTheSecret(): void {
 		$this->signIn('alice');
-		$secret = $this->createMock(Secret::class);
+		$secret = $this->createStub(Secret::class);
 		$secret->method('jsonSerialize')->willReturn(['id' => 7, 'name' => 'restored']);
 		$this->service->expects($this->once())->method('restore')
 			->with('v-1', 'alice', '2026-01-01T00:00:00+00:00')
@@ -226,7 +229,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	public function testAStaleRestoreAnswers409WithTheCurrentSecret(): void {
 		$this->signIn('alice');
-		$current = $this->createMock(Secret::class);
+		$current = $this->createStub(Secret::class);
 		$current->method('jsonSerialize')->willReturn(['id' => 7, 'name' => 'newer']);
 		$this->service->method('restore')->willThrowException(new StaleWriteException(current: $current));
 

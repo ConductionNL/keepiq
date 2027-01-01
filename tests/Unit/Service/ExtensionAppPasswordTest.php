@@ -23,6 +23,7 @@ use OCA\Keepiq\Service\ExtensionAppPassword;
 use OCP\Authentication\Token\IProvider;
 use OCP\Authentication\Token\IToken;
 use OCP\ISession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,6 +34,7 @@ use RuntimeException;
  * The session's app password resolves to a token id only for its own user.
  */
 #[CoversClass(ExtensionAppPassword::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExtensionAppPasswordTest extends TestCase {
 	/** @var ISession&MockObject */
 	private ISession $session;

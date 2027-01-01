@@ -26,18 +26,22 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretListOrganisation;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretStateFilter;
 use OCA\Keepiq\Db\SecretTypeMatch;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The owner always narrows; folder, type and state only when given.
- *
- * @covers \OCA\Keepiq\Db\SecretListFilter
- * @uses   \OCA\Keepiq\Db\SecretStateFilter
- * @uses   \OCA\Keepiq\Db\SecretListOrganisation
- * @uses   \OCA\Keepiq\Db\SecretTypeMatch
  */
+#[CoversClass(SecretListFilter::class)]
+#[UsesClass(SecretStateFilter::class)]
+#[UsesClass(SecretListOrganisation::class)]
+#[UsesClass(SecretTypeMatch::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretListFilterTest extends TestCase {
 	use RecordingDatabase;
 
@@ -45,12 +49,12 @@ class SecretListFilterTest extends TestCase {
 	 * A filter with the given optional parts.
 	 *
 	 * @param string|null $folderId The folder, or null.
-	 * @param string|null $typeId   The type, or null.
-	 * @param string|null $state    The state, or null.
+	 * @param string|null $typeId The type, or null.
+	 * @param string|null $state The state, or null.
 	 *
 	 * @return SecretListFilter
 	 */
-	private function filter(?string $folderId=null, ?string $typeId=null, ?string $state=null): SecretListFilter {
+	private function filter(?string $folderId = null, ?string $typeId = null, ?string $state = null): SecretListFilter {
 		return new SecretListFilter(
 			ownerType: 'user',
 			ownerId: 'alice',
@@ -101,7 +105,7 @@ class SecretListFilterTest extends TestCase {
 	 */
 	public function testNarrowHandsTheTypeToTheTypeMatch(): void {
 		$this->queueRows(rows: [['name' => 'passkey']]);
-		$qb    = $this->recordingQueryBuilder();
+		$qb = $this->recordingQueryBuilder();
 		$types = new SecretTypeMatch(db: $this->recordingConnection());
 
 		$this->filter(typeId: 't1')->narrow(qb: $qb, types: $types);

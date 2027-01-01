@@ -176,4 +176,53 @@ describe('AdminSuiteSection', () => {
 		).toBe(true)
 		expect(wrapper.vm.result).toEqual(revokedSuite)
 	})
+
+	it.each([
+		['a plain revoke', {}, true],
+		['a rotation warning', { warning: 'Consider rotating them.' }, false],
+		[
+			'an incomplete cascade',
+			{ cascadeIncomplete: true, cascadeFailed: 1 },
+			false,
+		],
+		['a second suite also revoked', { alsoRevokedSuite: 'suite-2' }, false],
+		[
+			'an open key migration',
+			{ unfinished: 'Force-revoke it again to finish.' },
+			false,
+		],
+	])(
+		'tells the dialog whether %s left nothing to read',
+		async (_name, extra, clean) => {
+			const wrapper = await revokeWith(false, {
+				suite: revokedSuite,
+				...extra,
+			})
+
+			expect(wrapper.emitted('revoked')).toEqual([[{ clean }]])
+		},
+	)
+
+	it('emits nothing when the force-revoke fails', async () => {
+		const store = useEncryptionSuiteStore()
+		store.forceRevokeSuite = vi.fn().mockRejectedValue(new Error('Refused'))
+		const wrapper = mount(AdminSuiteSection)
+		await wrapper.setData({
+			suiteId: 'suite-1',
+			confirmSuiteId: 'suite-1',
+			reason: 'taken over',
+		})
+		await wrapper.vm.onForceRevoke()
+
+		expect(wrapper.emitted('revoked')).toBeUndefined()
+	})
+
+	it('starts with the suite id a Members row handed over, without the section frame', async () => {
+		const wrapper = mount(AdminSuiteSection, {
+			props: { bare: true, initialSuiteId: 'suite-alice' },
+		})
+
+		expect(wrapper.vm.suiteId).toBe('suite-alice')
+		expect(wrapper.vm.wrapperProps).toEqual({})
+	})
 })

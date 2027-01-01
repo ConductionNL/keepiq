@@ -34,10 +34,12 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCA\Keepiq\Service\Passwork\PassworkTeamFolderCheck;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncMapsTest extends TestCase {
 
 	private PassworkSyncSettings&MockObject $settings;

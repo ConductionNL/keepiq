@@ -87,21 +87,10 @@ final class ShareSaveRestore {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-restore-reaches-every-copy-in-the-same-transaction
 	 */
 	public function split(array $patch, SecretVersion $version, ShareSaveEntries $entries, Secret $head): array {
-		$held = ['totp' => $version->getTotp(), 'passkeys' => $version->getPasskeys()];
-		$headValues = ['totp' => $head->getTotp(), 'passkeys' => $head->getPasskeys()];
-		$kept = [];
-		$cleared = [];
-		foreach ($held as $field => $value) {
-			$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
-			$outcome    = $this->outcome(field: $field, state: ['value' => $value, 'head' => $headValues[$field], 'patchHolds' => $patchHolds]);
-			if ($outcome === self::KEEP_HEAD) {
-				$kept[$field] = $headValues[$field];
-			} else if ($outcome === self::KEEP_EMPTY) {
-				$kept[$field] = null;
-			} else if ($outcome === self::CLEAR) {
-				$cleared[$field] = '';
-			}
-		}//end foreach
+		[$kept, $cleared] = $this->sortFields(
+			patch: $patch,
+			values: ['totp' => [$version->getTotp(), $head->getTotp()], 'passkeys' => [$version->getPasskeys(), $head->getPasskeys()]]
+		);
 
 		$apply = static fn (array $entry): array => array_merge(array_diff_key($entry, $kept), $cleared);
 		$clearPartner = static fn (array $entry): array => $entry + array_fill_keys(array_keys($cleared), null);
@@ -117,6 +106,46 @@ final class ShareSaveRestore {
 			$kept,
 		];
 	}//end split()
+
+	/**
+	 * Sort the fields into the ones the restore leaves out, with the value the
+	 * head keeps, and the ones it clears.
+	 *
+	 * @param array<string,mixed>                      $patch  The patch as sent
+	 * @param array<string,array{0:?string,1:?string}> $values Per field, the version's value and the head's
+	 *
+	 * @return array{0:array<string,?string>,1:array<string,string>} The fields left out and the fields cleared
+	 *
+	 * @throws ShareSaveRefusal `invalid_body` naming the field the patch gets wrong
+	 */
+	private function sortFields(array $patch, array $values): array {
+		[$kept, $cleared] = [[], []];
+		foreach ($values as $field => [$value, $headValue]) {
+			$holds   = $this->patchHolds(patch: $patch, field: $field);
+			$outcome = $this->outcome(field: $field, state: ['value' => $value, 'head' => $headValue, 'patchHolds' => $holds]);
+			if ($outcome === self::KEEP_HEAD) {
+				$kept[$field] = $headValue;
+			} else if ($outcome === self::KEEP_EMPTY) {
+				$kept[$field] = null;
+			} else if ($outcome === self::CLEAR) {
+				$cleared[$field] = '';
+			}
+		}
+
+		return [$kept, $cleared];
+	}//end sortFields()
+
+	/**
+	 * Whether the patch carries a value for the field.
+	 *
+	 * @param array<string,mixed> $patch The patch as sent
+	 * @param string              $field The field, `totp` or `passkeys`
+	 *
+	 * @return bool
+	 */
+	private function patchHolds(array $patch, string $field): bool {
+		return in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
+	}//end patchHolds()
 
 	/**
 	 * What a restore does with one field.

@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\StoredDateTime;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\StoredDateTime
- */
+#[CoversClass(\OCA\Keepiq\Service\StoredDateTime::class)]
 class StoredDateTimeTest extends TestCase {
 	/**
 	 * A stored datetime comes back as that moment.

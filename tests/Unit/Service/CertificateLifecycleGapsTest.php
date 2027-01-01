@@ -30,17 +30,17 @@ use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The keyType and keyBits of parseCaCertificate for the less common keys.
- *
- * @covers \OCA\Keepiq\Service\CertificateLifecycleService
  */
 #[CoversClass(CertificateLifecycleService::class)]
 #[UsesClass(CertificateMetadataService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateLifecycleGapsTest extends TestCase {
 
 	/**
@@ -81,21 +81,21 @@ class CertificateLifecycleGapsTest extends TestCase {
 	 * @return CertificateLifecycleService
 	 */
 	private function service(): CertificateLifecycleService {
-		$metadataMapper = $this->createMock(originalClassName: CertificateMetadataMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$metadataMapper = $this->createMock(CertificateMetadataMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 
 		return new CertificateLifecycleService(
 			metadataMapper: $metadataMapper,
 			secretMapper: $secretMapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
-			caMapper: $this->createMock(originalClassName: CACertificateMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			caMapper: $this->createStub(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $metadataMapper,
 				secretMapper: $secretMapper,
-				typeMapper: $this->createMock(originalClassName: SecretTypeMapper::class),
-				secretService: $this->createMock(originalClassName: SecretService::class),
+				typeMapper: $this->createStub(SecretTypeMapper::class),
+				secretService: $this->createStub(SecretService::class),
 			),
-			issuanceService: $this->createMock(originalClassName: CertificateIssuanceService::class),
+			issuanceService: $this->createStub(CertificateIssuanceService::class),
 			eventDispatcher: null,
 		);
 	}//end service()

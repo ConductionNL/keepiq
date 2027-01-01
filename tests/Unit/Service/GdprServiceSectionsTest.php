@@ -41,6 +41,7 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\GdprService;
 use OCA\Keepiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -58,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretDelegation::class)]
 #[UsesClass(SecretRequest::class)]
 #[UsesClass(ShareTarget::class)]
+#[AllowMockObjectsWithoutExpectations]
 class GdprServiceSectionsTest extends TestCase {
 
 	/** @var SecretMapper&MockObject */
@@ -180,8 +182,8 @@ class GdprServiceSectionsTest extends TestCase {
 		$this->secrets->expects($this->once())->method('findAllByOwner')->willReturnCallback(
 			fn (string $ownerType, string $ownerId): array => ($ownerType === 'user' && $ownerId === 'alice') ? [$this->secret('s1')] : []
 		);
-		$this->shares->method('findBySourceSecret')->with(sourceSecretId: 's1')->willReturn([$this->share('s1', 'bob', 'c1')]);
-		$this->quarantined->method('findQuarantinedBySourceSecret')->with(sourceSecretId: 's1')->willReturn([$this->share('s1', 'eve', 'c2')]);
+		$this->shares->method('findBySourceSecret')->willReturnMap([['s1', [$this->share('s1', 'bob', 'c1')]]]);
+		$this->quarantined->method('findQuarantinedBySourceSecret')->willReturnMap([['s1', [$this->share('s1', 'eve', 'c2')]]]);
 
 		$package = $this->service()->collectMetadata(userId: 'alice');
 
@@ -201,8 +203,8 @@ class GdprServiceSectionsTest extends TestCase {
 	 */
 	public function testSharesReceivedNameTheRecipientCopy(): void {
 		$this->secrets->method('findAllByOwner')->willReturn([]);
-		$this->shares->method('findByTargetUser')->with(targetUserId: 'alice')->willReturn([$this->share('s9', 'alice', 'c9')]);
-		$this->quarantined->method('findQuarantinedByTargetUser')->with(targetUserId: 'alice')->willReturn([$this->share('s8', 'alice', 'c8')]);
+		$this->shares->method('findByTargetUser')->willReturnMap([['alice', [$this->share('s9', 'alice', 'c9')]]]);
+		$this->quarantined->method('findQuarantinedByTargetUser')->willReturnMap([['alice', [$this->share('s8', 'alice', 'c8')]]]);
 
 		$package = $this->service()->collectMetadata(userId: 'alice');
 
@@ -246,7 +248,7 @@ class GdprServiceSectionsTest extends TestCase {
 		$delegation->setDelegatedTo('carol');
 		$delegation->setIsPermanent(true);
 		$delegation->setDelegatedAt(new DateTime('2026-02-01T00:00:00+00:00'));
-		$this->delegations->method('findByOriginalOwner')->with(originalOwnerId: 'alice')->willReturn([$delegation]);
+		$this->delegations->method('findByOriginalOwner')->willReturnMap([['alice', [$delegation]]]);
 
 		$request = new SecretRequest();
 		$request->setId(7);
@@ -256,7 +258,7 @@ class GdprServiceSectionsTest extends TestCase {
 		$request->setToken('never-exported');
 		$request->setCreatedAt(new DateTime('2026-03-01T00:00:00+00:00'));
 		$request->setFulfilledAt(null);
-		$this->requests->method('findByCreatedBy')->with(userId: 'alice')->willReturn([$request]);
+		$this->requests->method('findByCreatedBy')->willReturnMap([['alice', [$request]]]);
 
 		$package = $this->service()->collectMetadata(userId: 'alice');
 
@@ -288,7 +290,7 @@ class GdprServiceSectionsTest extends TestCase {
 		$ungranted->setId(12);
 		$ungranted->setSourceSecretId('s1');
 		$ungranted->setSizeBytes(20);
-		$this->attachments->method('findBySourceSecret')->with(sourceSecretId: 's1')->willReturn([$granted, $ungranted]);
+		$this->attachments->method('findBySourceSecret')->willReturnMap([['s1', [$granted, $ungranted]]]);
 		$grant = new AttachmentGrant();
 		$grant->setWrappedFileKey('wrapped-11');
 		$this->grants->method('findForRecipient')->willReturnCallback(
@@ -352,7 +354,7 @@ class GdprServiceSectionsTest extends TestCase {
 		$suite->setRevokedAt(new DateTime('2026-05-01T00:00:00+00:00'));
 		$suite->setRevokedReason('lost device');
 		$suite->setRevokedBy('admin');
-		$this->suites->method('findByOwner')->with(ownerType: 'user', ownerId: 'alice')->willReturn([$suite]);
+		$this->suites->method('findByOwner')->willReturnMap([['user', 'alice', [$suite]]]);
 
 		$own = new LinkShare();
 		$own->setId('l1');
@@ -368,7 +370,7 @@ class GdprServiceSectionsTest extends TestCase {
 		$handed->setUsageCount(0);
 		$handed->setCreatedBy('bob');
 		$handed->setExpiresAt(new DateTime('2026-06-01T00:00:00+00:00'));
-		$this->links->method('findHeldOrMadeBy')->with(userId: 'alice')->willReturn([$own, $handed]);
+		$this->links->method('findHeldOrMadeBy')->willReturnMap([['alice', [$own, $handed]]]);
 
 		$package = $this->service()->collectMetadata(userId: 'alice');
 

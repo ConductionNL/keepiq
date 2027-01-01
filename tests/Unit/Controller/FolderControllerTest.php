@@ -39,19 +39,22 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
+#[AllowMockObjectsWithoutExpectations]
 class FolderControllerTest extends TestCase {
 
 	/**
 	 * The mocked request.
 	 *
-	 * @var IRequest&MockObject
+	 * @var IRequest&Stub
 	 */
-	private IRequest&MockObject $request;
+	private IRequest&Stub $request;
 
 	/**
 	 * The mocked folder service.
@@ -81,9 +84,9 @@ class FolderControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->folderService = $this->createMock(originalClassName: FolderService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->folderService = $this->createMock(FolderService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->controller = new FolderController(
 			request: $this->request,
 			folderService: $this->folderService,
@@ -99,7 +102,7 @@ class FolderControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid = 'alice'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use OCP\Authentication\Token\IProvider;
+use OCP\Authentication\Token\IToken;
 use OCP\ISession;
 use Throwable;
 
@@ -61,21 +62,29 @@ class ExtensionAppPassword {
 	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-extension-challenges-are-server-side-bound-and-single-use
 	 */
 	public function tokenId(string $uid): ?int {
+		$token = $this->sessionToken();
+		if ($token === null || $token->getUID() !== $uid) {
+			return null;
+		}
+
+		return $token->getId();
+	}//end tokenId()
+
+	/**
+	 * The app-password token the session signed in with, or null without one.
+	 *
+	 * @return IToken|null
+	 */
+	private function sessionToken(): ?IToken {
 		$appPassword = $this->session->get('app_password');
 		if (is_string($appPassword) === false || $appPassword === '') {
 			return null;
 		}
 
 		try {
-			$token = $this->tokens->getToken($appPassword);
+			return $this->tokens->getToken($appPassword);
 		} catch (Throwable) {
 			return null;
 		}
-
-		if ($token->getUID() !== $uid) {
-			return null;
-		}
-
-		return $token->getId();
-	}//end tokenId()
+	}//end sessionToken()
 }//end class

@@ -28,6 +28,8 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Repair\DevVault;
+use OCA\Keepiq\Repair\DevVaultLoader;
 use OCA\Keepiq\Repair\SeedDevelopmentSecretRequests;
 use OCA\Keepiq\Repair\SeedVersionGate;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
@@ -35,8 +37,11 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,21 +49,21 @@ use Psr\Log\LoggerInterface;
  * Tests for SeedDevelopmentSecretRequests: in debug mode, once per version, it
  * seeds up to three secret requests (pending, re-request, expired) against the
  * dev user's secrets, and never twice.
- *
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecretRequests
- * @uses   \OCA\Keepiq\Repair\SeedVersionGate
- * @uses   \OCA\Keepiq\Repair\DevVaultLoader
- * @uses   \OCA\Keepiq\Repair\DevVault
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretRequest
  */
+#[CoversClass(SeedDevelopmentSecretRequests::class)]
+#[UsesClass(SeedVersionGate::class)]
+#[UsesClass(DevVaultLoader::class)]
+#[UsesClass(DevVault::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretRequest::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SeedDevelopmentSecretRequestsTest extends TestCase {
 
-	private SecretRequestMapper&MockObject $requests;
-	private SecretMapper&MockObject $secrets;
+	private SecretRequestMapper&Stub $requests;
+	private SecretMapper&Stub $secrets;
 	private EncryptionSuiteMapper&MockObject $suites;
 	private LoggerInterface&MockObject $logger;
 	private IOutput&MockObject $output;
@@ -78,11 +83,11 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	private array $inserted = [];
 
 	protected function setUp(): void {
-		$this->requests = $this->createMock(SecretRequestMapper::class);
-		$this->secrets  = $this->createMock(SecretMapper::class);
-		$this->suites   = $this->createMock(EncryptionSuiteMapper::class);
-		$this->logger   = $this->createMock(LoggerInterface::class);
-		$this->output   = $this->createMock(IOutput::class);
+		$this->requests = $this->createStub(SecretRequestMapper::class);
+		$this->secrets = $this->createStub(SecretMapper::class);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->output = $this->createMock(IOutput::class);
 		$this->requests->method('insert')->willReturnCallback(
 			function (SecretRequest $request): SecretRequest {
 				$this->inserted[] = $request;
@@ -99,9 +104,9 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	 * @return SeedDevelopmentSecretRequests
 	 */
 	private function step(bool $debug = true): SeedDevelopmentSecretRequests {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn($debug);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'installed_version' ? '1.2.3' : $default)
 		);
@@ -131,7 +136,7 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 	private function devVault(array $ids): void {
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
-		$this->suites->method('findActiveByOwner')->with('user', 'admin')->willReturn($suite);
+		$this->suites->method('findActiveByOwner')->willReturnMap([['user', 'admin', $suite]]);
 		$secrets = array_map(
 			static function (string $id): Secret {
 				$secret = new Secret();
@@ -140,7 +145,7 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 			},
 			$ids
 		);
-		$this->secrets->method('findByOwner')->with(new SecretListFilter(ownerType: 'user', ownerId: 'admin'))->willReturn($secrets);
+		$this->secrets->method('findByOwner')->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 1) == [new SecretListFilter(ownerType: 'user', ownerId: 'admin')] ? $secrets : null);
 	}//end devVault()
 
 	/**

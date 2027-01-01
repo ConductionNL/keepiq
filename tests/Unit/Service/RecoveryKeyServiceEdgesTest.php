@@ -34,9 +34,11 @@ use OCA\Keepiq\Service\RecoveryAudit;
 use OCA\Keepiq\Service\RecoveryKeyService;
 use OCA\Keepiq\Service\RecoveryPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,19 +50,20 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RecoveryKey::class)]
 #[UsesClass(RecoveryOfficer::class)]
 #[UsesClass(EncryptionSuite::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKeyServiceEdgesTest extends TestCase {
 
 	/**
 	 * The key mapper double.
 	 *
-	 * @var RecoveryKeyMapper&MockObject
+	 * @var RecoveryKeyMapper&Stub
 	 */
 	private RecoveryKeyMapper&MockObject $keys;
 
 	/**
 	 * The officer-copy mapper double.
 	 *
-	 * @var RecoveryOfficerMapper&MockObject
+	 * @var RecoveryOfficerMapper&Stub
 	 */
 	private RecoveryOfficerMapper&MockObject $copies;
 
@@ -69,14 +72,14 @@ class RecoveryKeyServiceEdgesTest extends TestCase {
 	 *
 	 * @var RecoveryPolicyService&MockObject
 	 */
-	private RecoveryPolicyService&MockObject $policy;
+	private RecoveryPolicyService&Stub $policy;
 
 	/**
 	 * The suite mapper double.
 	 *
 	 * @var EncryptionSuiteMapper&MockObject
 	 */
-	private EncryptionSuiteMapper&MockObject $suites;
+	private EncryptionSuiteMapper&Stub $suites;
 
 	/**
 	 * The CA mapper double.
@@ -100,13 +103,13 @@ class RecoveryKeyServiceEdgesTest extends TestCase {
 	protected function setUp(): void {
 		$this->keys = $this->createMock(RecoveryKeyMapper::class);
 		$this->copies = $this->createMock(RecoveryOfficerMapper::class);
-		$this->policy = $this->createMock(RecoveryPolicyService::class);
+		$this->policy = $this->createStub(RecoveryPolicyService::class);
 		$this->policy->method('isOfficer')->willReturnCallback(static fn (string $userId): bool => $userId === 'alice');
 		$this->policy->method('officers')->willReturn(['alice']);
 		$this->policy->method('threshold')->willReturn(1);
-		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createStub(EncryptionSuiteMapper::class);
 		$this->ca = $this->createMock(CACertificateMapper::class);
-		$issuance = $this->createMock(CertificateIssuanceService::class);
+		$issuance = $this->createStub(CertificateIssuanceService::class);
 		$issuance->method('signPublicKey')->willReturn("-----BEGIN CERTIFICATE-----\nQUJD\n-----END CERTIFICATE-----");
 
 		$this->service = new RecoveryKeyService(
@@ -116,7 +119,7 @@ class RecoveryKeyServiceEdgesTest extends TestCase {
 			suiteMapper: $this->suites,
 			issuance: $issuance,
 			caMapper: $this->ca,
-			audit: $this->createMock(RecoveryAudit::class),
+			audit: $this->createStub(RecoveryAudit::class),
 		);
 	}//end setUp()
 

@@ -23,12 +23,14 @@ Keepiq SHALL declare a `src/menu-layout.json` that places configuration, definit
 
 #### Scenario: Applications entry appears in the settings foldout, not main nav
 
+@e2e tests/e2e/workflows/page-surfaces.spec.ts
 - **GIVEN** a Keepiq instance with the `menu-layout.json` `settingsSection` including `"ApplicationsMenu"`
 - **WHEN** a user opens the Keepiq app
 - **THEN** the main scrollable navigation MUST show only daily-use entries (Dashboard, Vault) plus footer items, and the "Applications" entry MUST appear inside the `NcAppNavigationSettings` foldout (bottom-left gear)
 
 #### Scenario: Relocated route stays reachable
 
+@e2e tests/e2e/workflows/page-surfaces.spec.ts
 - **GIVEN** the `ApplicationsMenu` menu entry has moved from main nav to the settings foldout
 - **WHEN** a user navigates to the Applications route via the foldout entry or a direct deep link
 - **THEN** the `ApplicationRegister` page MUST render identically to before the relocation — the route itself is unchanged, only its menu placement moved

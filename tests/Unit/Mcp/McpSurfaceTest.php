@@ -72,15 +72,15 @@ class McpSurfaceTest extends TestCase {
 	 * @return McpToolContext
 	 */
 	private function context(?string $uid = 'alice'): McpToolContext {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $e): void {
 			$this->audits[] = $e;
 		});
@@ -261,12 +261,12 @@ class McpSurfaceTest extends TestCase {
 			'alice' => [['id' => 'a1', 'name' => 'staging db', 'folderId' => 'f1', 'typeId' => 'db', 'key' => 'CIPHER-A', 'login' => 'CIPHER-L', 'encryptionSuiteId' => 'sa']],
 			'bob' => [['id' => 'b1', 'name' => 'bob staging', 'folderId' => null, 'typeId' => 'db', 'key' => 'CIPHER-B']],
 		];
-		$secrets = $this->createMock(SecretService::class);
+		$secrets = $this->createStub(SecretService::class);
 		$secrets->method('list')->willReturnCallback(static fn (string $userId) => ['items' => $vaults[$userId] ?? [], 'total' => 0, 'page' => 1, 'limit' => 200]);
 		$secrets->method('search')->willReturnCallback(
 			static fn (string $userId, string $term) => ['items' => array_values(array_filter($vaults[$userId] ?? [], static fn ($r) => str_contains($r['name'], $term))), 'total' => 0, 'page' => 1, 'limit' => 200]
 		);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		if ($hasSuite === true) {
 			$suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
 		} else {
@@ -321,8 +321,8 @@ class McpSurfaceTest extends TestCase {
 			];
 		}
 
-		$certificates = $this->createMock(CertificateLifecycleService::class);
-		$certificates->method('inventory')->with('alice', false)->willReturn(['stored' => $stored, 'suites' => [['kind' => 'suite']], 'ca' => []]);
+		$certificates = $this->createStub(CertificateLifecycleService::class);
+		$certificates->method('inventory')->willReturnMap([['alice', false, ['stored' => $stored, 'suites' => [['kind' => 'suite']], 'ca' => []]]]);
 		$secrets = [];
 		foreach (['s5' => 5, 's60' => 60] as $id => $days) {
 			$s = new Secret();
@@ -333,9 +333,9 @@ class McpSurfaceTest extends TestCase {
 			$secrets[] = $s;
 		}
 
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findByOwner')->willReturn($secrets);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => clone $now);
 		return new ExpiryReportTools(certificates: $certificates, secretMapper: $mapper, time: $time, context: $this->context());
 	}//end expiryTools()
@@ -398,11 +398,11 @@ class McpSurfaceTest extends TestCase {
 		}
 
 		$service = $this->createMock(RotationFlagService::class);
-		$service->method('openFlags')->with('alice')->willReturn($flags);
+		$service->method('openFlags')->willReturnMap([['alice', $flags]]);
 		$service->expects($this->never())->method('markRotated');
 		$service->expects($this->never())->method('dismiss');
 		$service->expects($this->never())->method('flag');
-		$mapper = $this->createMock(SecretMapper::class);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findById')->willReturnCallback(static function (string $id): Secret {
 			$s = new Secret();
 			$s->setName('entry ' . $id);
@@ -430,7 +430,7 @@ class McpSurfaceTest extends TestCase {
 		$this->assertSame('alice', $event->getActorId());
 		$this->assertSame(['tool' => 'listEntries', 'resultCount' => 1], $event->getMetadata());
 
-		$mapper = $this->createMock(AuditEntryMapper::class);
+		$mapper = $this->createStub(AuditEntryMapper::class);
 		$mapper->method('insert')->willReturnArgument(0);
 		$entry = (new AuditService(mapper: $mapper))->record($event);
 		$this->assertInstanceOf(AuditEntry::class, $entry);

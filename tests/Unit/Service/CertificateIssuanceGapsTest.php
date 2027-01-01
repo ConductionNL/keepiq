@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\LeafIssuance;
 use OCA\Keepiq\Service\SigningIntermediate;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,13 +39,12 @@ use RuntimeException;
 
 /**
  * signPublicKey when openssl cannot issue, or the issued key cannot be compared.
- *
- * @covers \OCA\Keepiq\Service\CertificateIssuanceService
  */
 #[CoversClass(CertificateIssuanceService::class)]
 #[UsesClass(CACertificate::class)]
 #[UsesClass(LeafIssuance::class)]
 #[UsesClass(SigningIntermediate::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateIssuanceGapsTest extends TestCase {
 
 	/**
@@ -80,7 +80,7 @@ class CertificateIssuanceGapsTest extends TestCase {
 		openssl_pkey_export($key, $this->caKey);
 		$csr = openssl_csr_new(['commonName' => 'Test CA'], $key, ['digest_alg' => 'sha256']);
 		openssl_x509_export(openssl_csr_sign($csr, null, $key, 3650, ['digest_alg' => 'sha256'], 1), $this->caCert);
-		$this->assembler = $this->createMock(originalClassName: X509CertificateAssembler::class);
+		$this->assembler = $this->createMock(X509CertificateAssembler::class);
 	}//end setUp()
 
 	/**
@@ -92,16 +92,16 @@ class CertificateIssuanceGapsTest extends TestCase {
 		$intermediate = new CACertificate();
 		$intermediate->setCertificate($this->caCert);
 		$intermediate->setPrivateKey('sealed');
-		$mapper = $this->createMock(originalClassName: CACertificateMapper::class);
+		$mapper = $this->createMock(CACertificateMapper::class);
 		$mapper->method('findActiveIntermediate')->willReturn($intermediate);
-		$crypto = $this->createMock(originalClassName: ICrypto::class);
+		$crypto = $this->createMock(ICrypto::class);
 		$crypto->method('decrypt')->willReturn($this->caKey);
 
 		return new CertificateIssuanceService(
 			caCertificateMapper: $mapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			crypto: $crypto,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			assembler: $this->assembler,
 		);
 	}//end service()

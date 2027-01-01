@@ -317,15 +317,11 @@ final class SafePattern {
 			return $this->quantify(index: $index, length: $length, last: $last);
 		}
 
-		if (str_contains('{}]', $char) === true) {
-			return null;
-		}
-
-		if ($char === '^' || $char === '$') {
-			return [$index + 1, null];
-		}
-
-		return [$index + 1, self::ATOM];
+		return match (true) {
+			str_contains('{}]', $char) => null,
+			str_contains('^$', $char) => [$index + 1, null],
+			default => [$index + 1, self::ATOM],
+		};
 	}//end otherToken()
 
 	/**

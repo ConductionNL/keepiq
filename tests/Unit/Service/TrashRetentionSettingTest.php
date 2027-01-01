@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\AdminSettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,6 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The retention is 1 to 365 days, 30 by default.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TrashRetentionSettingTest extends TestCase {
 	/** @var IAppConfig&MockObject */
 	private IAppConfig $appConfig;
@@ -47,9 +49,9 @@ class TrashRetentionSettingTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->service = new AdminSettingsService(
 			appConfig: $this->appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -90,6 +90,7 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-7
 		 */
 		scoreClass() {
+			if (this.password.length < this.effectiveMinLength) return 'danger'
 			const classes = ['danger', 'danger', 'warning', 'success', 'success']
 			return classes[this.score] || 'danger'
 		},

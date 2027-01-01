@@ -56,6 +56,19 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 	use SuppressesDiagnostics;
 
 	/**
+	 * The steps of the guided renewal of an externally-issued certificate.
+	 *
+	 * @var string[]
+	 */
+	private const RENEWAL_STEPS = [
+		'Request a renewed certificate from the issuing CA (Keepiq has no signing relationship with it and cannot renew on your behalf).',
+		'Verify the renewed certificate chains to the expected CA and covers the same subject.',
+		'Note the new expiry (notAfter) date.',
+		'Update this secret with the new certificate value — the update re-encrypts in your browser and Keepiq never sees the plaintext.',
+		'Re-parse the certificate so the inventory metadata and expiry reminder follow the new notAfter.',
+	];
+
+	/**
 	 * Constructor for CertificateLifecycleService.
 	 *
 	 * @param CertificateMetadataMapper $metadataMapper The metadata mapper
@@ -328,16 +341,7 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 	 * @spec openspec/specs/certificate-lifecycle/spec.md
 	 */
 	public function renewalChecklist(string $secretId, string $userId): array {
-		$secret = $this->secretMapper->findById($secretId);
-		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
-			throw new InvalidArgumentException('Only the owner may request a renewal checklist');
-		}
-
-		$certTypeId = $this->metadataService->certificateTypeId();
-		if ($certTypeId === null || $secret->getTypeId() !== $certTypeId) {
-			throw new InvalidArgumentException('Secret is not a certificate-type secret');
-		}
-
+		$secret = $this->ownedCertificateSecret(secretId: $secretId, userId: $userId);
 		$this->eventDispatcher?->dispatchTyped(
 			$this->auditEvents->forUser(
 				actorId: $userId,
@@ -351,16 +355,36 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 
 		return [
 			'renewable' => false,
-			'reason' => 'externally_issued',
-			'steps' => [
-				'Request a renewed certificate from the issuing CA (Keepiq has no signing relationship with it and cannot renew on your behalf).',
-				'Verify the renewed certificate chains to the expected CA and covers the same subject.',
-				'Note the new expiry (notAfter) date.',
-				'Update this secret with the new certificate value — the update re-encrypts in your browser and Keepiq never sees the plaintext.',
-				'Re-parse the certificate so the inventory metadata and expiry reminder follow the new notAfter.',
-			],
+			'reason'    => 'externally_issued',
+			'steps'     => self::RENEWAL_STEPS,
 		];
 	}//end renewalChecklist()
+
+	/**
+	 * The stored certificate a renewal checklist is for, refused when the
+	 * caller does not own it or it is not a certificate-type secret.
+	 *
+	 * @param string $secretId The secret UUID
+	 * @param string $userId   The calling owner
+	 *
+	 * @return Secret
+	 *
+	 * @throws DoesNotExistException When the secret does not exist
+	 * @throws InvalidArgumentException When not owned or wrong type
+	 */
+	private function ownedCertificateSecret(string $secretId, string $userId): Secret {
+		$secret = $this->secretMapper->findById($secretId);
+		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
+			throw new InvalidArgumentException('Only the owner may request a renewal checklist');
+		}
+
+		$certTypeId = $this->metadataService->certificateTypeId();
+		if ($certTypeId === null || $secret->getTypeId() !== $certTypeId) {
+			throw new InvalidArgumentException('Secret is not a certificate-type secret');
+		}
+
+		return $secret;
+	}//end ownedCertificateSecret()
 
 	/**
 	 * Re-issue a suite/application certificate from the private CA

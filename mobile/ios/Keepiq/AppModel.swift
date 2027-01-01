@@ -42,7 +42,7 @@ final class AppModel: ObservableObject {
     /// UI tests replace the browser: the replayed server grants on its own.
     private let noBrowser: Bool
 
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
     init() {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-keepiq-reset") { KeychainStorage.deleteAll() }
@@ -184,7 +184,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
     private func withSuite(_ accountId: String, _ open: @escaping (Suite) async throws -> UnlockedVault) {
         perform {
             let current: UnlockGate
@@ -338,7 +338,7 @@ final class AppModel: ObservableObject {
     /// a lock the user did not ask for. The AutoFill extension forgets the
     /// keys it opened before this lock (task 2.5).
     ///
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
     func lock(reason: String? = nil) {
         let vault: UnlockedVault
         switch screen {

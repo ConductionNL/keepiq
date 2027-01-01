@@ -24,13 +24,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\DelegatedSettingsGroups;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The delegated groups of a settings class are read from `authorized_groups`.
- *
- * @covers \OCA\Keepiq\Db\DelegatedSettingsGroups
  */
+#[CoversClass(DelegatedSettingsGroups::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DelegatedSettingsGroupsTest extends TestCase {
 	use RecordingDatabase;
 

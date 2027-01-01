@@ -22,21 +22,27 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\PassworkItemMap;
 use OCA\Keepiq\Db\PassworkItemMapMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each PassworkItemMapMapper query builds: by id, by Passwork item,
  * a vault map's items, and the scoped deletes; plus the attachment pairs.
- *
- * @covers \OCA\Keepiq\Db\PassworkItemMapMapper
- * @covers \OCA\Keepiq\Db\PassworkItemMap
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PassworkItemMapMapper::class)]
+#[CoversClass(PassworkItemMap::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkItemMapMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

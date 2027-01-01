@@ -24,17 +24,22 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\RecoveryKit;
 use OCA\Keepiq\Db\RecoveryKitMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RecoveryKitMapper query builds: a user's kits newest first, and the
  * delete that is always scoped to the owner and optionally to one suite.
- *
- * @covers \OCA\Keepiq\Db\RecoveryKitMapper
- * @uses   \OCA\Keepiq\Db\RecoveryKit
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryKitMapper::class)]
+#[UsesClass(RecoveryKit::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKitMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

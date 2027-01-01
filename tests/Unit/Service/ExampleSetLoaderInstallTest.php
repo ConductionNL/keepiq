@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\ExampleSetLoader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -28,6 +29,7 @@ use RuntimeException;
 /**
  * The loader installs through OpenRegister's example-set service: start, run, read the status.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExampleSetLoaderInstallTest extends TestCase {
 	/**
 	 * Build the loader with OpenRegister enabled and the given service, or none.
@@ -38,7 +40,7 @@ class ExampleSetLoaderInstallTest extends TestCase {
 	 */
 	private function loader(?object $service): ExampleSetLoader {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$apps->method('isEnabledForAnyone')->willReturnMap([['openregister', true]]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($service !== null);
 		$container->method('get')->willReturn($service);

@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyUnlockCeremony;
 use OCA\Keepiq\Service\WebAuthnVerifier;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(PasskeyCredential::class)]
 #[UsesClass(EnrolledCredential::class)]
 #[UsesClass(PasskeyCeremony::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PasskeyUnlockCeremonyTest extends TestCase {
 	private PasskeyChallengeStore&MockObject $challenges;
 
@@ -65,10 +67,10 @@ class PasskeyUnlockCeremonyTest extends TestCase {
 		parent::setUp();
 		$this->challenges = $this->createMock(PasskeyChallengeStore::class);
 		$this->verifier = $this->createMock(WebAuthnVerifier::class);
-		$enrolment = $this->createMock(PasskeyEnrolmentCeremony::class);
+		$enrolment = $this->createStub(PasskeyEnrolmentCeremony::class);
 		$enrolment->method('webRpId')->willReturn('cloud.example');
 		$enrolment->method('b64url')->willReturnCallback(static fn (string $raw): string => 'b64:' . $raw);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
 			$this->refusals[] = $context['reason'];
 		});

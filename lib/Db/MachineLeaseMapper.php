@@ -80,12 +80,7 @@ class MachineLeaseMapper extends QBMapper {
 			->orderBy('granted_at', 'DESC')
 			->setMaxResults(1);
 
-		$rows = $this->findEntities(query: $qb);
-		if ($rows === []) {
-			return null;
-		}
-
-		return $rows[0];
+		return $this->findEntities(query: $qb)[0] ?? null;
 	}//end findLive()
 
 	/**
@@ -106,12 +101,7 @@ class MachineLeaseMapper extends QBMapper {
 			->orderBy('granted_at', 'DESC')
 			->setMaxResults(1);
 
-		$rows = $this->findEntities(query: $qb);
-		if ($rows === []) {
-			return null;
-		}
-
-		return $rows[0];
+		return $this->findEntities(query: $qb)[0] ?? null;
 	}//end findLatest()
 
 	/**

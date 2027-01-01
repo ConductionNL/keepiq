@@ -29,8 +29,10 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncControllerTest extends TestCase {
 
 	public function testTheCallPassesTheSignedInUserAndTheRequestThrough(): void {
@@ -45,7 +47,7 @@ class PassworkSyncControllerTest extends TestCase {
 	}
 
 	public function testARefusalKeepsItsStatusAndCode(): void {
-		$proxy = $this->createMock(PassworkCallProxy::class);
+		$proxy = $this->createStub(PassworkCallProxy::class);
 		$proxy->method('call')->willThrowException(new PassworkSyncException(message: 'no', status: 403, check: 'forbidden'));
 
 		$response = $this->controller(proxy: $proxy)->call(path: '/api/v1/vaults');
@@ -54,7 +56,7 @@ class PassworkSyncControllerTest extends TestCase {
 	}
 
 	public function testAStoppedItemWriteAnswers409(): void {
-		$maps = $this->createMock(PassworkSyncMaps::class);
+		$maps = $this->createStub(PassworkSyncMaps::class);
 		$maps->method('saveItemMap')->willThrowException(new PassworkSyncException(message: 'stopped', status: 409, check: 'stopped'));
 
 		$response = $this->controller(maps: $maps)->saveItem(passworkItemId: 'i1', vaultMapId: 'm1', secretId: 's1', fingerprint: 'f');
@@ -63,16 +65,16 @@ class PassworkSyncControllerTest extends TestCase {
 	}
 
 	private function controller(?PassworkCallProxy $proxy = null, ?PassworkSyncMaps $maps = null): PassworkSyncController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('ruben');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new PassworkSyncController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			userSession: $session,
-			proxy: ($proxy ?? $this->createMock(PassworkCallProxy::class)),
-			maps: ($maps ?? $this->createMock(PassworkSyncMaps::class)),
+			proxy: ($proxy ?? $this->createStub(PassworkCallProxy::class)),
+			maps: ($maps ?? $this->createStub(PassworkSyncMaps::class)),
 		);
 	}
 }

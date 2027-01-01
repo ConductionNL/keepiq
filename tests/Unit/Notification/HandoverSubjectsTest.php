@@ -25,16 +25,19 @@ use OCA\Keepiq\Notification\SubjectRendering;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * HandoverSubjects renders the handover and rotation notifications and links them into the dashboard.
- *
- * @covers \OCA\Keepiq\Notification\HandoverSubjects
- * @uses   \OCA\Keepiq\Notification\SubjectRendering
  */
+#[CoversClass(HandoverSubjects::class)]
+#[UsesClass(SubjectRendering::class)]
+#[AllowMockObjectsWithoutExpectations]
 class HandoverSubjectsTest extends TestCase {
 	/**
 	 * The notification whose parsed fields are recorded.
@@ -78,7 +81,7 @@ class HandoverSubjectsTest extends TestCase {
 	 * @return SubjectRendering
 	 */
 	private function rendering(string $subject, array $params): SubjectRendering {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $p = []): string => vsprintf($text, $p)
 		);
@@ -93,7 +96,7 @@ class HandoverSubjectsTest extends TestCase {
 	 */
 	private function urls(): IURLGenerator {
 		$url = $this->createMock(IURLGenerator::class);
-		$url->method('linkToRoute')->with('keepiq.dashboard.page')->willReturn('/apps/keepiq/');
+		$url->method('linkToRoute')->willReturnMap([['keepiq.dashboard.page', '/apps/keepiq/']]);
 		$url->method('getAbsoluteURL')->willReturnCallback(static fn (string $p): string => 'https://cloud.example' . $p);
 		return $url;
 	}//end urls()
@@ -165,7 +168,7 @@ class HandoverSubjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingRouteLeavesTheLinkOut(): void {
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRoute')->willThrowException(new InvalidArgumentException('no route'));
 
 		$this->assertTrue((new HandoverSubjects($url))->render($this->rendering('handover_shown', ['label' => 'x'])));

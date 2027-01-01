@@ -102,7 +102,7 @@ trait MarksCompromisedSecrets {
 	private function resolveTarget(Secret $secret, bool|null &$failed = null, bool|null &$unjudged = null): Secret {
 		try {
 			$verdict = $this->rowJudge->forCopy(copy: $secret);
-			$unjudged = ($verdict->state === ShareRowVerdictInterface::UNJUDGED);
+			$unjudged = ($verdict->state() === ShareRowVerdictInterface::UNJUDGED);
 			return $this->followVerdict(secret: $secret, verdict: $verdict);
 		} catch (DoesNotExistException) {
 			return $secret;
@@ -129,8 +129,8 @@ trait MarksCompromisedSecrets {
 	 * @throws DoesNotExistException When the source is gone
 	 */
 	private function followVerdict(Secret $secret, ShareRowVerdictInterface $verdict): Secret {
-		if ($verdict->state === ShareRowVerdictInterface::AMBIGUOUS || $verdict->state === ShareRowVerdictInterface::UNJUDGED) {
-			throw new RuntimeException(message: 'its share row cannot be followed ('.$verdict->state.')');
+		if ($verdict->state() === ShareRowVerdictInterface::AMBIGUOUS || $verdict->state() === ShareRowVerdictInterface::UNJUDGED) {
+			throw new RuntimeException(message: 'its share row cannot be followed ('.$verdict->state().')');
 		}
 
 		$row = $verdict->trustedRow();

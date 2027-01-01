@@ -103,11 +103,33 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 			throw new InvalidArgumentException('encryptedPayload is required');
 		}
 
-		$payloadType = $this->resolvePayloadType(params: $params);
-		$maxViews = $this->resolveMaxViews(params: $params);
-		$expiresAt = $this->resolveExpiry(params: $params);
-		$hasPassword = (bool)($params['hasPassword'] ?? false);
-		$wrappedKey = $this->optionalString(value: ($params['wrappedKey'] ?? null));
+		$send = new EphemeralSend();
+		$send->setPayloadType($this->resolvePayloadType(params: $params));
+		$send->setMaxViews($this->resolveMaxViews(params: $params));
+		$send->setExpiresAt($this->resolveExpiry(params: $params));
+		$this->applyPasswordFields(send: $send, params: $params);
+		$send->setId(Uuid::uuid4()->toString());
+		$send->setOwnerId($ownerId);
+		$send->setToken(bin2hex(random_bytes(self::TOKEN_BYTES)));
+		$send->setEncryptedPayload($encryptedPayload);
+		$send->setCreatedAt(new DateTime());
+
+		return $this->mapper->insert($send);
+	}//end create()
+
+	/**
+	 * Set the password fields on a new send, after checking they belong together.
+	 *
+	 * @param EphemeralSend       $send   The new send
+	 * @param array<string,mixed> $params The create params (hasPassword?, wrappedKey?, argon2idSalt?)
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the password fields do not belong together
+	 */
+	private function applyPasswordFields(EphemeralSend $send, array $params): void {
+		$hasPassword  = (bool)($params['hasPassword'] ?? false);
+		$wrappedKey   = $this->optionalString(value: ($params['wrappedKey'] ?? null));
 		$argon2idSalt = $this->optionalString(value: ($params['argon2idSalt'] ?? null));
 		$this->assertPasswordFieldsConsistent(
 			hasPassword: $hasPassword,
@@ -115,21 +137,10 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 			argon2idSalt: $argon2idSalt
 		);
 
-		$send = new EphemeralSend();
-		$send->setId(Uuid::uuid4()->toString());
-		$send->setOwnerId($ownerId);
-		$send->setToken(bin2hex(random_bytes(self::TOKEN_BYTES)));
-		$send->setEncryptedPayload($encryptedPayload);
-		$send->setPayloadType($payloadType);
 		$send->setHasPassword($hasPassword);
 		$send->setWrappedKey($wrappedKey);
 		$send->setArgon2idSalt($argon2idSalt);
-		$send->setMaxViews($maxViews);
-		$send->setExpiresAt($expiresAt);
-		$send->setCreatedAt(new DateTime());
-
-		return $this->mapper->insert($send);
-	}//end create()
+	}//end applyPasswordFields()
 
 	/**
 	 * The requested payload type, defaulting to `text`.
@@ -210,14 +221,45 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 		?string $wrappedKey,
 		?string $argon2idSalt,
 	): void {
-		if ($hasPassword === true && ($wrappedKey === null || $argon2idSalt === null)) {
-			throw new InvalidArgumentException('A password-protected send requires wrappedKey and argon2idSalt');
+		if ($hasPassword === true) {
+			$this->assertProtectedFieldsPresent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
+			return;
 		}
 
-		if ($hasPassword === false && ($wrappedKey !== null || $argon2idSalt !== null)) {
+		$this->assertUnprotectedFieldsAbsent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
+	}//end assertPasswordFieldsConsistent()
+
+	/**
+	 * A password-protected send carries both the wrapped key and the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function assertProtectedFieldsPresent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey === null || $argon2idSalt === null) {
+			throw new InvalidArgumentException('A password-protected send requires wrappedKey and argon2idSalt');
+		}
+	}//end assertProtectedFieldsPresent()
+
+	/**
+	 * An unprotected send carries neither the wrapped key nor the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is present.
+	 */
+	private function assertUnprotectedFieldsAbsent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey !== null || $argon2idSalt !== null) {
 			throw new InvalidArgumentException('wrappedKey/argon2idSalt are only valid with hasPassword');
 		}
-	}//end assertPasswordFieldsConsistent()
+	}//end assertUnprotectedFieldsAbsent()
 
 	/**
 	 * The owner's sends, newest first.

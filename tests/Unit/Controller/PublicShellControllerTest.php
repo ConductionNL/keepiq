@@ -53,7 +53,7 @@ class PublicShellControllerTest extends TestCase {
 	 */
 	private function controller(): PublicShellController {
 		return new PublicShellController(
-			request: $this->createMock(originalClassName: IRequest::class)
+			request: $this->createStub(IRequest::class)
 		);
 	}//end controller()
 

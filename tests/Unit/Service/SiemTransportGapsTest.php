@@ -24,13 +24,15 @@ use OCA\Keepiq\Exception\SiemDeliveryException;
 use OCA\Keepiq\Service\SiemTransport;
 use OCP\Http\Client\IClientService;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use OCA\Keepiq\Service\Siem\PayloadFormats;
 
-/**
- * @covers \OCA\Keepiq\Service\SiemTransport
- * @uses   \OCA\Keepiq\Exception\SiemDeliveryException
- */
+#[CoversClass(SiemTransport::class)]
+#[UsesClass(PayloadFormats::class)]
+#[UsesClass(SiemDeliveryException::class)]
 class SiemTransportGapsTest extends TestCase {
 
 	/**
@@ -40,11 +42,11 @@ class SiemTransportGapsTest extends TestCase {
 	 */
 	public function testAFrameTheSocketDoesNotTakeFailsTheDelivery(): void {
 		$transport = new SiemTransport(
-			crypto: $this->createMock(originalClassName: ICrypto::class),
-			clientService: $this->createMock(originalClassName: IClientService::class),
+			crypto: $this->createStub(ICrypto::class),
+			clientService: $this->createStub(IClientService::class),
 		);
 		$socket = fopen('php://memory', 'r');
-		$write  = new ReflectionMethod(SiemTransport::class, 'writeSyslogFrame');
+		$write = new ReflectionMethod(SiemTransport::class, 'writeSyslogFrame');
 
 		try {
 			$this->expectException(exception: SiemDeliveryException::class);
