@@ -151,15 +151,7 @@ class PortalRequestGate {
 		$trust   = (string)($claims['trust'] ?? '');
 		$context = ['subjectRef' => $subjectRef, 'clientOrganisationId' => $client];
 		try {
-			if (in_array($action, self::WRITES, true) === true) {
-				$this->assertTrust(trust: $trust);
-				$this->claimOnce(claims: $claims);
-			}
-
-			$contact = $this->directory->administrator(clientOrganisationId: $client, subjectRef: $subjectRef);
-			if ($contact === null) {
-				throw new HandoverException(message: 'Not found', check: 'role');
-			}
+			$contact = $this->administratorOf(claims: $claims, action: $action, client: $client);
 		} catch (HandoverException $refused) {
 			throw new HandoverException(message: 'Not found', check: $refused->getCheck(), context: $context);
 		}
@@ -171,6 +163,32 @@ class PortalRequestGate {
 			name: (string)$contact['name'],
 		);
 	}//end subject()
+
+	/**
+	 * The contact that administers the client, after the trust and single-use
+	 * checks a write needs.
+	 *
+	 * @param array<string, mixed> $claims The verified claims
+	 * @param string               $action The action
+	 * @param string               $client The client organisation the claims name
+	 *
+	 * @return array<string, mixed> The administrator
+	 *
+	 * @throws HandoverException 404
+	 */
+	private function administratorOf(array $claims, string $action, string $client): array {
+		if (in_array($action, self::WRITES, true) === true) {
+			$this->assertTrust(trust: (string)($claims['trust'] ?? ''));
+			$this->claimOnce(claims: $claims);
+		}
+
+		$contact = $this->directory->administrator(clientOrganisationId: $client, subjectRef: (string)$claims['sub']);
+		if ($contact === null) {
+			throw new HandoverException(message: 'Not found', check: 'role');
+		}
+
+		return $contact;
+	}//end administratorOf()
 
 	/**
 	 * Refuse a trust below the configured floor.
