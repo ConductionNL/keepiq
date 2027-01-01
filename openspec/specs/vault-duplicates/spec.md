@@ -11,6 +11,7 @@ The system MUST detect duplicate secrets among the secrets the user owns, in the
 
 #### Scenario: A vault user sees duplicate logins
 
+@e2e tests/e2e/workflows/duplicate-finder.spec.ts
 - **GIVEN** a vault user who owns two logins for `github.com` with the same username and password, saved from two browser imports
 - **WHEN** the user opens the password health report at /password-health
 - **THEN** the Duplicates section lists the two logins as one exact duplicate group

@@ -37,6 +37,7 @@ The system MUST let the holder of a secret set tags on it in the create and edit
 
 #### Scenario: A vault user removes a tag in bulk
 
+@e2e tests/e2e/workflows/vault-list-tags-bulk.spec.ts
 - **GIVEN** three secrets tagged `finance`
 - **WHEN** the user selects them and chooses Remove tag `finance` in the selection strip
 - **THEN** none of the three shows the `finance` chip and the tag no longer appears in the filter menu

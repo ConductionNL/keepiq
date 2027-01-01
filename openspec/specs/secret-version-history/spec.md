@@ -22,6 +22,7 @@ A read-only copy from another organisation (federated-sharing, "Remote copies ar
 - THEN a version row MUST retain `C0` with the actor and prior encryption_suite_id, and the head MUST hold `C1`
 
 #### Scenario: A read-only copy keeps no version
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - GIVEN a read-only copy from another organisation in Bob's vault
 - WHEN Bob moves it to one of his folders
 - THEN the system MUST store the new folder and MUST NOT add a version row
@@ -98,6 +99,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 
 #### Scenario: An owner sees what changed between two versions
 
+@e2e tests/e2e/workflows/secret-version-compare.spec.ts
 - **GIVEN** an owner whose login "Mail server" has a version from last week and a current value with a new password and a new additional field `port`
 - **WHEN** the owner opens the version history panel in the secret detail sidebar, picks last week's version and the current value and chooses Compare
 - **THEN** the two are shown side by side with the password row and the `port` row marked as changed
@@ -105,6 +107,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 
 #### Scenario: Two identical versions
 
+@e2e tests/e2e/workflows/secret-version-compare.spec.ts
 - **GIVEN** two versions of a secret that differ only in their timestamps
 - **WHEN** the owner compares them
 - **THEN** the comparison says that no field changed

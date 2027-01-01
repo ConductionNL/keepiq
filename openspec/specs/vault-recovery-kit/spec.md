@@ -11,6 +11,7 @@ The web app MUST let a signed-in user with an unlocked vault create a recovery k
 
 #### Scenario: A kit is created without the code leaving the browser
 
+@e2e tests/e2e/workflows/recovery-kit.spec.ts
 - **GIVEN** a user with an unlocked vault
 - **WHEN** they create a recovery kit
 - **THEN** the server stores one wrapped copy for that user and suite
@@ -31,6 +32,7 @@ The lock screen MUST offer a way in for a user who lost their master password. W
 
 #### Scenario: A user who lost the master password gets back in
 
+@e2e tests/e2e/workflows/recovery-kit.spec.ts
 - **GIVEN** a user who created a recovery kit and forgot their master password
 - **WHEN** they choose "I lost my master password" on the lock screen and enter the recovery code
 - **THEN** their vault unlocks with every secret readable
