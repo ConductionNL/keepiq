@@ -113,7 +113,7 @@ The system MUST answer the portal list with, per item of the subject's client an
 - **THEN** she reads "Staat klaar: 2 · Rotatie loopt: 1 · Verlopen: 1" and each item with its label, type, sender, status and expiry
 
 #### Scenario: The environment tab counts what waits (commonground/PtEnvironment)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered in part by ConductionNL/portaliq tests/page-heads.spec.mjs "Mijn Commonground counts the open handovers on the Toegangsgegevens tab of every environment head" (node --test, portaliq#5774): two sent items and an expired one put 2 on the Toegangsgegevens tab; the tab is drawn by the portal, so its test lives there. Not asserted yet: the side column card's text
 - **GIVEN** two items `sent` for `noorderwaard.commonground.nu`
 - **WHEN** Sanne opens the environment page
 - **THEN** the tab reads "Toegangsgegevens 2" and the side column card says keys and passwords only come here
