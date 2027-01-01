@@ -172,14 +172,26 @@ class TeamFolderAuditor {
 				objectType: self::OBJECT_TYPE,
 				objectId: (string)$membership->getTeamFolderId(),
 				objectName: '',
-				metadata: [
-					'memberType' => $membership->getMemberType(),
-					'memberId' => $membership->getMemberId(),
-					'revokedCount' => $revoked,
-				],
+				metadata: $this->removalMetadata(membership: $membership, revoked: $revoked),
 			)
 		);
 	}//end memberRemoved()
+
+	/**
+	 * What the audit event of a removed member records: who, and how many shares went.
+	 *
+	 * @param TeamFolderMember $membership The removed membership
+	 * @param int              $revoked    The number of derived shares revoked
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function removalMetadata(TeamFolderMember $membership, int $revoked): array {
+		return [
+			'memberType' => $membership->getMemberType(),
+			'memberId' => $membership->getMemberId(),
+			'revokedCount' => $revoked,
+		];
+	}//end removalMetadata()
 
 	/**
 	 * Record a membership's grade, use-only flag and end date after a change
