@@ -36,12 +36,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[AllowMockObjectsWithoutExpectations]
 #[CoversClass(KeepiqReferenceProvider::class)]
 #[CoversClass(KeepiqItemLookup::class)]
+#[UsesClass(KeepiqLink::class)]
+#[UsesClass(KeepiqLinkParser::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(Folder::class)]
+#[UsesClass(Application::class)]
 final class KeepiqReferenceProviderTest extends TestCase {
 
 	private const BASE = 'https://cloud.example.nl/apps/keepiq/';

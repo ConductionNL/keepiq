@@ -20,14 +20,18 @@ namespace OCA\Keepiq\Tests\Unit\Reference;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Listener\ReferenceCacheListener;
+use OCA\Keepiq\Reference\KeepiqLink;
 use OCA\Keepiq\Reference\KeepiqReferenceCache;
 use OCP\Collaboration\Reference\IReferenceManager;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReferenceCacheListener::class)]
 #[CoversClass(KeepiqReferenceCache::class)]
+#[UsesClass(KeepiqLink::class)]
+#[UsesClass(AuditEvent::class)]
 final class ReferenceCacheListenerTest extends TestCase {
 
 	/**

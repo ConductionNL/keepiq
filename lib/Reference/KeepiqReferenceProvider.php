@@ -119,6 +119,8 @@ class KeepiqReferenceProvider implements IReferenceProvider {
 	 *
 	 * @return string|null
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature fixed by IReferenceProvider.
+	 *
 	 * @spec openspec/changes/reference-provider/specs/link-references/spec.md#requirement-keepiq-links-resolve-to-cards-that-never-expose-a-secret
 	 */
 	public function getCacheKey(string $referenceId): ?string {
