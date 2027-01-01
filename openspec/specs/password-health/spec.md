@@ -33,10 +33,12 @@ The system MUST score each password-bearing secret's decrypted value with zxcvbn
 - **THEN** the secrets list MUST show a weak (low-score) color-coded badge on that secret
 
 #### Scenario: Key material not strength-scored
+@e2e tests/e2e/workflows/password-health-reuse-and-edit.spec.ts
 - **WHEN** a secret's value is a PEM-encoded private key
 - **THEN** the secret MUST NOT receive a strength score or appear among weak findings
 
 #### Scenario: Badge updates after edit
+@e2e tests/e2e/workflows/password-health.spec.ts
 - **WHEN** the user replaces a weak password with a generated strong one
 - **THEN** the badge MUST update to the new score within the same session without a page reload
 
@@ -44,10 +46,12 @@ The system MUST score each password-bearing secret's decrypted value with zxcvbn
 The system MUST detect byte-identical decrypted values across the user's unlocked vault (owned secrets and received share copies alike, including non-password key material such as duplicated API keys) and flag every secret in a group of two or more as reused. Comparison MUST happen via in-memory SHA-256 digests inside the worker; the digest map MUST never be persisted or transmitted and MUST be discarded with the rest of the health state.
 
 #### Scenario: Identical passwords flagged
+@e2e tests/e2e/workflows/password-health-reuse-and-edit.spec.ts
 - **WHEN** two secrets in the vault hold the same decrypted value
 - **THEN** both secrets MUST be flagged as reused, each finding listing how many secrets share the value
 
 #### Scenario: Fix clears the flag
+@e2e tests/e2e/workflows/password-health-reuse-and-edit.spec.ts
 - **WHEN** the user changes one of two secrets sharing a value
 - **THEN** the reuse flag MUST be removed from both within the same session
 

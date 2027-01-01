@@ -15,6 +15,7 @@ Keepiq already runs a private Certificate Authority (`lib/Service/CertificateAut
 The system MUST provide an inventory of certificate-type secrets, CA-issued suite/application certificates, and (for admins) the CA's own certificates, tagging each entry's metadata provenance and never exposing a private key or ciphertext.
 
 #### Scenario: Owner lists their certificates
+@e2e tests/e2e/workflows/page-surfaces.spec.ts
 - GIVEN a user owns certificate-type secrets and an active EncryptionSuite
 - WHEN they request the inventory
 - THEN the system MUST return the entries tagged `client_parsed` (stored secrets) or `server_parsed` (CA-issued), with no private key or ciphertext

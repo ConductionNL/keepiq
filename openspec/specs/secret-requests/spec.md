@@ -52,6 +52,7 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - AND return the fill-in link to the requester
 
 #### Scenario: Create a fresh request without naming an existing Secret
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a user has an active EncryptionSuite and no Secret prepared for the credential
 - WHEN they create a SecretRequest supplying only the requested fields, and optionally a name, folder and expiry
 - THEN the system MUST create the unfilled Secret itself and link the request to it
@@ -144,6 +145,7 @@ The consequence MUST be stated rather than implied: the system CANNOT verify tha
 Anyone with the fill-in link MUST be able to submit values for the requested fields without authentication.
 
 #### Scenario: Fill in request
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a SecretRequest with status `pending`
 - WHEN an external party submits values via the token link
 - THEN the system MUST encrypt the submitted values with the requester's public certificate
@@ -257,6 +259,7 @@ Notification content:
 All fields listed in `requested_fields` MUST be submitted with a non-empty value. The system MUST reject submissions where any requested field is empty or missing.
 
 #### Scenario: Empty field submitted
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a SecretRequest requesting fields `[username, password]`
 - WHEN the submitter sends values with `password` empty
 - THEN the system MUST return a validation error and MUST NOT store any submitted values
@@ -265,6 +268,7 @@ All fields listed in `requested_fields` MUST be submitted with a non-empty value
 Once a SecretRequest is fulfilled, the fill-in link MUST be invalidated and no further submissions accepted. Write-once applies per SecretRequest â€” a re-request (see below) creates a new SecretRequest with its own lifecycle.
 
 #### Scenario: No second submission after fulfilment
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a SecretRequest that has already been fulfilled
 - WHEN a further submission is attempted on the same fill-in link
 - THEN the system MUST reject it and accept no further values for that SecretRequest
@@ -277,12 +281,14 @@ While the re-request is pending, the Secret's existing values remain readable â€
 The same ownership rules apply: a user may re-request for their own secrets or application secrets, but not for another user's secret.
 
 #### Scenario: Re-request for credential rotation
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a Secret owned by the requester or an application with a previously fulfilled SecretRequest
 - WHEN the requester creates a new SecretRequest against the same Secret
 - THEN a new SecretRequest MUST be created with a new token (no new Secret is created)
 - AND the existing Secret values MUST remain readable until the new request is fulfilled
 
 #### Scenario: Re-request fulfilled
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a re-request is pending and the external party submits new values
 - WHEN the submission is accepted
 - THEN the new values MUST overwrite the existing Secret fields in place
@@ -295,11 +301,13 @@ The requester MUST be able to revoke a pending SecretRequest before it is fulfil
 Revocation MAY also be performed by the system when a request expires, per the Optional Expiry requirement. The two MUST be distinguishable: a requester-initiated revocation and an automatic expiry MUST NOT be recorded as the same terminal state, so that a vault row disappearing can always be explained.
 
 #### Scenario: Revoke pending request (new secret)
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a SecretRequest with status `pending` that created a new unfilled Secret
 - WHEN the requester revokes it
 - THEN the token MUST be invalidated and the unfilled Secret MUST be deleted
 
 #### Scenario: Revoke pending re-request
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - GIVEN a re-request with status `pending` (existing Secret with current values)
 - WHEN the requester revokes it
 - THEN the token MUST be invalidated
@@ -388,15 +396,18 @@ The indicator MUST distinguish a Secret that is waiting for its first values fro
 The indicator MUST NOT expose the fill token. Anyone who can see the vault listing can already retrieve the token through the request itself; putting it in a list row spreads a credential-bearing URL into screenshots and shoulder-surfing range for no benefit.
 
 #### Scenario: A placeholder awaiting its first fill
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a Secret created by a fresh request whose values have not been submitted
 - **WHEN** the owner views their secret list
 - **THEN** the Secret MUST be marked as awaiting a fill rather than appearing to be an ordinary empty Secret
 
 #### Scenario: A filled Secret with a re-request outstanding
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **WHEN** the owner views a Secret that holds values and has a pending re-request
 - **THEN** it MUST be marked as having a request outstanding, and MUST remain distinguishable from a Secret that has no values yet
 
 #### Scenario: The indicator clears when the request ends
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a Secret marked as awaiting a fill
 - **WHEN** the request is fulfilled, revoked or expires
 - **THEN** the marking MUST no longer be shown
@@ -417,6 +428,7 @@ Recovery MUST be offered only where the link would actually work. A fulfilled, d
 Recovery MUST NOT widen who can see the token: it is offered to the requester on their own request, and the listing itself still MUST NOT render the token in full.
 
 #### Scenario: Recovering the link after the dialog is closed
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a pending request whose creation dialog was closed without copying the link
 - **WHEN** the requester asks for the link again from the request list
 - **THEN** the system MUST provide the same anonymous fill URL the dialog offered
@@ -428,6 +440,7 @@ Recovery MUST NOT widen who can see the token: it is offered to the requester on
 - @e2e exclude covered by tests/components/SecretRequestList.spec.js::offers no link for a fulfilled or lapsed request (vitest)
 
 #### Scenario: The full token is still never rendered
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **WHEN** a request is listed with link recovery available
 - **THEN** the row MUST still show the token truncated, and the full token MUST reach the clipboard only on an explicit request
 

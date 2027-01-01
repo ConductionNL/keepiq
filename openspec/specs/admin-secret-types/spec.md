@@ -16,6 +16,7 @@ The system MUST let an administrator create a global item type with a name, a la
 
 #### Scenario: An administrator creates a type
 
+@e2e tests/e2e/workflows/admin-secret-types.spec.ts
 
 - **GIVEN** an administrator on the Item types admin page
 - **WHEN** the administrator creates Server access with fields Host (url, required), Port (text) and Root password (hidden) and saves
@@ -23,6 +24,7 @@ The system MUST let an administrator create a global item type with a name, a la
 
 #### Scenario: A user fills a typed item
 
+@e2e tests/e2e/workflows/admin-secret-types.spec.ts
 
 - **GIVEN** a user choosing Server access in the create dialog
 - **WHEN** the user leaves Host empty and saves
