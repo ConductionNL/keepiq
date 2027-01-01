@@ -132,7 +132,9 @@ class CompromiseContainmentService {
 		$tally = ['stamped' => 0, 'notified' => 0, 'failed' => $radius->getFailures()];
 
 		$this->stampSealed(radius: $radius, tally: $tally);
-		$this->notices->warnOwners(radius: $radius, suite: $suite, revokedBy: $revokedBy, tally: $tally);
+		$owners = $this->notices->warnOwners(radius: $radius, revocation: ['suiteId' => (string)$suite->getId(), 'revokedBy' => $revokedBy]);
+		$tally['notified'] += $owners['notified'];
+		$tally['failed']   += $owners['failed'];
 		$this->notices->warnRecipients(radius: $radius, tally: $tally);
 		$this->notices->warnGrantors(radius: $radius, tally: $tally);
 
@@ -140,15 +142,27 @@ class CompromiseContainmentService {
 			$this->containAccount(ownerId: (string)$suite->getOwnerId(), tally: $tally);
 		}
 
+		$this->logIncomplete(suite: $suite, tally: $tally);
+
+		return $tally;
+	}//end contain()
+
+	/**
+	 * Log a containment that left secrets or notifications unprocessed.
+	 *
+	 * @param EncryptionSuite                                 $suite The revoked suite
+	 * @param array{stamped: int, notified: int, failed: int} $tally The final counts
+	 *
+	 * @return void
+	 */
+	private function logIncomplete(EncryptionSuite $suite, array $tally): void {
 		if ($tally['failed'] > 0) {
 			$this->logger->error(
 				'Keepiq: compromise containment for suite ' . $suite->getId() . ' is incomplete',
 				['app' => 'keepiq', 'stamped' => $tally['stamped'], 'failed' => $tally['failed']]
 			);
 		}
-
-		return $tally;
-	}//end contain()
+	}//end logIncomplete()
 
 	/**
 	 * Tell a user that an administrator's revoke deleted their emergency contacts.
