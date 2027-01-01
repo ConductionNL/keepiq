@@ -145,22 +145,31 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-the-client-reads-that-the-admin-account-is-theirs-commongroundptcredentials
 	 */
 	private function page(): array {
-		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
-		$blocks       = [
-			['type' => 'richText', 'markdown' => $adminAccount],
-			$this->collectionBlock(),
-			['type' => 'action', 'action' => 'rotateCredential'],
-		];
-		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+		$badge = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
 		return [
 			'id'     => self::COLLECTION,
 			'label'  => $this->l10n->t('Credential handovers'),
-			'blocks' => $blocks,
+			'blocks' => $this->pageBlocks(),
 			'badge'  => $badge,
 			'record' => ['collection' => self::COLLECTION],
 		];
 	}//end page()
+
+	/**
+	 * The handover page's blocks: the administrator-account line, the collection and the rotate action.
+	 *
+	 * @return array<int, array<string, mixed>> The blocks, in page order.
+	 */
+	private function pageBlocks(): array {
+		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
+
+		return [
+			['type' => 'richText', 'markdown' => $adminAccount],
+			$this->collectionBlock(),
+			['type' => 'action', 'action' => 'rotateCredential'],
+		];
+	}//end pageBlocks()
 
 	/**
 	 * The page's collection block: one row per item, titled by its label. An item someone revealed
