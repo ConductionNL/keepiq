@@ -147,33 +147,41 @@ class MoveAttachmentBlobs implements IRepairStep {
 			return;
 		}
 
-		$this->relocate(source: $source, target: $target, listing: $listing, output: $output);
+		$relocation = new BlobRelocation(target: $target, output: $output);
+		$this->moveAll(listing: $listing, relocation: $relocation);
+		$this->finish(source: $source, relocation: $relocation);
 	}//end run()
 
 	/**
-	 * Move each listed file into the target, report the counts, and remove the
-	 * old folder when nothing was skipped.
+	 * Move each listed file into the relocation's target and report the counts.
 	 *
-	 * @param ISimpleFolder $source  The old blob folder.
-	 * @param ISimpleFolder $target  The new blob folder.
-	 * @param ISimpleFile[] $listing The files to move.
-	 * @param IOutput       $output  Repair output.
+	 * @param ISimpleFile[]  $listing    The files to move.
+	 * @param BlobRelocation $relocation The target folder, output and counts.
 	 *
 	 * @return void
 	 */
-	private function relocate(ISimpleFolder $source, ISimpleFolder $target, array $listing, IOutput $output): void {
-		$relocation = new BlobRelocation(target: $target, output: $output);
+	private function moveAll(array $listing, BlobRelocation $relocation): void {
 		foreach ($listing as $file) {
 			$relocation->count(moved: $this->moveOne(file: $file, relocation: $relocation));
 		}
 
-		$output->info(sprintf('Moved %d attachment blob(s), skipped %d.', $relocation->moved, $relocation->skipped));
+		$relocation->output->info(sprintf('Moved %d attachment blob(s), skipped %d.', $relocation->moved, $relocation->skipped));
+	}//end moveAll()
 
+	/**
+	 * Remove the old folder once nothing was skipped.
+	 *
+	 * @param ISimpleFolder  $source     The old blob folder.
+	 * @param BlobRelocation $relocation The finished relocation.
+	 *
+	 * @return void
+	 */
+	private function finish(ISimpleFolder $source, BlobRelocation $relocation): void {
 		if ($relocation->skipped === 0) {
-			$this->removeEmptySource(source: $source, output: $output);
-			$this->reportEmptyNamespace(output: $output);
+			$this->removeEmptySource(source: $source, output: $relocation->output);
+			$this->reportEmptyNamespace(output: $relocation->output);
 		}
-	}//end relocate()
+	}//end finish()
 
 	/**
 	 * The blob folder under the old namespace, or null when there is none.
