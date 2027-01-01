@@ -85,13 +85,7 @@ class FolderDeletionService {
 	public function describeChildren(string $id): array {
 		$subfolders = [];
 		foreach ($this->mapper->findChildren($id) as $child) {
-			$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
-			$subfolders[] = [
-				'id' => $child->getId(),
-				'name' => $child->getName(),
-				'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
-				'subfolderCount' => (count($subtreeIds) - 1),
-			];
+			$subfolders[] = $this->describeSubfolder(child: $child);
 		}
 
 		return [
@@ -99,6 +93,24 @@ class FolderDeletionService {
 			'subfolders' => $subfolders,
 		];
 	}//end describeChildren()
+
+	/**
+	 * One direct subfolder with the secrets and subfolders of its whole subtree.
+	 *
+	 * @param Folder $child The direct subfolder
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function describeSubfolder(Folder $child): array {
+		$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
+
+		return [
+			'id' => $child->getId(),
+			'name' => $child->getName(),
+			'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
+			'subfolderCount' => (count($subtreeIds) - 1),
+		];
+	}//end describeSubfolder()
 
 	/**
 	 * Delete a folder, applying the appropriate protocol. Every refusal comes
