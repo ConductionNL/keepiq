@@ -31,7 +31,7 @@
 
 ## 5. Archive order
 
-- [ ] 5.1 Archive only after `clients-mobile-apps` is archived. The five capabilities this change modifies (`mobile-pairing-and-unlock`, `mobile-shared-core`, `mobile-vault`, `mobile-system-autofill`, `mobile-passkey-provider`) exist only in that change until then, so archiving this one first fails on its MODIFIED deltas. Check: `ls openspec/specs | grep '^mobile-'` lists all five before `/opsx-archive mobile-login-totp-passkeys`.
+- [x] 5.1 Archive only after `clients-mobile-apps` is archived. The five capabilities this change modifies (`mobile-pairing-and-unlock`, `mobile-shared-core`, `mobile-vault`, `mobile-system-autofill`, `mobile-passkey-provider`) exist only in that change until then, so archiving this one first fails on its MODIFIED deltas. Check: `ls openspec/specs | grep '^mobile-'` lists all five before `/opsx-archive mobile-login-totp-passkeys`.
 
 ## Acceptance criteria
 

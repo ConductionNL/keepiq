@@ -14,6 +14,7 @@ Designation MUST require a verified key proof (see the `vault-key-proof` capabil
 
 #### Scenario: Designate a contact with a wait period
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** grantor A is unlocked and user B has an active EncryptionSuite
 - **WHEN** A designates B as an emergency contact with access level `view` and a 7-day wait period, carrying a verified key proof
 - **THEN** the system MUST record the emergency-contact relationship in state `granted`
@@ -21,6 +22,7 @@ Designation MUST require a verified key proof (see the `vault-key-proof` capabil
 
 #### Scenario: Grantee without an EncryptionSuite is rejected
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** user B has never opened Keepiq and has no EncryptionSuite
 - **WHEN** grantor A attempts to designate B as an emergency contact
 - **THEN** the system MUST return an error indicating the grantee has no encryption suite
@@ -49,6 +51,7 @@ The system MUST allow a designated emergency contact to initiate a break-glass r
 
 #### Scenario: Contact requests emergency access
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** grantor A has designated B as an emergency contact with a 7-day wait period
 - **WHEN** B initiates a break-glass request
 - **THEN** the relationship MUST move to state `requested` with the request time recorded and the 7-day timer started
@@ -60,6 +63,7 @@ At any time before the wait period elapses, the grantor MUST be able to decline 
 
 #### Scenario: Grantor declines within the wait window
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** B has a break-glass request pending against A and the wait period has not elapsed
 - **WHEN** A declines the request
 - **THEN** the request MUST be rejected and no recovery envelope MUST be released to B
@@ -97,6 +101,7 @@ The requirement is on the grantor-initiated revocation of a designated contact. 
 
 #### Scenario: Revoked contact cannot break glass
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** A has designated B as an emergency contact
 - **WHEN** A revokes B
 - **THEN** the recovery envelope MUST be deleted and any pending request cancelled
@@ -228,6 +233,7 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 
 #### Scenario: Registration alone grants no access
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** an owner registers a new emergency contact with a 48-hour wait period
 - **WHEN** the registration completes
 - **THEN** the contact record status MUST be `pending-confirmation` and the contact MUST NOT be able to request or receive access until the owner separately confirms
@@ -252,6 +258,7 @@ Keepiq SHALL let a designated, active emergency contact request access to an own
 
 #### Scenario: Owner is notified immediately on request
 
+@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** an active emergency contact relationship
 - **WHEN** the contact submits an access request
 - **THEN** the owner MUST receive a notification (in-app + configured channel) within the same request cycle, including a direct reject action

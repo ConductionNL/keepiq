@@ -33,26 +33,31 @@ by the same path. The server MUST never receive the plaintext value.
 The dialog MUST be blocked (disabled) while the vault is locked.
 
 #### Scenario: Create a secret with required fields
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - **WHEN** the user opens the "New secret" dialog, enters a name and a secret value, and submits
 - **THEN** the browser MUST RSA-encrypt the value with the suite certificate
 - **THEN** the system MUST POST the ciphertext and create the secret (HTTP 201)
 - **THEN** the new secret MUST appear in the vault list and its value MUST round-trip: opening it and decrypting MUST return the exact value entered
 
 #### Scenario: Create a secret with additional fields
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **WHEN** the user adds one or more named additional fields and submits
 - **THEN** they MUST be stored inside the encrypted `additional_fields` blob
 - **AND** opening the secret and decrypting MUST return every member name and value exactly as entered
 
 #### Scenario: A reserved name is refused as an additional field
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **WHEN** the user tries to add an additional field named `key`, `login` or `url`
 - **THEN** the dialog MUST refuse it and say why
 - **AND** MUST NOT write that value into the Secret's corresponding column
 
 #### Scenario: Create a secret inside the current folder
+@e2e tests/e2e/workflows/secret-create-dialog-validation.spec.ts
 - **WHEN** the user is viewing a folder and creates a secret
 - **THEN** the dialog's folder field MUST default to that folder and the created secret MUST persist that `folderId`
 
 #### Scenario: Name and value are required
+@e2e tests/e2e/workflows/secret-create-dialog-validation.spec.ts
 - **WHEN** the user submits with an empty name or empty value
 - **THEN** the submit control MUST be disabled and no request MUST be sent
 
@@ -86,14 +91,17 @@ On a copy shared with the user to view only (user-sharing, "View-Only Copies"), 
 - **THEN** the detail view MUST NOT show Edit and MUST say that it is shared with them to view only
 
 #### Scenario: Edit a secret's value
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - **WHEN** the user edits a secret, changes the value, and saves
 - **THEN** the browser MUST RSA-encrypt the new value and PUT it
 - **THEN** re-opening the secret and decrypting MUST return the updated value
 
 #### Scenario: Edit metadata only
+@e2e tests/e2e/workflows/secret-edit-metadata-only.spec.ts
 - **WHEN** the user changes only the name and saves
 - **THEN** the system MUST persist the new name and MUST NOT alter the stored ciphertext
 #### Scenario: Edit an existing additional field
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **GIVEN** a secret whose encrypted blob holds a member
 - **WHEN** the user opens Edit
 - **THEN** that member MUST be shown with its decrypted name and value
@@ -112,10 +120,12 @@ affordance on the secret detail view that moves the secret into a chosen folder
 (or to the vault root) via `secret.updateSecret({ folderId })`.
 
 #### Scenario: Create a folder
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens "New folder", enters a name, and submits
 - **THEN** the system MUST create the folder (HTTP 200) and it MUST appear in the folder tree
 
 #### Scenario: Move a secret into a folder
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens "Move" on a secret and selects a folder
 - **THEN** the system MUST persist the secret's new `folderId`
 - **THEN** the secret MUST appear under that folder's filter in the vault list
@@ -134,6 +144,7 @@ The dialog MUST list existing active link shares for the secret and let the owne
 revoke one.
 
 #### Scenario: Create a public link share
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the owner opens "Share", chooses a usage limit, and creates the link
 - **THEN** the browser MUST encrypt the snapshot with an Argon2id-derived key and POST only the blob
 - **THEN** the dialog MUST show the link URL and the one-time password with copy buttons
@@ -145,6 +156,7 @@ revoke one.
 - **THEN** the system MUST delete it and it MUST disappear from the list
 
 #### Scenario: User-to-user sharing is deferred
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens the share dialog
 - **THEN** a user-to-user share affordance MAY be shown as disabled / "coming soon"
 - **THEN** it MUST NOT issue any request until the `implement-user-sharing` backend exists
@@ -157,6 +169,7 @@ entry (ADR-036). Affordances MUST open dialogs through the injected
 target secret / folder context as props.
 
 #### Scenario: Modal opened via registry dispatcher
+@e2e tests/e2e/workflows/secret-edit-modal.spec.ts
 - **WHEN** the user clicks a write affordance
 - **THEN** the corresponding registry-registered modal MUST mount via `cnOpenModal`
 - **THEN** closing the dialog MUST emit `close` and unmount it
@@ -171,24 +184,28 @@ The inner copy-password control MUST remain independently focusable, and activat
 
 #### Scenario: Opening a secret row via keyboard only
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** the user is tabbing through the vault list with no mouse input
 - **WHEN** the user presses `Tab` until a secret row receives focus and then presses `Enter`
 - **THEN** the system MUST emit the row's `open` event and navigate to that secret's detail view
 
 #### Scenario: Space also activates a focused row
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row has keyboard focus
 - **WHEN** the user presses `Space`
 - **THEN** the system MUST emit the row's `open` event exactly once, matching the click behaviour
 
 #### Scenario: Focused row shows a visible focus indicator
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row receives keyboard focus
 - **WHEN** the row is rendered in that focused state
 - **THEN** the system MUST render a `:focus-visible` outline using an NC CSS custom property, with no hardcoded color value
 
 #### Scenario: Copy control does not trigger row navigation
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row's inner copy-password control has keyboard focus
 - **WHEN** the user activates it via `Enter` or `Space`
 - **THEN** the system MUST copy the password and MUST NOT also emit the row's `open` event

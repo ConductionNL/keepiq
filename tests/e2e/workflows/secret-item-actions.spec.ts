@@ -151,7 +151,9 @@ test.describe('secret item actions', () => {
 		// @e2e secret-item-actions::a-vault-user-clones-a-login
 		await openDetail(page, id)
 		await moreMenu(page, 'secret-detail-clone')
-		const dialog = page.getByRole('dialog').first()
+		// The fresh account also has the first-visit walkthrough open, which is
+		// a dialog too, so the clone dialog is taken by its own name.
+		const dialog = page.getByRole('dialog', { name: 'New secret' })
 		await expect(
 			dialog.getByRole('textbox', { name: /^name/i }).first(),
 		).toHaveValue(`${NAME} (copy)`, {

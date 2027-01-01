@@ -11,6 +11,7 @@ The system MUST offer three vault policies in the Keepiq admin settings: a perso
 
 #### Scenario: Administrator scopes the export ban to a group
 
+@e2e tests/e2e/workflows/vault-policies.spec.ts
 - **GIVEN** an administrator on the Keepiq admin settings page
 - **WHEN** they switch on "Block personal vault export" for group `staff` in the "Vault policies" section and save
 - **THEN** `GET /api/settings/policy` MUST report the export ban as applying for a member of `staff`
@@ -23,6 +24,7 @@ When the export ban applies to a user, `POST /api/v1/export/events` MUST refuse 
 
 #### Scenario: Blocked user gets no backup file
 
+@e2e tests/e2e/workflows/vault-policies.spec.ts
 - **GIVEN** the export ban applies to vault owner `erin`
 - **WHEN** `erin` opens the export dialog from the secret list at `/secrets`
 - **THEN** the encrypted backup and CSV options MUST NOT be offered
@@ -68,6 +70,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 
 #### Scenario: Personal login refused
 
+@e2e tests/e2e/workflows/vault-policies.spec.ts
 - **GIVEN** the ownership policy applies to vault owner `gina`
 - **WHEN** `gina` calls `POST /api/v1/secrets` for a `login` secret in her personal folder `Private`
 - **THEN** the response MUST be 428 with `error` and `code` `org_ownership_required`, and the browser MUST show the refusal

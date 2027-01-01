@@ -15,6 +15,7 @@ Keepiq SHALL declare one tour, `keepiq:getting-started`, in the `walkthrough` bl
 
 #### Scenario: A first visit starts the tour
 
+@e2e tests/e2e/workflows/getting-started-walkthrough.spec.ts
 
 - **WHEN** a user who has never finished the tour opens Keepiq with the vault unlocked
 - **THEN** the welcome step of `keepiq:getting-started` SHALL appear
@@ -33,6 +34,7 @@ Every menu entry that Keepiq renders in its own navigation SHALL carry `data-cn-
 
 #### Scenario: A nav-item step highlights its entry
 
+@e2e tests/e2e/workflows/getting-started-walkthrough.spec.ts
 
 - **WHEN** the tour shows the step that targets `SecretList`
 - **THEN** the step SHALL anchor to the menu entry rendered with `data-cn-route="SecretList"`
@@ -43,6 +45,7 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: The lock screen shows no tour
 
+@e2e tests/e2e/workflows/getting-started-walkthrough.spec.ts
 
 - **WHEN** a user opens Keepiq and the vault is locked
 - **THEN** the manifest passed to the shell SHALL have no `walkthrough` block
@@ -50,6 +53,7 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: Unlocking brings the tour
 
+@e2e tests/e2e/workflows/getting-started-walkthrough.spec.ts
 
 - **WHEN** the user unlocks the vault on a first visit
 - **THEN** the shell SHALL receive the manifest with its `walkthrough` block and the tour SHALL start

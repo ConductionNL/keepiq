@@ -11,6 +11,7 @@ When OpenRegister is enabled and an administrator has enabled the event's trigge
 
 #### Scenario: A granted share starts a flow
 
+@e2e tests/e2e/workflows/vault-event-flow-trigger.spec.ts
 - **GIVEN** OpenRegister is enabled and the sharing group is enabled in Keepiq's admin settings
 - **AND** a published flow has the trigger `keepiq.share.granted`
 - **WHEN** a vault user shares a login with a colleague
