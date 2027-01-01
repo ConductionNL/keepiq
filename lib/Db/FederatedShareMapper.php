@@ -191,17 +191,27 @@ class FederatedShareMapper extends QBMapper {
 			->from($this->getTableName())
 			->where($qb->expr()->isNotNull('pending_notification'))
 			->andWhere($qb->expr()->lte('next_notify_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->eq('status', $qb->createNamedParameter(FederatedShare::STATUS_ACTIVE)),
-					$qb->expr()->eq('pending_notification', $qb->createNamedParameter($ending))
-				)
-			)
+			->andWhere($this->activeOrEnding(qb: $qb, ending: $ending))
 			->orderBy('next_notify_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end findDueNotifications()
+
+	/**
+	 * The condition that a share is active, or has the ending notification pending.
+	 *
+	 * @param IQueryBuilder $qb     The query the condition belongs to
+	 * @param string        $ending The notification that ends a share
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression
+	 */
+	private function activeOrEnding(IQueryBuilder $qb, string $ending): \OCP\DB\QueryBuilder\ICompositeExpression {
+		return $qb->expr()->orX(
+			$qb->expr()->eq('status', $qb->createNamedParameter(FederatedShare::STATUS_ACTIVE)),
+			$qb->expr()->eq('pending_notification', $qb->createNamedParameter($ending))
+		);
+	}//end activeOrEnding()
 
 	/**
 	 * Write a share's changed fields only while it is still active, so a
