@@ -186,8 +186,7 @@ class SiemTransport {
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-splunk-http-event-collector-delivery
 	 */
 	private function deliverSplunk(SiemSink $sink, array $payload): void {
-		$host = (string)gethostname();
-		$body = (new PayloadFormats())->splunk(payload: $payload, host: $host, options: $sink->connectorOptionsArray());
+		$body = (new PayloadFormats())->splunk(payload: $payload, options: $sink->connectorOptionsArray());
 		$response = $this->clientService->newClient()->post(
 			$sink->getEndpoint(),
 			[

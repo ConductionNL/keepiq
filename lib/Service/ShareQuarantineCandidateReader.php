@@ -122,25 +122,35 @@ class ShareQuarantineCandidateReader
 		$rows   = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
-			$accessEndsAt = (new StoredDateTime())->parse(value: (string)$row['copy_access_expires_at']);
-			$rows[]       = [
-				'id' => (string)$row['id'],
-				'sourceSecretId' => (string)$row['source_secret_id'],
-				'targetUserId' => (string)$row['target_user_id'],
-				'secretId' => (string)$row['secret_id'],
-				'createdBy' => (string)$row['created_by'],
-				'rowCreatedAt' => (string)$row['row_created_at'],
-				'copyCreatedAt' => (string)$row['copy_created_at'],
-				'createdAsSecret' => (string)(int)($row['created_entry_id'] !== null),
-				'copyUseOnly' => (string)(int)(bool)$row['copy_use_only'],
-				'copyAccessEndsAt' => ($accessEndsAt?->format(DATE_ATOM) ?? ''),
-			];
+			$rows[] = $this->candidate(row: $row);
 		}
 
 		$result->closeCursor();
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One fetched row as page() describes it.
+	 *
+	 * @param array<string,mixed> $row The fetched row, under the query's aliases
+	 *
+	 * @return array<string,string>
+	 */
+	private function candidate(array $row): array {
+		return [
+			'id' => (string)$row['id'],
+			'sourceSecretId' => (string)$row['source_secret_id'],
+			'targetUserId' => (string)$row['target_user_id'],
+			'secretId' => (string)$row['secret_id'],
+			'createdBy' => (string)$row['created_by'],
+			'rowCreatedAt' => (string)$row['row_created_at'],
+			'copyCreatedAt' => (string)$row['copy_created_at'],
+			'createdAsSecret' => (string)(int)($row['created_entry_id'] !== null),
+			'copyUseOnly' => (string)(int)(bool)$row['copy_use_only'],
+			'copyAccessEndsAt' => ((new StoredDateTime())->parse(value: (string)$row['copy_access_expires_at'])?->format(DATE_ATOM) ?? ''),
+		];
+	}//end candidate()
 
 	/**
 	 * The candidate query: live, unjudged rows whose copy was created before
@@ -154,8 +164,22 @@ class ShareQuarantineCandidateReader
 		$qb->from(self::TABLE, 'st')
 			->innerJoin('st', self::SECRETS_TABLE, 's', $qb->expr()->eq('s.id', 'st.secret_id'))
 			// The copy's `secret.created` entry, which no server-minted copy has.
-			->leftJoin('st', self::AUDIT_TABLE, 'c', $this->createdEntryCondition(qb: $qb))
-			->where($qb->expr()->isNull('st.quarantined_at'))
+			->leftJoin('st', self::AUDIT_TABLE, 'c', $this->createdEntryCondition(qb: $qb));
+		$this->whereUnjudgedCandidate(qb: $qb);
+
+		return $qb;
+	}//end query()
+
+	/**
+	 * Keep the live, unjudged rows whose copy predates the row or has a
+	 * `secret.created` entry.
+	 *
+	 * @param IQueryBuilder $qb The candidate query
+	 *
+	 * @return void
+	 */
+	private function whereUnjudgedCandidate(IQueryBuilder $qb): void {
+		$qb->where($qb->expr()->isNull('st.quarantined_at'))
 			->andWhere($qb->expr()->isNull('st.quarantine_reason'))
 			->andWhere(
 				$qb->expr()->orX(
@@ -163,9 +187,7 @@ class ShareQuarantineCandidateReader
 					$qb->expr()->isNotNull('c.id')
 				)
 			);
-
-		return $qb;
-	}//end query()
+	}//end whereUnjudgedCandidate()
 
 	/**
 	 * Select the row's columns and, under their aliases, the copy's dates and

@@ -61,14 +61,14 @@ class PayloadFormatsTest extends TestCase {
 	}//end testCefIsTheCefLine()
 
 	/**
-	 * The Splunk format names the host and carries the event type.
+	 * The Splunk format names this host and carries the event type.
 	 *
 	 * @return void
 	 */
 	public function testSplunkIsAnEventForTheHost(): void {
-		$event = (new PayloadFormats())->splunk(payload: self::payload(), host: 'nc-host', options: []);
+		$event = (new PayloadFormats())->splunk(payload: self::payload(), options: []);
 
-		$this->assertSame('nc-host', $event['host']);
+		$this->assertSame((string)gethostname(), $event['host']);
 		$this->assertSame('suite.revoked', $event['event']['eventType']);
 	}//end testSplunkIsAnEventForTheHost()
 

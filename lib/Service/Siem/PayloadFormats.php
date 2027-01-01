@@ -43,18 +43,17 @@ final class PayloadFormats {
 	}//end cef()
 
 	/**
-	 * The payload as a Splunk HTTP Event Collector event.
+	 * The payload as a Splunk HTTP Event Collector event, naming this host.
 	 *
 	 * @param array<string,mixed> $payload The decoded payload
-	 * @param string              $host    The host the event names
 	 * @param array<string,mixed> $options The sink's connector options
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-splunk-http-event-collector-delivery
 	 */
-	public function splunk(array $payload, string $host, array $options): array {
-		return (new SplunkHecFormatter())->format(payload: $payload, host: $host, options: $options);
+	public function splunk(array $payload, array $options): array {
+		return (new SplunkHecFormatter())->format(payload: $payload, host: (string)gethostname(), options: $options);
 	}//end splunk()
 
 	/**
