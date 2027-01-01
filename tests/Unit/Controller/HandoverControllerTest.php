@@ -172,6 +172,18 @@ class HandoverControllerTest extends TestCase {
 	}//end testIndexShowAndExportDelegate()
 
 	/**
+	 * An offset names the page, so the manifest index that pages by offset reads the right rows.
+	 *
+	 * @return void
+	 */
+	public function testIndexTurnsAnOffsetIntoThePage(): void {
+		$controller = $this->controller();
+		$this->list->expects($this->once())->method('page')->with(['tab' => 'all', 'search' => '', 'client' => '', 'type' => '', 'page' => 3, 'limit' => 20])->willReturn(['total' => 0]);
+
+		$this->assertSame(['total' => 0], $controller->index('all', '', '', '', 1, 20, 40)->getData());
+	}//end testIndexTurnsAnOffsetIntoThePage()
+
+	/**
 	 * The export is a CSV download named for the app.
 	 *
 	 * @return void

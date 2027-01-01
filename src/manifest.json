@@ -746,10 +746,71 @@
 		{
 			"id": "Handovers",
 			"route": "/handovers",
-			"type": "custom",
+			"type": "index",
 			"title": "Client handovers",
-			"component": "HandoversView",
-			"_note": "Client credential handovers (portal-handover, handover-receipt-and-status). type:\"custom\": the staff list with one action per status, tabs, filters, what waits on staff and the key figures. It never holds a value."
+			"config": {
+				"_note": "keepiq#2978: client credential handovers (portal-handover, handover-receipt-and-status) over GET /api/handovers/items. The list never holds a value: the server answers labels, names, statuses and times only. The endpoint pages by offset (HandoverController::index turns it into a page), filters by tab, search, client and type, and answers per row the one action its status allows under `actions` (rowActionField): Revoke for a sent item, Remind for a shown one, Resend for an expired one. Details for a confirmed or revoked item has no declared equivalent yet and is left out. Still custom elsewhere: the key figures, the waiting-on-staff list and the export link.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/handovers/items",
+					"rowsPath": "results",
+					"totalPath": "total",
+					"pages": true,
+					"limit": 20,
+					"searchParam": "search"
+				},
+				"rowKey": "itemId",
+				"rowActionField": "actions",
+				"showAdd": false,
+				"selectable": false,
+				"emptyText": "No handovers match.",
+				"quickFilters": [
+					{ "label": "All", "filter": { "tab": "all" }, "default": true, "showCount": true },
+					{ "label": "Not confirmed", "filter": { "tab": "unconfirmed" }, "showCount": true },
+					{ "label": "Rotation requested", "filter": { "tab": "rotation" }, "showCount": true },
+					{ "label": "Expired", "filter": { "tab": "expired" }, "showCount": true },
+					{ "label": "Done", "filter": { "tab": "done" }, "showCount": true }
+				],
+				"columns": [
+					{ "key": "label", "label": "Secret" },
+					{ "key": "clientOrganisationName", "label": "Client" },
+					{ "key": "status", "label": "Status" },
+					{ "key": "sentAt", "label": "Sent" }
+				],
+				"headerActions": [
+					{ "id": "new", "label": "New handover", "type": "handler", "handler": "navigate", "route": "HandoverNew", "variant": "primary" }
+				],
+				"actions": [
+					{
+						"id": "revoke",
+						"label": "Revoke",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/keepiq/api/handovers/items/{objectId}/revoke",
+						"confirm": true,
+						"confirmMessage": "Revoke this handover?",
+						"reason": { "label": "Reason", "field": "reason" },
+						"errorMessage": "Something went wrong. Try again."
+					},
+					{
+						"id": "remind",
+						"label": "Remind",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/keepiq/api/handovers/items/{objectId}/remind",
+						"successMessage": "The client was reminded",
+						"errorMessage": "Something went wrong. Try again."
+					},
+					{
+						"id": "resend",
+						"label": "Resend",
+						"type": "handler",
+						"handler": "navigate",
+						"route": "HandoverNew",
+						"query": { "resendOf": "{itemId}" }
+					}
+				]
+			}
 		},
 		{
 			"id": "HandoverNew",

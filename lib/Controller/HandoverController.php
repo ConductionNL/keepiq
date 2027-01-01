@@ -203,6 +203,7 @@ class HandoverController extends Controller {
 	 * @param string $type   An item type
 	 * @param int    $page   The page, from 1
 	 * @param int    $limit  Rows per page
+	 * @param int    $offset Rows to skip; when above 0 it names the page instead of $page (the manifest index pages by offset)
 	 *
 	 * @return JSONResponse
 	 *
@@ -211,7 +212,11 @@ class HandoverController extends Controller {
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-see-every-handover-item-with-the-action-its-status-allows-req-hst-006
 	 */
 	#[NoAdminRequired]
-	public function index(string $tab='all', string $search='', string $client='', string $type='', int $page=1, int $limit=8): JSONResponse {
+	public function index(string $tab='all', string $search='', string $client='', string $type='', int $page=1, int $limit=8, int $offset=0): JSONResponse {
+		if ($offset > 0 && $limit > 0) {
+			$page = (intdiv($offset, $limit) + 1);
+		}
+
 		return $this->guarded(
 			action: fn (): JSONResponse => new JSONResponse(
 				data: $this->list->page(query: ['tab' => $tab, 'search' => $search, 'client' => $client, 'type' => $type, 'page' => $page, 'limit' => $limit])
