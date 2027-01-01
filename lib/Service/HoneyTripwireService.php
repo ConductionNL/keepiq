@@ -132,15 +132,7 @@ class HoneyTripwireService implements HoneyTripwireServiceInterface {
 			return;
 		}
 
-		$recipients = [$ownerId];
-		$adminGroup = $this->groupManager->get('admin');
-		if ($adminGroup !== null) {
-			foreach ($adminGroup->getUsers() as $admin) {
-				$recipients[] = $admin->getUID();
-			}
-		}
-
-		foreach (array_unique($recipients) as $recipientId) {
+		foreach ($this->ownerAndAdminIds(ownerId: $ownerId) as $recipientId) {
 			try {
 				$this->notificationService->notify(
 					subject: 'honey_access',
@@ -160,4 +152,23 @@ class HoneyTripwireService implements HoneyTripwireServiceInterface {
 			}
 		}
 	}//end pageOwnerAndAdmins()
+
+	/**
+	 * The ids of the secret's owner and of every member of the admin group, each once.
+	 *
+	 * @param string $ownerId The secret's owner
+	 *
+	 * @return string[]
+	 */
+	private function ownerAndAdminIds(string $ownerId): array {
+		$recipients = [$ownerId];
+		$adminGroup = $this->groupManager->get('admin');
+		if ($adminGroup !== null) {
+			foreach ($adminGroup->getUsers() as $admin) {
+				$recipients[] = $admin->getUID();
+			}
+		}
+
+		return array_unique($recipients);
+	}//end ownerAndAdminIds()
 }//end class

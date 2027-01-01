@@ -106,7 +106,7 @@ struct AutofillPreviewButton: View {
     /// write, so iOS shows no paste prompt; a UI test reading the pasteboard
     /// itself would raise one.
     ///
-    /// @spec openspec/changes/clients-mobile-apps/specs/mobile-system-autofill/spec.md
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-system-autofill/spec.md
     private func clipboardLine() -> String {
         guard UIPasteboard.general.changeCount != pasteboardChange,
               let text = UIPasteboard.general.string else { return "no code on clipboard" }

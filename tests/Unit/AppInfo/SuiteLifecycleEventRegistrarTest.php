@@ -56,7 +56,7 @@ class SuiteLifecycleEventRegistrarTest extends TestCase {
 	 */
 	public function testTheRevokeEventHasOnlyTheCleanupListeners(): void {
 		$registrations = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registrations): void {
 				$registrations[] = ['event' => $event, 'listener' => $listener];
@@ -97,7 +97,7 @@ class SuiteLifecycleEventRegistrarTest extends TestCase {
 	 */
 	public function testEveryEventReachesItsListenersInOrder(): void {
 		$registrations = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registrations): void {
 				$registrations[] = [$event, $listener];

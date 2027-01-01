@@ -41,6 +41,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -54,6 +55,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationVaultControllerTest extends TestCase {
 
 	/**
@@ -120,7 +122,7 @@ class ApplicationVaultControllerTest extends TestCase {
 	private function controllerFor(?string $uid, bool $admin = false): ApplicationVaultController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -128,7 +130,7 @@ class ApplicationVaultControllerTest extends TestCase {
 		$this->areas->method('holds')->willReturn($admin);
 
 		return new ApplicationVaultController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			secretMapper: $this->secrets,
 			managers: new ApplicationManagerGuard(applications: $this->applications, areas: $this->areas),
 			userSession: $this->session,

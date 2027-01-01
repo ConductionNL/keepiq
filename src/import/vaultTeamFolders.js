@@ -16,7 +16,13 @@ import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
-import { DESTINATION_EXISTING, DESTINATION_NEW, DESTINATION_NONE, destinationCollisions, proposeDestinations } from './vaultDestinations.js'
+import {
+	DESTINATION_EXISTING,
+	DESTINATION_NEW,
+	DESTINATION_NONE,
+	destinationCollisions,
+	proposeDestinations,
+} from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -96,7 +102,11 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		mayGoOn(state) {
-			return !state.enabled || state.mergeConfirmed || destinationCollisions(state.destinations).length === 0
+			return (
+				!state.enabled
+				|| state.mergeConfirmed
+				|| destinationCollisions(state.destinations).length === 0
+			)
 		},
 	},
 
@@ -122,7 +132,10 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		 * @return {void}
 		 */
 		proposeDestinations(vaults, teamFolders) {
-			this.destinations = { ...proposeDestinations(vaults, teamFolders), ...this.destinations }
+			this.destinations = {
+				...proposeDestinations(vaults, teamFolders),
+				...this.destinations,
+			}
 		},
 
 		/**
@@ -223,11 +236,15 @@ async function renamedForNewTeamFolder(folder, destination) {
  */
 function knownTeamFolder(teamFolderId) {
 	const teamFolders = useTeamFolderStore()
-	const owned = (teamFolders.owned ?? []).find((tf) => String(tf.id) === String(teamFolderId))
+	const owned = (teamFolders.owned ?? []).find(
+		(tf) => String(tf.id) === String(teamFolderId),
+	)
 	if (owned) {
 		return { folderId: owned.folderId ?? null, owned: true }
 	}
-	const member = (teamFolders.memberOf ?? []).find((tf) => String(tf.id) === String(teamFolderId))
+	const member = (teamFolders.memberOf ?? []).find(
+		(tf) => String(tf.id) === String(teamFolderId),
+	)
 	return member ? { folderId: member.folderId ?? null, owned: false } : null
 }
 
@@ -256,7 +273,10 @@ async function movedIntoOwned(folder, { target, children }) {
 	}
 	const items = await vaultItems(folder)
 	for (const child of children) {
-		await useFolderStore().updateFolder(child.id, { parentId: target.folderId, move: true })
+		await useFolderStore().updateFolder(child.id, {
+			parentId: target.folderId,
+			move: true,
+		})
 	}
 	for (const item of items) {
 		await useSecretStore().updateSecret(item.id, { folderId: target.folderId })
@@ -281,7 +301,10 @@ async function contributedIntoShared(folder, { target, children }) {
 	const secrets = useSecretStore()
 	for (const item of await vaultItems(folder)) {
 		const plain = await secrets.decryptSecret(item)
-		await secrets.contributeSecret(target.teamFolderId, { ...plain, folderId: target.folderId ?? null })
+		await secrets.contributeSecret(target.teamFolderId, {
+			...plain,
+			folderId: target.folderId ?? null,
+		})
 		await secrets.deleteSecret(item.id)
 	}
 	return true
@@ -309,10 +332,18 @@ async function movedIntoTeamFolder(folder, { destination, folders }) {
 	if (!folder || !destination?.teamFolderId) {
 		return false
 	}
-	const target = { ...knownTeamFolder(destination.teamFolderId), teamFolderId: destination.teamFolderId }
-	const plan = { target, children: (folders ?? []).filter((f) => (f.parentId ?? null) === folder.id) }
+	const target = {
+		...knownTeamFolder(destination.teamFolderId),
+		teamFolderId: destination.teamFolderId,
+	}
+	const plan = {
+		target,
+		children: (folders ?? []).filter((f) => (f.parentId ?? null) === folder.id),
+	}
 	try {
-		return target.owned === true ? await movedIntoOwned(folder, plan) : await contributedIntoShared(folder, plan)
+		return target.owned === true
+			? await movedIntoOwned(folder, plan)
+			: await contributedIntoShared(folder, plan)
 	} catch {
 		return false
 	}
@@ -327,7 +358,11 @@ async function movedIntoTeamFolder(folder, { destination, folders }) {
  */
 function placement(vault, destination) {
 	const name = String(destination?.name ?? '').trim()
-	return { vault, kind: destination?.kind ?? DESTINATION_NEW, name: name === '' ? vault : name }
+	return {
+		vault,
+		kind: destination?.kind ?? DESTINATION_NEW,
+		name: name === '' ? vault : name,
+	}
 }
 
 /**
@@ -369,9 +404,14 @@ async function vaultOutcome(vault, context) {
 		return { kept: true, placed: { vault, kind: DESTINATION_NONE, name: vault } }
 	}
 	const folder = folderAt(context.folders, vaultPath(context.rootFolder, vault))
-	const done = destination?.kind === DESTINATION_EXISTING
-		? await movedIntoTeamFolder(folder, { destination, folders: context.folders })
-		: await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, context.sharing.members[vault])
+	const done =
+		destination?.kind === DESTINATION_EXISTING
+			? await movedIntoTeamFolder(folder, {
+					destination,
+					folders: context.folders,
+				})
+			: (await renamedForNewTeamFolder(folder, destination))
+				&& (await sharedVault(folder, context.sharing.members[vault]))
 	return done ? { placed: placement(vault, destination) } : { failed: true }
 }
 
@@ -408,7 +448,11 @@ function addOutcome(result, { vault, outcome }) {
 export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const sharing = useVaultSharingStore()
 	const wanted = sharing.enabled ? vaults : []
-	const context = { sharing, rootFolder, folders: wanted.length > 0 ? await currentFolders() : [] }
+	const context = {
+		sharing,
+		rootFolder,
+		folders: wanted.length > 0 ? await currentFolders() : [],
+	}
 	const result = { shared: 0, failed: [], kept: [], placed: [] }
 	for (const vault of wanted) {
 		addOutcome(result, { vault, outcome: await vaultOutcome(vault, context) })

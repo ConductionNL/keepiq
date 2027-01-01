@@ -76,6 +76,8 @@ The Helm chart MUST document a pod recipe in which an init container copies the 
 
 #### Scenario: Recipe pod reads its password from the environment
 
+@e2e exclude Cluster-side, no browser; covered by integrations/kubernetes/test/kind.sh (a kind cluster runs the recipe pod through `keepiq ci run`, checks the main process saw the value in its environment, and checks that no Secret in the namespace holds it), run by the `kind` job of integrations-kubernetes.yml.
+
 - **GIVEN** a pod built from the documented recipe for secret `db-password`
 - **WHEN** the pod starts
 - **THEN** the main process MUST see `KEEPIQ_DB_PASSWORD` in its environment
@@ -86,6 +88,8 @@ The Helm chart MUST document a pod recipe in which an init container copies the 
 A tag `k8s-v<version>` MUST publish a signed multi-arch container image and a Helm chart built from `integrations/kubernetes/`. Pull requests touching that directory MUST run its unit, envtest and kind tests.
 
 #### Scenario: Tagged release publishes image and chart
+
+@e2e exclude Release pipeline, no browser, and it only runs on a `k8s-v*` tag; the release job of .github/workflows/integrations-kubernetes.yml checks the chart version and appVersion equal the tag, then pushes the image and the chart. No test runs it before a tag, so the first tag is its test.
 
 - **GIVEN** a maintainer pushes tag `k8s-v0.1.0`
 - **WHEN** the release workflow finishes

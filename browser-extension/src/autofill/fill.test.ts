@@ -296,6 +296,7 @@ describe('fill with a code', () => {
 		vi.useRealTimers()
 	})
 
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-autofill-copies-and-later-clears-the-code */
 	it('hands the frame the login\'s own code and copies it after the fill, for the account', async () => {
 		await vault([await withCode()])
 		expect(await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'both', code: false })
@@ -318,6 +319,7 @@ describe('fill with a code', () => {
 		expect(writeFromBackground).toHaveBeenCalledOnce()
 	})
 
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-fill-a-detected-otp-field-else-fall-back */
 	it('hands every frame that gets the login its code', async () => {
 		await vault([await withCode()])
 		recordFrame(TAB, 4, 'https://login.example.test/')

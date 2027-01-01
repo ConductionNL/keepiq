@@ -32,11 +32,13 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Group\ISubAdmin;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Team folder listing outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderListingTest extends TestCase {
 
 	/**
@@ -110,10 +112,10 @@ class TeamFolderListingTest extends TestCase {
 			mapper: $mapper,
 			memberMapper: $members,
 			folderMapper: $folders,
-			secretMapper: $this->createMock(SecretMapper::class),
+			secretMapper: $this->createStub(SecretMapper::class),
 			groupManager: $groups,
 			memberships: $resolver,
-			subAdmin: $this->createMock(ISubAdmin::class),
+			subAdmin: $this->createStub(ISubAdmin::class),
 		);
 	}//end service()
 

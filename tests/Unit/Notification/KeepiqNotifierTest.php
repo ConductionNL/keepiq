@@ -29,6 +29,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * disclosure-adjacent. Every subject branch is therefore pinned on its exact
  * parsed subject, parsed message and link.
  */
+#[AllowMockObjectsWithoutExpectations]
 class KeepiqNotifierTest extends TestCase {
 
 	/**
@@ -81,10 +83,10 @@ class KeepiqNotifierTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->l10nFactory = $this->createMock(IFactory::class);
-		$this->url = $this->createMock(IURLGenerator::class);
+		$this->l10nFactory = $this->createStub(IFactory::class);
+		$this->url = $this->createStub(IURLGenerator::class);
 
-		$l = $this->createMock(IL10N::class);
+		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			static function (string $text, $parameters = []): string {
 				if (is_array($parameters) === false) {
@@ -273,7 +275,7 @@ class KeepiqNotifierTest extends TestCase {
 			->expects($this->once())
 			->method('get')
 			->with(Application::APP_ID, 'de')
-			->willReturn($this->createMock(IL10N::class));
+			->willReturn($this->createStub(IL10N::class));
 
 		$notifier = new KeepiqNotifier(l10nFactory: $l10nFactory, url: $this->url);
 		$notifier->prepare(
@@ -1194,7 +1196,7 @@ class KeepiqNotifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testSecretLinkIsSkippedWhenRouteCannotBeResolved(): void {
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('imagePath')->willReturn('/apps/keepiq/img/app.svg');
 		$url->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => self::BASE_URL . $path

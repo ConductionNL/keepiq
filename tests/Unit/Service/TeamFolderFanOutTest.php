@@ -43,7 +43,9 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use OCA\Keepiq\Tests\Support\SecretVersionLockDouble;
 use Psr\Log\LoggerInterface;
@@ -51,12 +53,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests the fan-out of a team folder to its members.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderFanOutTest extends TestCase {
 	use SecretVersionLockDouble;
 
 
 	/**
-	 * @var ShareTargetMapper&MockObject
+	 * @var ShareTargetMapper&Stub
 	 */
 	private ShareTargetMapper&MockObject $targets;
 
@@ -68,7 +71,7 @@ class TeamFolderFanOutTest extends TestCase {
 	/**
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secrets;
+	private SecretMapper&Stub $secrets;
 
 	/**
 	 * Everything recorded, in order.
@@ -120,7 +123,7 @@ class TeamFolderFanOutTest extends TestCase {
 		$source->setName('Root');
 		$source->setOwnerType('user');
 		$source->setOwnerId('alice');
-		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->secrets = $this->createStub(SecretMapper::class);
 		$this->secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => in_array($id, ['sec-1', 'sec-2'], true) ? $source : throw new DoesNotExistException('gone')
 		);
@@ -134,7 +137,7 @@ class TeamFolderFanOutTest extends TestCase {
 				return $copy;
 			}
 		);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(
 			static function (string $ownerType, string $ownerId): EncryptionSuite {
 				if ($ownerId === 'dan') {
@@ -144,17 +147,17 @@ class TeamFolderFanOutTest extends TestCase {
 				return new EncryptionSuite();
 			}
 		);
-		$types = $this->createMock(SecretTypeService::class);
+		$types = $this->createStub(SecretTypeService::class);
 		$types->method('resolveTypeForSecret')->willReturn('type-login');
 
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (...$args): bool {
 				$this->log[] = 'notify '.json_encode($args);
 				return true;
 			}
 		);
-		$restrictions = $this->createMock(ShareRestrictionResolver::class);
+		$restrictions = $this->createStub(ShareRestrictionResolver::class);
 		$restrictions->method('resolveMinted')->willReturnCallback(
 			function (ShareTarget $target): bool {
 				$this->log[] = 'restrict '.$target->getTargetUserId();
@@ -165,12 +168,12 @@ class TeamFolderFanOutTest extends TestCase {
 
 		$this->service = new TeamFolderShareService(
 			shareTargetMapper: $this->targets,
-			rowJudge: $this->createMock(ShareRowJudge::class),
-			bulkGrantMapper: $this->createMock(BulkGrantShareTargetMapper::class),
+			rowJudge: $this->createStub(ShareRowJudge::class),
+			bulkGrantMapper: $this->createStub(BulkGrantShareTargetMapper::class),
 			copies: new RecipientSecretCopyService(secretMapper: $this->secrets, copies: new RecipientSecretCopyFactory(secretMapper: $this->secrets, suiteMapper: $suites, typeService: $types), partnerShares: $this->createStub(PartnerShareRevoker::class)),
 			notificationService: $notifications,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			restrictions: $restrictions,
 		);
 	}//end setUp()

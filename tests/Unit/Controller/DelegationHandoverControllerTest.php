@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\DelegationService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -40,6 +41,7 @@ use ReflectionMethod;
 /**
  * Tests the routed handover action and the capabilities read behind it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DelegationHandoverControllerTest extends TestCase {
 	private DelegationService&MockObject $service;
 
@@ -69,7 +71,7 @@ class DelegationHandoverControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -81,7 +83,7 @@ class DelegationHandoverControllerTest extends TestCase {
 	 */
 	private function controller(): DelegationController {
 		return new DelegationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			delegationService: $this->service,
 			userSession: $this->userSession
 		);
@@ -170,6 +172,7 @@ class DelegationHandoverControllerTest extends TestCase {
 	 * A non-admin is told so, rather than being left to guess.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testCapabilitiesReportsFalseForANonAdmin(): void {
 		$this->signIn('someuser');

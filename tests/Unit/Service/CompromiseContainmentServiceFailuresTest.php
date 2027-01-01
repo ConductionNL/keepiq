@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\Authentication\Token\IProvider;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use RuntimeException;
 /**
  * A failing lookup, notice or revoke is counted and logged; containment carries on.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CompromiseContainmentServiceFailuresTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -77,11 +79,11 @@ class CompromiseContainmentServiceFailuresTest extends TestCase {
 	private function service(): CompromiseContainmentService {
 		return new CompromiseContainmentService(
 			secretMapper: $this->secretMapper,
-			rowJudge: $this->shareRowJudge(targets: $this->createMock(ShareTargetMapper::class), secrets: $this->secretMapper),
+			rowJudge: $this->shareRowJudge(targets: $this->createStub(ShareTargetMapper::class), secrets: $this->secretMapper),
 			contactMapper: $this->contactMapper,
 			notificationService: $this->notifications,
 			migrationService: $this->migration,
-			tokenProvider: $this->createMock(IProvider::class),
+			tokenProvider: $this->createStub(IProvider::class),
 			logger: $this->logger,
 		);
 	}//end service()

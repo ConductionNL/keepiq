@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\ExampleSetLoader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -28,6 +29,7 @@ use RuntimeException;
 /**
  * The example set loader offers one set and refuses what it cannot install.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExampleSetLoaderChoicesTest extends TestCase {
 	/**
 	 * Build the loader with OpenRegister enabled or not.
@@ -38,8 +40,8 @@ class ExampleSetLoaderChoicesTest extends TestCase {
 	 */
 	private function loader(bool $enabled): ExampleSetLoader {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isEnabledForAnyone')->with('openregister')->willReturn($enabled);
-		return new ExampleSetLoader($apps, $this->createMock(ContainerInterface::class));
+		$apps->method('isEnabledForAnyone')->willReturnMap([['openregister', $enabled]]);
+		return new ExampleSetLoader($apps, $this->createStub(ContainerInterface::class));
 	}//end loader()
 
 	/**

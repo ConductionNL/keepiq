@@ -15,7 +15,9 @@ use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 
@@ -25,14 +27,15 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-1.2
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRestrictionResolverTest extends TestCase {
 	use ShareRowJudgeFixture;
 
 
-	/** @var SecretMapper&MockObject */
+	/** @var SecretMapper&Stub */
 	private SecretMapper $secrets;
 
-	/** @var GroupShareMapper&MockObject */
+	/** @var GroupShareMapper&Stub */
 	private GroupShareMapper $groupShares;
 
 	/** @var TeamFolderQueryService&MockObject */
@@ -47,9 +50,9 @@ class ShareRestrictionResolverTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->secrets     = $this->createMock(SecretMapper::class);
-		$this->groupShares = $this->createMock(GroupShareMapper::class);
-		$this->teamFolders = $this->createMock(TeamFolderQueryService::class);
-		$this->groups      = $this->createMock(IGroupManager::class);
+		$this->groupShares = $this->createStub(GroupShareMapper::class);
+		$this->teamFolders = $this->createStub(TeamFolderQueryService::class);
+		$this->groups      = $this->createStub(IGroupManager::class);
 
 		$source = new Secret();
 		$source->setId('src');
@@ -70,7 +73,7 @@ class ShareRestrictionResolverTest extends TestCase {
 
 		$this->resolver = new ShareRestrictionResolver(
 			secretMapper: $this->secrets,
-			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
 			groupShareMapper: $this->groupShares,
 			teamFolders: $this->teamFolders,
 			groupManager: $this->groups,
@@ -112,11 +115,11 @@ class ShareRestrictionResolverTest extends TestCase {
 		$membership = new TeamFolderMember();
 		$membership->setGrade('read');
 		$membership->setUseOnly(false);
-		$this->teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$this->teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$this->teamFolders->method('coveringMemberships')->willReturn([$membership]);
 		$resolver = new ShareRestrictionResolver(
 			$this->secrets,
-			$this->createMock(ShareTargetMapper::class),
+			$this->createStub(ShareTargetMapper::class),
 			$this->groupShares,
 			$this->teamFolders,
 			$this->groups,
@@ -143,15 +146,15 @@ class ShareRestrictionResolverTest extends TestCase {
 		$other->setGroupId('strangers');
 		$other->setUseOnly(false);
 
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturn([$other, $mine]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => $gid === 'team'
 		);
 		$resolver = new ShareRestrictionResolver(
 			$this->secrets,
-			$this->createMock(ShareTargetMapper::class),
+			$this->createStub(ShareTargetMapper::class),
 			$groupShares,
 			$this->teamFolders,
 			$groups,
@@ -160,11 +163,11 @@ class ShareRestrictionResolverTest extends TestCase {
 
 		$this->assertFalse($resolver->effectiveFor($this->directTarget(true, null))->useOnly);
 
-		$groups2 = $this->createMock(IGroupManager::class);
+		$groups2 = $this->createStub(IGroupManager::class);
 		$groups2->method('isInGroup')->willReturn(false);
 		$resolver2 = new ShareRestrictionResolver(
 			$this->secrets,
-			$this->createMock(ShareTargetMapper::class),
+			$this->createStub(ShareTargetMapper::class),
 			$groupShares,
 			$this->teamFolders,
 			$groups2,
@@ -225,11 +228,11 @@ class ShareRestrictionResolverTest extends TestCase {
 		$membership = new TeamFolderMember();
 		$membership->setGrade('write');
 		$membership->setUseOnly(true);
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([$membership]);
 		$resolver = new ShareRestrictionResolver(
 			$this->secrets,
-			$this->createMock(ShareTargetMapper::class),
+			$this->createStub(ShareTargetMapper::class),
 			$this->groupShares,
 			$teamFolders,
 			$this->groups,

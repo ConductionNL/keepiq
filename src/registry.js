@@ -36,12 +36,15 @@ import ShareList from './components/share/ShareList.vue'
 import ApplicationRegisterDialog from './dialogs/ApplicationRegisterDialog.vue'
 import FolderCreateDialog from './dialogs/FolderCreateDialog.vue'
 import MoveDialog from './dialogs/MoveDialog.vue'
+import SecretEditDialog from './dialogs/SecretEditDialog.vue'
 import LockScreen from './views/LockScreen.vue'
 import SecretList from './views/SecretList.vue'
 
 // Views, dialogs and modals load when first shown, not with the entry bundle
-// (the pipelinq#4543 lever). Eager: the landing list, the lock screen, and
-// the components another eagerly loaded component imports as well.
+// (the pipelinq#4543 lever). Eager: the landing list, the lock screen, the
+// components another eagerly loaded component imports as well, and the edit
+// dialog, because an offline edit (offline-edit-queue) cannot fetch a chunk
+// the service worker never precached.
 const SecretRequestForm = lazyComponent(
 	() => import('./components/secretRequest/SecretRequestForm.vue'),
 	'SecretRequestForm',
@@ -57,10 +60,6 @@ const SecretCreateDialog = lazyComponent(
 const SecretDeleteConfirmDialog = lazyComponent(
 	() => import('./dialogs/SecretDeleteConfirmDialog.vue'),
 	'SecretDeleteConfirmDialog',
-)
-const SecretEditDialog = lazyComponent(
-	() => import('./dialogs/SecretEditDialog.vue'),
-	'SecretEditDialog',
 )
 const SecretShareDialog = lazyComponent(
 	() => import('./dialogs/SecretShareDialog.vue'),

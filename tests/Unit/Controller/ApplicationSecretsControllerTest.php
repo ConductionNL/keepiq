@@ -35,6 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * the encrypted envelope, ETag/304, updated_since, strict own-vault
  * scoping, and client-encrypted write-back.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationSecretsControllerTest extends TestCase {
 
 	private IRequest $request;
@@ -85,7 +87,7 @@ class ApplicationSecretsControllerTest extends TestCase {
 		$this->secretService = $this->createMock(SecretService::class);
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->envelopeService = new MachineSecretEnvelopeService(
-			suiteMapper: $this->createMock(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
 			folderMapper: $this->folderMapper,
 		);
 

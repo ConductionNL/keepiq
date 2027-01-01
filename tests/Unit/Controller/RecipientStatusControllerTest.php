@@ -36,26 +36,29 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class RecipientStatusControllerTest extends TestCase {
 	private ISearch&MockObject $search;
 	private ShareService&MockObject $shareService;
-	private IUserSession&MockObject $userSession;
+	private IUserSession&Stub $userSession;
 	private RecipientStatusController $controller;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->search = $this->createMock(ISearch::class);
 		$this->shareService = $this->createMock(ShareService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('owner');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new RecipientStatusController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			new RecipientStatusService($this->search, $this->shareService),
 			$this->userSession,
 		);
@@ -163,10 +166,10 @@ class RecipientStatusControllerTest extends TestCase {
 	}
 
 	public function testRefusesWithoutASession(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new RecipientStatusController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			new RecipientStatusService($this->search, $this->shareService),
 			$session,
 		);

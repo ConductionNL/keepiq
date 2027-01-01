@@ -57,13 +57,13 @@ class RecipientCertificateLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testOneRecipientsCertificate(): void {
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(
 			static fn (string $ownerType, string $ownerId): EncryptionSuite => ($ownerType === 'user' && $ownerId === 'bob')
 				? self::suite(certificate: 'CERT-BOB')
 				: throw new DoesNotExistException('none')
 		);
-		$factory = new RecipientSecretCopyFactory(secretMapper: $this->createMock(SecretMapper::class), suiteMapper: $suites);
+		$factory = new RecipientSecretCopyFactory(secretMapper: $this->createStub(SecretMapper::class), suiteMapper: $suites);
 
 		$this->assertSame('CERT-BOB', $factory->certificateFor(targetUserId: 'bob'));
 		$this->assertNull($factory->certificateFor(targetUserId: 'carol'));
@@ -79,7 +79,7 @@ class RecipientCertificateLookupTest extends TestCase {
 		$suites->expects($this->once())->method('findActiveByOwners')
 			->with('user', ['bob', 'carol', 'dave'])
 			->willReturn(['bob' => self::suite(certificate: 'CERT-BOB'), 'dave' => self::suite(certificate: 'CERT-DAVE')]);
-		$factory = new RecipientSecretCopyFactory(secretMapper: $this->createMock(SecretMapper::class), suiteMapper: $suites);
+		$factory = new RecipientSecretCopyFactory(secretMapper: $this->createStub(SecretMapper::class), suiteMapper: $suites);
 
 		$this->assertSame(['bob' => 'CERT-BOB', 'dave' => 'CERT-DAVE'], $factory->certificatesFor(targetUserIds: ['bob', 'carol', 'dave']));
 	}//end testManyRecipientsCertificatesInOneLookup()

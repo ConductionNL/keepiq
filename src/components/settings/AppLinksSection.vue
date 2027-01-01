@@ -7,7 +7,7 @@
   association file and iOS keeps opening Send links in the browser. The server
   checks the Team ID is 10 letters and digits; this form checks the same first.
 
-  @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+  @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
 -->
 <template>
 	<CnSettingsSection
@@ -80,10 +80,7 @@ export default {
 		validateSettings() {
 			const value = this.teamId.trim()
 			if (value !== '' && /^[A-Za-z0-9]{10}$/.test(value) === false) {
-				return t(
-					'keepiq',
-					'An Apple Team ID is 10 letters and digits.',
-				)
+				return t('keepiq', 'An Apple Team ID is 10 letters and digits.')
 			}
 			return null
 		},

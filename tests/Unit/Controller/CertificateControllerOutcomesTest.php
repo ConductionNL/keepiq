@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,6 +43,7 @@ use RuntimeException;
 
 #[CoversClass(CertificateController::class)]
 #[UsesClass(CertificateMetadata::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateControllerOutcomesTest extends TestCase {
 
 	/**
@@ -84,7 +86,7 @@ class CertificateControllerOutcomesTest extends TestCase {
 	 */
 	private function controller(): CertificateController {
 		return new CertificateController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -99,7 +101,7 @@ class CertificateControllerOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -244,7 +246,7 @@ class CertificateControllerOutcomesTest extends TestCase {
 	 */
 	public function testReissueSuitePassesTheAdminDecisionAndAnswersTheRow(): void {
 		$this->signIn('carol');
-		$this->areas->method('holds')->with('carol', AdminSettings::class)->willReturn(false);
+		$this->areas->method('holds')->willReturnMap([['carol', AdminSettings::class, false]]);
 		$this->service->expects($this->once())->method('reissueSuite')
 			->with('suite-1', 'carol', false)
 			->willReturn(['id' => 'suite-1', 'certificate' => 'PEM']);

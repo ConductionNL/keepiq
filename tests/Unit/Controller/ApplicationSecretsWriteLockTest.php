@@ -73,34 +73,34 @@ class ApplicationSecretsWriteLockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key) => ['key' => 'NEW'][$key] ?? null);
 		$request->method('getHeader')->willReturnCallback(fn (string $name) => $this->headers[$name] ?? '');
 		$this->envelopes = new MachineSecretEnvelopeService(
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			folderMapper: $this->createMock(FolderMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			folderMapper: $this->createStub(FolderMapper::class),
 		);
 		$service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
 		$this->controller = new ApplicationSecretsController(
 			request: $request,
 			secretMapper: $this->mapper,
-			folderMapper: $this->createMock(FolderMapper::class),
+			folderMapper: $this->createStub(FolderMapper::class),
 			secretService: $service,
 			envelopeService: $this->envelopes,
 			responseService: new MachineSecretResponseService(
 				request: $request,
 				envelopeService: $this->envelopes,
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				eventDispatcher: $this->createStub(IEventDispatcher::class),
 			),
 		);
 		$app = new Application();

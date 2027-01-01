@@ -44,8 +44,8 @@ const ROWS = [
 
 const stubs = {
 	CnSettingsSection: {
-		props: ['name', 'description'],
-		template: '<section><slot /></section>',
+		props: { name: String, description: String, wide: Boolean },
+		template: '<section :data-wide="String(wide)"><slot /></section>',
 	},
 	CnDataTable: {
 		props: ['rows', 'columns', 'loading', 'rowKey', 'emptyText'],
@@ -125,6 +125,13 @@ describe('MemberOverviewSection', () => {
 		)
 	})
 
+	it('spans the settings grid, so the table keeps its columns', async () => {
+		const wrapper = mountWith(MemberOverviewSection)
+		await flushPromises()
+
+		expect(wrapper.find('section').attributes('data-wide')).toBe('true')
+	})
+
 	it('filters on a status and pages forward', async () => {
 		const wrapper = mountWith(MemberOverviewSection)
 		await flushPromises()
@@ -176,9 +183,7 @@ describe('MemberOverviewSection', () => {
 		expect(dialog.find('[data-testid="revoke-suite-names"]').text()).toContain(
 			'suite-alice',
 		)
-		expect(
-			list.findComponent(AdminSuiteSection).vm.suiteId,
-		).toBe('suite-alice')
+		expect(list.findComponent(AdminSuiteSection).vm.suiteId).toBe('suite-alice')
 		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
 			false,
 		)
@@ -221,7 +226,9 @@ describe('MemberOverviewSection', () => {
 		list.findComponent({ name: 'OffboardUserDialog' }).vm.$emit('close')
 		await flushPromises()
 
-		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(false)
+		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
+			false,
+		)
 		expect(document.activeElement).toBe(button.element)
 		list.unmount()
 	})
@@ -233,9 +240,9 @@ describe('MemberOverviewSection', () => {
 		await flushPromises()
 		axios.get.mockClear()
 
-		list
-			.findComponent({ name: 'RevokeSuiteDialog' })
-			.vm.onRevoked({ clean: false })
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: false,
+		})
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/apps/keepiq/api/v1/admin/members',
@@ -243,9 +250,9 @@ describe('MemberOverviewSection', () => {
 		)
 		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(true)
 
-		list
-			.findComponent({ name: 'RevokeSuiteDialog' })
-			.vm.onRevoked({ clean: true })
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: true,
+		})
 		await flushPromises()
 		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(false)
 	})

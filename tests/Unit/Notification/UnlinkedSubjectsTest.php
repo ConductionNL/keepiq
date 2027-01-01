@@ -23,6 +23,7 @@ use OCA\Keepiq\Notification\SubjectRendering;
 use OCA\Keepiq\Notification\UnlinkedSubjects;
 use OCP\IL10N;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(UnlinkedSubjects::class)]
 #[UsesClass(SubjectRendering::class)]
+#[AllowMockObjectsWithoutExpectations]
 class UnlinkedSubjectsTest extends TestCase {
 	/**
 	 * The notification whose parsed fields are recorded.
@@ -76,7 +78,7 @@ class UnlinkedSubjectsTest extends TestCase {
 	 * @return SubjectRendering
 	 */
 	private function rendering(string $subject, array $params): SubjectRendering {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $p = []): string => vsprintf($text, $p)
 		);

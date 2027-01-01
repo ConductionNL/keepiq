@@ -34,10 +34,12 @@ use OCA\Keepiq\Service\FederatedShareResume;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareResumeTest extends TestCase {
 	private const SHARE_ID = '6d1f6c1e-0000-4000-8000-000000000001';
 	private const VERSION = '2026-11-25T10:00:00+00:00';
@@ -161,6 +163,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * source's lock, and Bob is told after the commit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(
@@ -188,6 +192,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * and the answer names the current version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-save-that-lands-during-the-resume-wins
 	 */
 	public function testAValueFromAnOlderVersionIsRefused(): void {
 		$this->shares->expects($this->never())->method('resumeSuspended');

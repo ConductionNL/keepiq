@@ -30,12 +30,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each endpoint runs the screen's service as an administrator.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AdminApplicationControllerTest extends TestCase {
 	/** @var ApplicationService&MockObject */
 	private ApplicationService $applications;
@@ -130,6 +132,7 @@ class AdminApplicationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
+	 * @spec openspec/specs/admin-api/spec.md#scenario-script-approves-a-pending-application
 	 */
 	public function testApproveRecordsTheCallerAsApprover(): void {
 		$this->applications->expects($this->exactly(2))->method('approve')
@@ -198,7 +201,7 @@ class AdminApplicationControllerTest extends TestCase {
 			return $this->application(id: $id);
 		});
 		$view = ['override' => ['defaultTtl' => 600], 'effective' => ['defaultTtl' => 600]];
-		$this->leases->method('policyView')->with('app-1')->willReturn($view);
+		$this->leases->method('policyView')->willReturnMap([['app-1', $view]]);
 		$this->leases->expects($this->once())->method('setPolicyOverride')->with('app-1', 600, null, null);
 
 		$this->assertSame(404, $this->controller()->getLeasePolicy(id: 'nope')->getStatus());

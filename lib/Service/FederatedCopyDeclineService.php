@@ -201,6 +201,20 @@ class FederatedCopyDeclineService implements FederatedCopyDeclineServiceInterfac
 			return null;
 		}
 
+		// Revoked, or a copy whose link a revocation or an older decline
+		// dropped: nothing to take back.
+		return $this->recipientOutcome(secret: $secret, userId: $userId) ?? self::RESTORE_ENDED;
+	}//end copyRestored()
+
+	/**
+	 * The restore outcome of the first inbound row of this recipient that has one.
+	 *
+	 * @param Secret $secret The read-only federated copy
+	 * @param string $userId The recipient
+	 *
+	 * @return string|null The outcome, or null when no row of the recipient has one
+	 */
+	private function recipientOutcome(Secret $secret, string $userId): ?string {
 		foreach ($this->inboundMapper->findBySecretId(secretId: $secret->getId()) as $row) {
 			if ($row->getRecipientUid() !== $userId) {
 				continue;
@@ -212,10 +226,8 @@ class FederatedCopyDeclineService implements FederatedCopyDeclineServiceInterfac
 			}
 		}
 
-		// Revoked, or a copy whose link a revocation or an older decline
-		// dropped: nothing to take back.
-		return self::RESTORE_ENDED;
-	}//end copyRestored()
+		return null;
+	}//end recipientOutcome()
 
 	/**
 	 * What restoring the copy does for one of the recipient's share rows:

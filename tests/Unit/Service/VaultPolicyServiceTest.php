@@ -54,7 +54,7 @@ class VaultPolicyServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			fn (string $app, string $key, bool $default = false): bool => (bool)($this->store[$key] ?? $default)
 		);
@@ -71,21 +71,21 @@ class VaultPolicyServiceTest extends TestCase {
 			return true;
 		});
 
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'staff');
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => $uid === 'erin' && $gid === 'staff'
 		);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->events[] = $event;
 			}
 		});
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($admin);
 
 		$this->service = new VaultPolicyService(
@@ -96,9 +96,9 @@ class VaultPolicyServiceTest extends TestCase {
 		);
 		$this->admin = new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
 			userSession: $session,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			policyService: new \OCA\Keepiq\Service\PasswordPolicyService(
 				appConfig: $appConfig,
 				userSession: $session,

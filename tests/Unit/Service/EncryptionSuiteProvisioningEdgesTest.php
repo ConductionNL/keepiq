@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\SuiteSetupGuard;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -45,6 +46,7 @@ use RuntimeException;
 #[UsesClass(SuiteSetupGuard::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	/**
 	 * The CA double.
@@ -116,9 +118,9 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 		$suite->setCertificate($certificate);
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getCloudId')->willReturn('alice@cloud.example.test');
-		$this->users->method('get')->with('alice')->willReturn($user);
+		$this->users->method('get')->willReturnMap([['alice', $user]]);
 		$this->ca->expects($this->once())->method('signPublicKey')
 			->with($publicKeyPem, 'alice@cloud.example.test')
 			->willReturn('NEW-CERT');
@@ -133,11 +135,11 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 */
 	private function service(): EncryptionSuiteProvisioningService {
 		return new EncryptionSuiteProvisioningService(
-			mapper: $this->createMock(EncryptionSuiteMapper::class),
+			mapper: $this->createStub(EncryptionSuiteMapper::class),
 			caService: $this->ca,
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 			userManager: $this->users,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 }//end class

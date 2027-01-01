@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\RecoveryEnrolmentService;
 use OCA\Keepiq\Service\RecoveryKeyService;
 use OCA\Keepiq\Service\RecoveryPolicyService;
 use OCA\Keepiq\Service\RecoveryRequestService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RecoveryRequestService::class)]
 #[UsesClass(RecoveryRequest::class)]
 #[UsesClass(RecoveryEnrolment::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryRequestLifecycleGapsTest extends TestCase {
 	/**
 	 * The request rows.
@@ -69,13 +71,13 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 
 		return new RecoveryRequestService(
 			requests: $this->requests,
-			approvals: $this->createMock(RecoveryApprovalMapper::class),
-			enrolments: $this->createMock(RecoveryEnrolmentMapper::class),
+			approvals: $this->createStub(RecoveryApprovalMapper::class),
+			enrolments: $this->createStub(RecoveryEnrolmentMapper::class),
 			enrolment: $this->enrolment,
-			keys: $this->createMock(RecoveryKeyService::class),
+			keys: $this->createStub(RecoveryKeyService::class),
 			policy: $policy,
-			notifications: $this->createMock(NotificationService::class),
-			audit: $this->createMock(RecoveryAudit::class),
+			notifications: $this->createStub(NotificationService::class),
+			audit: $this->createStub(RecoveryAudit::class),
 		);
 	}//end service()
 
@@ -110,10 +112,10 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		$service = $this->service();
 		$enrolment = new RecoveryEnrolment();
 		$enrolment->setSuiteId('suite-1');
-		$this->enrolment->method('current')->with(userId: 'alice')->willReturn($enrolment);
+		$this->enrolment->method('current')->willReturnMap([['alice', $enrolment]]);
 		$open = $this->request(id: 'r-open', status: RecoveryRequestService::STATUS_APPROVED, expires: new DateTime('+1 day'));
 		$closed = $this->request(id: 'r-closed', status: RecoveryRequestService::STATUS_DECLINED, expires: null);
-		$this->requests->method('findByUser')->with('alice')->willReturn([$open, $closed]);
+		$this->requests->method('findByUser')->willReturnMap([['alice', [$open, $closed]]]);
 		$this->requests->expects($this->once())->method('update')->with($open);
 		$this->requests->method('insert')->willReturnArgument(0);
 
@@ -137,15 +139,15 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		$this->service();
 		$enrolment = new RecoveryEnrolment();
 		$enrolment->setSuiteId('suite-1');
-		$this->enrolment->method('current')->with(userId: 'alice')->willReturn($enrolment);
+		$this->enrolment->method('current')->willReturnMap([['alice', $enrolment]]);
 		$this->requests->method('findByUser')->willReturn([]);
 		$this->requests->method('insert')->willReturnArgument(0);
 
-		$policy = $this->createMock(RecoveryPolicyService::class);
+		$policy = $this->createStub(RecoveryPolicyService::class);
 		$policy->method('policy')->willReturn('optional');
 		$policy->method('officers')->willReturn(['olga', 'omar']);
 		$told = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId) use (&$told): bool {
 				$told[] = $subject . ':' . $recipientId;
@@ -154,13 +156,13 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 		);
 		$service = new RecoveryRequestService(
 			requests: $this->requests,
-			approvals: $this->createMock(RecoveryApprovalMapper::class),
-			enrolments: $this->createMock(RecoveryEnrolmentMapper::class),
+			approvals: $this->createStub(RecoveryApprovalMapper::class),
+			enrolments: $this->createStub(RecoveryEnrolmentMapper::class),
 			enrolment: $this->enrolment,
-			keys: $this->createMock(RecoveryKeyService::class),
+			keys: $this->createStub(RecoveryKeyService::class),
 			policy: $policy,
 			notifications: $notifications,
-			audit: $this->createMock(RecoveryAudit::class),
+			audit: $this->createStub(RecoveryAudit::class),
 		);
 
 		$before = time();

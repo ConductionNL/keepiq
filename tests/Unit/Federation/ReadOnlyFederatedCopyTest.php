@@ -68,7 +68,9 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -78,10 +80,11 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
  */
+#[AllowMockObjectsWithoutExpectations]
 class ReadOnlyFederatedCopyTest extends TestCase {
 	use ShareRowJudgeFixture;
 
-	/** @var SecretMapper&MockObject */
+	/** @var SecretMapper&Stub */
 	private SecretMapper $secrets;
 
 	/** @var ShareTargetMapper&MockObject */
@@ -95,7 +98,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 	protected function setUp(): void {
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->targets = $this->createMock(ShareTargetMapper::class);
-		$this->suites  = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites  = $this->createStub(EncryptionSuiteMapper::class);
 
 		// Bob owns the row; it is nobody's local share copy. Only the
 		// read-only flag stands between him and every write below.
@@ -125,7 +128,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 	}
 
 	private function session(): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -133,7 +136,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 	}
 
 	private function auth(): ShareAuthorizationService {
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willThrowException(new DoesNotExistException('none'));
 		return new ShareAuthorizationService(
 			secretMapper: $this->secrets,
@@ -144,20 +147,20 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 
 	private function shareController(): ShareController {
 		$auth = $this->auth();
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturn([]);
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 		$resolver = new ShareRestrictionResolver(
 			secretMapper: $this->secrets,
 			shareTargetMapper: $this->targets,
 			groupShareMapper: $groupShares,
 			teamFolders: $teamFolders,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
-		$notifications = $this->createMock(NotificationService::class);
-		$db = $this->createMock(IDBConnection::class);
+		$notifications = $this->createStub(NotificationService::class);
+		$db = $this->createStub(IDBConnection::class);
 
 		$service = new ShareService(
 			mapper: $this->targets,
@@ -176,7 +179,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 				secretMapper: $this->secrets,
 				db: $db,
 				auth: $auth,
-				versionService: $this->createMock(SecretVersionService::class),
+				versionService: $this->createStub(SecretVersionService::class),
 				guards: new ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets), secrets: $this->secrets, suites: $this->suites, auth: $auth),
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $this->targets), suites: $this->suites, auth: $auth),
 			),
@@ -185,7 +188,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 				mapper: $this->targets,
 				secretMapper: $this->secrets,
 				db: $db,
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->createStub(LoggerInterface::class),
 				auth: $auth,
 				quarantineScan: $this->clearedQuarantineScan(),
 			),
@@ -193,7 +196,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 
-		return new ShareController($this->createMock(IRequest::class), $service, $this->session());
+		return new ShareController($this->createStub(IRequest::class), $service, $this->session());
 	}
 
 	/**
@@ -202,18 +205,18 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateIsForbidden(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => ($name === 'name') ? 'Mine now' : $default
 		);
 		$service = new SecretService(
 			mapper: $this->secrets,
-			typeService: $this->createMock(SecretTypeService::class),
+			typeService: $this->createStub(SecretTypeService::class),
 			suiteMapper: $this->suites,
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -250,20 +253,20 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 		$service = new GroupShareService(
 			mapper: $groupShares,
 			shareTargetMapper: $this->targets,
-			bulkGrantMapper: $this->createMock(BulkGrantShareTargetMapper::class),
+			bulkGrantMapper: $this->createStub(BulkGrantShareTargetMapper::class),
 			secretMapper: $this->secrets,
 			suiteMapper: $this->suites,
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			notificationService: $this->createMock(NotificationService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			shareManager: $this->createMock(IShareManager::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			notificationService: $this->createStub(NotificationService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			shareManager: $this->createStub(IShareManager::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 
-		$response = (new GroupShareController($this->createMock(IRequest::class), $service, $this->session()))
+		$response = (new GroupShareController($this->createStub(IRequest::class), $service, $this->session()))
 			->create('copy', 'friends');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
@@ -282,7 +285,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 			authorizer: new DelegationAuthorizer(secretMapper: $this->secrets, rowJudge: $this->shareRowJudgeWhereEveryoneHoldsACopy()),
 		);
 
-		$response = (new DelegationController($this->createMock(IRequest::class), $service, $this->session()))
+		$response = (new DelegationController($this->createStub(IRequest::class), $service, $this->session()))
 			->create('copy', 'mallory');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
@@ -298,22 +301,22 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 		$links->expects($this->never())->method('insert');
 		$service = new LinkShareService(
 			mapper: $links,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: $this->auth(),
 		);
-		$suites = $this->createMock(EncryptionSuiteService::class);
+		$suites = $this->createStub(EncryptionSuiteService::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-bob');
 		$suites->method('getActiveSuite')->willReturn($suite);
 
 		$response = (new LinkShareController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$service,
 			$suites,
 			$this->session(),
-			$this->createMock(IURLGenerator::class),
-			$this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
+			$this->createStub(IURLGenerator::class),
+			$this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		))->create('copy', 'BLOB', 'SALT');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());

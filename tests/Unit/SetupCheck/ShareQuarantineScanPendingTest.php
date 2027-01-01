@@ -46,20 +46,20 @@ class ShareQuarantineScanPendingTest extends TestCase {
 	 * @return ShareQuarantineScanPending
 	 */
 	private function check(string $completed): ShareQuarantineScanPending {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === ShareQuarantineScanner::COMPLETED_KEY && $completed !== '' ? $completed : $default)
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ShareQuarantineScanPending(
 			scanner: new ShareQuarantineScanner(
-				db: $this->createMock(IDBConnection::class),
+				db: $this->createStub(IDBConnection::class),
 				appConfig: $appConfig,
 				logger: new NullLogger(),
-				auditService: $this->createMock(AuditService::class),
-				siem: $this->createMock(SiemService::class),
+				auditService: $this->createStub(AuditService::class),
+				siem: $this->createStub(SiemService::class),
 			),
 			l10n: $l10n,
 		);
@@ -102,14 +102,14 @@ class ShareQuarantineScanPendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameAndSuccessTextAreTranslated(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
 				['keepiq', ShareQuarantineScanner::COMPLETED_KEY, '', ShareQuarantineScanner::INITIAL_GENERATION],
 				['keepiq', ShareQuarantineScanner::GENERATION_KEY, ShareQuarantineScanner::INITIAL_GENERATION, ShareQuarantineScanner::INITIAL_GENERATION],
 			]
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnMap(
 			[
 				['Keepiq share quarantine scan', [], 'Keepiq-scan op quarantaine van shares'],
@@ -119,11 +119,11 @@ class ShareQuarantineScanPendingTest extends TestCase {
 
 		$check = new ShareQuarantineScanPending(
 			scanner: new ShareQuarantineScanner(
-				db: $this->createMock(IDBConnection::class),
+				db: $this->createStub(IDBConnection::class),
 				appConfig: $appConfig,
 				logger: new NullLogger(),
-				auditService: $this->createMock(AuditService::class),
-				siem: $this->createMock(SiemService::class),
+				auditService: $this->createStub(AuditService::class),
+				siem: $this->createStub(SiemService::class),
 			),
 			l10n: $l10n,
 		);

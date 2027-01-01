@@ -42,6 +42,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the passkey vault-login service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PasskeyServiceTest extends TestCase {
 	private PasskeyService $service;
 
@@ -150,7 +152,7 @@ class PasskeyServiceTest extends TestCase {
 				verifier: $verifier,
 				web: $enrolment,
 				mapper: $this->mapper,
-				dispatcher: $this->createMock(IEventDispatcher::class),
+				dispatcher: $this->createStub(IEventDispatcher::class),
 				logger: $this->logger,
 			),
 		);
@@ -296,6 +298,8 @@ class PasskeyServiceTest extends TestCase {
 	 * The owner can revoke their own passkey (§5.1).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/extension-biometric-unlock/spec.md#scenario-revoking-a-lost-laptops-extension-credential
 	 */
 	public function testRevokeByOwner(): void {
 		$credential = $this->makeCredential('c1');
@@ -704,7 +708,7 @@ class PasskeyServiceTest extends TestCase {
 		$credential = $this->makeCredential(id: 'p1');
 		$credential->setClientKind('web');
 		$credential->setSignCount(4);
-		$this->mapper->method('findActiveByOwner')->with('alice')->willReturn([$other, $credential]);
+		$this->mapper->method('findActiveByOwner')->willReturnMap([['alice', [$other, $credential]]]);
 		$this->challenges->expects($this->once())->method('takeUnlock')->with('alice')->willReturn('U-raw');
 		$assertion = ['rawId' => 'cred-p1'];
 		$this->verifier->expects($this->once())->method('verifyUnlock')

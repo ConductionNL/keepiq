@@ -51,16 +51,16 @@ class BackupServiceGapsTest extends TestCase {
 	 */
 	public function testUnreadableArchiveFailsTheRun(): void {
 		$missing = sys_get_temp_dir() . '/keepiq-missing-' . bin2hex(random_bytes(6)) . '/archive.zip';
-		$store = $this->createMock(ArchiveStore::class);
+		$store = $this->createStub(ArchiveStore::class);
 		$store->method('tempFolder')->willReturn(sys_get_temp_dir());
 		$store->method('tempFile')->willReturn($missing);
 		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->expects($this->never())->method('newFile');
 		$store->method('archives')->willReturn($folder);
 
-		$settings = $this->createMock(BackupSettings::class);
+		$settings = $this->createStub(BackupSettings::class);
 		$settings->method('read')->willReturn([BackupSettings::PUBLIC_KEY => '', BackupSettings::RETENTION => 7]);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$statuses = [];
 		$appConfig->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$statuses): bool {
@@ -70,14 +70,14 @@ class BackupServiceGapsTest extends TestCase {
 		);
 
 		$service = new BackupService(
-			writer: $this->createMock(ArchiveWriter::class),
-			cipher: $this->createMock(ArchiveCipher::class),
+			writer: $this->createStub(ArchiveWriter::class),
+			cipher: $this->createStub(ArchiveCipher::class),
 			settings: $settings,
 			store: $store,
 			appConfig: $appConfig,
-			time: $this->createMock(ITimeFactory::class),
-			audit: $this->createMock(AuditService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			time: $this->createStub(ITimeFactory::class),
+			audit: $this->createStub(AuditService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		// The fopen() call warns on the missing file before returning false; that warning is not under test.

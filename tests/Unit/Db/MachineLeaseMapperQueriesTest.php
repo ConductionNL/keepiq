@@ -28,6 +28,7 @@ use OCA\Keepiq\Db\MachineLease;
 use OCA\Keepiq\Db\MachineLeaseMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversTrait(FindsByStringId::class)]
 #[UsesClass(MachineLease::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MachineLeaseMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

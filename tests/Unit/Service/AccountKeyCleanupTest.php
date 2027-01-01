@@ -61,7 +61,7 @@ class AccountKeyCleanupTest extends TestCase {
 	 */
 	public function testTheSuitesGoWithTheirMigrations(): void {
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
-		$suites->method('findByOwner')->with('user', 'anne')->willReturn([$this->suite(id: 's1'), $this->suite(id: 's2')]);
+		$suites->method('findByOwner')->willReturnMap([['user', 'anne', [$this->suite(id: 's1'), $this->suite(id: 's2')]]]);
 		$suites->expects($this->once())->method('deleteByOwnerUser')->with('anne')->willReturn(2);
 		$migrations = $this->createMock(SuiteMigrationMapper::class);
 		$migrations->expects($this->once())->method('deleteBySuiteIds')->with(['s1', 's2']);
@@ -69,8 +69,8 @@ class AccountKeyCleanupTest extends TestCase {
 		$cleanup = new AccountSuiteCleanupService(
 			suiteMapper: $suites,
 			migrationMapper: $migrations,
-			emergencyMapper: $this->createMock(EmergencyContactMapper::class),
-			passkeyMapper: $this->createMock(PasskeyMapper::class)
+			emergencyMapper: $this->createStub(EmergencyContactMapper::class),
+			passkeyMapper: $this->createStub(PasskeyMapper::class)
 		);
 		$cleanup->removeSuites(userId: 'anne', report: $report);
 		$this->assertSame(expected: 2, actual: $report->suitesDeleted);
@@ -85,12 +85,12 @@ class AccountKeyCleanupTest extends TestCase {
 		$emergency = $this->createMock(EmergencyContactMapper::class);
 		$emergency->expects($this->once())->method('deleteByUser')->with('anne')->willReturn(3);
 		$passkeys = $this->createMock(PasskeyMapper::class);
-		$passkeys->method('findByOwner')->with('anne')->willReturn(['p1', 'p2']);
+		$passkeys->method('findByOwner')->willReturnMap([['anne', ['p1', 'p2']]]);
 		$passkeys->expects($this->once())->method('deleteByOwner')->with('anne');
 		$report = new DeletionReport();
 		$cleanup = new AccountSuiteCleanupService(
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationMapper: $this->createMock(SuiteMigrationMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationMapper: $this->createStub(SuiteMigrationMapper::class),
 			emergencyMapper: $emergency,
 			passkeyMapper: $passkeys
 		);
@@ -107,7 +107,7 @@ class AccountKeyCleanupTest extends TestCase {
 	 */
 	private function resolver(?EncryptionSuite $suite): ApplicationJwkResolver {
 		$suites = $this->createMock(EncryptionSuiteMapper::class);
-		$found = $suites->method('findActiveByOwner')->with('application', 'app-1');
+		$found = $suites->expects($this->once())->method('findActiveByOwner')->with('application', 'app-1');
 		if ($suite === null) {
 			$found->willThrowException(new DoesNotExistException('none'));
 		} else {

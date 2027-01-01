@@ -14,11 +14,13 @@ use OCA\Keepiq\Service\LinkShareMail;
 use OCA\Keepiq\Service\LinkShareReminders;
 use OCA\Keepiq\Service\LinkShareSenderSettings;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * keepiq-share-sender REQ-KSS-005: one reminder for an unopened share, with a fixed clock.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareRemindersTest extends TestCase {
 	private $shares;
 	private $audit;

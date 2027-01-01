@@ -51,6 +51,8 @@ class LicenceDeclarationTest extends TestCase {
 	/**
 	 * The app manifest's licence reads EUPL-1.2 and matches LICENSE and composer.json.
 	 *
+	 * @spec openspec/specs/distribution/spec.md#scenario-manifest-matches-the-canonical-licence
+	 *
 	 * @return void
 	 */
 	public function testTheManifestMatchesTheCanonicalLicence(): void {
@@ -67,6 +69,8 @@ class LicenceDeclarationTest extends TestCase {
 
 	/**
 	 * No licence-of-record file declares another licence.
+	 *
+	 * @spec openspec/specs/distribution/spec.md#scenario-no-contradictory-licence-declaration-remains
 	 *
 	 * @return void
 	 */

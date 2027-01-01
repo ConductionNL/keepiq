@@ -12,14 +12,20 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 
 use OCA\Keepiq\Service\ShareSave\ShareSaveCall;
+use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
+use OCA\Keepiq\Service\ShareSave\ShareSaveEntryParser;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A share save call carries exactly the row, request and caller it was given.
  */
 #[CoversClass(ShareSaveCall::class)]
+#[UsesClass(ShareSaveEntries::class)]
+#[UsesClass(ShareSaveEntryParser::class)]
+#[UsesClass(ShareSaveRequest::class)]
 class ShareSaveCallTest extends TestCase {
 
 	/**

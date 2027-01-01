@@ -30,12 +30,14 @@ use OCA\Keepiq\Service\NotificationService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * Every refusal and write of a device-approval request.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DeviceApprovalCreateTest extends TestCase {
 
 	/**

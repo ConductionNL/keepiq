@@ -52,19 +52,19 @@ describe('SecretShareDialog createLink', () => {
 		await wrapper.vm.createLink()
 
 		expect(useSecretStore().fetchSecret).toHaveBeenCalledWith('secret-7')
-		expect(create).toHaveBeenCalledWith(
-			'secret-7',
-			{
+		expect(create).toHaveBeenCalledWith({
+			secretId: 'secret-7',
+			snapshot: {
 				name: 'DB',
 				url: 'https://db.example',
 				login: 'root',
 				key: 'k-1',
 				additionalFields: { a: 1 },
 			},
-			3,
-			new Date('2031-01-02T23:59:59').toISOString(),
-		)
-		expect(Object.keys(create.mock.calls[0][1])).toEqual([
+			usageLimit: 3,
+			expiresAt: new Date('2031-01-02T23:59:59').toISOString(),
+		})
+		expect(Object.keys(create.mock.calls[0][0].snapshot)).toEqual([
 			'name',
 			'url',
 			'login',
@@ -88,14 +88,14 @@ describe('SecretShareDialog createLink', () => {
 		const wrapper = mountDialog()
 		await wrapper.vm.createLink()
 
-		expect(create.mock.calls[0][1]).toEqual({
+		expect(create.mock.calls[0][0].snapshot).toEqual({
 			name: 'Bare',
 			url: null,
 			login: null,
 			key: '',
 			additionalFields: null,
 		})
-		expect(create.mock.calls[0][3]).toBe(null)
+		expect(create.mock.calls[0][0].expiresAt).toBe(null)
 	})
 
 	it.each([

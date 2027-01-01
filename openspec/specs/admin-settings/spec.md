@@ -40,11 +40,13 @@ The admin settings page MUST start with a `CnVersionInfoCard` showing the app na
 The admin MUST be able to configure the minimum master password strength requirements.
 
 #### Scenario: Admin raises minimum length
+
 - GIVEN an admin sets `min_password_length` to 16
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords shorter than 16 characters
 
 #### Scenario: Admin raises minimum score
+
 - GIVEN an admin sets `min_password_score` to 4
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords with zxcvbn score below 4
@@ -96,11 +98,13 @@ The admin MUST be able to perform CA management actions.
 The admin settings MUST provide access to the application approval queue.
 
 #### Scenario: Pending applications exist
+
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions
 
 #### Scenario: No pending applications
+
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
@@ -147,6 +151,7 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND choosing Audit and compliance MUST change the address to #audit
 
 #### Scenario: A link to a section opens its area tab
+
 - GIVEN the address /settings/admin/keepiq#section-siem
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/keepiq#audit

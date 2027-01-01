@@ -128,11 +128,11 @@ describe('exportCxpSealed', () => {
 		const { request, session } = await createImportRequest()
 		const store = useExportStore()
 
-		const { envelope, itemCount } = await store.exportCxpSealed(
+		const { envelope, itemCount } = await store.exportCxpSealed({
 			request,
 			secrets,
-			[],
-		)
+			folders: [],
+		})
 
 		expect(itemCount).toBe(1)
 		expect(post).toHaveBeenCalledWith('/apps/keepiq/api/v1/export/events', {
@@ -156,13 +156,13 @@ describe('exportCxpSealed', () => {
 		const { request } = await createImportRequest()
 		const store = useExportStore()
 
-		const result = await store.exportCxpSealed(
+		const result = await store.exportCxpSealed({
 			request,
 			secrets,
-			[],
-			{ mode: 'vault' },
-			{ dryRun: true },
-		)
+			folders: [],
+			scope: { mode: 'vault' },
+			options: { dryRun: true },
+		})
 
 		expect(result.envelope).toBeNull()
 		expect(result.itemCount).toBe(1)
@@ -175,7 +175,11 @@ describe('exportCxpSealed', () => {
 		const store = useExportStore()
 
 		await expect(
-			store.exportCxpSealed({ ...request, v: 'other' }, secrets, []),
+			store.exportCxpSealed({
+				request: { ...request, v: 'other' },
+				secrets,
+				folders: [],
+			}),
 		).rejects.toThrow(/unsupported request version/)
 		expect(post).not.toHaveBeenCalled()
 		expect(store.error).toMatch(/unsupported request version/)

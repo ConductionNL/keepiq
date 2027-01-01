@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Opening a value stamps last used; the list carries tags and filters; a delete drops the tags.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceOrganisationTest extends TestCase {
 	/** @var SecretMapper&MockObject */
 	private SecretMapper $mapper;
@@ -61,12 +63,12 @@ class SecretServiceOrganisationTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			tagMapper: $this->tags,
@@ -124,7 +126,7 @@ class SecretServiceOrganisationTest extends TestCase {
 		);
 		$this->mapper->method('countByOwner')->willReturn(1);
 		$this->mapper->expects($this->never())->method('markUsed');
-		$this->tags->method('findTagsBySecretIds')->with('alice', ['s-1'])->willReturn(['s-1' => ['finance']]);
+		$this->tags->method('findTagsBySecretIds')->willReturnMap([['alice', ['s-1'], ['s-1' => ['finance']]]]);
 
 		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(filters: new SecretListFilters(favourite: true, tag: 'finance'), window: new SecretListWindow(sort: 'last_used_at', direction: 'desc', page: 1, limit: 50), state: SecretMapper::STATE_LIVE));
 

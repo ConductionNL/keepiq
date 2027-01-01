@@ -244,6 +244,7 @@ describe('Generator', () => {
 		expect(lastSaved(sent)).toMatchObject({ options: { password: { length: 14, includeSpecialCharacters: false, minSpecial: 0, avoidAmbiguous: false } } })
 	})
 
+	// @spec openspec/specs/extension-generator-policy/spec.md#scenario-a-policy-that-requires-numbers-and-symbols
 	it('locks numbers and special characters on under a policy that requires both, with a floor of 14', async () => {
 		renderGenerator({ generator: { options: options((o) => Object.assign(o.password, { length: 8, includeDigits: false, minDigits: 0, includeSpecialCharacters: false, minSpecial: 0 })), policy: policy({ minLength: 14, requireDigit: true, requireSymbol: true }) } })
 		await shows('password-1')

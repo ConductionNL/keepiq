@@ -20,6 +20,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -31,6 +32,7 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/new-device-approval/spec.md#requirement-approval-seals-the-unlock-key-and-needs-proof-of-the-master-password
  */
+#[AllowMockObjectsWithoutExpectations]
 class DeviceApprovalControllerTest extends TestCase {
 
 	/** @var DeviceApprovalMapper&MockObject */
@@ -63,11 +65,11 @@ class DeviceApprovalControllerTest extends TestCase {
 	}
 
 	private function controller(string $uid, string $secretHeader = ''): DeviceApprovalController {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueBool')->willReturnCallback(fn () => $this->enabled);
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturn('the-secret');
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				$this->audits[] = $event;
@@ -75,7 +77,7 @@ class DeviceApprovalControllerTest extends TestCase {
 		);
 		$service = new DeviceApprovalService($this->mapper, $this->notifications, $config, $random, $dispatcher);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -172,10 +174,10 @@ class DeviceApprovalControllerTest extends TestCase {
 	public function testTheJobExpiresAndDropsAnUnclaimedKeyAndAuditsHoldNoKey(): void {
 		$this->row->setStatus(DeviceApproval::STATUS_APPROVED);
 		$this->row->setSealedUnlockKey('SEALED');
-		$mapper = $this->createMock(DeviceApprovalMapper::class);
+		$mapper = $this->createStub(DeviceApprovalMapper::class);
 		$mapper->method('findLapsed')->willReturn([$this->row]);
 		$mapper->method('update')->willReturnArgument(0);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				$this->audits[] = $event;
@@ -184,8 +186,8 @@ class DeviceApprovalControllerTest extends TestCase {
 		$service = new DeviceApprovalService(
 			$mapper,
 			$this->notifications,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(ISecureRandom::class),
+			$this->createStub(IAppConfig::class),
+			$this->createStub(ISecureRandom::class),
 			$dispatcher
 		);
 

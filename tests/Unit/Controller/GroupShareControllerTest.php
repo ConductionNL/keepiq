@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * quietly called into the service would be an unspecified mutation.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class GroupShareControllerTest extends TestCase {
 
 	/**
@@ -90,7 +92,7 @@ class GroupShareControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -102,7 +104,7 @@ class GroupShareControllerTest extends TestCase {
 	 */
 	private function controller(): GroupShareController {
 		return new GroupShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			groupShareService: $this->groupShareService,
 			userSession: $this->userSession
 		);

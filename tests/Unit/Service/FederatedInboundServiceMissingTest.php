@@ -48,7 +48,7 @@ final class FederatedInboundServiceMissingTest extends TestCase {
 		$audit->expects($this->never())->method('recordInbound');
 		$service = new FederatedInboundService(
 			inboundMapper: $inbound,
-			copies: $this->createMock(FederatedCopyService::class),
+			copies: $this->createStub(FederatedCopyService::class),
 			audit: $audit,
 		);
 

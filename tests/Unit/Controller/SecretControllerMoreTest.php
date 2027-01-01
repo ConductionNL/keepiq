@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretControllerMoreTest extends TestCase {
 
 	/**
@@ -77,7 +79,7 @@ class SecretControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): SecretController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
@@ -85,7 +87,7 @@ class SecretControllerMoreTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new SecretController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			secretService: $this->secretService,
 			userSession: $session,
 		);

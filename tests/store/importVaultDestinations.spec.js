@@ -30,26 +30,53 @@ describe('writableTeamFolders', () => {
 			{ id: 'w1', name: 'Write', grade: 'write' },
 			{ id: 'm1', name: 'Manage', grade: 'manage' },
 		]
-		expect(writableTeamFolders(owned, memberOf).map((tf) => tf.id)).toEqual(['o1', 'w1', 'm1'])
+		expect(writableTeamFolders(owned, memberOf).map((tf) => tf.id)).toEqual([
+			'o1',
+			'w1',
+			'm1',
+		])
 	})
 })
 
 describe('proposeDestinations', () => {
 	it('matches a vault to the team folder of the same name and proposes a new one otherwise', () => {
-		const destinations = proposeDestinations(['Algemeen', 'Backoffice'], [{ id: 7, name: 'Algemeen' }])
+		const destinations = proposeDestinations(
+			['Algemeen', 'Backoffice'],
+			[{ id: 7, name: 'Algemeen' }],
+		)
 
-		expect(destinations.Algemeen).toEqual({ kind: DESTINATION_EXISTING, teamFolderId: '7', name: 'Algemeen' })
-		expect(destinations.Backoffice).toEqual({ kind: DESTINATION_NEW, name: 'Backoffice' })
+		expect(destinations.Algemeen).toEqual({
+			kind: DESTINATION_EXISTING,
+			teamFolderId: '7',
+			name: 'Algemeen',
+		})
+		expect(destinations.Backoffice).toEqual({
+			kind: DESTINATION_NEW,
+			name: 'Backoffice',
+		})
 	})
 
 	it('ignores case and surrounding spaces when matching', () => {
-		const destinations = proposeDestinations(['algemeen'], [{ id: 'a', name: ' Algemeen ' }])
+		const destinations = proposeDestinations(
+			['algemeen'],
+			[{ id: 'a', name: ' Algemeen ' }],
+		)
 
-		expect(destinations.algemeen).toEqual({ kind: DESTINATION_EXISTING, teamFolderId: 'a', name: 'Algemeen' })
+		expect(destinations.algemeen).toEqual({
+			kind: DESTINATION_EXISTING,
+			teamFolderId: 'a',
+			name: 'Algemeen',
+		})
 	})
 
 	it('proposes a new team folder when two team folders share the name', () => {
-		const destinations = proposeDestinations(['Ops'], [{ id: 'a', name: 'Ops' }, { id: 'b', name: 'ops' }])
+		const destinations = proposeDestinations(
+			['Ops'],
+			[
+				{ id: 'a', name: 'Ops' },
+				{ id: 'b', name: 'ops' },
+			],
+		)
 
 		expect(destinations.Ops).toEqual({ kind: DESTINATION_NEW, name: 'Ops' })
 	})
@@ -89,12 +116,24 @@ describe('the vault sharing store', () => {
 	it('proposes destinations on load and keeps a choice the importer made', () => {
 		setActivePinia(createPinia())
 		const sharing = useVaultSharingStore()
-		sharing.setDestination('Algemeen', { kind: DESTINATION_NONE, name: 'Algemeen' })
+		sharing.setDestination('Algemeen', {
+			kind: DESTINATION_NONE,
+			name: 'Algemeen',
+		})
 
-		sharing.proposeDestinations(['Algemeen', 'Backoffice'], [{ id: 'a', name: 'Algemeen' }])
+		sharing.proposeDestinations(
+			['Algemeen', 'Backoffice'],
+			[{ id: 'a', name: 'Algemeen' }],
+		)
 
-		expect(sharing.destinations.Algemeen).toEqual({ kind: DESTINATION_NONE, name: 'Algemeen' })
-		expect(sharing.destinations.Backoffice).toEqual({ kind: DESTINATION_NEW, name: 'Backoffice' })
+		expect(sharing.destinations.Algemeen).toEqual({
+			kind: DESTINATION_NONE,
+			name: 'Algemeen',
+		})
+		expect(sharing.destinations.Backoffice).toEqual({
+			kind: DESTINATION_NEW,
+			name: 'Backoffice',
+		})
 	})
 })
 
@@ -113,19 +152,51 @@ describe('vaultPasswordCounts', () => {
 })
 
 describe('destinationOptions', () => {
-	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
+	const translate = (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
+
+	it('asks for the named labels unescaped, so a name keeps its ampersand', () => {
+		const calls = []
+		const escaping = (_app, text, vars = {}, _count, options) => {
+			calls.push(options)
+			const value = (key) =>
+				options?.escape === false
+					? vars[key]
+					: String(vars[key]).replace(/&/g, '&amp;')
+			return text.replace(/\{(\w+)\}/g, (_m, key) => value(key))
+		}
+
+		const options = destinationOptions('R&D', {
+			teamFolders: [{ id: 'a', name: 'Demos & test' }],
+			translate: escaping,
+		})
+
+		expect(options.map((option) => option.label).slice(0, 2)).toEqual([
+			'Existing: Demos & test',
+			'New: R&D',
+		])
+	})
 
 	it('offers every writable team folder, a new one named after the vault and not sharing', () => {
-		const options = destinationOptions('Backoffice', { teamFolders: [{ id: 'a', name: 'Algemeen' }], translate })
+		const options = destinationOptions('Backoffice', {
+			teamFolders: [{ id: 'a', name: 'Algemeen' }],
+			translate,
+		})
 
 		expect(options.map((option) => option.label)).toEqual([
 			'Existing: Algemeen',
 			'New: Backoffice',
 			'Do not share (stays in my vault)',
 		])
-		expect(options.map((option) => option.key)).toEqual(['existing:a', 'new', 'none'])
+		expect(options.map((option) => option.key)).toEqual([
+			'existing:a',
+			'new',
+			'none',
+		])
 		expect(destinationKey(options[0].destination)).toBe('existing:a')
-		expect(destinationKey({ kind: DESTINATION_NEW, name: 'Other name' })).toBe('new')
+		expect(destinationKey({ kind: DESTINATION_NEW, name: 'Other name' })).toBe(
+			'new',
+		)
 		expect(destinationKey(options[2].destination)).toBe('none')
 	})
 })

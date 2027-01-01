@@ -41,6 +41,7 @@ use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * Trash, restore, purge, archive and unarchive against the real service and
  * the real sharing revoker.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTrashServiceTest extends TestCase {
 	/** @var SecretMapper&MockObject */
 	private SecretMapper $mapper;
@@ -114,11 +116,11 @@ class SecretTrashServiceTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(AuditService::class);
+		$audit = $this->createStub(AuditService::class);
 		$audit->method('record')->willReturnCallback(
 			function (AuditEvent $event) {
 				$this->recorded[] = $event;
-				return $this->createMock(\OCA\Keepiq\Db\AuditEntry::class);
+				return $this->createStub(\OCA\Keepiq\Db\AuditEntry::class);
 			}
 		);
 
@@ -133,7 +135,7 @@ class SecretTrashServiceTest extends TestCase {
 				delegationMapper: $this->delegations,
 			),
 			auditService: $audit,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -153,7 +155,7 @@ class SecretTrashServiceTest extends TestCase {
 		$secret->setOwnerId('alice');
 		$secret->setTrashedAt($trashedAt);
 		$secret->setArchivedAt($archivedAt);
-		$this->secretService->method('findOwned')->with('s-1', 'alice')->willReturn($secret);
+		$this->secretService->method('findOwned')->willReturnMap([['s-1', 'alice', $secret]]);
 		return $secret;
 	}//end secret()
 
@@ -322,6 +324,29 @@ class SecretTrashServiceTest extends TestCase {
 	}//end testArchiveAndUnarchiveKeepShares()
 
 	/**
+	 * A holder archives a copy that was shared with them to view only: the copy
+	 * is their own row, so only its archive date is set and the value stays as
+	 * the owner saved it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-view-only-copies
+	 */
+	public function testAViewOnlyCopyIsArchivedWithItsValueUntouched(): void {
+		$secret = $this->secret();
+		$secret->setKey('CIPHERTEXT');
+		$secret->setLogin('LOGIN-CIPHERTEXT');
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+
+		$archived = $this->service->archive('s-1', 'alice');
+
+		$this->assertNotNull($archived->getArchivedAt());
+		$this->assertSame('CIPHERTEXT', $archived->getKey());
+		$this->assertSame('LOGIN-CIPHERTEXT', $archived->getLogin());
+		$this->assertSame('Router', $archived->getName());
+	}//end testAViewOnlyCopyIsArchivedWithItsValueUntouched()
+
+	/**
 	 * A trashed secret cannot be archived.
 	 *
 	 * @return void
@@ -357,7 +382,7 @@ class SecretTrashServiceTest extends TestCase {
 	 * @return SecretTrashService
 	 */
 	private function serviceOverRealSecretService(Secret $stored, ?Secret $later = null): SecretTrashService {
-		$store = $this->createMock(SecretMapper::class);
+		$store = $this->createStub(SecretMapper::class);
 		if ($later === null) {
 			$store->method('findById')->willReturn($stored);
 		} else {
@@ -366,11 +391,11 @@ class SecretTrashServiceTest extends TestCase {
 		$this->secretDb = $this->createMock(IDBConnection::class);
 		$secretService = new SecretService(
 			mapper: $store,
-			typeService: $this->createMock(\OCA\Keepiq\Service\SecretTypeService::class),
-			suiteMapper: $this->createMock(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(\OCA\Keepiq\Service\MigrationService::class),
+			typeService: $this->createStub(\OCA\Keepiq\Service\SecretTypeService::class),
+			suiteMapper: $this->createStub(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(\OCA\Keepiq\Service\MigrationService::class),
 			linkShareService: $this->linkShares,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $this->secretDb,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
@@ -386,8 +411,8 @@ class SecretTrashServiceTest extends TestCase {
 				groupShareMapper: $this->groupShares,
 				delegationMapper: $this->delegations,
 			),
-			auditService: $this->createMock(AuditService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			auditService: $this->createStub(AuditService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end serviceOverRealSecretService()
 
@@ -576,7 +601,7 @@ class SecretTrashServiceTest extends TestCase {
 	 */
 	public function testAFailedAuditEntryIsLoggedAndTheTrashStands(): void {
 		$secret = $this->secret();
-		$audit = $this->createMock(AuditService::class);
+		$audit = $this->createStub(AuditService::class);
 		$failure = new \RuntimeException('audit table locked');
 		$audit->method('record')->willThrowException($failure);
 		$logger = $this->createMock(LoggerInterface::class);

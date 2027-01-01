@@ -40,8 +40,8 @@ class BootstrapCertificateAuthorityTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new BootstrapCertificateAuthority(
-			$this->createMock(CertificateAuthorityService::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(CertificateAuthorityService::class),
+			$this->createStub(LoggerInterface::class)
 		);
 
 		$this->assertSame('Bootstrap Keepiq Certificate Authority', $step->getName());
@@ -78,7 +78,7 @@ class BootstrapCertificateAuthorityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingBootstrapWarnsAndLogsWithoutThrowing(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('bootstrap')->willThrowException(new RuntimeException('no openssl'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Keepiq CA bootstrap failed', ['exception' => 'no openssl']);

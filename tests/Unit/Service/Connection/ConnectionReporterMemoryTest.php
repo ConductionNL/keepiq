@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[CoversClass(ConnectionReporter::class)]
 #[CoversClass(ConnectionObservations::class)]
 #[UsesClass(SiemSink::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ConnectionReporterMemoryTest extends TestCase {
 
 	/**

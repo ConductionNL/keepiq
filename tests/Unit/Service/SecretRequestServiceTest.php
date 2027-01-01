@@ -47,6 +47,7 @@ use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -57,6 +58,7 @@ use RuntimeException;
 /**
  * Tests for SecretRequestService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestServiceTest extends TestCase {
 
 	/**
@@ -117,7 +119,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->container->method('get')->willReturn($this->secretService);
 
 		$this->mapper = $this->createMock(SecretRequestMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$this->service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -127,7 +129,7 @@ class SecretRequestServiceTest extends TestCase {
 			),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -507,7 +509,7 @@ class SecretRequestServiceTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -517,7 +519,7 @@ class SecretRequestServiceTest extends TestCase {
 			),
 			outbox: new SecretRequestOutbox(notificationService: $notifier),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -593,8 +595,8 @@ class SecretRequestServiceTest extends TestCase {
 				typeMapper: $this->namedTypes()
 			),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -638,8 +640,8 @@ class SecretRequestServiceTest extends TestCase {
 				typeMapper: $this->namedTypes()
 			),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -918,7 +920,7 @@ class SecretRequestServiceTest extends TestCase {
 	private function makeCleaner(): SecretPlaceholderCleaner {
 		return new SecretPlaceholderCleaner(
 			secretMapper: $this->secretMapper,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			container: $this->container,
 		);
 	}//end makeCleaner()
@@ -939,8 +941,8 @@ class SecretRequestServiceTest extends TestCase {
 				typeMapper: $this->namedTypes()
 			),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1042,8 +1044,8 @@ class SecretRequestServiceTest extends TestCase {
 				typeMapper: $this->namedTypes()
 			),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1357,13 +1359,13 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretReturnsRequestsForOwner(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('owner');
 
-		$secretMapper->method('findById')->with('sec-1')->willReturn($secret);
+		$secretMapper->method('findById')->willReturnMap([['sec-1', $secret]]);
 
 		$requests = [$this->buildPending()];
 		$this->mapper->expects(matcher: $this->once())
@@ -1371,13 +1373,13 @@ class SecretRequestServiceTest extends TestCase {
 			->with('sec-1')
 			->willReturn($requests);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1394,7 +1396,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsNonOwner(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
@@ -1403,13 +1405,13 @@ class SecretRequestServiceTest extends TestCase {
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1426,18 +1428,18 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsUnknownSecret(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
 		$secretMapper->method('findById')->willThrowException(new DoesNotExistException(msg: 'gone'));
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1493,7 +1495,7 @@ class SecretRequestServiceTest extends TestCase {
 	 */
 	public function testCreateForApplicationIsRefusedWhileWriteLocked(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 
 		$writeLock = $this->createMock(WriteLockService::class);
 		$writeLock->expects($this->once())
@@ -1507,7 +1509,7 @@ class SecretRequestServiceTest extends TestCase {
 			mapper: $mapper,
 			policy: new SecretRequestPolicy(mapper: $mapper, suiteMapper: $suiteMapper),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			writeLockService: $writeLock,
 			secretMapper: $this->secretMapper,
 			container: $this->container,
@@ -1533,7 +1535,7 @@ class SecretRequestServiceTest extends TestCase {
 	 */
 	public function testCreateReRequestIsRefusedWhileWriteLocked(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 
 		$secret = new Secret();
 		$secret->setId('sec-1');
@@ -1548,14 +1550,14 @@ class SecretRequestServiceTest extends TestCase {
 
 		$mapper->expects($this->never())->method('insert');
 
-		$policy = $this->createMock(SecretRequestPolicy::class);
+		$policy = $this->createStub(SecretRequestPolicy::class);
 		$policy->method('requireReRequestableSecret')->willReturn($secret);
 
 		$service = new SecretRequestService(
 			mapper: $mapper,
 			policy: $policy,
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			writeLockService: $writeLock,
 			secretMapper: $this->secretMapper,
 			container: $this->container,
@@ -1581,7 +1583,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateForApplicationResolvesSuite(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$suite = new EncryptionSuite();
 		$suite->setId('app-suite-1');
@@ -1608,7 +1610,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, suiteMapper: $suiteMapper),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1635,7 +1637,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateForApplicationRejectsMissingSuite(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$suiteMapper->expects($this->once())
 			->method('findActiveByOwner')
@@ -1648,7 +1650,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, suiteMapper: $suiteMapper),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1673,7 +1675,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateReRequestReusesSecretSuite(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$secret = new Secret();
 		$secret->setId('sec-1');
@@ -1707,7 +1709,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1734,7 +1736,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateReRequestRejectsNonOwner(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$secret = new Secret();
 		$secret->setId('sec-1');
@@ -1751,7 +1753,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -1777,7 +1779,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateReRequestRejectsExistingPending(): void {
 		$mapper = $this->createMock(SecretRequestMapper::class);
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$secret = new Secret();
 		$secret->setId('sec-1');
@@ -1801,7 +1803,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -2055,8 +2057,8 @@ class SecretRequestServiceTest extends TestCase {
 				typeMapper: $this->namedTypes()
 			),
 			outbox: new SecretRequestOutbox(),
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -2628,6 +2630,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-the-users-own-listing-is-unchanged
 	 */
 	public function testListByUserStillQueriesTheRawUid(): void {
 		$mine = new SecretRequest();
@@ -2808,7 +2811,7 @@ class SecretRequestServiceTest extends TestCase {
 		$oldSuite = new EncryptionSuite();
 		$oldSuite->setId('old-suite');
 		$oldSuite->setStatus($suiteStatus);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findById')->willReturnCallback(
 			static function (string $id) use ($oldSuite): EncryptionSuite {
 				if ($id !== 'old-suite') {
@@ -2819,7 +2822,7 @@ class SecretRequestServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new SuiteMigrationAbortedListener(
 			secretRequestService: new SecretRequestSuiteLockService(mapper: $mapper, logger: $logger),
 			logger: $logger,
@@ -2835,7 +2838,7 @@ class SecretRequestServiceTest extends TestCase {
 			policy: new SecretRequestPolicy(mapper: $mapper, suiteMapper: $suites),
 			outbox: new SecretRequestOutbox(),
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			secretMapper: $this->secretMapper,
 			container: $this->container,
 			placeholderCleaner: $this->makeCleaner(),
@@ -2917,7 +2920,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusalReasonOfAnOpenRequestWhoseSecretIsGone(): void {
-		$this->mapper->method('findByToken')->with('tok-good')->willReturn($this->buildPending());
+		$this->mapper->method('findByToken')->willReturnMap([['tok-good', $this->buildPending()]]);
 		$this->secretMapper->method('findById')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 
 		$this->assertSame(SecretRequestPolicy::REASON_UNKNOWN, $this->service->refusalReason(token: 'tok-good'));

@@ -154,7 +154,7 @@ class SecretVersionController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 403 409
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently

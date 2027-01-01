@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const loadTranslations = vi.fn()
 const loadState = vi.fn()
+const registerTranslations = vi.fn()
 const mountAdminPage = vi.fn()
 const apps = []
 
@@ -24,6 +25,10 @@ vi.mock('@nextcloud/l10n', () => ({
 	loadTranslations: (...args) => loadTranslations(...args),
 	translate: (_app, key) => key,
 	translatePlural: (_app, one, many, count) => (count === 1 ? one : many),
+}))
+
+vi.mock('@conduction/nextcloud-vue', () => ({
+	registerTranslations: (...args) => registerTranslations(...args),
 }))
 
 vi.mock('@nextcloud/initial-state', () => ({
@@ -69,6 +74,7 @@ describe('settings.js bootstrap', () => {
 	beforeEach(() => {
 		apps.length = 0
 		loadTranslations.mockReset()
+		registerTranslations.mockReset()
 		mountAdminPage.mockReset()
 	})
 
@@ -102,6 +108,40 @@ describe('settings.js bootstrap', () => {
 		await boot()
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
+		expect(mountAdminPage).toHaveBeenCalledTimes(1)
+	})
+
+	it('registers the library strings for keepiq and mounts after they arrive', async () => {
+		let arrived
+		registerTranslations.mockReturnValue(
+			new Promise((resolve) => {
+				arrived = resolve
+			}),
+		)
+
+		await boot()
+
+		expect(registerTranslations).toHaveBeenCalledWith({ appId: 'keepiq' })
+		expect(mountAdminPage).not.toHaveBeenCalled()
+
+		arrived()
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		expect(mountAdminPage).toHaveBeenCalledTimes(1)
+	})
+
+	it('still mounts when the library strings fail to register or to load', async () => {
+		registerTranslations.mockImplementation(() => {
+			throw new Error('no catalogue')
+		})
+		await boot()
+		expect(mountAdminPage).toHaveBeenCalledTimes(1)
+
+		mountAdminPage.mockReset()
+		registerTranslations.mockReset()
+		registerTranslations.mockReturnValue(Promise.reject(new Error('404')))
+		await boot()
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(mountAdminPage).toHaveBeenCalledTimes(1)
 	})
 

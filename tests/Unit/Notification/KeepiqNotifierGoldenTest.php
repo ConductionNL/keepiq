@@ -34,12 +34,14 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden renderings of every notification subject.
  */
+#[AllowMockObjectsWithoutExpectations]
 class KeepiqNotifierGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/keepiq-notifier.json';
@@ -184,7 +186,7 @@ class KeepiqNotifierGoldenTest extends TestCase {
 			}
 		);
 
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturnCallback(
 			function (string $app, ?string $lang = null) use ($l): IL10N {
 				$this->calls[] = ['l10n', $app, $lang];
@@ -192,7 +194,7 @@ class KeepiqNotifierGoldenTest extends TestCase {
 			}
 		);
 
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => "/img/{$app}/{$file}");
 		$url->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.test' . $path);
 		$url->method('linkToRoute')->willReturnCallback(

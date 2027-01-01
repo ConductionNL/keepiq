@@ -50,6 +50,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * gina owns folder Private (personal) and folder Team (a team folder she
  * owns) with a child Team/Sub.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceOrgOwnershipTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -85,14 +87,14 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suite->setStatus('active');
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$typeService = $this->createMock(SecretTypeService::class);
+		$typeService = $this->createStub(SecretTypeService::class);
 		$typeService->method('resolveTypeForSecret')->willReturnCallback(
 			fn ($typeId): string => ($typeId ?? $this->nextType)
 		);
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
 
 		$folders = [
@@ -100,7 +102,7 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			'team' => $this->folder(id: 'team', parent: null),
 			'sub' => $this->folder(id: 'sub', parent: 'team'),
 		];
-		$folderMapper = $this->createMock(FolderMapper::class);
+		$folderMapper = $this->createStub(FolderMapper::class);
 		$folderMapper->method('findById')->willReturnCallback(
 			static fn (string $id) => ($folders[$id] ?? throw new DoesNotExistException(''))
 		);
@@ -109,32 +111,32 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 		$teamFolder->setId('tf-team');
 		$teamFolder->setFolderId('team');
 		$teamFolder->setOwnerId('gina');
-		$teamFolderMapper = $this->createMock(TeamFolderMapper::class);
+		$teamFolderMapper = $this->createStub(TeamFolderMapper::class);
 		$teamFolderMapper->method('findByFolder')->willReturnCallback(
 			static fn (string $id) => ($id === 'team' ? $teamFolder : throw new DoesNotExistException(''))
 		);
 
-		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$typeMapper = $this->createStub(SecretTypeMapper::class);
 		$typeMapper->method('findById')->willReturnCallback(static function (string $id): SecretType {
 			$type = new SecretType();
 			$type->setName(substr($id, 5));
 			return $type;
 		});
 
-		$policies = $this->createMock(VaultPolicyService::class);
+		$policies = $this->createStub(VaultPolicyService::class);
 		$policies->method('appliesTo')->willReturnCallback(fn (): bool => $this->policyOn);
 		$policies->method('ownershipTypes')->willReturn(['login', 'api_key', 'database']);
 
-		$memberMapper = $this->createMock(TeamFolderMemberMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$memberMapper = $this->createStub(TeamFolderMemberMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$queries = new TeamFolderQueryService(
 			mapper: $teamFolderMapper,
 			memberMapper: $memberMapper,
 			folderMapper: $folderMapper,
 			secretMapper: $this->mapper,
 			groupManager: $groupManager,
-			memberships: $this->createMock(TeamFolderMembershipResolver::class),
-			subAdmin: $this->createMock(\OCP\Group\ISubAdmin::class),
+			memberships: $this->createStub(TeamFolderMembershipResolver::class),
+			subAdmin: $this->createStub(\OCP\Group\ISubAdmin::class),
 		);
 
 		$this->service = new SecretService(
@@ -142,9 +144,9 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			typeService: $typeService,
 			suiteMapper: $suiteMapper,
 			migrationService: $migrationService,
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditEvents: new AuditEventFactory(),
@@ -152,7 +154,7 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			orgOwnership: new OrgOwnershipGuard(policies: $policies, teamFolders: $queries, typeMapper: $typeMapper, rowJudge: $this->shareRowJudge()),
 		);
 
-		$shareTargetMapper = $this->createMock(\OCA\Keepiq\Db\ShareTargetMapper::class);
+		$shareTargetMapper = $this->createStub(\OCA\Keepiq\Db\ShareTargetMapper::class);
 		$shareTargetMapper->method('findByRecipientSecret')->willReturnCallback(
 			static function (string $id): \OCA\Keepiq\Db\ShareTarget {
 				if ($id !== 'copy-from-iris') {
@@ -283,8 +285,8 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 	public function testImportRefusesThePersonalLoginPerItem(): void {
 		$import = new ImportService(
 			secretService: $this->service,
-			folderService: $this->createMock(FolderService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			folderService: $this->createStub(FolderService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$result = $import->commitChunk(

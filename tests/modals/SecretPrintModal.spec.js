@@ -90,6 +90,7 @@ afterEach(() => {
 })
 
 describe('SecretPrintModal', () => {
+	// @spec openspec/specs/secret-item-actions/spec.md#scenario-a-wrong-master-password-blocks-printing
 	it('renders no sheet, opens no print dialog and says the password is wrong on a wrong master password', async () => {
 		verifyMasterPassword.mockResolvedValue(false)
 		mountPrint()
@@ -103,6 +104,7 @@ describe('SecretPrintModal', () => {
 		)
 	})
 
+	// @spec openspec/specs/secret-item-actions/spec.md#scenario-a-vault-user-prints-a-login
 	it('renders the name, address, username and password and opens the print dialog on the right one', async () => {
 		verifyMasterPassword.mockResolvedValue(true)
 		mountPrint()

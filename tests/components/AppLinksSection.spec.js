@@ -5,7 +5,7 @@
  * The Apple Team ID section: it loads the stored value, saves it trimmed and
  * refuses a malformed one without a request.
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
  */
 
 import axios from '@nextcloud/axios'
@@ -50,17 +50,17 @@ describe('AppLinksSection', () => {
 		const wrapper = await mountSection()
 
 		expect(axios.get).toHaveBeenCalledWith(ROUTE)
-		expect(
-			wrapper.find('[data-testid="app-links-team-id"]').element.value,
-		).toBe('')
+		expect(wrapper.find('[data-testid="app-links-team-id"]').element.value).toBe(
+			'',
+		)
 	})
 
 	it('shows the stored Team ID', async () => {
 		const wrapper = await mountSection({ ios_team_id: 'ABCDE12345' })
 
-		expect(
-			wrapper.find('[data-testid="app-links-team-id"]').element.value,
-		).toBe('ABCDE12345')
+		expect(wrapper.find('[data-testid="app-links-team-id"]').element.value).toBe(
+			'ABCDE12345',
+		)
 	})
 
 	it('saves the Team ID trimmed', async () => {

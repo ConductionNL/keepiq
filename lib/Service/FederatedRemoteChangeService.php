@@ -31,6 +31,7 @@ namespace OCA\Keepiq\Service;
 use DateTime;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
+use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Kernel\Contracts\FederatedRemoteChangeServiceInterface;
 use OCP\OCM\IOCMDiscoveryService;
@@ -235,23 +236,34 @@ class FederatedRemoteChangeService implements FederatedRemoteChangeServiceInterf
 			throw new ShareNotFound();
 		}
 
-		try {
-			$signed = $this->ocmDiscovery->getIncomingSignedRequest($row->getSenderCloudId());
-		} catch (Throwable) {
-			throw new ShareNotFound();
-		}
-
-		$partner = null;
-		if ($signed !== null) {
-			$partner = $this->partners->inboundPartnerForSigner(signer: $signed->getOrigin());
-		}
-
+		$partner = $this->signingPartner(row: $row);
 		if ($partner === null || $partner->getId() !== $row->getPartnerId()) {
 			throw new ShareNotFound();
 		}
 
 		return $row;
 	}//end verifiedRow()
+
+	/**
+	 * The inbound partner that signed the current request, verified against the share's sender.
+	 *
+	 * @param FederatedInbound $row The share the request is about
+	 *
+	 * @return FederationPartner|null The partner, or null when the request is unsigned or its signature does not verify
+	 */
+	private function signingPartner(FederatedInbound $row): ?FederationPartner {
+		try {
+			$signed = $this->ocmDiscovery->getIncomingSignedRequest($row->getSenderCloudId());
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($signed === null) {
+			return null;
+		}
+
+		return $this->partners->inboundPartnerForSigner(signer: $signed->getOrigin());
+	}//end signingPartner()
 
 	/**
 	 * The inbound share with that remote id whose shared secret hashes to
@@ -267,18 +279,45 @@ class FederatedRemoteChangeService implements FederatedRemoteChangeServiceInterf
 			return null;
 		}
 
-		foreach ($this->inboundMapper->findByRemoteShareId(remoteShareId: $providerId) as $row) {
-			try {
-				$held = hash('sha256', $this->crypto->decrypt($row->getSharedSecretEnc()));
-			} catch (Throwable) {
-				continue;
-			}
+		return $this->firstHolding(
+			rows: $this->inboundMapper->findByRemoteShareId(remoteShareId: $providerId),
+			presented: $presented
+		);
+	}//end rowFor()
 
-			if (hash_equals($held, $presented) === true) {
+	/**
+	 * The first share whose shared secret hashes to the presented value.
+	 *
+	 * @param iterable<FederatedInbound> $rows The candidate shares
+	 * @param string $presented The presented hash
+	 *
+	 * @return FederatedInbound|null
+	 */
+	private function firstHolding(iterable $rows, string $presented): ?FederatedInbound {
+		foreach ($rows as $row) {
+			if ($this->holdsSecret(row: $row, presented: $presented) === true) {
 				return $row;
 			}
 		}
 
 		return null;
-	}//end rowFor()
+	}//end firstHolding()
+
+	/**
+	 * Whether the share's shared secret hashes to the presented value; an unreadable secret never matches.
+	 *
+	 * @param FederatedInbound $row The inbound share
+	 * @param string $presented The presented hash
+	 *
+	 * @return bool
+	 */
+	private function holdsSecret(FederatedInbound $row, string $presented): bool {
+		try {
+			$held = hash('sha256', $this->crypto->decrypt($row->getSharedSecretEnc()));
+		} catch (Throwable) {
+			return false;
+		}
+
+		return hash_equals($held, $presented) === true;
+	}//end holdsSecret()
 }//end class

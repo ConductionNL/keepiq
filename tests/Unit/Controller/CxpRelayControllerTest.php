@@ -38,11 +38,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the relay's mint check and its minter binding on the response read.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CxpRelayControllerTest extends TestCase {
 	/**
 	 * The pairing id the stubbed ISecureRandom always mints.
@@ -77,7 +79,7 @@ class CxpRelayControllerTest extends TestCase {
 		$this->store = [];
 		$this->currentUid = 'importer';
 
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		$cache->method('get')->willReturnCallback(
 			fn (string $key): mixed => ($this->store[$key] ?? null)
 		);
@@ -94,13 +96,13 @@ class CxpRelayControllerTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
-		$secureRandom = $this->createMock(ISecureRandom::class);
+		$secureRandom = $this->createStub(ISecureRandom::class);
 		$secureRandom->method('generate')->willReturn(self::MINTED);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		$userSession->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->currentUid === null) {
@@ -114,7 +116,7 @@ class CxpRelayControllerTest extends TestCase {
 		);
 
 		$this->controller = new CxpRelayController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			cacheFactory: $cacheFactory,
 			secureRandom: $secureRandom,
 			userSession: $userSession,

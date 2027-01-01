@@ -46,7 +46,7 @@ final class ServiceFactoryWiringTest extends TestCase {
 	 */
 	public static function factories(): array {
 		$factories = [];
-		$context = (new self('factories'))->createMock(IRegistrationContext::class);
+		$context = (new self('factories'))->createStub(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = [$name, $factory];
@@ -98,7 +98,7 @@ final class ServiceFactoryWiringTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnCallback(
 			function (string $id): mixed {
@@ -111,7 +111,7 @@ final class ServiceFactoryWiringTest extends TestCase {
 					return $class->newInstanceWithoutConstructor();
 				}
 
-				return $this->createMock($id);
+				return $this->createStub($id);
 			}
 		);
 

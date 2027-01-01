@@ -185,7 +185,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @return GroupShareService
 	 */
 	private function groupShares(string $method, int|string $result): GroupShareService {
-		$service = $this->createMock(GroupShareService::class);
+		$service = $this->createStub(GroupShareService::class);
 		$service->method($method)->willReturnCallback($this->answer($method, $result, 'share boom'));
 		return $service;
 	}//end groupShares()
@@ -199,7 +199,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @return TeamFolderService
 	 */
 	private function teamFolders(string $method, int|string $result): TeamFolderService {
-		$service = $this->createMock(TeamFolderService::class);
+		$service = $this->createStub(TeamFolderService::class);
 		$service->method($method)->willReturnCallback($this->answer($method, $result, 'team boom'));
 		return $service;
 	}//end teamFolders()
@@ -230,7 +230,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string $message, array $context = []) use ($level): void {
 				$this->calls[] = [$level, $message, $context];
@@ -246,7 +246,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		return $user;
 	}//end user()
@@ -257,7 +257,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @return IGroup
 	 */
 	private function group(): IGroup {
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getGID')->willReturn('staff');
 		return $group;
 	}//end group()

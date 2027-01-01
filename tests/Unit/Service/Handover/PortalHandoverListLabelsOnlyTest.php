@@ -68,17 +68,17 @@ class PortalHandoverListLabelsOnlyTest extends TestCase {
 		$item->setNonce('nonce-d00d');
 		$item->setWrappedKey('wrappedkey-badc0de');
 
-		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers = $this->createStub(HandoverMapper::class);
 		$handovers->method('findByClient')->willReturn([$handover]);
-		$items = $this->createMock(HandoverItemMapper::class);
+		$items = $this->createStub(HandoverItemMapper::class);
 		$items->method('findByHandoverIds')->willReturn([$item]);
-		$requests = $this->createMock(RotationRequestMapper::class);
+		$requests = $this->createStub(RotationRequestMapper::class);
 		$requests->method('findByItemIds')->willReturn([]);
-		$scope = $this->createMock(PortalItemScope::class);
+		$scope = $this->createStub(PortalItemScope::class);
 		$scope->method('names')->willReturn(true);
 
-		$expiry = $this->createMock(HandoverExpiry::class);
-		$log = $this->createMock(HandoverLog::class);
+		$expiry = $this->createStub(HandoverExpiry::class);
+		$log = $this->createStub(HandoverLog::class);
 		$list = new PortalHandoverList($handovers, $items, $requests, $scope, $expiry, $log);
 		$result = $list->list(new PortalSubject('portal:sanne', 'org-1', 'high', 'Sanne'), 'noorderwaard.commonground.nu');
 

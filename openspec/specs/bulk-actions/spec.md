@@ -52,6 +52,7 @@ membership fan-out). Share and add-to-team-folder MUST use idempotent server wri
 resume/retry never double-shares.
 
 #### Scenario: Move, delete, and share behave correctly
+@e2e exclude Covered by tests/dialogs/BulkRunDialogs.shared.spec.js 'move passes every failure on' (the move writes only `{ folderId }` through updateSecret), tests/dialogs/BulkDeleteDialog.spec.js 'runs the delete over the whole selection' with tests/Unit/Service/SecretServiceDeleteCascadeTest.php::testOwnerDeleteCascadesInOrderAndRecordsADeletion (each secret is deleted and the server cascades its rows in order), and tests/dialogs/BulkShareDialog.items.spec.js 'maps each registration status to its report entry and keeps the returned password' (the share is encrypted for the recipient's certificate in the browser and only the registration row is sent) (vitest, phpunit).
 - GIVEN a selection of owned secrets
 - WHEN the user bulk-moves them, or bulk-deletes them after a count-named confirmation, or bulk-shares them
 - THEN move MUST only change `folderId`, delete MUST hard-delete with cascade, and share MUST fan out re-encrypted copies with no plaintext leaving the browser

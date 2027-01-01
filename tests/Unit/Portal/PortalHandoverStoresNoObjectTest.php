@@ -64,7 +64,7 @@ class PortalHandoverStoresNoObjectTest extends TestCase {
 	 */
 	public function testNoHandoverFileNamesOpenRegister(): void {
 		$files = self::handoverFiles();
-		$this->assertGreaterThan(expected: 20, actual: count($files), message: 'the handover files are found');
+		$this->assertGreaterThan(minimum: 20, actual: count($files), message: 'the handover files are found');
 		$this->assertContains(needle: realpath(self::ROOT.'/Service/Handover/PortalHandoverList.php'), haystack: array_map('realpath', $files));
 
 		$naming = [];

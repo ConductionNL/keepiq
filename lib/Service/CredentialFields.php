@@ -139,14 +139,15 @@ class CredentialFields {
 	 * @spec openspec/specs/secrets/spec.md#requirement-possibly-compromised-flag-lifecycle
 	 */
 	public function lastChangedAt(Secret $secret): ?DateTime {
-		$latest = null;
-		foreach ([$secret->getKeyUpdatedAt(), $secret->getTotpUpdatedAt(), $secret->getPasskeysUpdatedAt()] as $changedAt) {
-			if ($changedAt !== null && ($latest === null || $changedAt > $latest)) {
-				$latest = $changedAt;
-			}
+		$changes = array_filter(
+			array: [$secret->getKeyUpdatedAt(), $secret->getTotpUpdatedAt(), $secret->getPasskeysUpdatedAt()],
+			callback: static fn (?DateTime $changedAt): bool => $changedAt !== null
+		);
+		if ($changes === []) {
+			return null;
 		}
 
-		return $latest;
+		return max($changes);
 	}//end lastChangedAt()
 
 	/**
@@ -204,7 +205,21 @@ class CredentialFields {
 			$after->setKeyUpdatedAt($keyChangedAt);
 		}
 
-		$changed = array_diff(['totp', 'passkeys'], $this->unchanged(after: $after, before: $before));
+		$this->clearChangedTimes(
+			after: $after,
+			changed: array_diff(['totp', 'passkeys'], $this->unchanged(after: $after, before: $before))
+		);
+	}//end stampRestore()
+
+	/**
+	 * Clear the change time of each of `totp` and `passkeys` that a restore changed.
+	 *
+	 * @param Secret   $after   The row as it will be written
+	 * @param string[] $changed The fields the restore changed
+	 *
+	 * @return void
+	 */
+	private function clearChangedTimes(Secret $after, array $changed): void {
 		if (in_array('totp', $changed, true) === true) {
 			$after->setTotpUpdatedAt(null);
 		}
@@ -212,7 +227,7 @@ class CredentialFields {
 		if (in_array('passkeys', $changed, true) === true) {
 			$after->setPasskeysUpdatedAt(null);
 		}
-	}//end stampRestore()
+	}//end clearChangedTimes()
 
 	/**
 	 * Which of `totp` and `passkeys` a write leaves as they were.

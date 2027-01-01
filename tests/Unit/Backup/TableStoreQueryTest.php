@@ -26,6 +26,7 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use RuntimeException;
  * handling of a restore.
  */
 #[CoversClass(TableStore::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TableStoreQueryTest extends TestCase {
 
 	/**
@@ -71,7 +73,7 @@ class TableStoreQueryTest extends TestCase {
 		$qb = $this->builder(result: $result);
 		$qb->expects($this->once())->method('from')->with('keepiq_secrets')->willReturnSelf();
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$rows = [];
@@ -94,13 +96,13 @@ class TableStoreQueryTest extends TestCase {
 
 		$func = $this->createMock(IFunctionBuilder::class);
 		$func->expects($this->once())->method('count')->with('*', 'row_count')
-			->willReturn($this->createMock(IQueryFunction::class));
+			->willReturn($this->createStub(IQueryFunction::class));
 
 		$qb = $this->builder(result: $result);
 		$qb->method('func')->willReturn($func);
 		$qb->expects($this->once())->method('from')->with('keepiq_folders')->willReturnSelf();
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		self::assertSame(expected: 17, actual: (new TableStore(db: $db))->count(table: 'folders'));
@@ -122,13 +124,13 @@ class TableStoreQueryTest extends TestCase {
 
 		$func = $this->createMock(IFunctionBuilder::class);
 		$func->expects($this->once())->method('max')->with('occurred_at')
-			->willReturn($this->createMock(IQueryFunction::class));
+			->willReturn($this->createStub(IQueryFunction::class));
 
 		$qb = $this->builder(result: $result);
 		$qb->method('func')->willReturn($func);
 		$qb->expects($this->once())->method('from')->with('keepiq_audit_log')->willReturnSelf();
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		self::assertSame(expected: $expected, actual: (new TableStore(db: $db))->newestAuditEntry());
@@ -192,7 +194,7 @@ class TableStoreQueryTest extends TestCase {
 		$qb->method('executeStatement')->willReturn(0);
 
 		$order = [];
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
 		$db->method('commit')->willReturnCallback(
@@ -203,7 +205,7 @@ class TableStoreQueryTest extends TestCase {
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql) use (&$order): IResult {
 				$order[] = $sql;
-				return $this->createMock(IResult::class);
+				return $this->createStub(IResult::class);
 			}
 		);
 

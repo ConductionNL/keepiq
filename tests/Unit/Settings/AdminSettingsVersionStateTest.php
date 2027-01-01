@@ -99,6 +99,8 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * @param bool $upToDate The expected flag.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-version-card-is-up-to-date-after-install
 	 */
 	#[DataProvider('versions')]
 	public function testTheVersionCardState(string $running, string $configured, bool $upToDate): void {

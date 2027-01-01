@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(NotFoundException::class)]
 #[UsesClass(PartnerRecipient::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareControllerTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class FederatedShareControllerTest extends TestCase {
 	 * @return FederatedShareController
 	 */
 	private function controller(): FederatedShareController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -162,6 +164,8 @@ class FederatedShareControllerTest extends TestCase {
 	 * A recipient host whose outbound sharing is off answers 403 with its reason, as the certificate lookup does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-new-share-to-a-partner-with-outbound-off
 	 */
 	public function testCreateAnswers403WhenOutboundSharingIsOff(): void {
 		$this->shares->method('create')->willThrowException(new InvalidArgumentException('outbound_disabled'));

@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Migration\Version001012Date20261004120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederatedSharesMigrationTest extends TestCase {
 
 	/**
@@ -45,7 +47,7 @@ class FederatedSharesMigrationTest extends TestCase {
 		$secretsAdded = [];
 		$secrets = $this->tableDouble(added: $secretsAdded);
 
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturnCallback(static fn (string $name): bool => $name === 'keepiq_secrets');
 		$wrapper->method('getTable')->willReturn($secrets);
 		$wrapper->method('createTable')->willReturnCallback(
@@ -56,7 +58,7 @@ class FederatedSharesMigrationTest extends TestCase {
 		);
 
 		$step = new Version001012Date20261004120000();
-		$this->assertSame($wrapper, $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertSame($wrapper, $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 
 		$this->assertSame(['keepiq_federated_shares', 'keepiq_federated_inbound'], array_keys($created));
 		$this->assertSame(
@@ -101,7 +103,7 @@ class FederatedSharesMigrationTest extends TestCase {
 		$wrapper->method('getTable')->willReturn($this->tableDouble(added: $added, exists: true));
 		$wrapper->expects($this->never())->method('createTable');
 
-		$this->assertNull((new Version001012Date20261004120000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001012Date20261004120000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame([], $added);
 	}//end testIsANoopWhenEverythingExists()
 
@@ -132,7 +134,7 @@ class FederatedSharesMigrationTest extends TestCase {
 			function (string $name, mixed $colType, array $options = []) use (&$added, $addReturn): mixed {
 				$added[$name] = $options;
 				if ($addReturn instanceof \ReflectionNamedType && $addReturn->isBuiltin() === false) {
-					return $this->createMock($addReturn->getName());
+					return $this->createStub($addReturn->getName());
 				}
 
 				return null;

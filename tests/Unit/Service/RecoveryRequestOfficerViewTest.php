@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\RecoveryKeyService;
 use OCA\Keepiq\Service\RecoveryPolicyService;
 use OCA\Keepiq\Service\RecoveryRequestService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RecoveryRequest::class)]
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(NotFoundException::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryRequestOfficerViewTest extends TestCase {
 
 	/** @var RecoveryRequestMapper&MockObject */
@@ -88,11 +90,11 @@ class RecoveryRequestOfficerViewTest extends TestCase {
 			requests: $this->requests,
 			approvals: $this->approvals,
 			enrolments: $this->enrolments,
-			enrolment: $this->createMock(RecoveryEnrolmentService::class),
-			keys: $this->createMock(RecoveryKeyService::class),
+			enrolment: $this->createStub(RecoveryEnrolmentService::class),
+			keys: $this->createStub(RecoveryKeyService::class),
 			policy: $this->policy,
-			notifications: $this->createMock(NotificationService::class),
-			audit: $this->createMock(RecoveryAudit::class),
+			notifications: $this->createStub(NotificationService::class),
+			audit: $this->createStub(RecoveryAudit::class),
 		);
 	}//end service()
 
@@ -148,9 +150,7 @@ class RecoveryRequestOfficerViewTest extends TestCase {
 		$this->requests->expects($this->once())->method('findByStatuses')
 			->with(RecoveryRequestService::OPEN)
 			->willReturn([$open, $own, $lapsed, $never]);
-		$this->approvals->method('findByRequest')->with('r1')->willReturn(
-			[$this->decision('officer', 'approve'), $this->decision('officer', 'approve'), $this->decision('carol', 'decline')]
-		);
+		$this->approvals->method('findByRequest')->willReturnMap([['r1', [$this->decision('officer', 'approve'), $this->decision('officer', 'approve'), $this->decision('carol', 'decline')]]]);
 
 		$rows = $this->service()->forOfficer(officerUid: 'officer');
 
@@ -217,7 +217,7 @@ class RecoveryRequestOfficerViewTest extends TestCase {
 	public function testAHandoffWithoutItsEnrolmentIsNotFound(): void {
 		$request = $this->request('r1', 'dave', RecoveryRequestService::STATUS_APPROVED, new DateTime('+1 day'));
 		$request->setEnrolmentId('enrol-1');
-		$this->requests->method('findById')->with('r1')->willReturn($request);
+		$this->requests->method('findById')->willReturnMap([['r1', $request]]);
 		$this->approvals->method('findByRequest')->willReturn([$this->decision('officer', 'approve')]);
 		$this->enrolments->expects($this->once())->method('findById')->with('enrol-1')
 			->willThrowException(new DoesNotExistException('none'));
@@ -246,7 +246,7 @@ class RecoveryRequestOfficerViewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWithoutARequestHasNoStatus(): void {
-		$this->requests->method('findByUser')->with('dave')->willReturn([]);
+		$this->requests->method('findByUser')->willReturnMap([['dave', []]]);
 
 		$this->assertNull($this->service()->forUser(userId: 'dave'));
 	}//end testAUserWithoutARequestHasNoStatus()
@@ -260,7 +260,7 @@ class RecoveryRequestOfficerViewTest extends TestCase {
 		$pending   = $this->request('r1', 'dave', RecoveryRequestService::STATUS_PENDING, new DateTime('+1 day'));
 		$approved  = $this->request('r2', 'dave', RecoveryRequestService::STATUS_APPROVED, new DateTime('+1 day'));
 		$fulfilled = $this->request('r3', 'dave', RecoveryRequestService::STATUS_FULFILLED, null);
-		$this->requests->method('findBySuite')->with('suite-1')->willReturn([$pending, $approved, $fulfilled]);
+		$this->requests->method('findBySuite')->willReturnMap([['suite-1', [$pending, $approved, $fulfilled]]]);
 		$updated = [];
 		$this->requests->expects($this->exactly(2))->method('update')->willReturnCallback(
 			static function (RecoveryRequest $request) use (&$updated): RecoveryRequest {

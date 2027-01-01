@@ -25,12 +25,14 @@ use OCA\Keepiq\Db\EphemeralSend;
 use OCA\Keepiq\Db\EphemeralSendMapper;
 use OCA\Keepiq\Service\EphemeralSendService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for EphemeralSendService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendServiceTest extends TestCase {
 	private EphemeralSendService $service;
 
@@ -153,6 +155,9 @@ class EphemeralSendServiceTest extends TestCase {
 	 * before the ciphertext leaves, with no confirm from the client.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-recipient-decrypts-a-no-password-send
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-send-burns-at-the-view-limit
 	 */
 	public function testAccessBurnsAOneViewSendWithoutAConfirm(): void {
 		$before = $this->liveSend(maxViews: 1);
@@ -224,6 +229,8 @@ class EphemeralSendServiceTest extends TestCase {
 	 * 6.2: five failed password attempts permanently burn the send.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-brute-force-attempts-burn-the-send
 	 */
 	public function testFiveFailedPasswordsBurn(): void {
 		$send = $this->liveSend();

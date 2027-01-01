@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * Task 2.5: the autofill extension honours the app's lock state, its idle
  * time and the organisation's cap.
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
  */
 class SharedLockStateTest {
     private var now = 1_000_000L

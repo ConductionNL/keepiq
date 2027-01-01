@@ -359,8 +359,8 @@ class LinkShareOwnerTransferTest extends TestCase {
 		$this->insertDelegation(secretId: $application->getId(), originalOwnerId: 'link-test-alice', delegatedTo: 'app-1', permanent: true);
 		$onApplication = $this->insertLink(secretId: $application->getId(), createdBy: 'link-test-alice');
 
-		$step = new ReownTransferredLinkShares(db: $this->db, links: new LinkShareMapper(db: $this->db), logger: $this->createMock(LoggerInterface::class));
-		$step->run($this->createMock(IOutput::class));
+		$step = new ReownTransferredLinkShares(db: $this->db, links: new LinkShareMapper(db: $this->db), logger: $this->createStub(LoggerInterface::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertSame('link-test-dave', $this->creatorOf($leftBehind));
 		$this->assertSame('link-test-alice', $this->makerOf($leftBehind));

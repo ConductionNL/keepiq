@@ -39,6 +39,7 @@ use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ use WeakMap;
 /**
  * Golden traces of the secret and version mapper queries.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretMapperQueriesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/secret-mapper-queries.json';
@@ -200,7 +202,7 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 			$this->rows = [['secret_id' => 'secret-1']];
 		}
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$this->db = $db;
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 		$db->method('escapeLikeParameter')->willReturnCallback(static fn (string $term): string => 'escaped:' . $term);

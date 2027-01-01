@@ -23,6 +23,7 @@ use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Migration\Version001004Date20261002170000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/siem-vendor-connectors/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemConnectorColumnsMigrationTest extends TestCase {
 
 	/**
@@ -42,12 +44,12 @@ class SiemConnectorColumnsMigrationTest extends TestCase {
 		$added = [];
 		$table = $this->tableDouble(added: $added);
 
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(true);
 		$wrapper->method('getTable')->willReturn($table);
 
 		$step = new Version001004Date20261002170000();
-		$result = $step->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []);
+		$result = $step->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []);
 		$this->assertSame($wrapper, $result);
 
 		$this->assertSame(['format', 'credential_enc', 'connector_options'], array_keys($added));
@@ -67,11 +69,11 @@ class SiemConnectorColumnsMigrationTest extends TestCase {
 	public function testIsANoopWhenTheColumnsExist(): void {
 		$added = [];
 		$table = $this->tableDouble(added: $added, exists: true);
-		$wrapper = $this->createMock(ISchemaWrapper::class);
+		$wrapper = $this->createStub(ISchemaWrapper::class);
 		$wrapper->method('hasTable')->willReturn(true);
 		$wrapper->method('getTable')->willReturn($table);
 
-		$this->assertNull((new Version001004Date20261002170000())->changeSchema($this->createMock(IOutput::class), fn () => $wrapper, []));
+		$this->assertNull((new Version001004Date20261002170000())->changeSchema($this->createStub(IOutput::class), fn () => $wrapper, []));
 		$this->assertSame([], $added);
 	}//end testIsANoopWhenTheColumnsExist()
 
@@ -102,7 +104,7 @@ class SiemConnectorColumnsMigrationTest extends TestCase {
 			function (string $name, mixed $colType, array $options = []) use (&$added, $addReturn): mixed {
 				$added[$name] = $options;
 				if ($addReturn instanceof \ReflectionNamedType && $addReturn->isBuiltin() === false) {
-					return $this->createMock($addReturn->getName());
+					return $this->createStub($addReturn->getName());
 				}
 
 				return null;

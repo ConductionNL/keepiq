@@ -23,6 +23,7 @@ use OCA\Keepiq\BackgroundJob\ShareQuarantineScanJob;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use RuntimeException;
  * Tests for ShareQuarantineScanJob.
  */
 #[CoversClass(ShareQuarantineScanJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareQuarantineScanJobTest extends TestCase {
 	/**
 	 * The quarantine scanner.
@@ -74,7 +76,7 @@ class ShareQuarantineScanJobTest extends TestCase {
 		$this->scanner = $this->createMock(ShareQuarantineScanner::class);
 		$this->restrictions = $this->createMock(ShareRestrictionResolver::class);
 		$this->job = new ShareQuarantineScanJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			scanner: $this->scanner,
 			restrictions: $this->restrictions,
 			logger: $this->logger,
