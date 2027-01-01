@@ -430,29 +430,47 @@ async function newTeamFolderOutcome(vault, { folder, destination, context }) {
 	const key = nameKey(destination?.name ?? vault)
 	const earlier = context.created.get(key)
 	if (earlier !== undefined) {
-		const merged = { kind: DESTINATION_EXISTING, teamFolderId: earlier }
-		const moved = await movedIntoTeamFolder(folder, {
-			destination: merged,
-			folders: context.folders,
-		})
-		if (!moved) {
-			return { failed: true }
-		}
-		const placed = placement(vault, {
-			...destination,
-			kind: DESTINATION_EXISTING,
-		})
-		return { merged: true, placed }
+		return mergedOutcome(vault, { folder, destination, earlier, context })
 	}
-	const teamFolder =
-		(await renamedForNewTeamFolder(folder, destination))
-			? await sharedVault(folder, context.sharing.members[vault])
-			: null
+	const teamFolder = await sharedUnderNewName(vault, { folder, destination, context })
 	if (teamFolder === null) {
 		return { failed: true }
 	}
 	context.created.set(key, String(teamFolder.id))
 	return { placed: placement(vault, destination) }
+}
+
+/**
+ * Share a vault's folder under the name chosen for its new team folder.
+ *
+ * @param {string} vault The vault name.
+ * @param {{folder: object|undefined, destination: object|undefined, context: {sharing: object}}} plan The vault's folder, destination and the run context.
+ * @return {Promise<object|null>} The team folder, or null when the rename or the share failed.
+ */
+async function sharedUnderNewName(vault, { folder, destination, context }) {
+	if (!(await renamedForNewTeamFolder(folder, destination))) {
+		return null
+	}
+	return sharedVault(folder, context.sharing.members[vault])
+}
+
+/**
+ * Move a vault into the team folder an earlier vault of the same name created.
+ *
+ * @param {string} vault The vault name.
+ * @param {{folder: object|undefined, destination: object|undefined, earlier: string, context: {folders: Array<object>}}} plan The vault's folder, destination, the team folder id and the run context.
+ * @return {Promise<{failed?: boolean, merged?: boolean, placed?: object}>} The outcome.
+ */
+async function mergedOutcome(vault, { folder, destination, earlier, context }) {
+	const moved = await movedIntoTeamFolder(folder, {
+		destination: { kind: DESTINATION_EXISTING, teamFolderId: earlier },
+		folders: context.folders,
+	})
+	if (!moved) {
+		return { failed: true }
+	}
+	const placed = placement(vault, { ...destination, kind: DESTINATION_EXISTING })
+	return { merged: true, placed }
 }
 
 /**
