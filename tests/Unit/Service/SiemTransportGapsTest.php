@@ -28,8 +28,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use OCA\Keepiq\Service\Siem\PayloadFormats;
 
 #[CoversClass(SiemTransport::class)]
+#[UsesClass(PayloadFormats::class)]
 #[UsesClass(SiemDeliveryException::class)]
 class SiemTransportGapsTest extends TestCase {
 
