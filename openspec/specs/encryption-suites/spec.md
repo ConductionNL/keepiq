@@ -121,6 +121,7 @@ The strength meter MUST provide live feedback while the user types. The submit b
 Score meaning: 3 = strong (resists online attacks); 4 = very strong (resists offline attacks).
 
 #### Scenario: Weak password rejected
+@e2e tests/e2e/spec-coverage/keepiq-coverage.spec.ts
 - GIVEN a user is setting a master password
 - WHEN they submit a password with zxcvbn score below the configured floor
 - THEN the system MUST reject it with feedback explaining why
@@ -451,12 +452,14 @@ The system MUST NOT report success in terms that imply the vault is secure again
 
 #### Scenario: Warning shown before the user confirms
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a user has opened the compromise-recovery form
 - **WHEN** the form is displayed
 - **THEN** it MUST state that every secret value should be rotated, and that key rotation restores access so the user can change those values — not that the secrets are safe
 
 #### Scenario: Terminal message is not an all-clear
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a compromise-recovery migration that has terminated
 - **WHEN** the outcome is presented in the recovery dialog
 - **THEN** it MUST report how many records were migrated and how many failed
@@ -465,6 +468,7 @@ The system MUST NOT report success in terms that imply the vault is secure again
 
 #### Scenario: Progress is visible inside the recovery dialog
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a compromise-recovery migration is running
 - **WHEN** the user watches the recovery dialog
 - **THEN** it MUST show live progress and MUST NOT report completion until the migration has actually terminated

@@ -36,6 +36,7 @@ Keepiq SHALL show its interface in the language each user picks in their Nextclo
 
 #### Scenario: A user switches to Dutch
 
+@e2e tests/e2e/workflows/platform-language.spec.ts
 - **GIVEN** a vault user whose Nextcloud language is English
 - **WHEN** the user sets Nextcloud to Dutch and reopens Keepiq
 - **THEN** the navigation, the secret list and the dialogs are in Dutch
