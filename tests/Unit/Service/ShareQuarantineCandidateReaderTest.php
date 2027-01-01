@@ -29,7 +29,6 @@ use OCA\Keepiq\Db\AuditEntryMapper;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\ShareQuarantineCandidateReader;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,7 +37,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
  */
-#[UsesClass(ShareQuarantineCandidateReader::class)]
 class ShareQuarantineCandidateReaderTest extends TestCase {
 	use ShareTargetDatabase;
 
