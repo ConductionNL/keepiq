@@ -13,6 +13,7 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 
 #### Scenario: An owner limits a port number
 
+@e2e tests/e2e/workflows/custom-field-schema.spec.ts
 - **GIVEN** an owner editing a Login secret with a custom field named Port
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
 - **THEN** the blob holds `"Port": "5432"` and `"@schema": {"Port": {"type": "integer", "minimum": 1, "maximum": 65535}}`
@@ -20,12 +21,14 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 
 #### Scenario: An old secret still opens
 
+@e2e tests/e2e/workflows/custom-field-schema.spec.ts
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
 
 #### Scenario: A hidden field from an earlier build
 
+@e2e tests/e2e/workflows/custom-field-kinds.spec.ts
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
@@ -48,6 +51,7 @@ A schema MUST carry an optional `hidden` flag, on every type. A hidden value MUS
 
 #### Scenario: A hidden service account
 
+@e2e tests/e2e/workflows/hidden-custom-field.spec.ts
 - **GIVEN** a custom field of type `object` with `hidden` set, holding a service-account JSON
 - **WHEN** the owner opens the secret in the detail sidebar
 - **THEN** the value shows as dots with Reveal and Copy
@@ -59,6 +63,7 @@ The dialogs and the detail sidebar MUST render a custom field by its schema: a t
 
 #### Scenario: A JSON object on the sidebar
 
+@e2e tests/e2e/workflows/custom-field-schema.spec.ts
 - **GIVEN** a custom field of type `object` without `hidden`
 - **WHEN** the owner opens the secret in the detail sidebar
 - **THEN** the value shows in the read-only JSON viewer with highlighting and a Copy action
@@ -69,12 +74,14 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 
 #### Scenario: A port out of range
 
+@e2e tests/e2e/workflows/custom-field-schema.spec.ts
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
 - **THEN** saving is blocked with a message that Port must be at most 65535
 
 #### Scenario: Tightening a schema
 
+@e2e tests/e2e/workflows/custom-field-schema.spec.ts
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised

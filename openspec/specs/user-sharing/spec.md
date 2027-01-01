@@ -98,6 +98,7 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - @e2e exclude covered by tests/Unit/Service/ShareServiceTest.php::testADelegateCannotLiftTheirOwnUseOnlyShare, ::testADelegateWithAUseOnlyCopyCannotLiftAnotherRecipientsShare, ::testADelegateCannotChangeAShareMadeToThem and ::testADelegateWithAFullCopyMayChangeAnotherRecipientsShare (phpunit)
 
 #### Scenario: Share with user without EncryptionSuite
+@e2e tests/e2e/workflows/user-sharing-ui.spec.ts
 - GIVEN user B has never opened Keepiq and has no EncryptionSuite
 - WHEN user A attempts to share a secret with user B
 - THEN the system MUST return an error indicating the recipient has no encryption suite
@@ -194,6 +195,7 @@ The share dialog's recipient field MUST search Nextcloud users through Nextcloud
 The marks MUST come from an endpoint that takes the search term and the user ids of one result page (at most 25) and answers, per id, whether that user holds an active suite. The endpoint MUST rerun the sharee search for the term as the caller and MUST answer only about ids that search returns: an id the caller could not have found through sharee search is left out of the answer and is never looked up. There MUST NOT be an endpoint that lists the users who hold a suite.
 
 #### Scenario: Users without a vault are marked
+@e2e tests/e2e/workflows/user-sharing-recipient-marks.spec.ts
 - GIVEN user A searches "al" and the sharee search returns alice, who has a suite, and albert, who does not
 - WHEN the share dialog shows the results
 - THEN alice MUST be selectable
@@ -216,6 +218,7 @@ The marks MUST come from an endpoint that takes the search term and the user ids
 When the owner, or a recipient allowed to write the source, updates the value, login or additional fields of a shared secret, the change MUST reach every copy in the same request, through `PUT /api/v1/secrets/{id}/share-save`. The browser MUST encrypt the change for each holder's certificate; the server MUST NOT decrypt or re-encrypt anything. Any other recipient's copy is view-only (see "View-Only Copies").
 
 #### Scenario: Owner updates shared secret
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN a secret is shared with one or more users
 - WHEN the owner updates the secret's value
 - THEN the browser MUST encrypt the updated value for each recipient and send it with the owner's own change in one share-save
@@ -229,6 +232,7 @@ When the owner, or a recipient allowed to write the source, updates the value, l
 - AND a recipient without a write grade MUST NOT be able to change the value of their copy (see "View-Only Copies")
 
 #### Scenario: Only the changed fields reach the copies
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN a shared secret with a login and additional fields
 - WHEN the owner changes only the password
 - THEN each copy MUST receive only the new password, and its login and additional fields MUST stay as they were
@@ -239,11 +243,13 @@ A received copy is view-only for its holder unless they may write its source: as
 The web app MUST read the copy's write-context to tell a view-only copy apart. On a view-only copy it MUST NOT offer Edit, a version restore, a version comparison or asking for new values, MUST say "Shared with you to view only. Ask its owner for edit rights to change it.", and MUST keep moving it to a folder, starring, archiving, tagging and deleting it. Its edit dialog MUST NOT save, so the web app offers no way to change its name or URL either, as on a read-only copy from another organisation. A share-save of a view-only copy MUST be refused in the browser before anything is sent.
 
 #### Scenario: A direct-share recipient cannot change the value
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN a secret Alice shared directly with Bob
 - WHEN Bob sends `PUT /api/v1/secrets/{id}` for his copy with a new value
 - THEN the system MUST answer 428 with `error` `view_only` and leave Bob's copy, Alice's secret and every other copy unchanged
 
 #### Scenario: A view-only holder still files their copy
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN a secret Alice shared directly with Bob, and a folder of Bob's
 - WHEN Bob moves his copy to that folder and archives it
 - THEN the system MUST store the new folder and the archive, and the value MUST stay as Alice saved it
@@ -306,6 +312,7 @@ The system MUST allow a secret owner to share a secret with a Nextcloud user gro
 Members without an active EncryptionSuite are skipped at expansion time. No error is returned for skipped members.
 
 #### Scenario: Share with group
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN a user owns a secret and a Nextcloud group G has N members with active EncryptionSuites
 - WHEN the owner shares the secret with group G
 - THEN N ShareTargets MUST be created (one per eligible member), each with `group_share_id` referencing the GroupShare
@@ -352,6 +359,7 @@ A user who already holds a copy of the secret when they join, for example throug
 - AND when X holds only a team-folder read grade instead, A MUST receive the `group_member_gained_write` notification
 
 #### Scenario: New member joins group
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN group G has a GroupShare for a secret owned by A
 - WHEN user X joins group G
 - THEN A MUST receive a Nextcloud notification for each affected secret asking to approve the share
@@ -364,6 +372,7 @@ When a user leaves a Nextcloud group, all ShareTargets for that user originating
 Direct shares (where `group_share_id` is null) are not removed: leaving a group does not remove access granted independently of the group, though the holder loses the right to save for everyone that the group gave them (see `sharing-group`).
 
 #### Scenario: Member leaves group
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN user Y has a ShareTarget for secret S with `group_share_id` referencing GroupShare for group G
 - WHEN Y leaves group G
 - THEN Y's ShareTarget and encrypted copy MUST be automatically deleted
@@ -373,6 +382,7 @@ Direct shares (where `group_share_id` is null) are not removed: leaving a group 
 The secret owner MUST be able to revoke a GroupShare. On revocation, all ShareTargets originating from that GroupShare MUST be cascade-deleted.
 
 #### Scenario: Owner revokes group share
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN a GroupShare exists for group G and secret S, with M derived ShareTargets
 - WHEN the owner revokes the GroupShare
 - THEN all M ShareTargets with that `group_share_id` MUST be deleted
@@ -387,6 +397,7 @@ Notification content:
 - Action link: opens the shared secret in the recipient's vault
 
 #### Scenario: Secret shared with user
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN user A shares a secret with user B
 - WHEN the share is created
 - THEN B MUST receive a Nextcloud notification
@@ -404,17 +415,20 @@ The share request flow:
 This keeps all shares flat (A→B, A→C, A→D, …), preserves owner control, and avoids sync and revocation complexity from re-share trees.
 
 #### Scenario: Recipient requests a share
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN user B holds a shared copy of A's secret
 - WHEN B submits a share request for user C
 - THEN a Nextcloud notification MUST be sent to A
 - AND B MUST receive a notification when A approves or denies
 
 #### Scenario: Owner approves share request
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN A receives a share request from B for user C
 - WHEN A approves it
 - THEN the system MUST create a ShareTarget from A to C as if A initiated it directly
 
 #### Scenario: Owner denies share request
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 - GIVEN A receives a share request from B for user C
 - WHEN A denies it
 - THEN no share is created and B is notified of the denial
@@ -904,6 +918,7 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 The server MUST answer 409 `incomplete` with the required lists, and change nothing, unless `copies` plus `skipped` name exactly the copies the caller must write and `federated` plus `suspend` name exactly the active partner shares of the source. On the owner path the required copies MUST be every copy of the source that has not expired; on the copy-editor path they MUST be the source and every other copy. Partner shares MUST be required only when the caller owns the source, on the owner path or the copy-editor path; any other copy editor MUST NOT send any, the server MUST answer such a save or stage call with 409 `incomplete` requiring none, and the response MUST say whether partner shares exist that the save couldn't reach. A `no_vault_key` skip MUST be refused when the holder has an active vault key. The check MUST be repeated inside the transaction.
 
 #### Scenario: A recipient added during the save is caught
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN an owner who encrypted a change for one recipient
 - WHEN a second recipient was added before the owner's share-save arrived
 - THEN the server MUST answer 409 `incomplete` naming the second recipient's copy

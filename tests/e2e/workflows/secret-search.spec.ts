@@ -18,7 +18,9 @@ import { openVault, unlockVault } from './_workflow-helpers.ts'
  * The list row whose own name text is exactly `name`.
  *
  * The name cell also holds a strength badge, so the match is on the row's
- * name element rather than on the whole row text.
+ * name element rather than on the whole row text, and the name must end at
+ * whitespace or the end of the cell: other specs store names such as
+ * `GitHub<timestamp>` in the same instance.
  *
  * @param page The page.
  * @param name The secret name.
@@ -27,7 +29,7 @@ import { openVault, unlockVault } from './_workflow-helpers.ts'
 function row(page: Page, name: string) {
 	return page.locator('.secret-list-item').filter({
 		has: page.locator('.secret-list-item__name', {
-			hasText: new RegExp(`^\\s*${name}`),
+			hasText: new RegExp(`^\\s*${name}(?!\\S)`),
 		}),
 	})
 }
