@@ -576,8 +576,8 @@ class EncryptionSuiteController extends OCSController {
 	 * @spec openspec/specs/vault-key-proof/spec.md#requirement-irreversible-operations-require-a-verified-key-proof
 	 */
 	private function revokeOwnedSuite(string $id, string $reason, bool $acceptEmergencyLoss, string $userId): JSONResponse {
-		// AUTHORISATION, not authentication. The `$user === null` check
-		// above only asks whether ANYONE is logged in; it does not ask
+		// AUTHORISATION, not authentication. The login check in
+		// revoke() only asks whether ANYONE is logged in; it does not ask
 		// whether THIS user owns THIS suite. `revokeSuite()` records
 		// `$revokedBy` as the audit actor and never compares it to the
 		// suite's owner, so without the line below any authenticated user
@@ -749,32 +749,17 @@ class EncryptionSuiteController extends OCSController {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
 	private function revokeResponse(array $revocation): JSONResponse {
+		$ids = ['suiteId' => $revocation['suiteId'], 'reason' => $revocation['reason'], 'adminUid' => $revocation['adminUid']];
 		try {
-			return $this->revoked(revocation: $revocation);
+			if ($revocation['markCompromised'] === false) {
+				return new JSONResponse(data: $this->adminRevocation->revoke(...$ids));
+			}
+
+			return $this->compromiseResponse(data: $this->adminRevocation->revokeAsCompromise(...$ids));
 		} catch (SuiteMigrationInProgressException | RuntimeException | InvalidArgumentException $e) {
 			return $this->refusedRevoke(revocation: $revocation, error: $e);
 		}
 	}//end revokeResponse()
-
-	/**
-	 * Run the force-revoke the administrator confirmed.
-	 *
-	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The confirmed revocation
-	 *
-	 * @return JSONResponse
-	 *
-	 * @throws SuiteMigrationInProgressException When a migration is in progress
-	 * @throws RuntimeException When the revocation is refused
-	 * @throws InvalidArgumentException When the revocation is invalid
-	 */
-	private function revoked(array $revocation): JSONResponse {
-		$ids = ['suiteId' => $revocation['suiteId'], 'reason' => $revocation['reason'], 'adminUid' => $revocation['adminUid']];
-		if ($revocation['markCompromised'] === false) {
-			return new JSONResponse(data: $this->adminRevocation->revoke(...$ids));
-		}
-
-		return $this->compromiseResponse(data: $this->adminRevocation->revokeAsCompromise(...$ids));
-	}//end revoked()
 
 	/**
 	 * Record a refused force-revoke and answer it.
