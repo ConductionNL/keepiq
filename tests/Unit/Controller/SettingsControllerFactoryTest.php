@@ -42,14 +42,14 @@ class SettingsControllerFactoryTest extends TestCase {
 	 */
 	public function testItBuildsTheControllerFromTheContainer(): void {
 		$services = [
-			IRequest::class => $this->createMock(IRequest::class),
-			SettingsService::class => $this->createMock(SettingsService::class),
-			IUserSession::class => $this->createMock(IUserSession::class),
-			AdminAreaAuthorizer::class => $this->createMock(AdminAreaAuthorizer::class),
-			TwoFactorGate::class => $this->createMock(TwoFactorGate::class),
+			IRequest::class => $this->createStub(IRequest::class),
+			SettingsService::class => $this->createStub(SettingsService::class),
+			IUserSession::class => $this->createStub(IUserSession::class),
+			AdminAreaAuthorizer::class => $this->createStub(AdminAreaAuthorizer::class),
+			TwoFactorGate::class => $this->createStub(TwoFactorGate::class),
 		];
 		$asked = [];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services, &$asked): object {
 				$asked[] = $id;

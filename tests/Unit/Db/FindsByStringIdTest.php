@@ -72,7 +72,7 @@ class FindsByStringIdTest extends TestCase {
 	public function testQuerySelectsTheRowWhoseIdEqualsTheUuid(): void {
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$qb = $this->createMock(IQueryBuilder::class);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$qb->method('expr')->willReturn($expr);
@@ -93,8 +93,8 @@ class FindsByStringIdTest extends TestCase {
 	public function testEachLookupUsesAFreshBuilder(): void {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->exactly(2))->method('getQueryBuilder')->willReturnCallback(function () {
-			$expr = $this->createMock(IExpressionBuilder::class);
-			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createStub(IExpressionBuilder::class);
+			$qb = $this->createStub(IQueryBuilder::class);
 			$qb->method('expr')->willReturn($expr);
 			$qb->method('select')->willReturnSelf();
 			$qb->method('from')->willReturnSelf();
