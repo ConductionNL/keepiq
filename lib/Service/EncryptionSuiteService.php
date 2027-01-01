@@ -175,21 +175,32 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 			throw new InvalidArgumentException('Cannot revoke a compromised suite — it has already been replaced');
 		}
 
-		$suite->setStatus('revoked');
-		$suite->setRevokedAt(new DateTime());
-		[$reason, $revokedBy] = [$revocation->reason, $revocation->revokedBy];
-		$suite->setRevokedReason($reason);
-		$suite->setRevokedBy($revokedBy);
+		$this->markRevoked(suite: $suite, revocation: $revocation);
 
 		$this->mapper->update($suite);
 
-		$this->logger->info("Keepiq: EncryptionSuite {$id} revoked by {$revokedBy}: {$reason}");
+		$this->logger->info("Keepiq: EncryptionSuite {$id} revoked by {$revocation->revokedBy}: {$revocation->reason}");
 
 		$this->dispatchRevoked(suite: $suite, revocation: $revocation);
 		$this->auditRevoked(suite: $suite, revocation: $revocation);
 
 		return $suite;
 	}//end revokeSuite()
+
+	/**
+	 * Stamp the suite as revoked, with when, why and by whom.
+	 *
+	 * @param EncryptionSuite $suite      The suite to stamp
+	 * @param SuiteRevocation $revocation The reason and the revoking user
+	 *
+	 * @return void
+	 */
+	private function markRevoked(EncryptionSuite $suite, SuiteRevocation $revocation): void {
+		$suite->setStatus('revoked');
+		$suite->setRevokedAt(new DateTime());
+		$suite->setRevokedReason($revocation->reason);
+		$suite->setRevokedBy($revocation->revokedBy);
+	}//end markRevoked()
 
 	/**
 	 * Dispatch the revocation event, so EncryptionSuiteRevokedListener can
