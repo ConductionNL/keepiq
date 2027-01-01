@@ -319,14 +319,32 @@ function taggedStatuses(string $doc, string $tag, string $where, array &$problem
 			continue;
 		}
 
-		foreach (preg_split('/\s+/', $list) as $code) {
-			if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
-				$problems[] = "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list";
-				continue;
-			}
+		$codes += listedStatusCodes(list: $list, tag: $tag, where: $where, problems: $problems);
+	}
 
-			$codes[(int) $code] = true;
+	return $codes;
+}
+
+/**
+ * The status codes one tag line lists, recording each entry that is not a known status code.
+ *
+ * @param string       $list     The text after the tag
+ * @param string       $tag      The tag name, for the error
+ * @param string       $where    Class::method, for the error
+ * @param list<string> $problems Collects the errors
+ *
+ * @return array<int,true>
+ */
+function listedStatusCodes(string $list, string $tag, string $where, array &$problems): array
+{
+	$codes = [];
+	foreach (preg_split('/\s+/', $list) as $code) {
+		if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
+			$problems[] = "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list";
+			continue;
 		}
+
+		$codes[(int) $code] = true;
 	}
 
 	return $codes;
