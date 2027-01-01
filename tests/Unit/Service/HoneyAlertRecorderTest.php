@@ -59,7 +59,7 @@ class HoneyAlertRecorderTest extends TestCase {
 		$flag->setSecretId('secret-1');
 		$flag->setOwnerId('alice');
 
-		$alerts = $this->createMock(HoneyAlertMapper::class);
+		$alerts = $this->createStub(HoneyAlertMapper::class);
 		$alerts->method('findLatestForAccessor')->willReturnCallback(static function (...$args) use (&$calls, $latest): ?HoneyAlert {
 			$calls[] = array_merge(['findLatest'], $args);
 			return $latest;
@@ -71,7 +71,7 @@ class HoneyAlertRecorderTest extends TestCase {
 			});
 		}
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(static function (string $app, string $key, int $default) use (&$calls, $window): int {
 			$calls[] = ['config', $app, $key, $default];
 			return $window;

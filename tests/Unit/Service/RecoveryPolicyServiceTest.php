@@ -144,7 +144,7 @@ class RecoveryPolicyServiceTest extends TestCase {
 	 * @return RecoveryPolicyService
 	 */
 	private function writableService(): RecoveryPolicyService {
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
 
 		return new RecoveryPolicyService(

@@ -47,9 +47,9 @@ class ApplicationManagerGuardTest extends TestCase {
 	 * @return ApplicationManagerGuard
 	 */
 	private function guard(bool $holds, ?string $registeredBy): ApplicationManagerGuard {
-		$areas = $this->createMock(AdminAreaAuthorizerInterface::class);
+		$areas = $this->createStub(AdminAreaAuthorizerInterface::class);
 		$areas->method('holds')->willReturn($holds);
-		$mapper = $this->createMock(ApplicationMapper::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
 		if ($registeredBy === null) {
 			$mapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		} else {

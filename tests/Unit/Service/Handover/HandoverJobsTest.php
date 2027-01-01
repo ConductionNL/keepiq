@@ -248,7 +248,7 @@ class HandoverJobsTest extends TestCase {
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->once())->method('rollBack');
 		$db->expects($this->never())->method('commit');
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueInt')->willReturn(365);
 
 		$retention = new HandoverRetention(

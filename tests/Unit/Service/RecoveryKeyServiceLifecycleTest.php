@@ -105,13 +105,13 @@ class RecoveryKeyServiceLifecycleTest extends TestCase {
 	protected function setUp(): void {
 		$this->keys = $this->createMock(RecoveryKeyMapper::class);
 		$this->copies = $this->createMock(RecoveryOfficerMapper::class);
-		$policy = $this->createMock(RecoveryPolicyService::class);
+		$policy = $this->createStub(RecoveryPolicyService::class);
 		$policy->method('isOfficer')->willReturnCallback(static fn (string $userId): bool => in_array($userId, ['alice', 'bob'], true));
 		$policy->method('officers')->willReturn(['bob', 'alice']);
 		$policy->method('threshold')->willReturn(2);
 		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->ca = $this->createMock(CACertificateMapper::class);
-		$issuance = $this->createMock(CertificateIssuanceService::class);
+		$issuance = $this->createStub(CertificateIssuanceService::class);
 		$issuance->method('signPublicKey')->willReturn(self::CERT);
 		$this->audit = $this->createMock(RecoveryAudit::class);
 

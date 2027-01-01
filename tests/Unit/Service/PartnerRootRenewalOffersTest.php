@@ -65,7 +65,7 @@ class PartnerRootRenewalOffersTest extends TestCase {
 	 * @return PartnerRootRenewalOffers
 	 */
 	private function offers(): PartnerRootRenewalOffers {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(self::NOW));
 
 		return new PartnerRootRenewalOffers(
@@ -261,9 +261,9 @@ class PartnerRootRenewalOffersTest extends TestCase {
 	 */
 	public function testAnnouncesNewRootIgnoresThePinnedAndTheAlreadyOfferedRoot(): void {
 		$partner = $this->partner(endsInSeconds: 86400);
-		$verifier = $this->createMock(PartnerRootRenewalVerifier::class);
+		$verifier = $this->createStub(PartnerRootRenewalVerifier::class);
 		$verifier->method('announcedFingerprint')->willReturnOnConsecutiveCalls('brand-new', 'old-root', 'new-root', null);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$offers = new PartnerRootRenewalOffers($this->mapper, $verifier, $this->admins, $time);
 
 		$this->assertTrue($offers->announcesNewRoot(partner: $partner, announcement: []));

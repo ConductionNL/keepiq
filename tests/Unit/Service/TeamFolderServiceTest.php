@@ -248,7 +248,7 @@ class TeamFolderServiceTest extends TestCase {
 	 * @return Folder
 	 */
 	private function auditDispatcher(): IEventDispatcher {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
 				if ($event instanceof AuditEvent) {
@@ -322,7 +322,7 @@ class TeamFolderServiceTest extends TestCase {
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$group->method('getGID')->willReturn($groupId);
 		return $group;
@@ -1173,7 +1173,7 @@ class TeamFolderServiceTest extends TestCase {
 		$ops = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-ops');
 		$ops->setId('m-carol-ops');
 		$this->memberMapper->method('findUserMemberships')->with('carol')->willReturn([$finance, $ops]);
-		$carol = $this->createMock(type: IUser::class);
+		$carol = $this->createStub(type: IUser::class);
 		$carol->method('getUID')->willReturn('carol');
 		$this->userManager->method('get')->willReturn($carol);
 		$this->groupManager->method('getUserGroupIds')->willReturn([]);
@@ -1849,7 +1849,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->subAdmin->method('getGroupsSubAdmins')->willReturnCallback(
 			fn (IGroup $group): array => array_map(
 				function (string $uid): IUser {
-					$user = $this->createMock(IUser::class);
+					$user = $this->createStub(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					return $user;
 				},

@@ -76,10 +76,10 @@ class EmergencyAccessApprovedAuditTest extends TestCase {
 		$contact->setRequestedAt(new DateTime('-2 days'));
 		$contact->setRecoveryEnvelope(self::ENVELOPE);
 
-		$mapper = $this->createMock(EmergencyContactMapper::class);
+		$mapper = $this->createStub(EmergencyContactMapper::class);
 		$mapper->method('update')->willReturnArgument(0);
 
-		$events = $this->createMock(IEventDispatcher::class);
+		$events = $this->createStub(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
 		});

@@ -98,7 +98,7 @@ class ShareRowJudgeListsTest extends TestCase {
 	 * @return ShareRowJudge
 	 */
 	private function judge(): ShareRowJudge {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($this->copy);
 
 		return new ShareRowJudge(targets: $this->targets, secrets: $secrets, scanner: $this->scanner);

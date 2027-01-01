@@ -109,7 +109,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return FederationPartner The listed partner
 	 */
 	private function senderIsListed(string $remote, string $listed): FederationPartner {
-		$cloudId = $this->createMock(ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getRemote')->willReturn($remote);
 		$this->cloudIds->method('isValidCloudId')->willReturn(true);
 		$this->cloudIds->method('resolveCloudId')->willReturn($cloudId);
@@ -138,7 +138,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	private function signedBy(string $origin): void {
-		$request = $this->createMock(IIncomingSignedRequest::class);
+		$request = $this->createStub(IIncomingSignedRequest::class);
 		$request->method('getOrigin')->willReturn($origin);
 		$this->discovery->method('getIncomingSignedRequest')->willReturn($request);
 	}//end signedBy()
@@ -175,7 +175,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 */
 	public function testASenderThatIsNoListedPartnerIsNotTrusted(): void {
 		$this->skipWithoutSignedRequests();
-		$cloudId = $this->createMock(ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getRemote')->willReturn('https://stranger.example');
 		$this->cloudIds->method('isValidCloudId')->willReturn(true);
 		$this->cloudIds->method('resolveCloudId')->willReturn($cloudId);
@@ -192,7 +192,7 @@ class PartnerRootRenewalNoticeSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARemoteWithoutAHostIsNotTrusted(): void {
-		$cloudId = $this->createMock(ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getRemote')->willReturn('');
 		$this->cloudIds->method('isValidCloudId')->willReturn(true);
 		$this->cloudIds->method('resolveCloudId')->willReturn($cloudId);
