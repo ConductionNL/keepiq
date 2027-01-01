@@ -132,7 +132,9 @@ class CompromiseContainmentService {
 		$tally = ['stamped' => 0, 'notified' => 0, 'failed' => $radius->getFailures()];
 
 		$this->stampSealed(radius: $radius, tally: $tally);
-		$this->notices->warnOwners(radius: $radius, suite: $suite, revokedBy: $revokedBy, tally: $tally);
+		$owners = $this->notices->warnOwners(radius: $radius, revocation: ['suiteId' => (string)$suite->getId(), 'revokedBy' => $revokedBy]);
+		$tally['notified'] += $owners['notified'];
+		$tally['failed']   += $owners['failed'];
 		$this->notices->warnRecipients(radius: $radius, tally: $tally);
 		$this->notices->warnGrantors(radius: $radius, tally: $tally);
 
