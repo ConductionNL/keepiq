@@ -77,9 +77,21 @@ const SecretQrModal = lazyComponent(
 	() => import('./modals/SecretQrModal.vue'),
 	'SecretQrModal',
 )
-const ApplicationDetail = lazyComponent(
-	() => import('./views/ApplicationDetail.vue'),
-	'ApplicationDetail',
+const ApplicationLeasesPanel = lazyComponent(
+	() => import('./components/application/ApplicationLeasesPanel.vue'),
+	'ApplicationLeasesPanel',
+)
+const ApplicationRequestsSection = lazyComponent(
+	() => import('./components/application/ApplicationRequestsSection.vue'),
+	'ApplicationRequestsSection',
+)
+const ApplicationSecretsSection = lazyComponent(
+	() => import('./components/application/ApplicationSecretsSection.vue'),
+	'ApplicationSecretsSection',
+)
+const ApplicationSuiteCard = lazyComponent(
+	() => import('./components/application/ApplicationSuiteCard.vue'),
+	'ApplicationSuiteCard',
 )
 const ApplicationRegisterView = lazyComponent(
 	() => import('./views/ApplicationRegisterView.vue'),
@@ -117,10 +129,6 @@ const HealthReportView = lazyComponent(
 	() => import('./views/HealthReportView.vue'),
 	'HealthReportView',
 )
-const IncomingSharesView = lazyComponent(
-	() => import('./views/IncomingSharesView.vue'),
-	'IncomingSharesView',
-)
 const LinkShareAccess = lazyComponent(
 	() => import('./views/LinkShareAccess.vue'),
 	'LinkShareAccess',
@@ -147,8 +155,17 @@ export default {
 	LinkShareAccess: { kind: 'page', component: LinkShareAccess },
 	EphemeralSendAccess: { kind: 'page', component: EphemeralSendAccess },
 	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
-	ApplicationDetail: { kind: 'page', component: ApplicationDetail },
-	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
+	// Body sections of the ApplicationDetail manifest page (keepiq#2978).
+	ApplicationLeasesPanel: { kind: 'widget', component: ApplicationLeasesPanel },
+	ApplicationRequestsSection: {
+		kind: 'widget',
+		component: ApplicationRequestsSection,
+	},
+	ApplicationSecretsSection: {
+		kind: 'widget',
+		component: ApplicationSecretsSection,
+	},
+	ApplicationSuiteCard: { kind: 'widget', component: ApplicationSuiteCard },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
 	EmergencyAccessView: { kind: 'page', component: EmergencyAccessView },

@@ -156,7 +156,7 @@ test.describe('Keepiq — routed page baselines', () => {
 			'no application to open a detail page for — is the dev seed present?',
 		).toBe(true)
 		await gotoVaultRoute(page, `applications/${apps.json[0].id}`)
-		await shootComponent(page, 'application-detail', 'application-detail.png')
+		await shootComponent(page, 'application-suite', 'application-detail.png')
 	})
 
 	// ── The three PUBLIC recipient pages ────────────────────────────────────

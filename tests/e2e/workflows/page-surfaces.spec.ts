@@ -155,29 +155,19 @@ async function expectComponentMounted(page: Page, testId: string): Promise<void>
 }
 
 test.describe('Routed page surfaces — authenticated', () => {
-	test('IncomingSharesView renders the shares from partner organisations at #/incoming', async ({
+	test('IncomingShares renders the shares from partner organisations at #/incoming', async ({
 		page,
 	}) => {
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'incoming')
-		await expectComponentMounted(page, 'incoming-shares-view')
-		// Component-specific, not chrome: this heading exists on no other route.
+		// A manifest index page: no root testid, so the heading and the
+		// resolved list (rows or the empty text) are what show it mounted.
 		await expect(
-			page
-				.locator('[data-testid="incoming-shares-view"]')
-				.getByText('Incoming from other organisations', { exact: true }),
-		).toBeVisible()
-		// The list resolves to rows, its empty state or its error state. None
-		// of the three means the component mounted its shell and never loaded.
-		const outcome = page.locator(
-			'[data-testid^="incoming-share-"], [data-testid="incoming-shares-empty"], [data-testid="incoming-shares-error"]',
-		)
-		await expect
-			.poll(async () => await outcome.count(), {
-				message:
-					'neither incoming rows, the empty state nor the error state rendered',
-			})
-			.toBeGreaterThan(0)
+			page.getByText('Incoming from other organisations', { exact: true }).first(),
+		).toBeVisible({ timeout: 25_000 })
+		await expect(
+			page.locator('tbody tr, .cn-empty-state, [role="status"]').first(),
+		).toBeVisible({ timeout: 25_000 })
 	})
 
 	test('PersonalActivity renders the personal audit trail at #/my-activity', async ({
@@ -391,14 +381,12 @@ test.describe('Routed page surfaces — authenticated', () => {
 		const app = (Array.isArray(apps.json) ? apps.json : [])[0]
 		expect(app, 'no application to open').toBeTruthy()
 		await gotoVaultRoute(page, `applications/${app.id}`)
-		await expectComponentMounted(page, 'application-detail')
-		// The detail page must show THIS application, not a generic shell.
+		// The detail page is manifest config now: no root testid, so it is
+		// recognised by THIS application's name and by its own sections.
 		await expect(
-			page
-				.locator('[data-testid="application-detail"]')
-				.getByText(app.name, { exact: false })
-				.first(),
+			page.getByText(app.name, { exact: false }).first(),
 		).toBeVisible({ timeout: 20_000 })
+		await expectComponentMounted(page, 'application-suite')
 		// And its own secrets panel, which no other route renders.
 		await expect(
 			page.locator('[data-testid="application-secrets-panel"]'),

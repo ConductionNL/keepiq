@@ -192,9 +192,9 @@ export async function storeLogin(
 /** The incoming row on Bob's "Incoming from other organisations" page. */
 export async function openIncoming(page: Page): Promise<void> {
 	await gotoVaultRoute(page, 'incoming')
-	await expect(page.getByTestId('incoming-shares-view')).toBeVisible({
-		timeout: 30_000,
-	})
+	await expect(
+		page.getByText('Incoming from other organisations', { exact: true }).first(),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /** Open a row's detail view by id, inside the unlocked app. */

@@ -59,7 +59,7 @@ class FederatedInboundTest extends TestCase {
 		$this->assertArrayNotHasKey('sharedSecretEnc', $data);
 		$this->assertStringNotContainsString('ENCRYPTED-SHARED-SECRET', json_encode($data));
 		$this->assertSame(
-			['id', 'senderCloudId', 'name', 'secretId', 'status', 'receivedAt', 'updatedAt'],
+			['id', 'senderCloudId', 'name', 'secretId', 'status', 'receivedAt', 'updatedAt', 'actions'],
 			array_keys($data)
 		);
 	}//end testSerializationNeverCarriesTheSharedSecret()
@@ -80,6 +80,28 @@ class FederatedInboundTest extends TestCase {
 		$this->assertSame('2026-12-01T10:00:00+00:00', $data['receivedAt']);
 		$this->assertSame('2026-12-02T11:30:00+00:00', $data['updatedAt']);
 	}//end testSerializationCarriesTheShareFields()
+
+	/**
+	 * Each state offers the actions the incoming-shares page may show for it.
+	 *
+	 * @return void
+	 */
+	public function testRowActionsFollowTheStatus(): void {
+		$share = $this->share();
+		$this->assertSame(['open'], $share->jsonSerialize()['actions']);
+
+		$share->setSecretId(null);
+		$this->assertSame([], $share->jsonSerialize()['actions']);
+
+		$share->setStatus(FederatedInbound::STATUS_PENDING);
+		$this->assertSame(['accept', 'decline'], $share->jsonSerialize()['actions']);
+
+		$share->setStatus(FederatedInbound::STATUS_DECLINED);
+		$this->assertSame([], $share->jsonSerialize()['actions']);
+
+		$share->setStatus(FederatedInbound::STATUS_REVOKED);
+		$this->assertSame([], $share->jsonSerialize()['actions']);
+	}//end testRowActionsFollowTheStatus()
 
 	/**
 	 * A share that has not been accepted has no local copy and no dates yet.
