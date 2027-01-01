@@ -67,7 +67,9 @@ class CompromiseNoticeSender {
 		$counts = ['notified' => 0, 'failed' => 0];
 		foreach ($this->sealedByOwner(radius: $radius) as $ownerId => $group) {
 			$notice = ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'first' => $group['first'], 'count' => count($group['ids'])];
-			$this->send(notice: $notice + ['extra' => $revocation], tally: $counts);
+			$outcome = $this->send(notice: $notice + ['extra' => $revocation]);
+			$counts['notified'] += $outcome['notified'];
+			$counts['failed'] += $outcome['failed'];
 		}
 
 		return $counts;
@@ -116,7 +118,9 @@ class CompromiseNoticeSender {
 		foreach ($byRecipient as $recipientId => $group) {
 			$notice = ['recipientId' => (string)$recipientId, 'first' => $group['first'], 'count' => count($group['ids'])];
 			$notice['subject'] = 'shared_secret_compromised';
-			$this->send(notice: $notice + ['extra' => []], tally: $tally);
+			$outcome = $this->send(notice: $notice + ['extra' => []]);
+			$tally['notified'] += $outcome['notified'];
+			$tally['failed'] += $outcome['failed'];
 		}
 	}//end warnRecipients()
 
@@ -164,20 +168,19 @@ class CompromiseNoticeSender {
 	 * links, how many secrets it covers, and extra subject parameters.
 	 *
 	 * @param array{subject: string, recipientId: string, first: Secret, count: int, extra: array<string,string>} $notice The notice
-	 * @param array{stamped?: int, notified: int, failed: int}                                                   $tally  Running counts
 	 *
-	 * @return void
+	 * @return array{notified: int, failed: int} One for the outcome of this warning, zero for the other
 	 */
-	private function send(array $notice, array &$tally): void {
+	private function send(array $notice): array {
 		['subject' => $subject, 'recipientId' => $recipientId] = $notice;
 		try {
-			$tally['notified'] += (int)$this->deliver(notice: $notice);
+			return ['notified' => (int)$this->deliver(notice: $notice), 'failed' => 0];
 		} catch (Throwable $exception) {
-			$tally['failed']++;
 			$this->logger->warning(
 				'Keepiq: could not send ' . $subject . ' to ' . $recipientId . ': ' . $exception->getMessage(),
 				['app' => 'keepiq']
 			);
+			return ['notified' => 0, 'failed' => 1];
 		}
 	}//end send()
 
