@@ -2557,7 +2557,9 @@
         "Open Send links in the iOS app": "Obre els enllaços de Send a l'aplicació d'iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lletres i dígits de l'equip de desenvolupadors d'Apple que signa l'aplicació.",
         "Where should the import land?": "On s'ha de desar la importació?",
-        "Keep the source folders in my own vault": "Mantén les carpetes d'origen a la meva caixa forta"
+        "Keep the source folders in my own vault": "Mantén les carpetes d'origen a la meva caixa forta",
+        "No access": "Sense accés",
+        "Application": "Aplicació"
     },
     "plurals": {}
 }

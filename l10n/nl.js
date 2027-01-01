@@ -6578,7 +6578,8 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Open Send-links in de iOS-app",
         "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 letters en cijfers van het Apple-ontwikkelaarsteam dat de app ondertekent.",
         "Where should the import land?": "Waar moet de import terechtkomen?",
-        "Keep the source folders in my own vault": "De bronmappen in mijn eigen kluis houden"
+        "Keep the source folders in my own vault": "De bronmappen in mijn eigen kluis houden",
+        "No access": "Geen toegang"
     },
     "nplurals=2; plural=(n != 1);"
 )

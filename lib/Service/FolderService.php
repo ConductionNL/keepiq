@@ -38,6 +38,8 @@ use OCA\Keepiq\Exception\DuplicateFolderNameException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Kernel\Contracts\FolderServiceInterface;
+use OCA\Keepiq\Reference\KeepiqLink;
+use OCA\Keepiq\Reference\KeepiqReferenceCache;
 
 /**
  * Business logic for the folder tree.
@@ -54,6 +56,7 @@ class FolderService implements FolderServiceInterface {
 	 * @param FolderOwnershipGuard $ownership The folder ownership guard
 	 * @param FolderTreeService $tree The create/rename/move operations
 	 * @param FolderDeletionService $deletion The folder deletion protocol
+	 * @param KeepiqReferenceCache|null $referenceCache Drops reference cards on rename and move
 	 *
 	 * @return void
 	 *
@@ -64,6 +67,7 @@ class FolderService implements FolderServiceInterface {
 		private FolderOwnershipGuard $ownership,
 		private FolderTreeService $tree,
 		private FolderDeletionService $deletion,
+		private ?KeepiqReferenceCache $referenceCache=null,
 	) {
 	}//end __construct()
 
@@ -213,7 +217,11 @@ class FolderService implements FolderServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	public function rename(string $id, string $name, string $userId): Folder {
-		return $this->tree->rename(id: $id, name: $name, userId: $userId);
+		$folder = $this->tree->rename(id: $id, name: $name, userId: $userId);
+		// A rename writes no audit event, so the reference cards are dropped here.
+		$this->referenceCache?->forget(kind: KeepiqLink::KIND_FOLDER, id: $id);
+
+		return $folder;
 	}//end rename()
 
 	/**
@@ -233,7 +241,10 @@ class FolderService implements FolderServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	public function move(string $id, ?string $newParentId, string $userId): Folder {
-		return $this->tree->move(id: $id, newParentId: $newParentId, userId: $userId);
+		$folder = $this->tree->move(id: $id, newParentId: $newParentId, userId: $userId);
+		$this->referenceCache?->forget(kind: KeepiqLink::KIND_FOLDER, id: $id);
+
+		return $folder;
 	}//end move()
 
 	/**
