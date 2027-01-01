@@ -62,7 +62,7 @@ class PortalSubjectForgottenListenerTest extends TestCase {
 		$retention = $this->createMock(HandoverRetention::class);
 		$retention->expects($this->never())->method('anonymise');
 
-		(new PortalSubjectForgottenListener($retention, $this->createMock(LoggerInterface::class)))->handle(new Event());
+		(new PortalSubjectForgottenListener($retention, $this->createStub(LoggerInterface::class)))->handle(new Event());
 	}//end testAnotherEventIsIgnored()
 
 	/**
@@ -72,7 +72,7 @@ class PortalSubjectForgottenListenerTest extends TestCase {
 	 */
 	public function testAFailureIsLoggedNotThrown(): void {
 		$failure   = new RuntimeException('database gone');
-		$retention = $this->createMock(HandoverRetention::class);
+		$retention = $this->createStub(HandoverRetention::class);
 		$retention->method('anonymise')->willThrowException($failure);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(

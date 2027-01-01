@@ -37,8 +37,8 @@ class BlobRelocationTest extends TestCase {
 	 */
 	private function relocation(): BlobRelocation {
 		return new BlobRelocation(
-			target: $this->createMock(ISimpleFolder::class),
-			output: $this->createMock(IOutput::class)
+			target: $this->createStub(ISimpleFolder::class),
+			output: $this->createStub(IOutput::class)
 		);
 	}//end relocation()
 
@@ -76,8 +76,8 @@ class BlobRelocationTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsItsTargetAndOutput(): void {
-		$target = $this->createMock(ISimpleFolder::class);
-		$output = $this->createMock(IOutput::class);
+		$target = $this->createStub(ISimpleFolder::class);
+		$output = $this->createStub(IOutput::class);
 
 		$relocation = new BlobRelocation(target: $target, output: $output);
 

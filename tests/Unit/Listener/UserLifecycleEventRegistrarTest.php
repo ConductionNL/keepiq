@@ -49,7 +49,7 @@ class UserLifecycleEventRegistrarTest extends TestCase {
 	 */
 	private function registered(): array {
 		$pairs = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs, $context): IRegistrationContext {
 				$pairs[] = [$event, $listener];
