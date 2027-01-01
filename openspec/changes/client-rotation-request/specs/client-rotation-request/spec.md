@@ -37,7 +37,7 @@ The system MUST let a current administrator who is a recipient request rotation 
 The system MUST NOT accept a value for the credential in a rotation request, MUST tell the client in the form not to name a password or key, and MUST store the note only as the client's text. Board: conduction/PtCredentialRotate ("Noem geen wachtwoord of sleutel").
 
 #### Scenario: The form warns before Fatima writes (conduction/PtCredentialRotate)
-@e2e exclude the form is drawn by the portal (portaliq's Rotate page, tasks.md 2.1), so its browser test belongs there. Not built yet: keepiq's rotation field configs (lib/Portal/PortalContribution.php ROTATION_FIELD_CONFIGS) do not declare the warning under the note, so this scenario is still open
+@e2e exclude the form is drawn by the portal (portaliq's Rotate page, tasks.md 2.1), so its browser test belongs there; keepiq declares the line as the note's `help`, which the portal's field renderer shows as its description, pinned in tests/Unit/Portal/PortalContributionTest.php::testTheRotationNoteWarnsNotToNameASecret (phpunit)
 - **GIVEN** Fatima on the rotation form
 - **WHEN** she reaches "Toelichting"
 - **THEN** the line under it says not to name a password or key
