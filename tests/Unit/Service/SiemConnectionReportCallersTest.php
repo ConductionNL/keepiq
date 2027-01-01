@@ -44,6 +44,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -62,6 +63,7 @@ use RuntimeException;
 #[UsesClass(SiemSink::class)]
 #[UsesClass(SiemQueueItem::class)]
 #[UsesClass(SinkConnectorSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SiemConnectionReportCallersTest extends TestCase {
 
 	/**
@@ -156,7 +158,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 		return new SiemSinkService(
 			sinkMapper: $this->sinkMapper,
 			queueMapper: $this->queueMapper,
-			crypto: $this->createMock(ICrypto::class),
+			crypto: $this->createStub(ICrypto::class),
 			transport: $this->transport,
 			connectionReporter: $reporter,
 		);
@@ -175,7 +177,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 			queueMapper: $this->queueMapper,
 			transport: $this->transport,
 			sinkService: $this->sinkService(reporter: null),
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 			connectionReporter: $reporter,

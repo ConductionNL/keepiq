@@ -59,7 +59,7 @@ class TrustedExtensionOriginTest extends TestCase {
 	 * @return void
 	 */
 	private function process(string $origin, string $adminList = '[]'): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 		$appConfig->method('getValueString')->willReturn($adminList);
 
@@ -70,11 +70,11 @@ class TrustedExtensionOriginTest extends TestCase {
 		];
 		$response = new AuthenticatorAttestationResponse(
 			clientDataJSON: new CollectedClientData(rawData: json_encode($data), data: $data),
-			attestationObject: $this->createMock(originalClassName: AttestationObject::class),
+			attestationObject: $this->createMock(type: AttestationObject::class),
 		);
 
 		(new TrustedExtensionOrigin(origins: new TrustedExtensionOrigins(appConfig: $appConfig)))->process(
-			publicKeyCredentialSource: $this->createMock(originalClassName: PublicKeyCredentialSource::class),
+			publicKeyCredentialSource: $this->createMock(type: PublicKeyCredentialSource::class),
 			authenticatorResponse: $response,
 			publicKeyCredentialOptions: new PublicKeyCredentialRequestOptions(challenge: 'challenge', userVerification: 'preferred'),
 			userHandle: null,

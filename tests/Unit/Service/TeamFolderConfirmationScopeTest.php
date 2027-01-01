@@ -14,12 +14,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Service\TeamFolderConfirmationScope;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A confirmation scope carries exactly the folder, subtree, targets and confirmer it was given.
  */
 #[CoversClass(TeamFolderConfirmationScope::class)]
+#[UsesClass(TeamFolder::class)]
 class TeamFolderConfirmationScopeTest extends TestCase {
 
 	/**

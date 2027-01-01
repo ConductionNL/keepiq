@@ -25,12 +25,14 @@ use OCA\Keepiq\Db\EphemeralSend;
 use OCA\Keepiq\Db\EphemeralSendMapper;
 use OCA\Keepiq\Service\EphemeralSendService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for EphemeralSendService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendServiceTest extends TestCase {
 	private EphemeralSendService $service;
 

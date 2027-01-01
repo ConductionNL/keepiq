@@ -59,7 +59,7 @@ final class EmergencyEnvelopeInvalidationSkipsTest extends TestCase {
 
 		return new EmergencyEnvelopeInvalidationService(
 			mapper: $mapper,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			auditTrail: $audit,
 		);
 	}//end service()

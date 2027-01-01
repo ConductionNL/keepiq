@@ -25,11 +25,15 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\FederatedCopyService;
 use OCA\Keepiq\Service\FederatedSharePuller;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -38,6 +42,11 @@ use RuntimeException;
  * The local read-only copy of a federated share: made, refreshed and removed.
  */
 #[CoversClass(FederatedCopyService::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedCopyServiceTest extends TestCase {
 
 	/**
@@ -81,10 +90,10 @@ class FederatedCopyServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->puller  = $this->createMock(originalClassName: FederatedSharePuller::class);
-		$this->secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suites  = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->types   = $this->createMock(originalClassName: SecretTypeService::class);
+		$this->puller  = $this->createMock(type: FederatedSharePuller::class);
+		$this->secrets = $this->createMock(type: SecretMapper::class);
+		$this->suites  = $this->createMock(type: EncryptionSuiteMapper::class);
+		$this->types   = $this->createMock(type: SecretTypeService::class);
 		$this->service = new FederatedCopyService(
 			puller: $this->puller,
 			secretMapper: $this->secrets,

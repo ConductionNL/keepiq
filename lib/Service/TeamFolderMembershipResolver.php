@@ -92,21 +92,48 @@ class TeamFolderMembershipResolver {
 		}
 
 		if ($memberType === 'group') {
-			if ($this->groupManager->get($memberId) === null) {
-				throw new InvalidArgumentException(message: 'Group not found');
-			}
+			$this->assertGroupExists(groupId: $memberId);
 
 			return;
 		}
 
-		if ($memberId === $teamFolder->getOwnerId()) {
+		$this->assertUserAddable(teamFolder: $teamFolder, userId: $memberId);
+	}//end assertMemberAddable()
+
+	/**
+	 * Reject a group that does not exist.
+	 *
+	 * @param string $groupId The Nextcloud group ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the group does not exist
+	 */
+	private function assertGroupExists(string $groupId): void {
+		if ($this->groupManager->get($groupId) === null) {
+			throw new InvalidArgumentException(message: 'Group not found');
+		}
+	}//end assertGroupExists()
+
+	/**
+	 * Reject the folder owner and a user that does not exist.
+	 *
+	 * @param TeamFolder $teamFolder The team folder receiving the member
+	 * @param string $userId The Nextcloud user ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the user is the folder owner or does not exist
+	 */
+	private function assertUserAddable(TeamFolder $teamFolder, string $userId): void {
+		if ($userId === $teamFolder->getOwnerId()) {
 			throw new InvalidArgumentException(message: 'Cannot add the folder owner as a member');
 		}
 
-		if ($this->userManager->get($memberId) === null) {
+		if ($this->userManager->get($userId) === null) {
 			throw new InvalidArgumentException(message: 'User not found');
 		}
-	}//end assertMemberAddable()
+	}//end assertUserAddable()
 
 	/**
 	 * Load a membership of a team folder by its id.

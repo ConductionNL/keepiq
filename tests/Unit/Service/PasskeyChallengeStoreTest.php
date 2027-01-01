@@ -47,7 +47,7 @@ class PasskeyChallengeStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$session = $this->createMock(ISession::class);
+		$session = $this->createStub(ISession::class);
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->data[$key] = $value;
 		});
@@ -55,7 +55,7 @@ class PasskeyChallengeStoreTest extends TestCase {
 		$session->method('remove')->willReturnCallback(function (string $key): void {
 			unset($this->data[$key]);
 		});
-		$clock = $this->createMock(ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		$this->store = new PasskeyChallengeStore(session: $session, timeFactory: $clock);
@@ -161,4 +161,27 @@ class PasskeyChallengeStoreTest extends TestCase {
 		$this->data[PasskeyChallengeStore::UNLOCK_SESSION_KEY] = ['uid' => 'alice', 'challenge' => '', 'expiresAt' => 2000];
 		$this->assertNull($this->store->takeUnlock(uid: 'alice'));
 	}//end testAnUnlockChallengeOfAnotherUserOrExpiredIsRefused()
+
+	/**
+	 * Each half of a pair must decode on its own, the expiry must be a number,
+	 * and a challenge is still good in the second it expires.
+	 *
+	 * @return void
+	 */
+	public function testEachHalfMustDecodeAndTheExpiryMustBeANumber(): void {
+		$good = base64_encode('x');
+		foreach ([['challenge' => $good, 'assertionChallenge' => '!!'], ['challenge' => '!!', 'assertionChallenge' => $good], ['challenge' => $good]] as $halves) {
+			$this->data[PasskeyChallengeStore::SESSION_KEY] = ['uid' => 'alice', 'expiresAt' => 2000] + $halves;
+			$this->assertNull($this->store->take(uid: 'alice'), json_encode($halves));
+		}
+
+		$this->data[PasskeyChallengeStore::UNLOCK_SESSION_KEY] = ['uid' => 'alice', 'challenge' => '!!', 'expiresAt' => 2000];
+		$this->assertNull($this->store->takeUnlock(uid: 'alice'));
+
+		$this->data[PasskeyChallengeStore::UNLOCK_SESSION_KEY] = ['uid' => 'alice', 'challenge' => $good, 'expiresAt' => '2000'];
+		$this->assertNull($this->store->takeUnlock(uid: 'alice'));
+
+		$this->data[PasskeyChallengeStore::UNLOCK_SESSION_KEY] = ['uid' => 'alice', 'challenge' => $good, 'expiresAt' => $this->now];
+		$this->assertSame('x', $this->store->takeUnlock(uid: 'alice'));
+	}//end testEachHalfMustDecodeAndTheExpiryMustBeANumber()
 }//end class

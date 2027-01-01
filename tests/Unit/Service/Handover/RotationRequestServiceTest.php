@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCA\Keepiq\Service\Handover\RotationAlerts;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -44,6 +45,7 @@ use RuntimeException;
 /**
  * A client's rotation request on a handed-over item.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationRequestServiceTest extends TestCase {
 	/**
 	 * @var RotationRequestMapper&MockObject

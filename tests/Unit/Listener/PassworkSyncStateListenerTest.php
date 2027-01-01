@@ -47,22 +47,22 @@ final class PassworkSyncStateListenerTest extends TestCase {
 	 */
 	private function provided(string $app, bool $loggedIn, bool $owner): array {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $data) use (&$provided): void {
 				$provided[$key] = $data;
 			}
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$settings = $this->createMock(PassworkSyncSettings::class);
+		$settings = $this->createStub(PassworkSyncSettings::class);
 		$settings->method('isSyncOwner')->willReturnCallback(static fn (string $uid): bool => $owner && $uid === 'alice');
-		$response = $this->createMock(TemplateResponse::class);
+		$response = $this->createStub(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 		$response->method('getTemplateName')->willReturn('index');
-		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
+		$event = $this->createStub(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -100,8 +100,8 @@ final class PassworkSyncStateListenerTest extends TestCase {
 		$initialState->expects($this->never())->method('provideInitialState');
 		(new PassworkSyncStateListener(
 			initialState: $initialState,
-			userSession: $this->createMock(IUserSession::class),
-			settings: $this->createMock(PassworkSyncSettings::class)
+			userSession: $this->createStub(IUserSession::class),
+			settings: $this->createStub(PassworkSyncSettings::class)
 		))->handle(event: new Event());
 	}//end testAnotherEventIsIgnored()
 }//end class

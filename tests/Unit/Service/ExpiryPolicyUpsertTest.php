@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,7 +49,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 	/**
 	 * The policy mapper.
 	 *
-	 * @var ExpiryPolicyMapper&MockObject
+	 * @var ExpiryPolicyMapper&Stub
 	 */
 	private ExpiryPolicyMapper $policyMapper;
 
@@ -80,21 +81,21 @@ class ExpiryPolicyUpsertTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->policyMapper = $this->createMock(ExpiryPolicyMapper::class);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->events[] = $event;
 			}
 		});
-		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->folderMapper = $this->createStub(FolderMapper::class);
 		$this->service = new RotationPolicyService(
 			policyMapper: $this->policyMapper,
 			flagService: new RotationFlagService(
-				flagMapper: $this->createMock(RotationFlagMapper::class),
-				secretMapper: $this->createMock(SecretMapper::class),
+				flagMapper: $this->createStub(RotationFlagMapper::class),
+				secretMapper: $this->createStub(SecretMapper::class),
 				eventDispatcher: null,
 			),
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 			eventDispatcher: $dispatcher,
 			folderOwnership: new FolderOwnershipGuard(mapper: $this->folderMapper),
 		);
@@ -146,7 +147,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$existing->setCreatedAt(new DateTime('2026-01-01T00:00:00+00:00'));
 		$existing->setMaxAgeDays(30);
 		$existing->setReminderDays('[1]');
-		$this->policyMapper->method('findByOwner')->with('alice')->willReturn([$other, $existing]);
+		$this->policyMapper->method('findByOwner')->willReturnMap([['alice', [$other, $existing]]]);
 		$this->policyMapper->expects($this->never())->method('insert');
 		$this->policyMapper->expects($this->once())->method('update')->with($existing)->willReturnArgument(0);
 
@@ -227,7 +228,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$own = new Folder();
 		$own->setOwnerType('user');
 		$own->setOwnerId('alice');
-		$this->folderMapper->method('findById')->with('f-alice')->willReturn($own);
+		$this->folderMapper->method('findById')->willReturnMap([['f-alice', $own]]);
 		$this->policyMapper->method('findByOwner')->willReturn([]);
 		$this->policyMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 

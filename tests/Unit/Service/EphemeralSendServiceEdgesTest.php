@@ -25,12 +25,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\EphemeralSend;
 use OCA\Keepiq\Db\EphemeralSendMapper;
 use OCA\Keepiq\Service\EphemeralSendService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edges of the ephemeral send lifecycle.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendServiceEdgesTest extends TestCase {
 
 	/** @var EphemeralSendMapper&MockObject */
@@ -162,7 +164,7 @@ class EphemeralSendServiceEdgesTest extends TestCase {
 	public function testAnOwnerListsAndRevokesTheirOwnSend(): void {
 		$send = $this->liveSend();
 		$this->mapper->expects($this->once())->method('findByOwner')->with('alice')->willReturn([$send]);
-		$this->mapper->method('findById')->with('send-1')->willReturn($send);
+		$this->mapper->method('findById')->willReturnMap([['send-1', $send]]);
 		$this->mapper->expects($this->once())->method('delete')->with($this->identicalTo($send));
 
 		$this->assertSame([$send], $this->service->listForOwner(ownerId: 'alice'));

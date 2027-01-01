@@ -64,7 +64,7 @@ class HoneyTripwireTransportTest extends TestCase {
 	 * @return HoneyTripwireListener
 	 */
 	private function listener(string $remoteAddress, string $userAgent, bool $consulted = true): HoneyTripwireListener {
-		$honey = $this->createMock(HoneyTripwireService::class);
+		$honey = $this->createStub(HoneyTripwireService::class);
 		$honey->method('raiseAlert')->willReturnCallback(
 			function (HoneyAccess $access): bool {
 				$this->raised[] = $access;
@@ -83,13 +83,13 @@ class HoneyTripwireTransportTest extends TestCase {
 
 		return new HoneyTripwireListener(
 			honeyService: $honey,
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
 			request: $request,
 			logger: new NullLogger(),
 			rowJudge: new ShareRowJudge(
-				targets: $this->createMock(ShareTargetMapper::class),
-				secrets: $this->createMock(SecretMapper::class),
-				scanner: $this->createMock(ShareQuarantineScanner::class)
+				targets: $this->createStub(ShareTargetMapper::class),
+				secrets: $this->createStub(SecretMapper::class),
+				scanner: $this->createStub(ShareQuarantineScanner::class)
 			),
 		);
 	}//end listener()

@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * Tests createByApplication / updateByApplication — the machine write-back
  * path (application is the principal, own-vault scoped, ciphertext-only).
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceMachineWriteTest extends TestCase {
 
 	private SecretService $service;
@@ -69,10 +71,10 @@ class SecretServiceMachineWriteTest extends TestCase {
 			mapper: $this->mapper,
 			typeService: $this->typeService,
 			suiteMapper: $this->suiteMapper,
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -313,10 +315,10 @@ class SecretServiceMachineWriteTest extends TestCase {
 			mapper: $this->mapper,
 			typeService: $this->typeService,
 			suiteMapper: $this->suiteMapper,
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditService: $auditService,

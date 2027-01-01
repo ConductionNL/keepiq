@@ -652,6 +652,7 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 		 * @param {string} teamFolderId The team folder to fan out.
 		 * @param {{missing: Array<object>, ctx: object}} plan The member and secret pairs still to copy, and the fan-out context (`fanOutContext`).
 		 * @return {Promise<number>} How many copies the server created.
+		 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-share-a-folder-as-a-team-folder
 		 */
 		async postFanOutCopies(teamFolderId, { missing, ctx }) {
 			const run = { teamFolderId, chunk: [], ctx }
@@ -676,6 +677,7 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 		 * @param {object} pair The member and secret pair.
 		 * @param {{teamFolderId: string, chunk: Array<object>, ctx: object}} run The running chunk of the fan-out.
 		 * @return {Promise<number>} How many copies the server created for it.
+		 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-share-a-folder-as-a-team-folder
 		 */
 		async fanOutStep(pair, run) {
 			const row = await fanOutCopy(pair, run.ctx)
@@ -696,10 +698,16 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 		 *
 		 * @param {{teamFolderId: string, chunk: Array<object>, ctx: object}} run The running chunk of the fan-out.
 		 * @return {Promise<number>} How many copies the server created.
+		 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-share-a-folder-as-a-team-folder
 		 */
 		async flushFanOut(run) {
 			const rows = run.chunk.splice(0)
-			const created = await postFanOutChunk(this, run.teamFolderId, rows, run.ctx)
+			const created = await postFanOutChunk(
+				this,
+				run.teamFolderId,
+				rows,
+				run.ctx,
+			)
 			this.fanOut.done += rows.length
 			return created
 		},
@@ -740,7 +748,10 @@ export const useTeamFolderStore = defineStore('teamFolder', {
 				}
 
 				const ctx = fanOutContext(state, { secretStore, shareStore })
-				const created = await this.postFanOutCopies(teamFolderId, { missing, ctx })
+				const created = await this.postFanOutCopies(teamFolderId, {
+					missing,
+					ctx,
+				})
 
 				return {
 					created,

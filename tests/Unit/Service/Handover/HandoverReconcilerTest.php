@@ -27,10 +27,13 @@ use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Db\HandoverMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Kernel\Contracts\AuditServiceInterface;
 use OCA\Keepiq\Service\Handover\HandoverReconciler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +41,10 @@ use PHPUnit\Framework\TestCase;
  * The nightly reconciliation finds every recorded handover state change that has no audit entry.
  */
 #[CoversClass(HandoverReconciler::class)]
+#[UsesClass(AuditEntry::class)]
+#[UsesClass(Handover::class)]
+#[UsesClass(HandoverItem::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class HandoverReconcilerTest extends TestCase {
 
 	/**

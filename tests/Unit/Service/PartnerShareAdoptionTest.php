@@ -34,8 +34,10 @@ use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/federated-sharing/spec.md#scenario-a-re-added-partner-takes-its-shares-back
  */
+#[AllowMockObjectsWithoutExpectations]
 class PartnerShareAdoptionTest extends TestCase {
 	/**
 	 * The remote Nextcloud 35's CloudIdManager resolves each cloud id to; other ids are invalid.
@@ -59,21 +62,21 @@ class PartnerShareAdoptionTest extends TestCase {
 		'erin@other.example\\x@nc2.example' => 'https://other.example/x@nc2.example',
 	];
 
-	private FederationPartnerMapper&MockObject $partnerMapper;
+	private FederationPartnerMapper&Stub $partnerMapper;
 	private FederatedShareMapper&MockObject $shareMapper;
 	private FederatedInboundMapper&MockObject $inboundMapper;
 	private PartnerShareAdoption $adoption;
 
 	protected function setUp(): void {
-		$this->partnerMapper = $this->createMock(FederationPartnerMapper::class);
+		$this->partnerMapper = $this->createStub(FederationPartnerMapper::class);
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
 		$this->inboundMapper = $this->createMock(FederatedInboundMapper::class);
 		$partners = new FederationPartnerService(
 			partnerMapper: $this->partnerMapper,
-			clientService: $this->createMock(IClientService::class),
-			config: $this->createMock(IConfig::class),
+			clientService: $this->createStub(IClientService::class),
+			config: $this->createStub(IConfig::class),
 		);
-		$cloudIdManager = $this->createMock(ICloudIdManager::class);
+		$cloudIdManager = $this->createStub(ICloudIdManager::class);
 		$cloudIdManager->method('resolveCloudId')->willReturnCallback(function (string $id): ICloudId {
 			if (isset(self::REMOTES[$id]) === false) {
 				throw new InvalidArgumentException('Invalid cloud id');
@@ -194,10 +197,10 @@ class PartnerShareAdoptionTest extends TestCase {
 
 		$changes = $this->getMockBuilder(FederationPartnerChanges::class)
 			->setConstructorArgs([
-				$this->createMock(\OCA\Keepiq\Kernel\Contracts\FederationPartnerServiceInterface::class),
-				$this->createMock(\OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface::class),
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class),
+				$this->createStub(\OCA\Keepiq\Kernel\Contracts\FederationPartnerServiceInterface::class),
+				$this->createStub(\OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface::class),
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class),
 				$adoption,
 			])
 			->onlyMethods([])
@@ -206,10 +209,10 @@ class PartnerShareAdoptionTest extends TestCase {
 
 		$without = $this->getMockBuilder(FederationPartnerChanges::class)
 			->setConstructorArgs([
-				$this->createMock(\OCA\Keepiq\Kernel\Contracts\FederationPartnerServiceInterface::class),
-				$this->createMock(\OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface::class),
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class),
+				$this->createStub(\OCA\Keepiq\Kernel\Contracts\FederationPartnerServiceInterface::class),
+				$this->createStub(\OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface::class),
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class),
 			])
 			->onlyMethods([])
 			->getMock();

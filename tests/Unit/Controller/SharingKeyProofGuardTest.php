@@ -49,6 +49,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -56,6 +57,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the sharing and delegation vault-key proofs (keepiq#818).
  */
+#[AllowMockObjectsWithoutExpectations]
 class SharingKeyProofGuardTest extends TestCase {
 	private IRequest $request;
 	private IUserSession $userSession;
@@ -74,27 +76,27 @@ class SharingKeyProofGuardTest extends TestCase {
 		// No proof headers: what a stolen session sends.
 		$this->request->method('getHeader')->willReturn('');
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$this->shareTargets = $this->createMock(ShareTargetMapper::class);
+		$this->shareTargets = $this->createStub(ShareTargetMapper::class);
 		$this->shareService = $this->createMock(ShareService::class);
 		$this->delegationService = $this->createMock(DelegationService::class);
 
 		$exemption = new KnownShareRecipientExemption(shareTargets: $this->shareTargets);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[KnownShareRecipientExemption::class, $exemption]]);
 
-		$suiteService = $this->createMock(EncryptionSuiteService::class);
+		$suiteService = $this->createStub(EncryptionSuiteService::class);
 		$suite = new \OCA\Keepiq\Db\EncryptionSuite();
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
 		$suite->setCertificate('CERT-PEM');
 		$suiteService->method('getActiveSuite')->willReturn($suite);
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('instance-secret');
 
 		$this->middleware = new VaultKeyProofMiddleware(
@@ -103,13 +105,13 @@ class SharingKeyProofGuardTest extends TestCase {
 			suiteService: $suiteService,
 			proofService: new VaultKeyProofService(
 				config: $config,
-				secureRandom: $this->createMock(ISecureRandom::class),
-				timeFactory: $this->createMock(ITimeFactory::class),
-				usedNonces: $this->createMock(UsedProofNonceMapper::class),
-				logger: $this->createMock(LoggerInterface::class),
+				secureRandom: $this->createStub(ISecureRandom::class),
+				timeFactory: $this->createStub(ITimeFactory::class),
+				usedNonces: $this->createStub(UsedProofNonceMapper::class),
+				logger: $this->createStub(LoggerInterface::class),
 			),
-			migrationMapper: $this->createMock(SuiteMigrationMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			migrationMapper: $this->createStub(SuiteMigrationMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 			container: $container,
 		);
 	}//end setUp()

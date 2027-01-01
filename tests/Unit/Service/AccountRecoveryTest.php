@@ -37,6 +37,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -48,6 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-recovery-needs-a-threshold-of-proven-officer-approvals
  */
+#[AllowMockObjectsWithoutExpectations]
 class AccountRecoveryTest extends TestCase {
 
 	/** @var array<string,array<string,object>> In-memory tables. */
@@ -70,7 +72,7 @@ class AccountRecoveryTest extends TestCase {
 	protected function setUp(): void {
 		$this->config = [];
 		$this->rows = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn ($app, $key, $default = '') => $this->config[$key] ?? $default);
 		$appConfig->method('getValueInt')->willReturnCallback(fn ($app, $key, $default = 0) => (int)($this->config[$key] ?? $default));
 		$appConfig->method('setValueString')->willReturnCallback(function ($app, $key, $value) {
@@ -82,7 +84,7 @@ class AccountRecoveryTest extends TestCase {
 			return true;
 		});
 
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(
 			static function (string $type, string $uid): EncryptionSuite {
 				if ($uid === 'nosuite') {
@@ -94,12 +96,12 @@ class AccountRecoveryTest extends TestCase {
 			}
 		);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function ($event): void {
 			$this->audits[] = $event;
 		});
 		$audit = new RecoveryAudit($dispatcher);
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 
 		$officerMapper = $this->store(RecoveryOfficerMapper::class, 'officers', [
 			'findByKey' => fn ($keyId) => $this->where('officers', 'getRecoveryKeyId', $keyId),
@@ -138,11 +140,11 @@ class AccountRecoveryTest extends TestCase {
 			'findByRequest' => fn ($id) => $this->where('approvals', 'getRequestId', $id),
 		]);
 
-		$issuance = $this->createMock(CertificateIssuanceService::class);
+		$issuance = $this->createStub(CertificateIssuanceService::class);
 		$issuance->method('signPublicKey')->willReturn("-----BEGIN CERTIFICATE-----\nQUJD\n-----END CERTIFICATE-----");
 
 		$this->policy = new RecoveryPolicyService($appConfig, $suites, $officerMapper, $notifications);
-		$this->keys = new RecoveryKeyService($keyMapper, $officerMapper, $this->policy, $suites, $issuance, $this->createMock(CACertificateMapper::class), $audit);
+		$this->keys = new RecoveryKeyService($keyMapper, $officerMapper, $this->policy, $suites, $issuance, $this->createStub(CACertificateMapper::class), $audit);
 		$this->enrolments = new RecoveryEnrolmentService($enrolmentMapper, $this->policy, $this->keys, $suites, $audit);
 		$this->requests = new RecoveryRequestService(
 			$requestMapper,
@@ -217,7 +219,7 @@ class AccountRecoveryTest extends TestCase {
 	}
 
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -225,11 +227,11 @@ class AccountRecoveryTest extends TestCase {
 	}
 
 	private function officerController(string $uid): RecoveryOfficerController {
-		return new RecoveryOfficerController($this->createMock(IRequest::class), $this->policy, $this->keys, $this->requests, $this->session($uid));
+		return new RecoveryOfficerController($this->createStub(IRequest::class), $this->policy, $this->keys, $this->requests, $this->session($uid));
 	}
 
 	private function userController(string $uid): RecoveryUserController {
-		return new RecoveryUserController($this->createMock(IRequest::class), $this->enrolments, $this->requests, $this->session($uid));
+		return new RecoveryUserController($this->createStub(IRequest::class), $this->enrolments, $this->requests, $this->session($uid));
 	}
 
 	public function testTheAdministratorSettingsAreChecked(): void {
@@ -356,7 +358,7 @@ class AccountRecoveryTest extends TestCase {
 
 	public function testEnrolmentsAndRequestsFollowTheSuite(): void {
 		$id = $this->bobAsks()->getId();
-		$listener = new RecoverySuiteListener($this->enrolments, $this->requests, $this->createMock(LoggerInterface::class));
+		$listener = new RecoverySuiteListener($this->enrolments, $this->requests, $this->createStub(LoggerInterface::class));
 
 		$listener->handle(new SuiteMigrationCompletedEvent('suite-other', 'suite-new', 'm-1'));
 		$this->assertNotNull($this->enrolments->current('bob'), 'another suite rotating leaves bob alone');

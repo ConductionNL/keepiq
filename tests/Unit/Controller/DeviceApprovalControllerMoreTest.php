@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DeviceApprovalController::class)]
 #[UsesClass(DeviceApproval::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DeviceApprovalControllerMoreTest extends TestCase {
 
 	/**
@@ -74,7 +76,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): DeviceApprovalController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
@@ -82,7 +84,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new DeviceApprovalController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			approvals: $this->approvals,
 			userSession: $session,
 		);

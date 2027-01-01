@@ -43,11 +43,11 @@ class LinkShareReminderJobTest extends TestCase {
 	 */
 	public function testRunsHourlyWithTheClocksTime(): void {
 		$now = new DateTime('2026-12-20T09:00:00Z');
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($now);
 		$reminders = $this->createMock(LinkShareReminders::class);
 		$reminders->expects($this->once())->method('remindUnopened')->with($now)->willReturn(2);
-		$job = new LinkShareReminderJob($time, $reminders, $this->createMock(LoggerInterface::class));
+		$job = new LinkShareReminderJob($time, $reminders, $this->createStub(LoggerInterface::class));
 
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 
@@ -60,9 +60,9 @@ class LinkShareReminderJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPassIsLoggedNotThrown(): void {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime());
-		$reminders = $this->createMock(LinkShareReminders::class);
+		$reminders = $this->createStub(LinkShareReminders::class);
 		$reminders->method('remindUnopened')->willThrowException(new RuntimeException('database gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Keepiq: link share reminders failed: database gone');

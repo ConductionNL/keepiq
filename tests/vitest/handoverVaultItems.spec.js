@@ -44,17 +44,29 @@ describe('eligibleTypes', () => {
 	})
 
 	it('hands out the mapping from VAULT_TYPE_CHOICES', () => {
-		expect(Object.keys(VAULT_TYPE_CHOICES).sort()).toEqual(['api_key', 'client_secret', 'login', 'password'])
+		expect(Object.keys(VAULT_TYPE_CHOICES).sort()).toEqual([
+			'api_key',
+			'client_secret',
+			'login',
+			'password',
+		])
 	})
 })
 
 describe('defaultType', () => {
 	it('sends a login without a user name as a password', () => {
-		expect(defaultType(['login', 'password', 'environment-login'], { key: 'k' })).toBe('password')
+		expect(
+			defaultType(['login', 'password', 'environment-login'], { key: 'k' }),
+		).toBe('password')
 	})
 
 	it('keeps a login with a user name as a login', () => {
-		expect(defaultType(['login', 'password', 'environment-login'], { login: 'ada', key: 'k' })).toBe('login')
+		expect(
+			defaultType(['login', 'password', 'environment-login'], {
+				login: 'ada',
+				key: 'k',
+			}),
+		).toBe('login')
 	})
 
 	it('takes the first choice for every other type', () => {
@@ -74,28 +86,56 @@ describe('keyLabel', () => {
 
 describe('fieldsOf', () => {
 	it('lists the user name, the secret key and the URL, included by default', () => {
-		const fields = fieldsOf({ login: 'ada', key: 'hunter2', url: 'https://example.org' }, 'login')
+		const fields = fieldsOf(
+			{ login: 'ada', key: 'hunter2', url: 'https://example.org' },
+			'login',
+		)
 
 		expect(fields).toEqual([
-			{ name: 'login', label: 'User name', value: 'ada', secret: false, include: true },
-			{ name: 'key', label: 'Password', value: 'hunter2', secret: true, include: true },
-			{ name: 'url', label: 'URL', value: 'https://example.org', secret: false, include: true },
+			{
+				name: 'login',
+				label: 'User name',
+				value: 'ada',
+				secret: false,
+				include: true,
+			},
+			{
+				name: 'key',
+				label: 'Password',
+				value: 'hunter2',
+				secret: true,
+				include: true,
+			},
+			{
+				name: 'url',
+				label: 'URL',
+				value: 'https://example.org',
+				secret: false,
+				include: true,
+			},
 		])
 	})
 
 	it('leaves the user name out when the secret goes as a password', () => {
-		const names = fieldsOf({ login: 'ada', key: 'hunter2' }, 'password').map((f) => f.name)
+		const names = fieldsOf({ login: 'ada', key: 'hunter2' }, 'password').map(
+			(f) => f.name,
+		)
 
 		expect(names).toEqual(['key'])
 	})
 
 	it('labels the key by the handover type', () => {
 		expect(fieldsOf({ key: 'abc' }, 'api_key')[0].label).toBe('API key')
-		expect(fieldsOf({ key: 'abc' }, 'client_secret')[0].label).toBe('Client secret')
+		expect(fieldsOf({ key: 'abc' }, 'client_secret')[0].label).toBe(
+			'Client secret',
+		)
 	})
 
 	it('offers every filled additional field as a secret that is not included by default', () => {
-		const fields = fieldsOf({ key: 'k', additionalFields: { pin: '1234', empty: '' } }, 'login')
+		const fields = fieldsOf(
+			{ key: 'k', additionalFields: { pin: '1234', empty: '' } },
+			'login',
+		)
 
 		expect(fields.find((f) => f.name === 'extra:pin')).toEqual({
 			name: 'extra:pin',

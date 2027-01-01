@@ -171,12 +171,23 @@ class ExtensionChallengeStore implements ExtensionChallengeStoreInterface {
 			return null;
 		}
 
+		return $this->unlessExpired(row: $row);
+	}//end spendPending()
+
+	/**
+	 * The challenge row, null when it has expired.
+	 *
+	 * @param array<string, mixed> $row The challenge row
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function unlessExpired(array $row): ?array {
 		if ((int)$row['expires_at'] < $this->timeFactory->getTime()) {
 			return null;
 		}
 
 		return $row;
-	}//end spendPending()
+	}//end unlessExpired()
 
 	/**
 	 * The raw bytes of a stored base64 challenge, null when it is not valid base64 or empty.

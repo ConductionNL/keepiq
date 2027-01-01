@@ -13,7 +13,7 @@
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
-
+ */
 
 declare(strict_types=1);
 

@@ -28,18 +28,21 @@ use OCA\Keepiq\Service\LeasePolicyService;
 use OCA\Keepiq\Service\LeaseService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LeaseService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeaseServiceTest extends TestCase {
 	private LeaseService $service;
 
 	private MachineLeaseMapper&MockObject $leaseMapper;
 
-	private ApplicationLeasePolicyMapper&MockObject $policyMapper;
+	private ApplicationLeasePolicyMapper&Stub $policyMapper;
 
 	/**
 	 * Build the service with fresh mocks; instance defaults 900/86400,
@@ -50,10 +53,10 @@ class LeaseServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->leaseMapper = $this->createMock(MachineLeaseMapper::class);
-		$this->policyMapper = $this->createMock(ApplicationLeasePolicyMapper::class);
+		$this->policyMapper = $this->createStub(ApplicationLeasePolicyMapper::class);
 		$this->policyMapper->method('findByApplication')->willThrowException(new DoesNotExistException('none'));
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -273,11 +276,11 @@ class LeaseServiceTest extends TestCase {
 		$row->setMaxTtlSeconds(1800);
 		$row->setRenewable(false);
 
-		$mapper = $this->createMock(ApplicationLeasePolicyMapper::class);
-		$mapper->method('findByApplication')->with('app-1')->willReturn($row);
+		$mapper = $this->createStub(ApplicationLeasePolicyMapper::class);
+		$mapper->method('findByApplication')->willReturnMap([['app-1', $row]]);
 		$service = new LeasePolicyService(
 			policyMapper: $mapper,
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 		);
 
 		$this->assertSame(

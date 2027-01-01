@@ -458,14 +458,13 @@ class TeamFolderQueryService {
 
 		$rows = [];
 		foreach ($teamFolders as $candidate) {
-			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $candidate->getId()) as $membership) {
-				if ($membership->effectiveGrade() === 'manage') {
-					$rows[] = $membership;
-				}
-			}
+			$rows[] = array_filter(
+				$this->memberMapper->findByTeamFolder(teamFolderId: $candidate->getId()),
+				static fn (TeamFolderMember $membership): bool => $membership->effectiveGrade() === 'manage'
+			);
 		}
 
-		return $rows;
+		return array_merge(...$rows);
 	}//end manageRows()
 
 	/**
@@ -664,14 +663,13 @@ class TeamFolderQueryService {
 
 		$covering = [];
 		foreach ($this->ancestorTeamFolders(folderId: $folderId) as $teamFolder) {
-			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-				if ($this->rules->membershipCovers(membership: $membership, userId: $userId) === true) {
-					$covering[] = $membership;
-				}
-			}
+			$covering[] = array_filter(
+				$this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()),
+				fn (TeamFolderMember $membership): bool => $this->rules->membershipCovers(membership: $membership, userId: $userId) === true
+			);
 		}
 
-		return $covering;
+		return array_merge(...$covering);
 	}//end coveringMemberships()
 
 	/**

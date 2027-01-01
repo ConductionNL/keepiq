@@ -96,15 +96,29 @@ class SiemFailureOutcome {
 			return $exception->getHttpStatus();
 		}
 
-		if (method_exists($exception, 'getResponse') === true) {
-			$response = $exception->getResponse();
-			if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
-				return (int)$response->getStatusCode();
-			}
+		return $this->responseStatusOf(exception: $exception);
+	}//end statusOf()
+
+	/**
+	 * The status code of the response an HTTP client exception carries, or
+	 * null when it carries none.
+	 *
+	 * @param Throwable $exception The failure
+	 *
+	 * @return int|null
+	 */
+	private function responseStatusOf(Throwable $exception): ?int {
+		if (method_exists($exception, 'getResponse') === false) {
+			return null;
+		}
+
+		$response = $exception->getResponse();
+		if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
+			return (int)$response->getStatusCode();
 		}
 
 		return null;
-	}//end statusOf()
+	}//end responseStatusOf()
 
 	/**
 	 * The sink's host only: no scheme, userinfo, port, path or query.

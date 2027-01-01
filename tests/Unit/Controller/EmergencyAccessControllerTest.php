@@ -25,11 +25,13 @@ use OCA\Keepiq\Service\EmergencyAccessService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for EmergencyAccessController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessControllerTest extends TestCase {
 	/**
 	 * A controller for $userId over a service returning $contact from both lists.
@@ -44,13 +46,13 @@ class EmergencyAccessControllerTest extends TestCase {
 		$service->method('listForGrantor')->willReturn([$contact]);
 		$service->method('listForGrantee')->willReturn([$contact]);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		return new EmergencyAccessController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $service,
 			userSession: $userSession,
 		);

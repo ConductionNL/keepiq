@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(ShareRestriction::class)]
 #[UsesClass(ShareRowVerdict::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareExpiryServicePathsTest extends TestCase {
 
 	/** @var SecretMapper&MockObject */
@@ -160,11 +162,11 @@ class ShareExpiryServicePathsTest extends TestCase {
 		$target->setSourceSecretId('src');
 		$target->setSecretId('copy');
 		$target->setTargetUserId('bob');
-		$this->secrets->method('findAccessEndingBetween')->with(null, $this->now)->willReturn([$copy]);
+		$this->secrets->method('findAccessEndingBetween')->willReturnMap([[null, $this->now, [$copy]]]);
 		$verdict = ($row === true)
 			? new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $target)
 			: new ShareRowVerdict(state: ShareRowVerdict::NONE);
-		$this->judge->method('forCopy')->with(copy: $copy)->willReturn($verdict);
+		$this->judge->method('forCopy')->willReturnMap([[$copy, $verdict]]);
 		$this->remover->expects($this->once())->method('removeExpired')->with(now: $this->now);
 
 		return [$copy, $target];
@@ -181,7 +183,7 @@ class ShareExpiryServicePathsTest extends TestCase {
 		$copy = $this->secret('c1', 'bob', 'Mail');
 		$copy->setAccessExpiresAt(new DateTime('2026-11-14T18:00:00+00:00'));
 		$other = $this->secret('c2', 'carol', 'Bank');
-		$this->secrets->method('findAccessEndingBetween')->with($from, $to)->willReturn([$copy, $other]);
+		$this->secrets->method('findAccessEndingBetween')->willReturnMap([[$from, $to, [$copy, $other]]]);
 
 		$this->assertSame(2, $this->service()->warnEnding(from: $from, to: $to));
 		$this->assertSame(

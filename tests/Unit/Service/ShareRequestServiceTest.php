@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\ShareRequestService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for ShareRequestService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRequestServiceTest extends TestCase {
 
 	/**
@@ -67,7 +69,7 @@ class ShareRequestServiceTest extends TestCase {
 		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->service = new ShareRequestService(
 			shareTargetMapper: $this->shareTargetMapper,

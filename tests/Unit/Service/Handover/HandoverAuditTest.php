@@ -29,11 +29,13 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\Handover\HandedItem;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Audit events for handovers carry names and ids, never a value.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverAuditTest extends TestCase {
 	/**
 	 * Build a handover and item.
@@ -138,7 +140,7 @@ class HandoverAuditTest extends TestCase {
 		$third->setLabel('SMTP password');
 
 		$events     = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event) use (&$events): void {
 				$events[] = $event;

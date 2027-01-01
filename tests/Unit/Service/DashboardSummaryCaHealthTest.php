@@ -21,7 +21,9 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\CertificateAuthorityService;
+use OCA\Keepiq\Service\DashboardCaHealth;
 use OCA\Keepiq\Service\DashboardSummaryService;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,6 +33,7 @@ use RuntimeException;
  * The CA-health card mirrors the CA status, degrades to null, and is admin-only.
  */
 #[CoversClass(DashboardSummaryService::class)]
+#[CoversClass(DashboardCaHealth::class)]
 class DashboardSummaryCaHealthTest extends TestCase {
 	/**
 	 * A summary service with only a CA service and a logger.
@@ -41,9 +44,11 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return DashboardSummaryService
 	 */
 	private function service(CertificateAuthorityService $caService, ?LoggerInterface $logger = null): DashboardSummaryService {
+		$logger ??= $this->createStub(LoggerInterface::class);
+
 		return new DashboardSummaryService(
-			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			caService: $caService,
+			logger: $logger,
+			caHealth: new DashboardCaHealth(caService: $caService, logger: $logger),
 		);
 	}//end service()
 
@@ -55,7 +60,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @spec openspec/specs/dashboard/spec.md#scenario-ca-healthy
 	 */
 	public function testAdminCardMirrorsTheCaStatus(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn([
 			'status' => 'healthy',
 			'root' => ['expiresAt' => '2040-01-01T00:00:00+00:00', 'subject' => 'ignored'],
@@ -68,6 +73,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 		$this->assertSame(
 			[
 				'status' => 'healthy',
+				'statusLabel' => 'Healthy',
 				'rootExpiresAt' => '2040-01-01T00:00:00+00:00',
 				'intermediateExpiresAt' => '2030-01-01T00:00:00+00:00',
 				'issued' => 12,
@@ -77,12 +83,44 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	}//end testAdminCardMirrorsTheCaStatus()
 
 	/**
+	 * Each status gets the words the card shows, translated, and an unknown status is shown as it is.
+	 *
+	 * @return void
+	 */
+	public function testTheCardNamesTheStatusInTheReadersLanguage(): void {
+		$l10n = $this->createStub(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+		$labels = [];
+		foreach (['healthy', 'expiring_soon', 'action_required', 'not_configured', 'odd'] as $status) {
+			$ca = $this->createStub(CertificateAuthorityService::class);
+			$ca->method('getStatus')->willReturn(['status' => $status]);
+			$logger  = $this->createStub(LoggerInterface::class);
+			$service = new DashboardSummaryService(
+				logger: $logger,
+				caHealth: new DashboardCaHealth(caService: $ca, logger: $logger, l10n: $l10n),
+			);
+			$labels[$status] = $service->fetchSummary(userId: 'root', isAdmin: true)['ca_health']['statusLabel'];
+		}
+
+		$this->assertSame(
+			[
+				'healthy' => 'nl:Healthy',
+				'expiring_soon' => 'nl:Expiring soon',
+				'action_required' => 'nl:Action required',
+				'not_configured' => 'nl:Not configured',
+				'odd' => 'odd',
+			],
+			$labels
+		);
+	}//end testTheCardNamesTheStatusInTheReadersLanguage()
+
+	/**
 	 * A CA without root, intermediate or issued count yields nulls for them.
 	 *
 	 * @return void
 	 */
 	public function testMissingCaPartsAreNull(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willReturn(['status' => 'uninitialised']);
 
 		$summary = $this->service(caService: $ca)->fetchSummary(userId: 'root', isAdmin: true);
@@ -90,6 +128,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 		$this->assertSame(
 			[
 				'status' => 'uninitialised',
+				'statusLabel' => 'uninitialised',
 				'rootExpiresAt' => null,
 				'intermediateExpiresAt' => null,
 				'issued' => null,
@@ -104,7 +143,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingCaDegradesToNullWithAWarning(): void {
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('getStatus')->willThrowException(new RuntimeException('disk gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

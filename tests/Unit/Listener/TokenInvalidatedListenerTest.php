@@ -45,7 +45,7 @@ class TokenInvalidatedListenerTest extends TestCase {
 			$this->markTestSkipped('Needs OCP\Authentication\Events\TokenInvalidatedEvent (Nextcloud 32)');
 		}
 
-		$token = $this->createMock(IToken::class);
+		$token = $this->createStub(IToken::class);
 		$token->method('getId')->willReturn(42);
 
 		$passkeys = $this->createMock(PasskeyMapper::class);
@@ -54,7 +54,7 @@ class TokenInvalidatedListenerTest extends TestCase {
 		$challenges->expects($this->once())->method('forgetToken')->with(42)->willReturn(1);
 
 		$audited = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (Event $event) use (&$audited): void {
 			$audited[] = $event;
 		});
@@ -80,7 +80,7 @@ class TokenInvalidatedListenerTest extends TestCase {
 		$challenges = $this->createMock(ExtensionChallengeStore::class);
 		$challenges->expects($this->never())->method('forgetToken');
 
-		(new TokenInvalidatedListener(passkeys: $passkeys, challenges: $challenges, dispatcher: $this->createMock(IEventDispatcher::class)))
+		(new TokenInvalidatedListener(passkeys: $passkeys, challenges: $challenges, dispatcher: $this->createStub(IEventDispatcher::class)))
 			->handle(new Event());
 	}//end testIgnoresOtherEvents()
 }//end class

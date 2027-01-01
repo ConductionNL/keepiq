@@ -22,9 +22,8 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('../../src/crypto/index.js', () => crypto)
 
-const { migratePages, postWindow, unwrapMigrationKeys } = await import(
-	'../../src/store/modules/suiteMigrationRun.js'
-)
+const { migratePages, postWindow, unwrapMigrationKeys } =
+	await import('../../src/store/modules/suiteMigrationRun.js')
 
 /**
  * A migration run whose store answers the given work pages in order.
@@ -42,19 +41,33 @@ function runWith(pages, outcomes) {
 		migrated: 0,
 		failures: [],
 		halted: null,
-		runner: { run: vi.fn(async (jobs) => jobs.map((job) => ({ id: job.id, ok: true }))) },
+		runner: {
+			run: vi.fn(async (jobs) =>
+				jobs.map((job) => ({ id: job.id, ok: true })),
+			),
+		},
 		suiteStore: {
 			migrationDroppedVersions: 0,
 			migrationProgress: null,
 			migrationFailures: [],
 			buildJobs: (data) => data.jobs,
 			postResults: vi.fn(async () => outcomes[posted++]),
-			recordUrl: (migrationId, store, id) => (store === 'unknown' ? null : `/m/${migrationId}/${store}/${id}`),
+			recordUrl: (migrationId, store, id) =>
+				store === 'unknown' ? null : `/m/${migrationId}/${store}/${id}`,
 		},
 	}
 }
 
-const outcome = (committed, extra = {}) => ({ committed, failures: [], halt: null, ...extra })
+/**
+ * One page outcome of the server.
+ *
+ * @param {boolean} committed Whether the page was committed.
+ * @param {object} [extra] Fields that override the defaults.
+ * @return {object} The outcome.
+ */
+function outcome(committed, extra = {}) {
+	return { committed, failures: [], halt: null, ...extra }
+}
 
 beforeEach(() => {
 	http.get.mockReset()
@@ -78,13 +91,19 @@ describe('unwrapMigrationKeys', () => {
 		expect(crypto.decryptPrivateKey).toHaveBeenCalledWith('wrapped', 'pw')
 		expect(crypto.importPrivateKey).toHaveBeenCalledWith('PEM')
 		expect(crypto.importPublicKey).toHaveBeenCalledWith('PUB')
-		expect(keys).toEqual({ oldPrivateKey: 'old-key', newPublicKey: 'new-public', newPrivateKey: 'new-private' })
+		expect(keys).toEqual({
+			oldPrivateKey: 'old-key',
+			newPublicKey: 'new-public',
+			newPrivateKey: 'new-private',
+		})
 	})
 
 	it('stops when the old password cannot unwrap the key', async () => {
 		crypto.decryptPrivateKey.mockRejectedValue(new Error('bad password'))
 
-		await expect(unwrapMigrationKeys({ oldPassword: 'x' })).rejects.toThrow('bad password')
+		await expect(unwrapMigrationKeys({ oldPassword: 'x' })).rejects.toThrow(
+			'bad password',
+		)
 		expect(crypto.importPrivateKey).not.toHaveBeenCalled()
 	})
 })
@@ -103,16 +122,28 @@ describe('migratePages', () => {
 		await migratePages(run)
 
 		expect(http.get).toHaveBeenCalledTimes(3)
-		expect(http.get.mock.calls[0][0]).toBe('/apps/keepiq/api/v1/migrations/m1/work')
+		expect(http.get.mock.calls[0][0]).toBe(
+			'/apps/keepiq/api/v1/migrations/m1/work',
+		)
 		expect(run.runner.run).toHaveBeenCalledTimes(2)
 		expect(run.migrated).toBe(3)
 		expect(run.halted).toBeNull()
-		expect(run.suiteStore.migrationProgress).toEqual({ done: 3, total: 3, phase: 'migrating' })
+		expect(run.suiteStore.migrationProgress).toEqual({
+			done: 3,
+			total: 3,
+			phase: 'migrating',
+		})
 	})
 
 	it('leaves the versions outside the retention window out of the progress total', async () => {
 		const run = runWith(
-			[{ jobs: [{ id: 'a' }], totalRemaining: 6, versions: { dropCandidates: 4 } }],
+			[
+				{
+					jobs: [{ id: 'a' }],
+					totalRemaining: 6,
+					versions: { dropCandidates: 4 },
+				},
+			],
 			[outcome(0, { failures: [{ id: 'a' }] })],
 		)
 
@@ -124,7 +155,10 @@ describe('migratePages', () => {
 
 	it('stops on a halt, keeps its reason and asks for no further page', async () => {
 		const run = runWith(
-			[{ jobs: [{ id: 'a' }], totalRemaining: 1 }, { jobs: [{ id: 'b' }], totalRemaining: 1 }],
+			[
+				{ jobs: [{ id: 'a' }], totalRemaining: 1 },
+				{ jobs: [{ id: 'b' }], totalRemaining: 1 },
+			],
 			[outcome(1, { halt: 'Re-encryption could not be verified' })],
 		)
 
@@ -136,16 +170,29 @@ describe('migratePages', () => {
 	})
 
 	it('halts as unreachable when a page commits nothing and fails nothing', async () => {
-		const run = runWith([{ jobs: [{ id: 'a' }], totalRemaining: 1 }], [outcome(0)])
+		const run = runWith(
+			[{ jobs: [{ id: 'a' }], totalRemaining: 1 }],
+			[outcome(0)],
+		)
 
 		await migratePages(run)
 
-		expect(run.halted).toBe('Migration could not reach the server; no records were changed.')
+		expect(run.halted).toBe(
+			'Migration could not reach the server; no records were changed.',
+		)
 	})
 
 	it('does not spin on a page whose records all failed for good: it records them and stops without a halt', async () => {
-		const failure = { store: 'secret', id: 'a', error: 'gone', unrecoverable: true }
-		const run = runWith([{ jobs: [{ id: 'a' }], totalRemaining: 1 }], [outcome(0, { failures: [failure] })])
+		const failure = {
+			store: 'secret',
+			id: 'a',
+			error: 'gone',
+			unrecoverable: true,
+		}
+		const run = runWith(
+			[{ jobs: [{ id: 'a' }], totalRemaining: 1 }],
+			[outcome(0, { failures: [failure] })],
+		)
 
 		await migratePages(run)
 
@@ -165,14 +212,19 @@ describe('postWindow', () => {
 		retryable: [],
 		failures: [],
 		namesById: new Map([['a', 'Bank login']]),
-		suiteStore: { recordUrl: (migrationId, store, id) => (store === 'unknown' ? null : `/m/${migrationId}/${store}/${id}`) },
+		suiteStore: {
+			recordUrl: (migrationId, store, id) =>
+				store === 'unknown' ? null : `/m/${migrationId}/${store}/${id}`,
+		},
 	})
 
 	it('posts a verified payload and counts the record as committed', async () => {
 		http.post.mockResolvedValue({})
 		const run = post()
 
-		await postWindow(run, [{ store: 'secret', id: 'a', ok: true, payload: { blob: 1 } }])
+		await postWindow(run, [
+			{ store: 'secret', id: 'a', ok: true, payload: { blob: 1 } },
+		])
 
 		expect(http.post).toHaveBeenCalledWith('/m/m1/secret/a', { blob: 1 })
 		expect(run.committed).toBe(1)
@@ -182,10 +234,28 @@ describe('postWindow', () => {
 		http.post.mockResolvedValue({})
 		const run = post()
 
-		await postWindow(run, [{ store: 'secret', id: 'a', ok: false, permanent: true, error: 'cannot decrypt' }])
+		await postWindow(run, [
+			{
+				store: 'secret',
+				id: 'a',
+				ok: false,
+				permanent: true,
+				error: 'cannot decrypt',
+			},
+		])
 
-		expect(http.post).toHaveBeenCalledWith('/m/m1/secret/a', { error: 'cannot decrypt' })
-		expect(run.failures).toEqual([{ store: 'secret', id: 'a', name: 'Bank login', error: 'cannot decrypt', unrecoverable: true }])
+		expect(http.post).toHaveBeenCalledWith('/m/m1/secret/a', {
+			error: 'cannot decrypt',
+		})
+		expect(run.failures).toEqual([
+			{
+				store: 'secret',
+				id: 'a',
+				name: 'Bank login',
+				error: 'cannot decrypt',
+				unrecoverable: true,
+			},
+		])
 	})
 
 	it('never posts a transient failure, an unknown store or a halt, and tallies each its own way', async () => {
@@ -201,14 +271,26 @@ describe('postWindow', () => {
 		expect(http.post).not.toHaveBeenCalled()
 		expect(run.retryable).toEqual([
 			{ store: 'secret', id: 'b', name: null, error: 'offline' },
-			{ store: 'unknown', id: 'c', name: null, error: 'Unknown migration store: unknown' },
+			{
+				store: 'unknown',
+				id: 'c',
+				name: null,
+				error: 'Unknown migration store: unknown',
+			},
 		])
 		expect(run.halt).toBe('round trip failed')
 	})
 
 	it('stops with the server reason when a commit would leave totp or passkeys behind, and retries any other failed commit', async () => {
 		http.post
-			.mockRejectedValueOnce({ response: { data: { error: 'fields_not_reencrypted', message: 'Passkeys were not re-encrypted' } } })
+			.mockRejectedValueOnce({
+				response: {
+					data: {
+						error: 'fields_not_reencrypted',
+						message: 'Passkeys were not re-encrypted',
+					},
+				},
+			})
 			.mockRejectedValueOnce(new Error('network down'))
 		const run = post()
 
@@ -218,7 +300,9 @@ describe('postWindow', () => {
 		])
 
 		expect(run.halt).toBe('Passkeys were not re-encrypted')
-		expect(run.retryable).toEqual([{ store: 'secret', id: 'b', name: null, error: 'network down' }])
+		expect(run.retryable).toEqual([
+			{ store: 'secret', id: 'b', name: null, error: 'network down' },
+		])
 		expect(run.committed).toBe(0)
 	})
 })

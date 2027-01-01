@@ -30,6 +30,7 @@ use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,18 +39,18 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TeamFolderGradeRules::class)]
 #[UsesClass(TeamFolderMember::class)]
 class TeamFolderGradeRulesTest extends TestCase {
-	private IGroupManager&MockObject $groupManager;
+	private IGroupManager&Stub $groupManager;
 
-	private ISubAdmin&MockObject $subAdmin;
+	private ISubAdmin&Stub $subAdmin;
 
-	private TeamFolderMembershipResolver&MockObject $memberships;
+	private TeamFolderMembershipResolver&Stub $memberships;
 
 	private TeamFolderGradeRules $rules;
 
 	protected function setUp(): void {
-		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->subAdmin = $this->createMock(ISubAdmin::class);
-		$this->memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$this->groupManager = $this->createStub(IGroupManager::class);
+		$this->subAdmin = $this->createStub(ISubAdmin::class);
+		$this->memberships = $this->createStub(TeamFolderMembershipResolver::class);
 		$this->rules = new TeamFolderGradeRules($this->groupManager, $this->subAdmin, $this->memberships);
 	}
 
@@ -127,11 +128,11 @@ class TeamFolderGradeRulesTest extends TestCase {
 	}
 
 	public function testHasSubAdminAmongReadsTheGroupsSubadmins(): void {
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$this->groupManager->method('get')->willReturnCallback(
 			static fn (string $id): ?IGroup => $id === 'staff' ? $group : null
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('Bob');
 		$this->subAdmin->method('getGroupsSubAdmins')->willReturn([$user]);
 

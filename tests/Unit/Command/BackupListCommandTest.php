@@ -57,7 +57,7 @@ class BackupListCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoArchivesIsAnEmptyTable(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('listArchives')->willReturn([]);
 		$tester = new CommandTester(new BackupList($backups));
 

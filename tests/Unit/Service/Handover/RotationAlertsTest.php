@@ -29,12 +29,14 @@ use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCA\Keepiq\Service\Handover\RotationAlerts;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Staff and portal alerts for rotation requests.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationAlertsTest extends TestCase {
 	/**
 	 * @var HandoverNotices&MockObject

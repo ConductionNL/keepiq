@@ -53,10 +53,10 @@ async function writeCsv(page: Page): Promise<string> {
 		.filter({ hasText: 'Export format' })
 	await dialog.getByText('Plaintext CSV (unencrypted)').click()
 	await dialog
-		.getByTestId('export-plaintext-warning')
-		.locator('input[type="checkbox"]')
-		.first()
-		.check({ force: true })
+		.getByText(
+			'I understand the file is unencrypted and will delete it after use',
+		)
+		.click()
 	await dialog
 		.getByLabel('Re-enter your master password')
 		.fill(DEV_MASTER_PASSWORD)
@@ -159,6 +159,10 @@ test.describe('export choice', () => {
 		await page.getByRole('option', { name: 'Chosen folders' }).click()
 		await dialog.getByTestId('export-scope-folders').click()
 		await page.getByRole('option', { name: folderNames[0] }).click()
+		// The select closes after each pick, so it is opened again from its
+		// input; a click on its middle could land on a chosen folder's
+		// Deselect button.
+		await dialog.getByRole('combobox', { name: 'Folders' }).click()
 		await page.getByRole('option', { name: folderNames[1] }).click()
 		await page.keyboard.press('Escape')
 		await dialog.getByTestId('export-scope-types').click()
@@ -193,14 +197,12 @@ test.describe('export choice', () => {
 		await page.getByRole('option', { name: 'Chosen types' }).click()
 		await dialog.getByTestId('export-scope-types').click()
 		await page
-			.getByRole('option', { name: /^(note|Note|Secure note)$/ })
+			.getByRole('option', { name: /^(note|secure note)$/i })
 			.first()
 			.click()
 		await page.keyboard.press('Escape')
-		await dialog
-			.getByTestId('export-omit-login')
-			.locator('input')
-			.check({ force: true })
+		// NcCheckboxRadioSwitch puts the testid on its input itself.
+		await dialog.getByTestId('export-omit-login').check({ force: true })
 
 		const csv = await writeCsv(page)
 
@@ -226,13 +228,16 @@ test.describe('export choice', () => {
 			const first = await signedInContext(browser, owner)
 			await setUpVault(first.page, owner)
 			await gotoVaultRoute(first.page, 'secrets')
-			const created = await api(first.page, 'POST', '/secret-types', {
-				name: typeName,
-				label: typeLabel,
-				scope: 'user',
-			})
-			expect(created.status, JSON.stringify(created.body)).toBeLessThan(300)
-			const badgeTypeId = (created.body as { id: string }).id
+			// Through the page's type store, as the app creates a type: the
+			// export dialog names each secret's type from that store, so a type
+			// made behind its back is written without its name.
+			const badgeTypeId = await withStore<string>(
+				first.page,
+				'secretType',
+				'async (store, data) => (await store.createType(data)).id',
+				{ name: typeName, label: typeLabel, scope: 'user' },
+			)
+			expect(badgeTypeId, 'the custom type was created').toBeTruthy()
 			await withStore(
 				first.page,
 				'secret',

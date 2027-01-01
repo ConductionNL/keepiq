@@ -31,6 +31,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * one), and that an anonymous caller is refused before the service is touched.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class PasskeyControllerTest extends TestCase {
 
 	/**
@@ -92,7 +94,7 @@ class PasskeyControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}
@@ -101,7 +103,7 @@ class PasskeyControllerTest extends TestCase {
 			request: $this->request,
 			service: $this->service,
 			userSession: $this->userSession,
-			throttler: $this->createMock(IThrottler::class),
+			throttler: $this->createStub(IThrottler::class),
 		);
 	}//end controller()
 
@@ -294,7 +296,7 @@ class PasskeyControllerTest extends TestCase {
 		$throttler = $this->createMock(IThrottler::class);
 		$throttler->expects($this->once())->method('resetDelay')->with('203.0.113.9', PasskeyController::UNLOCK_ACTION, []);
 		$this->request->method('getRemoteAddress')->willReturn('203.0.113.9');
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$controller = new PasskeyController(request: $this->request, service: $this->service, userSession: $this->userSession, throttler: $throttler);

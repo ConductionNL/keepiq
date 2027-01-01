@@ -69,7 +69,7 @@ class ConfirmerCopyResolverTest extends TestCase {
 	 * @return ConfirmerCopyResolver
 	 */
 	private function resolver(?Secret $source, ?string $grade, string $verdict, ?Secret $copy): ConfirmerCopyResolver {
-		$mapper = $this->createMock(originalClassName: SecretMapper::class);
+		$mapper = $this->createMock(type: SecretMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			function (string $id) use ($source, $copy): Secret {
 				$found = $copy;
@@ -85,12 +85,12 @@ class ConfirmerCopyResolverTest extends TestCase {
 			}
 		);
 
-		$queries = $this->createMock(originalClassName: TeamFolderQueryService::class);
+		$queries = $this->createMock(type: TeamFolderQueryService::class);
 		$queries->method('resolveGrade')->willReturn($grade);
 
 		$row = new ShareTarget();
 		$row->setSecretId('copy');
-		$judge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$judge = $this->createMock(type: ShareRowJudge::class);
 		$judge->method('forPair')->willReturn(new ShareRowVerdict(state: $verdict, row: $row));
 
 		return new ConfirmerCopyResolver(queries: $queries, rowJudge: $judge, secretMapper: $mapper);

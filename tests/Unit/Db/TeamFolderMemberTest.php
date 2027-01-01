@@ -116,4 +116,21 @@ class TeamFolderMemberTest extends TestCase {
 		$this->assertNull($data['expiresAt']);
 		$this->assertNull($data['createdAt']);
 	}//end testADefaultMemberIsNotUseOnlyAndDoesNotExpire()
+
+	/**
+	 * A user membership is the user's own only for that user, never for a group of the same id.
+	 *
+	 * @return void
+	 */
+	public function testAUserMembershipIsOwnOnlyForThatUser(): void {
+		$member = $this->member('write');
+		$member->setMemberType('user');
+		$member->setMemberId('alice');
+
+		$this->assertTrue(condition: $member->isUserMember(userId: 'alice'));
+		$this->assertFalse(condition: $member->isUserMember(userId: 'bob'));
+
+		$member->setMemberType('group');
+		$this->assertFalse(condition: $member->isUserMember(userId: 'alice'));
+	}//end testAUserMembershipIsOwnOnlyForThatUser()
 }//end class

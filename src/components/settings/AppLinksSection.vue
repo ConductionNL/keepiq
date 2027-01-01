@@ -80,10 +80,7 @@ export default {
 		validateSettings() {
 			const value = this.teamId.trim()
 			if (value !== '' && /^[A-Za-z0-9]{10}$/.test(value) === false) {
-				return t(
-					'keepiq',
-					'An Apple Team ID is 10 letters and digits.',
-				)
+				return t('keepiq', 'An Apple Team ID is 10 letters and digits.')
 			}
 			return null
 		},

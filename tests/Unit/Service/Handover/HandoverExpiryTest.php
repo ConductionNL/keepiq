@@ -31,12 +31,14 @@ use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Expiry of unseen handover items.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverExpiryTest extends TestCase {
 	/**
 	 * @var HandoverItemMapper&MockObject

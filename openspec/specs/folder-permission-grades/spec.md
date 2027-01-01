@@ -49,7 +49,7 @@ The system MUST allow a `write`-grade member to update a folder secret such that
 - THEN the system MUST update the source and every recipient's copy in one transaction without decrypting any blob
 
 #### Scenario: Read-grade member cannot write
-<!-- @e2e exclude covered by tests/Unit/Service/GroupMemberWritesForEveryoneTest.php::testATeamReadMemberCannotSyncAValueUpdate (phpunit: a team folder member with only the read grade sends a value update for every copy; syncUpdate refuses it before any write and no copy is written) and tests/Unit/Service/ShareSync/ShareSyncGuardsTest.php::testAssertWritableRefusesAReadOnlyCopy (phpunit: a read-only copy refuses a write). A server-side refusal on the secrets API with no browser path of its own -->
+
 - GIVEN user V holds a `read` grade on a folder containing secret S
 - WHEN V attempts a value update that would propagate to recipients
 - THEN the system MUST reject the request and change no recipient's copy

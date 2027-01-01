@@ -351,18 +351,28 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 	 * @return list<string>|null
 	 */
 	private function chainOf(mixed $chain): ?array {
-		if (is_array($chain) === false || array_is_list($chain) === false || count($chain) !== self::CHAIN_LENGTH) {
+		if (self::isPemPair(chain: $chain) === false) {
 			return null;
-		}
-
-		foreach ($chain as $pem) {
-			if (is_string($pem) === false) {
-				return null;
-			}
 		}
 
 		return $chain;
 	}//end chainOf()
+
+	/**
+	 * Whether a chain is a list of exactly an intermediate and a root, each a string.
+	 *
+	 * @param mixed $chain The `chain` of the answer
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true list<string> $chain
+	 * @psalm-assert-if-true list<string> $chain
+	 */
+	private static function isPemPair(mixed $chain): bool {
+		return is_array($chain) === true && array_is_list($chain) === true
+			&& count($chain) === self::CHAIN_LENGTH
+			&& count(array_filter($chain, 'is_string')) === self::CHAIN_LENGTH;
+	}//end isPemPair()
 
 	/**
 	 * The local user a cloud id names, or null when it names no user of this

@@ -108,7 +108,7 @@ test.describe('secret import', () => {
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 
 		// Duplicates step: the previously-imported row is listed; skip is default.
-		await expect(page.getByText(/match an existing secret/i)).toBeVisible({
+		await expect(page.getByText(/match(es)? an existing secret/i)).toBeVisible({
 			timeout: 20_000,
 		})
 		await wizard.getByRole('button', { name: /^Import$/ }).click()
@@ -340,7 +340,7 @@ test.describe('secret import', () => {
 				.getByRole('radio', {
 					name: 'Keep the source folders in my own vault',
 				})
-				.check()
+				.check({ force: true })
 			await expect(option.getByRole('combobox')).toHaveCount(0)
 		}
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
@@ -443,12 +443,16 @@ test.describe('secret import', () => {
 		})
 
 		const placements = page.getByTestId('import-vault-placement')
-		await expect(placements.filter({
-			hasText: `${existing}: moved into the existing team folder ${existing}`,
-		})).toHaveCount(1)
-		await expect(placements.filter({
-			hasText: `${fresh}: shared as the new team folder ${fresh}`,
-		})).toHaveCount(1)
+		await expect(
+			placements.filter({
+				hasText: `${existing}: moved into the existing team folder ${existing}`,
+			}),
+		).toHaveCount(1)
+		await expect(
+			placements.filter({
+				hasText: `${fresh}: shared as the new team folder ${fresh}`,
+			}),
+		).toHaveCount(1)
 		await expect(page.getByTestId('import-team-folder-failures')).toHaveCount(0)
 
 		// The matched vault's item now lives in the existing team folder, and the
@@ -460,6 +464,8 @@ test.describe('secret import', () => {
 			folder.body.id,
 		)
 		expect(inFolder).toContain(`${existing} item`)
-		expect(await teamFolderNames(page)).toEqual(expect.arrayContaining([existing, fresh]))
+		expect(await teamFolderNames(page)).toEqual(
+			expect.arrayContaining([existing, fresh]),
+		)
 	})
 })

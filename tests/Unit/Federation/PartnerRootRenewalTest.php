@@ -60,6 +60,7 @@ use OCP\IUser;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,7 @@ use RuntimeException;
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/RootRenewalFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class PartnerRootRenewalTest extends TestCase {
 	use FederationFixtures;
 	use RootRenewalFixtures;
@@ -154,7 +156,7 @@ class PartnerRootRenewalTest extends TestCase {
 			$document = is_callable($this->document) === true ? ($this->document)() : $this->document;
 			return (string)json_encode($document);
 		});
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willReturnCallback(function () use ($response): IResponse {
 			$this->fetches++;
 			if ($this->document === 'unreachable') {
@@ -163,9 +165,9 @@ class PartnerRootRenewalTest extends TestCase {
 
 			return $response;
 		});
-		$clients = $this->createMock(IClientService::class);
+		$clients = $this->createStub(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 
 		$mapper = $this->partnerMapper([$this->partner]);
@@ -184,12 +186,12 @@ class PartnerRootRenewalTest extends TestCase {
 			fn (): array => ($this->partner->getPendingRootFingerprint() !== null) ? [$this->partner] : []
 		);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->audited[] = $event;
 		});
 
-		$notifications = $this->createMock(NotificationServiceInterface::class);
+		$notifications = $this->createStub(NotificationServiceInterface::class);
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId, array $params = []): bool {
 				$this->notified[] = [$subject, $recipientId, $params];
@@ -201,7 +203,7 @@ class PartnerRootRenewalTest extends TestCase {
 			$this->dismissed[] = $objectId;
 		});
 		$members = ['admin' => ['admin', 'second-admin'], 'keepiq-admins' => ['dana', 'admin']];
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(function (string $groupId) use ($members): ?IGroup {
 			if (isset($members[$groupId]) === false) {
 				return null;
@@ -209,7 +211,7 @@ class PartnerRootRenewalTest extends TestCase {
 
 			$users = [];
 			foreach ($members[$groupId] as $uid) {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$users[] = $user;
 			}
@@ -217,12 +219,12 @@ class PartnerRootRenewalTest extends TestCase {
 			$group->method('getUsers')->willReturn($users);
 			return $group;
 		});
-		$delegates = $this->createMock(DelegatedSettingsGroups::class);
+		$delegates = $this->createStub(DelegatedSettingsGroups::class);
 		$delegates->method('groupIdsFor')->willReturnCallback(
 			fn (): array => $this->delegatedGroups ?? throw new RuntimeException('table gone')
 		);
 
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('getIncomingSignedRequest')->willReturnCallback(function (): ?IIncomingSignedRequest {
 			if ($this->signedBy === null) {
 				return null;
@@ -233,10 +235,10 @@ class PartnerRootRenewalTest extends TestCase {
 			return $signed;
 		});
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => clone $this->now);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->warnings[] = $message . ' ' . (string)($context['reason'] ?? '');
 		});
@@ -259,7 +261,7 @@ class PartnerRootRenewalTest extends TestCase {
 		);
 		$this->changes = new FederationPartnerChanges(
 			partners: $partners,
-			federatedShares: $this->createMock(FederatedShareServiceInterface::class),
+			federatedShares: $this->createStub(FederatedShareServiceInterface::class),
 			renewals: $service,
 			renewalNotices: $notifier,
 		);

@@ -36,13 +36,16 @@ use OCA\Keepiq\Service\MigrationWorkService;
 use OCA\Keepiq\Service\ResealedFields;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests the commit transactions.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationWorkCommitTest extends TestCase {
 
 	/**
@@ -53,24 +56,24 @@ class MigrationWorkCommitTest extends TestCase {
 	private MigrationWorkService $service;
 
 	/**
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper&MockObject $secretMapper;
 
 	/**
-	 * @var SecretVersionMapper&MockObject
+	 * @var SecretVersionMapper&Stub
 	 */
-	private SecretVersionMapper&MockObject $versionMapper;
+	private SecretVersionMapper&Stub $versionMapper;
 
 	/**
 	 * @var AttachmentGrantMapper&MockObject
 	 */
-	private AttachmentGrantMapper&MockObject $grantMapper;
+	private AttachmentGrantMapper&Stub $grantMapper;
 
 	/**
 	 * @var MigrationFailureMapper&MockObject
 	 */
-	private MigrationFailureMapper&MockObject $failureMapper;
+	private MigrationFailureMapper&Stub $failureMapper;
 
 	/**
 	 * @var IDBConnection&MockObject
@@ -84,11 +87,11 @@ class MigrationWorkCommitTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->versionMapper = $this->createMock(SecretVersionMapper::class);
-		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
-		$this->failureMapper = $this->createMock(MigrationFailureMapper::class);
+		$this->versionMapper = $this->createStub(SecretVersionMapper::class);
+		$this->grantMapper = $this->createStub(AttachmentGrantMapper::class);
+		$this->failureMapper = $this->createStub(MigrationFailureMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -100,8 +103,8 @@ class MigrationWorkCommitTest extends TestCase {
 			failureMapper: $this->failureMapper,
 			db: $this->db,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
-			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class)
+			logger: $this->createStub(LoggerInterface::class),
+			emergencyService: $this->createStub(EmergencyEnvelopeInvalidationService::class)
 		);
 	}//end setUp()
 

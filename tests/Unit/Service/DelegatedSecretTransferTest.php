@@ -62,8 +62,8 @@ class DelegatedSecretTransferTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->delegations   = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$this->ownerTransfer = $this->createMock(originalClassName: SecretOwnerTransferService::class);
+		$this->delegations   = $this->createMock(type: SecretDelegationMapper::class);
+		$this->ownerTransfer = $this->createMock(type: SecretOwnerTransferService::class);
 		$this->transfer      = new DelegatedSecretTransfer(
 			delegationMapper: $this->delegations,
 			ownerTransfer: $this->ownerTransfer,

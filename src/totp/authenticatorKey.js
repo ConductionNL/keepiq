@@ -122,6 +122,27 @@ function isBareSecret(totp) {
 }
 
 /**
+ * The query of an `otpauth://totp/` link: the secret, period, digits and
+ * algorithm, and the issuer when there is one.
+ *
+ * @param {string} secret The compacted base32 secret.
+ * @param {{period: number, digits: number, algorithm: string, issuer: string}} totp The parameters.
+ * @return {URLSearchParams} The query.
+ */
+function otpauthQuery(secret, totp) {
+	const params = new URLSearchParams({
+		secret,
+		period: String(totp.period),
+		digits: String(totp.digits),
+		algorithm: totp.algorithm,
+	})
+	if (totp.issuer !== '') {
+		params.set('issuer', totp.issuer)
+	}
+	return params
+}
+
+/**
  * The `otpauth://totp/` link carrying the secret and its parameters, checked
  * against the parser that later generates the codes.
  *
@@ -132,16 +153,7 @@ function isBareSecret(totp) {
  * @spec openspec/specs/login-one-time-codes/spec.md#requirement-import-and-export-keep-a-logins-code-and-passkeys-on-it
  */
 function otpauthLink(secret, totp) {
-	const params = new URLSearchParams({
-		secret,
-		period: String(totp.period),
-		digits: String(totp.digits),
-		algorithm: totp.algorithm,
-	})
-	if (totp.issuer !== '') {
-		params.set('issuer', totp.issuer)
-	}
-	const key = `otpauth://totp/${encodeURIComponent(totp.label)}?${params}`
+	const key = `otpauth://totp/${encodeURIComponent(totp.label)}?${otpauthQuery(secret, totp)}`
 	const parsed = parseOtpauth(key)
 	if (parsed.period !== totp.period || parsed.digits !== totp.digits) {
 		throw new Error(
@@ -192,6 +204,24 @@ export function authenticatorKeyError(raw) {
 }
 
 /**
+ * Whether a text is an `otpauth://totp/` link the code generator can parse.
+ *
+ * @param {string} value The trimmed text.
+ * @return {boolean}
+ */
+function isUsableOtpauth(value) {
+	if (!OTPAUTH_SCHEME.test(value)) {
+		return false
+	}
+	try {
+		parseOtpauth(value)
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
  * The authenticator key held by a QR code's text: only an `otpauth://totp/`
  * link that parses is accepted, so a QR code for a website or a payment is
  * never saved as a key.
@@ -203,13 +233,8 @@ export function authenticatorKeyError(raw) {
  */
 export function otpauthFromQrText(text) {
 	const value = String(text ?? '').trim()
-	if (OTPAUTH_SCHEME.test(value)) {
-		try {
-			parseOtpauth(value)
-			return value
-		} catch {
-			// Falls through to the same refusal as any other content.
-		}
+	if (isUsableOtpauth(value)) {
+		return value
 	}
 	throw new Error(
 		t(
