@@ -50,10 +50,23 @@ final class ExpiryPolicyInput {
 			throw new InvalidArgumentException('scopeId is required');
 		}
 
+		$this->assertMaxAge(maxAgeDays: $maxAgeDays);
+	}//end assertValid()
+
+	/**
+	 * Reject a maximum key age that is below one day.
+	 *
+	 * @param int|null $maxAgeDays The maximum key age in days, or null for none
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the age is not positive.
+	 */
+	private function assertMaxAge(?int $maxAgeDays): void {
 		if ($maxAgeDays !== null && $maxAgeDays < 1) {
 			throw new InvalidArgumentException('maxAgeDays must be positive or null');
 		}
-	}//end assertValid()
+	}//end assertMaxAge()
 
 	/**
 	 * Normalise the reminder thresholds to a stored JSON list of positive

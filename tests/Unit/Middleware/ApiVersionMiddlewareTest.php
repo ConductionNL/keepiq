@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Every response of a Keepiq API route carries the app version in an
  * API-Version header; other routes and the response itself are untouched.
@@ -25,13 +26,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the API version middleware.
- *
- * @covers \OCA\Keepiq\Middleware\ApiVersionMiddleware
  */
+#[CoversClass(ApiVersionMiddleware::class)]
 class ApiVersionMiddlewareTest extends TestCase {
 
 	/**
@@ -52,10 +53,10 @@ class ApiVersionMiddlewareTest extends TestCase {
 	 * @return ApiVersionMiddleware
 	 */
 	private function middleware(string|false $path): ApiVersionMiddleware {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
-		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('keepiq')->willReturn('1.4.2');
+		$appManager = $this->createStub(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturnMap([['keepiq', '1.4.2']]);
 
 		return new ApiVersionMiddleware(request: $request, appManager: $appManager);
 	}//end middleware()

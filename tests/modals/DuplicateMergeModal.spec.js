@@ -81,6 +81,7 @@ describe('DuplicateMergeModal', () => {
 		merge.peopleLosingAccess.mockReset().mockResolvedValue(2)
 	})
 
+	// @spec openspec/specs/vault-duplicates/spec.md#scenario-merging-away-a-shared-item-is-announced
 	it('picks the first item of an exact group and says who loses access', async () => {
 		const wrapper = mount(DuplicateMergeModal, {
 			props: { open: true, group: group('exact') },
@@ -127,6 +128,7 @@ describe('DuplicateMergeModal', () => {
 		expect(merge.peopleLosingAccess).not.toHaveBeenCalled()
 	})
 
+	// @spec openspec/specs/vault-duplicates/spec.md#scenario-a-vault-user-merges-an-exact-duplicate-group
 	it('merges into the kept item and reports what was removed', async () => {
 		const wrapper = mount(DuplicateMergeModal, {
 			props: { open: true, group: group('exact') },

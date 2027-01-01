@@ -47,7 +47,7 @@ class AccountKeyCleanupTest extends TestCase {
 	 *
 	 * @return EncryptionSuite
 	 */
-	private function suite(string $id, ?string $certificate=null): EncryptionSuite {
+	private function suite(string $id, ?string $certificate = null): EncryptionSuite {
 		$suite = new EncryptionSuite();
 		$suite->setId($id);
 		$suite->setCertificate($certificate);
@@ -60,17 +60,17 @@ class AccountKeyCleanupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSuitesGoWithTheirMigrations(): void {
-		$suites = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$suites->method('findByOwner')->with('user', 'anne')->willReturn([$this->suite(id: 's1'), $this->suite(id: 's2')]);
+		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites->method('findByOwner')->willReturnMap([['user', 'anne', [$this->suite(id: 's1'), $this->suite(id: 's2')]]]);
 		$suites->expects($this->once())->method('deleteByOwnerUser')->with('anne')->willReturn(2);
-		$migrations = $this->createMock(originalClassName: SuiteMigrationMapper::class);
+		$migrations = $this->createMock(SuiteMigrationMapper::class);
 		$migrations->expects($this->once())->method('deleteBySuiteIds')->with(['s1', 's2']);
 		$report = new DeletionReport();
 		$cleanup = new AccountSuiteCleanupService(
 			suiteMapper: $suites,
 			migrationMapper: $migrations,
-			emergencyMapper: $this->createMock(originalClassName: EmergencyContactMapper::class),
-			passkeyMapper: $this->createMock(originalClassName: PasskeyMapper::class)
+			emergencyMapper: $this->createStub(EmergencyContactMapper::class),
+			passkeyMapper: $this->createStub(PasskeyMapper::class)
 		);
 		$cleanup->removeSuites(userId: 'anne', report: $report);
 		$this->assertSame(expected: 2, actual: $report->suitesDeleted);
@@ -82,15 +82,15 @@ class AccountKeyCleanupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEscrowedKeysGo(): void {
-		$emergency = $this->createMock(originalClassName: EmergencyContactMapper::class);
+		$emergency = $this->createMock(EmergencyContactMapper::class);
 		$emergency->expects($this->once())->method('deleteByUser')->with('anne')->willReturn(3);
-		$passkeys = $this->createMock(originalClassName: PasskeyMapper::class);
-		$passkeys->method('findByOwner')->with('anne')->willReturn(['p1', 'p2']);
+		$passkeys = $this->createMock(PasskeyMapper::class);
+		$passkeys->method('findByOwner')->willReturnMap([['anne', ['p1', 'p2']]]);
 		$passkeys->expects($this->once())->method('deleteByOwner')->with('anne');
-		$report  = new DeletionReport();
+		$report = new DeletionReport();
 		$cleanup = new AccountSuiteCleanupService(
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
-			migrationMapper: $this->createMock(originalClassName: SuiteMigrationMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationMapper: $this->createStub(SuiteMigrationMapper::class),
 			emergencyMapper: $emergency,
 			passkeyMapper: $passkeys
 		);
@@ -106,8 +106,8 @@ class AccountKeyCleanupTest extends TestCase {
 	 * @return ApplicationJwkResolver
 	 */
 	private function resolver(?EncryptionSuite $suite): ApplicationJwkResolver {
-		$suites = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$found  = $suites->method('findActiveByOwner')->with('application', 'app-1');
+		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$found = $suites->expects($this->once())->method('findActiveByOwner')->with('application', 'app-1');
 		if ($suite === null) {
 			$found->willThrowException(new DoesNotExistException('none'));
 		} else {
@@ -135,9 +135,9 @@ class AccountKeyCleanupTest extends TestCase {
 	 */
 	public function testTheKeyComesFromTheCertificate(): void {
 		$private = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
-		$cert    = openssl_csr_sign(openssl_csr_new(['CN' => 'app-1'], $private), null, $private, 1);
+		$cert = openssl_csr_sign(openssl_csr_new(['CN' => 'app-1'], $private), null, $private, 1);
 		openssl_x509_export($cert, $pem);
-		$jwk     = $this->resolver(suite: $this->suite(id: 's1', certificate: $pem))->forApplication(application: $this->application());
+		$jwk = $this->resolver(suite: $this->suite(id: 's1', certificate: $pem))->forApplication(application: $this->application());
 		$details = openssl_pkey_get_details($private);
 		$this->assertSame(expected: 'RSA', actual: $jwk->get('kty'));
 		$this->assertSame(expected: rtrim(strtr(base64_encode($details['rsa']['n']), '+/', '-_'), '='), actual: $jwk->get('n'));
@@ -151,15 +151,15 @@ class AccountKeyCleanupTest extends TestCase {
 	 */
 	public function testNoUsableCertificateGivesNoKey(): void {
 		$broken = "-----BEGIN CERTIFICATE-----\nnope\n-----END CERTIFICATE-----\n";
-		$cases  = [
-			'No active encryption suite for application'   => null,
-			'Application has no certificate'                => $this->suite(id: 's1'),
+		$cases = [
+			'No active encryption suite for application' => null,
+			'Application has no certificate' => $this->suite(id: 's1'),
 			'Unable to extract public key from certificate' => $this->suite(id: 's1', certificate: $broken),
 		];
 		foreach ($cases as $message => $suite) {
 			try {
 				$this->resolver(suite: $suite)->forApplication(application: $this->application());
-				$this->fail(message: 'A key was resolved: '.$message);
+				$this->fail(message: 'A key was resolved: ' . $message);
 			} catch (RuntimeException $e) {
 				$this->assertSame(expected: $message, actual: $e->getMessage());
 			}

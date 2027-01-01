@@ -10,6 +10,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,19 +18,20 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/expiring-shares/spec.md#requirement-people-are-told-before-and-when-access-ends
  */
+#[AllowMockObjectsWithoutExpectations]
 class AccessEndNotifierTest extends TestCase {
 
 	/** @var array<string,?string> */
 	private array $recorded = [];
 
 	private function render(string $subject, array $params): void {
-		$l = $this->createMock(IL10N::class);
+		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l);
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('getAbsoluteURL')->willReturnArgument(0);
 		$url->method('linkToRoute')->willReturn('/apps/keepiq/');
 		$url->method('imagePath')->willReturn('/app.svg');

@@ -31,15 +31,17 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for ReownTransferredLinkShares.
- *
- * @covers \OCA\Keepiq\Repair\ReownTransferredLinkShares
  */
+#[CoversClass(ReownTransferredLinkShares::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ReownTransferredLinkSharesTest extends TestCase {
 	/**
 	 * A database error is logged as a warning and does not stop the upgrade.
@@ -47,7 +49,7 @@ final class ReownTransferredLinkSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndNeverThrown(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('database gone'));
 
 		$links = $this->createMock(LinkShareMapper::class);
@@ -77,7 +79,7 @@ final class ReownTransferredLinkSharesTest extends TestCase {
 		);
 
 		$handedOver = [];
-		$links = $this->createMock(LinkShareMapper::class);
+		$links = $this->createStub(LinkShareMapper::class);
 		$links->method('reassignCreatorById')->willReturnCallback(
 			static function (string $id, string $toUserId) use (&$handedOver): int {
 				$handedOver[] = [$id, $toUserId];
@@ -119,13 +121,13 @@ final class ReownTransferredLinkSharesTest extends TestCase {
 			]
 		);
 
-		$links = $this->createMock(LinkShareMapper::class);
+		$links = $this->createStub(LinkShareMapper::class);
 		$links->method('reassignCreatorById')->willReturnCallback(
 			static fn (string $id): int => ($id === '42') ? 0 : 1
 		);
 
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			static function (string $message) use (&$logged): void {
 				$logged[] = $message;
@@ -149,16 +151,16 @@ final class ReownTransferredLinkSharesTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function dbReturning(array $rows): IDBConnection {
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('eq');
 		$expr->method('neq')->willReturn('neq');
 		$expr->method('lte')->willReturn('lte');
-		$expr->method('andX')->willReturn($this->createMock(ICompositeExpression::class));
+		$expr->method('andX')->willReturn($this->createStub(ICompositeExpression::class));
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
 
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		$qb->method('selectDistinct')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('innerJoin')->willReturnSelf();

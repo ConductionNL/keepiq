@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Service\FederatedCertificateService;
+use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareService;
@@ -32,17 +33,20 @@ use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
+use OCP\OCM\Events\OCMEndpointRequestEvent;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Service\FederatedCertificateService
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Service\FederationPartnerAuditTrail
- */
+#[CoversClass(FederatedCertificateService::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesClass(FederationPartnerAuditTrail::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCertificateServiceGapsTest extends TestCase {
 	/**
 	 * The partner registry.
@@ -78,21 +82,21 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 	 * @return FederatedCertificateService
 	 */
 	private function service(): FederatedCertificateService {
-		$this->partners = $this->createMock(originalClassName: FederationPartnerService::class);
-		$this->root     = $this->createMock(originalClassName: FederationRootService::class);
-		$this->cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
-		$this->ocm      = $this->createMock(originalClassName: IOCMDiscoveryService::class);
+		$this->partners = $this->createMock(FederationPartnerService::class);
+		$this->root = $this->createMock(FederationRootService::class);
+		$this->cloudIds = $this->createMock(ICloudIdManager::class);
+		$this->ocm = $this->createMock(IOCMDiscoveryService::class);
 
 		return new FederatedCertificateService(
 			partners: $this->partners,
 			root: $this->root,
-			shareService: $this->createMock(originalClassName: ShareService::class),
+			shareService: $this->createStub(ShareService::class),
 			cloudIdManager: $this->cloudIds,
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			config: $this->createMock(originalClassName: IConfig::class),
+			userManager: $this->createStub(IUserManager::class),
+			config: $this->createStub(IConfig::class),
 			ocmDiscovery: $this->ocm,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			partnerMapper: $this->createMock(originalClassName: FederationPartnerMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
+			partnerMapper: $this->createStub(FederationPartnerMapper::class),
 		);
 	}//end service()
 
@@ -145,16 +149,20 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLookupReadsTheStatusOfAFailedRequest(): void {
+		if (class_exists(OCMEndpointRequestEvent::class) === false) {
+			$this->markTestSkipped(message: 'Federation needs the OCM APIs of Nextcloud 33 or later.');
+		}
+
 		$service = $this->service();
 		$this->root->method('isSupported')->willReturn(true);
-		$resolved = $this->createMock(originalClassName: ICloudId::class);
+		$resolved = $this->createStub(ICloudId::class);
 		$resolved->method('getRemote')->willReturn('b.example');
 		$resolved->method('getId')->willReturn('bob@b.example');
 		$this->cloudIds->method('resolveCloudId')->willReturn($resolved);
 		$this->cloudIds->method('getCloudId')->willReturn($resolved);
 		$partner = new FederationPartner();
 		$partner->setBaseUrl('https://b.example');
-		$this->partners->method('requireOutboundPartner')->with(remote: 'b.example')->willReturn($partner);
+		$this->partners->method('requireOutboundPartner')->willReturnMap([['b.example', $partner]]);
 		$this->ocm->method('requestRemoteOcmEndpoint')->willThrowException(
 			new class('not found') extends RuntimeException {
 				/**

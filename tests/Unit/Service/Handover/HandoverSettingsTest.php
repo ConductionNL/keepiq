@@ -22,11 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Service\Handover\HandoverSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gate: off by default, on only with evidence for every item and the acceptance.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverSettingsTest extends TestCase {
 	/**
 	 * The in-memory app config.

@@ -106,6 +106,7 @@ describe('a request Keepiq handles', () => {
 		expect(request(start({}, at(MAX_URL + 1))).url).toBe('https://example.test/')
 	})
 
+	// @spec openspec/specs/clients-passkey-origin/spec.md#scenario-a-page-uses-its-own-rpid
 	it('lets login.bank.example use bank.example, with its own origin in the client data', () => {
 		const signIn = request(start({ request: get({ rpId: 'bank.example' }) }, 'https://login.bank.example/'))
 		expect([signIn.rpId, signIn.origin]).toEqual(['bank.example', 'https://login.bank.example'])
@@ -161,6 +162,7 @@ describe('goes to the browser untouched', () => {
 		expect(fallback(start({ sender: { origin: 'null', url: 'https://example.test/', tab: { id: 1 }, frameId: 0 } }))).toBe('insecure')
 	})
 
+	// @spec openspec/specs/clients-passkey-origin/spec.md#scenario-a-page-asks-for-another-sites-rpid
 	it.each([
 		['https://evil.example/', 'bank.example'],
 		['https://bank.example/', 'login.bank.example'],

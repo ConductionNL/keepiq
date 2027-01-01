@@ -171,6 +171,7 @@ describe('CompromiseRecoveryForm', () => {
 		})
 	})
 
+	// @spec openspec/specs/encryption-suites/spec.md#scenario-warning-shown-before-the-user-confirms
 	it('warns before confirming that values must be changed at their source', () => {
 		const text = mountForm().text()
 
@@ -305,6 +306,7 @@ describe('CompromiseRecoveryForm', () => {
 		expect(wrapper.text()).not.toContain('could not be carried across')
 	})
 
+	// @spec openspec/specs/encryption-suites/spec.md#scenario-progress-is-visible-inside-the-recovery-dialog
 	it('shows live progress across all stores while running', async () => {
 		const store = useEncryptionSuiteStore()
 		store.migrationProgress = { done: 4, total: 10, phase: 'migrating' }

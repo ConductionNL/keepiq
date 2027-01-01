@@ -100,23 +100,23 @@ class FlowTriggerForwardListenerTest extends TestCase {
 	 */
 	private function listener(string $groups, bool $openRegister, LoggerInterface $logger): FlowTriggerForwardListener {
 		$siem = new SiemService(
-			$this->createMock(SiemSinkMapper::class),
-			$this->createMock(SiemQueueItemMapper::class),
-			$this->createMock(SiemTransport::class),
-			$this->createMock(SiemSinkService::class),
-			$this->createMock(IGroupManager::class),
+			$this->createStub(SiemSinkMapper::class),
+			$this->createStub(SiemQueueItemMapper::class),
+			$this->createStub(SiemTransport::class),
+			$this->createStub(SiemSinkService::class),
+			$this->createStub(IGroupManager::class),
 			null,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default) => ($app === 'keepiq' && $key === 'flow_trigger_groups') ? $groups : $default
 		);
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturnCallback(
 			fn (string $appId) => ($appId === 'openregister' && $openRegister === true)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id) => ($id === 'OCA\\OpenRegister\\Service\\Flow\\FlowTriggerService') ? $this->flows : throw new RuntimeException('unexpected ' . $id)
 		);
@@ -186,7 +186,7 @@ class FlowTriggerForwardListenerTest extends TestCase {
 	 * @spec openspec/specs/vault-event-flow-triggers/spec.md#scenario-a-fresh-install-fires-nothing
 	 */
 	public function testNothingFiresWhileTheGroupIsOff(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$this->listener('[]', true, $logger)->handle($this->shareGranted());
 		$this->listener('["emergency_access"]', true, $logger)->handle($this->shareGranted());
 		$this->listener('["emergency_access"]', true, $logger)->handle(
@@ -237,7 +237,7 @@ class FlowTriggerForwardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonUserActorFiresWithoutAUserAndOtherEventsAreIgnored(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = $this->listener('["applications"]', true, $logger);
 		$listener->handle(new Event());
 		$listener->handle(
@@ -256,7 +256,7 @@ class FlowTriggerForwardListenerTest extends TestCase {
 	public function testAnEventTypeInNoGroupFiresNothing(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturn(true);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');

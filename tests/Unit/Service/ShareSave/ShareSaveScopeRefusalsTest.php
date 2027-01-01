@@ -18,6 +18,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\ShareRowJudge;
@@ -31,6 +32,10 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,17 +43,17 @@ use PHPUnit\Framework\TestCase;
  * A copy editor's save is refused when the source is gone, cannot be
  * written, or the editor may not write it, both when the path is resolved
  * and when it is re-checked before writing.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveScope
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveStages
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePath
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveRefusal
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePartners
  */
+#[CoversClass(ShareSaveScope::class)]
+#[CoversClass(ShareSaveStages::class)]
+#[UsesClass(ShareSavePath::class)]
+#[UsesClass(ShareSaveRefusal::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(ShareSavePartners::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareSaveScopeRefusalsTest extends TestCase {
 
 	/**
@@ -119,9 +124,9 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATrustedCopyResolvesToItsSource(): void {
-		$this->secrets->method('findById')->with('src-1')->willReturn($this->source);
+		$this->secrets->method('findById')->willReturnMap([['src-1', $this->source]]);
 		$this->guards->expects($this->once())->method('assertWritable')->with($this->source);
-		$this->sync->method('resolveSyncWriter')->with($this->source, 'bob')->willReturn('group-1');
+		$this->sync->method('resolveSyncWriter')->willReturnMap([[$this->source, 'bob', 'group-1']]);
 
 		$path = $this->scope()->resolve($this->copy, 'bob');
 
@@ -263,9 +268,9 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 */
 	public function testARecheckKeepsTheSourceAsFirstRead(): void {
 		$fresh = $this->secret('src-1');
-		$this->secrets->method('findById')->with('src-1')->willReturn($fresh);
+		$this->secrets->method('findById')->willReturnMap([['src-1', $fresh]]);
 		$this->guards->expects($this->once())->method('assertWritable')->with($fresh);
-		$this->sync->method('resolveSyncWriter')->with($fresh, 'bob')->willReturn(null);
+		$this->sync->method('resolveSyncWriter')->willReturnMap([[$fresh, 'bob', null]]);
 
 		$path = $this->scope()->assertStillWriter(new ShareSavePath(row: $this->copy, source: $this->source, writesOn: 'group-1'), 'bob');
 
@@ -295,7 +300,7 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 	 */
 	public function testAnAmbiguousCopyIsNotFound(): void {
 		$this->judge = $this->createMock(ShareRowJudge::class);
-		$this->judge->method('forCopy')->with($this->copy)->willReturn(new ShareRowVerdict(state: ShareRowVerdict::AMBIGUOUS));
+		$this->judge->method('forCopy')->willReturnMap([[$this->copy, new ShareRowVerdict(state: ShareRowVerdict::AMBIGUOUS)]]);
 		$this->secrets->expects($this->never())->method('findById');
 
 		$this->expectException(NotFoundException::class);
@@ -374,7 +379,7 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 		return new ShareSaveScope(
 			rowJudge: $this->judge,
 			secrets: $this->secrets,
-			partners: new ShareSavePartners(federatedShares: $this->createMock(FederatedShareMapper::class)),
+			partners: new ShareSavePartners(federatedShares: $this->createStub(FederatedShareMapper::class)),
 			sync: $this->sync,
 			guards: $this->guards,
 		);

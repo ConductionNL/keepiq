@@ -33,24 +33,25 @@ use OCA\Keepiq\Service\EnvelopeCarry;
 use OCA\Keepiq\Service\FolderStep;
 use OCA\Keepiq\Service\RequestTarget;
 use OCA\Keepiq\Service\ShareRestriction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The parameter objects carry exactly what they were given, under the names their callers read.
- *
- * @covers \OCA\Keepiq\Controller\OwnedMigration
- * @covers \OCA\Keepiq\Controller\ReEncryptedFields
- * @covers \OCA\Keepiq\Controller\RecordOutcome
- * @covers \OCA\Keepiq\Service\ApplicationSecretRequest
- * @covers \OCA\Keepiq\Service\DirectShareMint
- * @covers \OCA\Keepiq\Service\EnvelopeCarry
- * @covers \OCA\Keepiq\Service\FolderStep
- * @covers \OCA\Keepiq\Service\RequestTarget
- * @uses   \OCA\Keepiq\Service\DirectShareRow
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SuiteMigration
  */
+#[CoversClass(OwnedMigration::class)]
+#[CoversClass(ReEncryptedFields::class)]
+#[CoversClass(RecordOutcome::class)]
+#[CoversClass(ApplicationSecretRequest::class)]
+#[CoversClass(DirectShareMint::class)]
+#[CoversClass(EnvelopeCarry::class)]
+#[CoversClass(FolderStep::class)]
+#[CoversClass(RequestTarget::class)]
+#[UsesClass(DirectShareRow::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SuiteMigration::class)]
 class ParameterObjectsTest extends TestCase {
 	/**
 	 * The app identity constants are the app id and the two compatibility versions.

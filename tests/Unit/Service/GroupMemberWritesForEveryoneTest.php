@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -48,6 +49,7 @@ use Throwable;
  *
  * @spec openspec/specs/sharing-group/spec.md#requirement-a-group-member-saves-for-everyone-it-is-shared-with
  */
+#[AllowMockObjectsWithoutExpectations]
 class GroupMemberWritesForEveryoneTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -157,7 +159,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 	 * @return array{0:ShareSyncService,1:ShareWriteContext,2:ShareAuthorizationService}
 	 */
 	private function wire(): array {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			function (string $id): Secret {
 				$row = $this->rows[$id] ?? throw new DoesNotExistException('none');
@@ -193,7 +195,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 			}
 		);
 
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findBySourceSecret')->willReturnCallback(
 			fn (string $sourceId): array => array_values(array_filter(
 				$this->targets,
@@ -211,23 +213,23 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 			)
 		);
 
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturnCallback(
 			fn (string $secretId): array => array_values(array_filter(
 				$this->groupShares,
 				static fn (GroupShare $share): bool => $share->getSecretId() === $secretId
 			))
 		);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $userId, string $groupId): bool => in_array($userId, $this->groups[$groupId] ?? [], true)
 		);
-		$teamFolders = $this->createMock(TeamFolderService::class);
+		$teamFolders = $this->createStub(TeamFolderService::class);
 		$teamFolders->method('resolveGrade')->willReturnCallback(
 			fn (Secret $secret, string $userId): ?string => $this->teamGrades[$userId] ?? null
 		);
 
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willReturnCallback(
 			fn (string $secretId, string $userId): SecretDelegation => $secretId === 'src' && in_array($userId, $this->delegates, true)
 				? new SecretDelegation()
@@ -235,7 +237,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		);
 		$suite = new EncryptionSuite();
 		$suite->setCertificate('OWNER-CERT');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn($suite);
 		$suites->method('countActiveByOwner')->willReturnCallback(
 			fn (string $ownerType, string $ownerId): int => in_array($ownerId, $this->keyless, true) ? 0 : 1
@@ -254,7 +256,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		$sync = new ShareSyncService(
 			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secrets),
 			secretMapper: $secrets,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			auth: $auth,
 			auditTrail: $this->audit,
 			versionService: $this->versions,
@@ -848,15 +850,15 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		return new GroupShareService(
 			mapper: $groupShares,
 			shareTargetMapper: $targets,
-			bulkGrantMapper: $this->createMock(BulkGrantShareTargetMapper::class),
+			bulkGrantMapper: $this->createStub(BulkGrantShareTargetMapper::class),
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: $notifications,
-			logger: $this->createMock(LoggerInterface::class),
-			shareManager: $this->createMock(IShareManager::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			shareManager: $this->createStub(IShareManager::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			auth: $auth,
 			contexts: $contexts,
 			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secrets),
@@ -935,6 +937,26 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		$this->teamGrades['bob'] = 'read';
 
 		$this->assertSame('read', $this->context()->writeContext('c-bob', 'bob')['effectiveGrade']);
+	}
+
+	/**
+	 * A team folder member with only the read grade cannot push a value
+	 * update to the copies: the sync is refused and nothing is written
+	 * (folder-permission-grades, "Read-grade member cannot write").
+	 *
+	 * @return void
+	 */
+	public function testATeamReadMemberCannotSyncAValueUpdate(): void {
+		$this->teamGrades['tina'] = 'read';
+
+		try {
+			$this->sync()->syncUpdate('src', $this->everyRow(), self::BASE, 'tina');
+			$this->fail('A read-grade member pushed a value update to the copies');
+		} catch (InvalidArgumentException $refused) {
+			$this->assertSame('Not authorized to manage shares of this secret', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
 	}
 
 	public function testATeamReadMemberStillGetsRead(): void {

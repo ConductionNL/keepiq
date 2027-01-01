@@ -27,12 +27,13 @@ use OCA\Keepiq\Service\EphemeralSendService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\EphemeralSendAccessController
- */
+#[CoversClass(EphemeralSendAccessController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 
 	/**
@@ -58,7 +59,7 @@ class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 		parent::setUp();
 		$this->service = $this->createMock(EphemeralSendService::class);
 		$this->controller = new EphemeralSendAccessController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 		);
 	}//end setUp()
@@ -85,6 +86,8 @@ class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 	 * Every action answers the same 404 for a send that does not exist.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-creator-revokes-a-send
 	 */
 	public function testEveryActionAnswersTheSame404ForAnUnknownSend(): void {
 		foreach (['peek', 'access', 'confirmView', 'reportFailure'] as $method) {

@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\CertificateIssuanceService;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,6 +36,7 @@ use RuntimeException;
 /**
  * The openssl path, the assembler fallback and the final refusal of signPublicKey.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateIssuancePathsTest extends TestCase {
 
 	private string $caCert = '';
@@ -137,7 +139,7 @@ class CertificateIssuancePathsTest extends TestCase {
 		[$priv] = $this->keypair();
 		[$other] = $this->keypair();
 		$public = $this->publicOf($priv);
-		$real = new X509CertificateAssembler($this->createMock(LoggerInterface::class));
+		$real = new X509CertificateAssembler($this->createStub(LoggerInterface::class));
 
 		$this->assembler->expects($this->once())->method('issueForPublicKey')
 			->with(
@@ -226,7 +228,7 @@ class CertificateIssuancePathsTest extends TestCase {
 		$goodCert = $good->getCertificate();
 
 		$this->suites->expects($this->once())->method('findAllActiveWithLimit')->with(100, 0)->willReturn([$bare, $good, $kept]);
-		$real = new X509CertificateAssembler($this->createMock(LoggerInterface::class));
+		$real = new X509CertificateAssembler($this->createStub(LoggerInterface::class));
 		$calls = [];
 		$this->assembler->method('resignPreservingSubject')->willReturnCallback(
 			static function (string $oldCert, string $intermediateCert, string $intermediateKeyPem, string $fallbackCn) use ($real, $goodCert, &$calls): string {

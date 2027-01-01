@@ -119,11 +119,7 @@ class ExpireSharesJob extends TimedJob {
 	 */
 	private function warn(DateTime $now): void {
 		$until = (clone $now)->add(new DateInterval('P1D'));
-		$from  = $now;
-		$saved = $this->appConfig->getValueInt(AppIdentity::APP_ID, self::WARNED_UNTIL_KEY, 0);
-		if ($saved > $now->getTimestamp()) {
-			$from = (new DateTime())->setTimestamp($saved);
-		}
+		$from  = $this->warnFrom(now: $now);
 
 		try {
 			$this->expiry->warnEnding(from: $from, to: $until);
@@ -135,4 +131,20 @@ class ExpireSharesJob extends TimedJob {
 			);
 		}
 	}//end warn()
+
+	/**
+	 * Where the warning window starts: now, or the end of the previous window when that is later.
+	 *
+	 * @param DateTime $now The current time
+	 *
+	 * @return DateTime
+	 */
+	private function warnFrom(DateTime $now): DateTime {
+		$saved = $this->appConfig->getValueInt(AppIdentity::APP_ID, self::WARNED_UNTIL_KEY, 0);
+		if ($saved > $now->getTimestamp()) {
+			return (new DateTime())->setTimestamp($saved);
+		}
+
+		return $now;
+	}//end warnFrom()
 }//end class

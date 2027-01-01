@@ -22,47 +22,51 @@ exports[`CxpTransferDialog.doSend > fetches the request once, reports first, the
   "sealed": [
     [
       {
-        "req": 1,
-      },
-      [
-        {
-          "id": "s1",
+        "folders": [
+          {
+            "id": "f1",
+            "name": "F",
+          },
+        ],
+        "options": {
+          "dryRun": true,
+          "typeNamesById": {},
         },
-      ],
-      [
-        {
-          "id": "f1",
-          "name": "F",
+        "request": {
+          "req": 1,
         },
-      ],
-      {
-        "mode": "vault",
-      },
-      {
-        "dryRun": true,
-        "typeNamesById": {},
+        "scope": {
+          "mode": "vault",
+        },
+        "secrets": [
+          {
+            "id": "s1",
+          },
+        ],
       },
     ],
     [
       {
-        "req": 1,
-      },
-      [
-        {
-          "id": "s1",
+        "folders": [
+          {
+            "id": "f1",
+            "name": "F",
+          },
+        ],
+        "options": {
+          "typeNamesById": {},
         },
-      ],
-      [
-        {
-          "id": "f1",
-          "name": "F",
+        "request": {
+          "req": 1,
         },
-      ],
-      {
-        "mode": "vault",
-      },
-      {
-        "typeNamesById": {},
+        "scope": {
+          "mode": "vault",
+        },
+        "secrets": [
+          {
+            "id": "s1",
+          },
+        ],
       },
     ],
   ],

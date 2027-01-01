@@ -22,6 +22,8 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\ExpireMachineLeasesJob;
 use OCA\Keepiq\Service\LeaseService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +32,9 @@ use RuntimeException;
 
 /**
  * Tests for ExpireMachineLeasesJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ExpireMachineLeasesJob
  */
+#[CoversClass(ExpireMachineLeasesJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExpireMachineLeasesJobTest extends TestCase {
 	/**
 	 * The service the job delegates to.
@@ -62,10 +64,10 @@ class ExpireMachineLeasesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->leaseService = $this->createMock(originalClassName: LeaseService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->leaseService = $this->createMock(LeaseService::class);
 		$this->job = new ExpireMachineLeasesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			leaseService: $this->leaseService,
 			logger: $this->logger,
 		);

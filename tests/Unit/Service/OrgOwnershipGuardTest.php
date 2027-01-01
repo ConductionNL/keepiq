@@ -21,21 +21,26 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\OrgOwnershipGuard;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\VaultPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An edit that keeps folder and type is not re-checked, and an unknown type is never a covered type.
- *
- * @covers \OCA\Keepiq\Service\OrgOwnershipGuard
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(OrgOwnershipGuard::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class OrgOwnershipGuardTest extends TestCase {
 
 	/** @var VaultPolicyService&MockObject */
@@ -69,7 +74,7 @@ class OrgOwnershipGuardTest extends TestCase {
 			policies: $this->policies,
 			teamFolders: $this->teamFolders,
 			typeMapper: $this->types,
-			rowJudge: $this->createMock(ShareRowJudge::class),
+			rowJudge: $this->createStub(ShareRowJudge::class),
 		);
 	}//end guard()
 
@@ -77,7 +82,7 @@ class OrgOwnershipGuardTest extends TestCase {
 	 * A secret in the given folder, of the given type.
 	 *
 	 * @param string|null $folderId The folder
-	 * @param string      $typeId   The type
+	 * @param string $typeId The type
 	 *
 	 * @return Secret
 	 */
@@ -110,7 +115,7 @@ class OrgOwnershipGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTypeIsNotCovered(): void {
-		$this->policies->method('appliesTo')->with(VaultPolicyService::ORG_OWNERSHIP, 'gina')->willReturn(true);
+		$this->policies->method('appliesTo')->willReturnMap([[VaultPolicyService::ORG_OWNERSHIP, 'gina', true]]);
 		$this->policies->method('ownershipTypes')->willReturn(['login']);
 		$this->types->expects($this->once())->method('findById')->with('type-gone')
 			->willThrowException(new DoesNotExistException('gone'));

@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ShareRestrictionRules::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(Secret::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareRestrictionResolverPathsTest extends TestCase {
 
 	/** @var SecretMapper&MockObject */
@@ -99,9 +101,9 @@ class ShareRestrictionResolverPathsTest extends TestCase {
 		return new ShareRestrictionResolver(
 			secretMapper: $this->secrets,
 			shareTargetMapper: $this->targets,
-			groupShareMapper: $this->createMock(GroupShareMapper::class),
-			teamFolders: $this->createMock(TeamFolderQueryService::class),
-			groupManager: $this->createMock(IGroupManager::class),
+			groupShareMapper: $this->createStub(GroupShareMapper::class),
+			teamFolders: $this->createStub(TeamFolderQueryService::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			quarantineScan: $this->scanner,
 			logger: $this->logger,
 			grants: $this->grants,

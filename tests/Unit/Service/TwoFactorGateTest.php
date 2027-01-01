@@ -55,28 +55,28 @@ class TwoFactorGateTest extends TestCase {
 		];
 		$users = [];
 		foreach (array_keys($states) as $uid) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[$uid] = $user;
 		}
 
-		$registry = $this->createMock(IRegistry::class);
+		$registry = $this->createStub(IRegistry::class);
 		$registry->method('getProviderStates')->willReturnCallback(
 			static fn (IUser $user): array => $states[$user->getUID()]
 		);
-		$userManager = $this->createMock(IUserManager::class);
+		$userManager = $this->createStub(IUserManager::class);
 		$userManager->method('get')->willReturnCallback(static fn (string $uid) => ($users[$uid] ?? null));
 		$userManager->method('callForSeenUsers')->willReturnCallback(static function (\Closure $callback) use ($users): void {
 			foreach ($users as $user) {
 				$callback($user);
 			}
 		});
-		$staff = $this->createMock(IGroup::class);
+		$staff = $this->createStub(IGroup::class);
 		$staff->method('getUsers')->willReturn([$users['frank'], $users['tina']]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(static fn (string $gid) => ($gid === 'staff' ? $staff : null));
 
-		$policies = $this->createMock(VaultPolicyService::class);
+		$policies = $this->createStub(VaultPolicyService::class);
 		$policies->method('appliesTo')->willReturn(true);
 
 		$this->gate = new TwoFactorGate(policies: $policies, registry: $registry, userManager: $userManager, groupManager: $groups);

@@ -61,9 +61,9 @@ class MachineLeaseControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->leaseService = $this->createMock(originalClassName: LeaseService::class);
+		$this->leaseService = $this->createMock(LeaseService::class);
 		$this->controller = new MachineLeaseController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			leaseService: $this->leaseService,
 		);
 	}//end setUp()

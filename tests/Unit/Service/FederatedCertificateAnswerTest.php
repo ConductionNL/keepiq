@@ -31,6 +31,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * An opted-in local user with a certificate is answered with the chain, and a root renewal rides along only when there is one.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCertificateAnswerTest extends TestCase {
 
 	/**
@@ -55,26 +57,26 @@ class FederatedCertificateAnswerTest extends TestCase {
 	 * @return FederatedCertificateService
 	 */
 	private function service(array $certificates): FederatedCertificateService {
-		$partners = $this->createMock(originalClassName: FederationPartnerService::class);
-		$partners->method('inboundPartnerForSigner')->willReturn($this->createMock(originalClassName: FederationPartner::class));
+		$partners = $this->createMock(FederationPartnerService::class);
+		$partners->method('inboundPartnerForSigner')->willReturn($this->createStub(FederationPartner::class));
 		$partners->method('hostOf')->willReturn('cloud.example');
 
-		$cloudId = $this->createMock(originalClassName: ICloudId::class);
+		$cloudId = $this->createStub(ICloudId::class);
 		$cloudId->method('getUser')->willReturn('alice');
 		$cloudId->method('getRemote')->willReturn('https://cloud.example');
-		$cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
+		$cloudIds = $this->createMock(ICloudIdManager::class);
 		$cloudIds->method('isValidCloudId')->willReturn(true);
 		$cloudIds->method('resolveCloudId')->willReturn($cloudId);
 		$cloudIds->method('getCloudId')->willReturn($cloudId);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturn(true);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('1');
-		$shares = $this->createMock(originalClassName: ShareService::class);
+		$shares = $this->createMock(ShareService::class);
 		$shares->method('recipientCertificates')->willReturn($certificates);
 
-		$this->root = $this->createMock(originalClassName: FederationRootService::class);
+		$this->root = $this->createMock(FederationRootService::class);
 
 		return new FederatedCertificateService(
 			partners: $partners,
@@ -83,9 +85,9 @@ class FederatedCertificateAnswerTest extends TestCase {
 			cloudIdManager: $cloudIds,
 			userManager: $users,
 			config: $config,
-			ocmDiscovery: $this->createMock(originalClassName: IOCMDiscoveryService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			partnerMapper: $this->createMock(originalClassName: FederationPartnerMapper::class),
+			ocmDiscovery: $this->createStub(IOCMDiscoveryService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			partnerMapper: $this->createStub(FederationPartnerMapper::class),
 		);
 	}//end service()
 

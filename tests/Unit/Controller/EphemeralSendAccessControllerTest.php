@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -45,6 +46,7 @@ use ReflectionMethod;
  * SAME 404 shape so the endpoint is not an existence oracle.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class EphemeralSendAccessControllerTest extends TestCase {
 
 	/**
@@ -72,7 +74,7 @@ class EphemeralSendAccessControllerTest extends TestCase {
 	 */
 	private function controller(): EphemeralSendAccessController {
 		return new EphemeralSendAccessController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service
 		);
 	}//end controller()

@@ -21,12 +21,17 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\ApplicationMapper;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\ApplicationJwkResolver;
+use OCA\Keepiq\Service\AudiencePolicy;
 use OCA\Keepiq\Service\JwtAssertionVerifier;
 use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,12 +39,12 @@ use RuntimeException;
 /**
  * An empty assertion is refused before verification; an access token bound
  * to an application that is gone or not active resolves to nothing.
- *
- * @covers \OCA\Keepiq\Service\JwtAuthService
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Service\AudiencePolicy
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(JwtAuthService::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(AudiencePolicy::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class JwtAuthServiceRefusalsTest extends TestCase {
 	/**
 	 * Application mapper mock.
@@ -62,9 +67,9 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 	 */
 	private function service(): JwtAuthService {
 		$this->applications = $this->createMock(ApplicationMapper::class);
-		$this->verifier     = $this->createMock(JwtAssertionVerifier::class);
+		$this->verifier = $this->createMock(JwtAssertionVerifier::class);
 
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		$cache->method('get')->willReturnMap([['tok', 'app-1']]);
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
@@ -73,7 +78,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 			applicationMapper: $this->applications,
 			cacheFactory: $factory,
 			verifier: $this->verifier,
-			keyResolver: $this->createMock(ApplicationJwkResolver::class),
+			keyResolver: $this->createStub(ApplicationJwkResolver::class),
 		);
 	}//end service()
 
@@ -113,7 +118,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 		$service = $this->service();
 		$application = new Application();
 		$application->setStatus(Application::STATUS_PENDING);
-		$this->applications->method('findById')->with('app-1')->willReturn($application);
+		$this->applications->method('findById')->willReturnMap([['app-1', $application]]);
 
 		$this->assertNull($service->validateAccessToken(accessToken: 'tok'));
 

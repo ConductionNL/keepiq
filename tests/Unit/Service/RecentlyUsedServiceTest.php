@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\RecentlyUsedService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/vault-recently-used/spec.md#requirement-recently-used-on-the-dashboard
  */
+#[AllowMockObjectsWithoutExpectations]
 class RecentlyUsedServiceTest extends TestCase {
 
 	/**

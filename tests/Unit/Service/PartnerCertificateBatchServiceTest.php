@@ -26,6 +26,7 @@ use OCA\Keepiq\Kernel\Contracts\FederatedCertificateServiceInterface;
 use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use RuntimeException;
 #[CoversClass(PartnerCertificateBatchService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\BrokerMint::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\FederatedShare::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PartnerCertificateBatchServiceTest extends TestCase {
 	/** @var FederatedShareMapper&MockObject */
 	private FederatedShareMapper $mapper;
@@ -56,7 +58,7 @@ class PartnerCertificateBatchServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: FederatedShareMapper::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
 		$this->mapper->method('findById')->willReturnCallback(function (string $id): FederatedShare {
 			if (isset($this->rows[$id]) === false) {
 				throw new DoesNotExistException('none');
@@ -64,7 +66,7 @@ class PartnerCertificateBatchServiceTest extends TestCase {
 
 			return $this->rows[$id];
 		});
-		$this->certificates = $this->createMock(originalClassName: FederatedCertificateServiceInterface::class);
+		$this->certificates = $this->createMock(FederatedCertificateServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -104,11 +106,11 @@ class PartnerCertificateBatchServiceTest extends TestCase {
 	 */
 	private static function answer(string $cloudId): array {
 		return [
-			'cloudId'                => $cloudId,
-			'certificate'            => 'PEM '.$cloudId,
-			'chain'                  => ['INT', 'ROOT'],
+			'cloudId' => $cloudId,
+			'certificate' => 'PEM ' . $cloudId,
+			'chain' => ['INT', 'ROOT'],
 			'partnerRootFingerprint' => 'aa',
-			'valueFields'            => [],
+			'valueFields' => [],
 		];
 	}//end answer()
 
@@ -241,7 +243,7 @@ class PartnerCertificateBatchServiceTest extends TestCase {
 	 */
 	public function testMoreThanTheBoundIsRefused(): void {
 		$this->mapper->expects($this->never())->method('findById');
-		$ids = array_map(static fn (int $i): string => 'id'.$i, range(1, PartnerCertificateBatchService::MAX_SHARES + 1));
+		$ids = array_map(static fn (int $i): string => 'id' . $i, range(1, PartnerCertificateBatchService::MAX_SHARES + 1));
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: 'too_many_shares');

@@ -26,7 +26,9 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -34,10 +36,11 @@ use ReflectionMethod;
 /**
  * Tests for the suite-certificate expiry scan.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ScanCertificateExpiryJobTest extends TestCase {
 	private ScanCertificateExpiryJob $job;
 
-	private EncryptionSuiteMapper&MockObject $suiteMapper;
+	private EncryptionSuiteMapper&Stub $suiteMapper;
 
 	private CertificateLifecycleService&MockObject $lifecycleService;
 
@@ -50,11 +53,11 @@ class ScanCertificateExpiryJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->lifecycleService = $this->createMock(originalClassName: CertificateLifecycleService::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
+		$this->lifecycleService = $this->createMock(CertificateLifecycleService::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime());
 		$time->method('getTime')->willReturn(time());
 
@@ -148,7 +151,7 @@ class ScanCertificateExpiryJobTest extends TestCase {
 
 		for ($daysBefore = 32; $daysBefore >= 0; $daysBefore--) {
 			$now = (clone $notAfter)->modify('-' . $daysBefore . ' days -1 hour');
-			$time = $this->createMock(ITimeFactory::class);
+			$time = $this->createStub(ITimeFactory::class);
 			$time->method('getDateTime')->willReturn($now);
 			$time->method('getTime')->willReturn($now->getTimestamp());
 			$job = new ScanCertificateExpiryJob(
@@ -210,7 +213,7 @@ class ScanCertificateExpiryJobTest extends TestCase {
 		$suites = [];
 		foreach (['none' => null, 'empty' => ''] as $id => $pem) {
 			$suite = new EncryptionSuite();
-			$suite->setId('suite-'.$id);
+			$suite->setId('suite-' . $id);
 			$suite->setOwnerType('user');
 			$suite->setOwnerId('alice');
 			$suite->setCertificate($pem);

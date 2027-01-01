@@ -24,21 +24,28 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\ExpiryPolicy;
 use OCA\Keepiq\Db\ExpiryPolicyMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each ExpiryPolicyMapper query builds: an owner's policies, where a
  * null owner means the organisation-wide (owner-less) policies; and the
  * policies that apply to a user, which are theirs plus the global ones.
- *
- * @covers \OCA\Keepiq\Db\ExpiryPolicyMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\ExpiryPolicy
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ExpiryPolicyMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(ExpiryPolicy::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExpiryPolicyMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

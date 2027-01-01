@@ -22,12 +22,14 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\DepositFoldersController;
 use OCA\Keepiq\Service\Handover\DepositFolders;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The admin endpoint reads and writes the deposit folder per client.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DepositFoldersControllerTest extends TestCase {
 	/**
 	 * The mocked deposit folder store.
@@ -50,9 +52,9 @@ class DepositFoldersControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->folders  = $this->createMock(originalClassName: DepositFolders::class);
+		$this->folders = $this->createMock(DepositFolders::class);
 		$this->controller = new DepositFoldersController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			folders: $this->folders,
 		);
 	}//end setUp()

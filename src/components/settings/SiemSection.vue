@@ -15,6 +15,7 @@
 <template>
 	<CnSettingsSection
 		id="section-siem"
+		wide
 		:name="t('keepiq', 'SIEM audit export')"
 		:description="
 			t(

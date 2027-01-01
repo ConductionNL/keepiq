@@ -44,8 +44,8 @@ const ROWS = [
 
 const stubs = {
 	CnSettingsSection: {
-		props: ['name', 'description'],
-		template: '<section><slot /></section>',
+		props: { name: String, description: String, wide: Boolean },
+		template: '<section :data-wide="String(wide)"><slot /></section>',
 	},
 	CnDataTable: {
 		props: ['rows', 'columns', 'loading', 'rowKey', 'emptyText'],
@@ -56,7 +56,12 @@ const stubs = {
 		props: ['variant', 'disabled'],
 		emits: ['click'],
 		template:
-			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+			'<button :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+	},
+	CnDialog: {
+		props: ['name', 'open', 'size'],
+		emits: ['update:open'],
+		template: '<div class="dialog"><slot /></div>',
 	},
 	NcNoteCard: { props: ['type'], template: '<div class="note"><slot /></div>' },
 	NcSelect: {
@@ -120,6 +125,13 @@ describe('MemberOverviewSection', () => {
 		)
 	})
 
+	it('spans the settings grid, so the table keeps its columns', async () => {
+		const wrapper = mountWith(MemberOverviewSection)
+		await flushPromises()
+
+		expect(wrapper.find('section').attributes('data-wide')).toBe('true')
+	})
+
 	it('filters on a status and pages forward', async () => {
 		const wrapper = mountWith(MemberOverviewSection)
 		await flushPromises()
@@ -156,19 +168,93 @@ describe('MemberOverviewSection', () => {
 		)
 	})
 
-	it('hands the row to the offboarding and encryption suite sections', async () => {
+	it('opens the revoke dialog from a row with the member and the suite id filled in', async () => {
 		const list = mountWith(MemberOverviewSection)
-		const offboarding = mountWith(OffboardingSection)
-		const suites = mountWith(AdminSuiteSection)
 		await flushPromises()
 
-		await list.find('[data-testid="member-offboard-bob"]').trigger('click')
 		await list.find('[data-testid="member-revoke-alice"]').trigger('click')
 		await flushPromises()
 
-		expect(offboarding.vm.leavingUserId).toBe('bob')
-		expect(offboarding.vm.leavingUser.displayName).toBe('Bob')
-		expect(suites.vm.suiteId).toBe('suite-alice')
+		const dialog = list.find('[data-testid="revoke-suite-dialog"]')
+		expect(dialog.exists()).toBe(true)
+		expect(dialog.find('[data-testid="revoke-suite-names"]').text()).toContain(
+			'alice',
+		)
+		expect(dialog.find('[data-testid="revoke-suite-names"]').text()).toContain(
+			'suite-alice',
+		)
+		expect(list.findComponent(AdminSuiteSection).vm.suiteId).toBe('suite-alice')
+		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
+			false,
+		)
+	})
+
+	it('opens the offboarding dialog with the row user as the leaving user', async () => {
+		const list = mountWith(MemberOverviewSection)
+		await flushPromises()
+
+		await list.find('[data-testid="member-offboard-bob"]').trigger('click')
+		await flushPromises()
+
+		const section = list.findComponent(OffboardingSection)
+		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(true)
+		expect(section.vm.leavingUserId).toBe('bob')
+		expect(section.vm.leavingUser.displayName).toBe('Bob')
+	})
+
+	it('opens the revoke dialog with an empty suite id from the by suite id action', async () => {
+		const list = mountWith(MemberOverviewSection)
+		await flushPromises()
+
+		await list.find('[data-testid="member-revoke-by-id"]').trigger('click')
+		await flushPromises()
+
+		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(true)
+		expect(list.findComponent(AdminSuiteSection).vm.suiteId).toBe('')
+	})
+
+	it('gives focus back to the row action when the dialog closes', async () => {
+		const list = mount(MemberOverviewSection, {
+			global: { stubs },
+			attachTo: document.body,
+		})
+		await flushPromises()
+		const button = list.find('[data-testid="member-offboard-bob"]')
+
+		await button.trigger('click')
+		await flushPromises()
+		list.findComponent({ name: 'OffboardUserDialog' }).vm.$emit('close')
+		await flushPromises()
+
+		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
+			false,
+		)
+		expect(document.activeElement).toBe(button.element)
+		list.unmount()
+	})
+
+	it('refreshes the list when a revoke went through and closes it when it was clean', async () => {
+		const list = mountWith(MemberOverviewSection)
+		await flushPromises()
+		await list.find('[data-testid="member-revoke-alice"]').trigger('click')
+		await flushPromises()
+		axios.get.mockClear()
+
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: false,
+		})
+		await flushPromises()
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/keepiq/api/v1/admin/members',
+			expect.anything(),
+		)
+		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(true)
+
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: true,
+		})
+		await flushPromises()
+		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(false)
 	})
 })
 

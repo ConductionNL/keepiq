@@ -31,6 +31,7 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
+use OCA\Keepiq\Service\StoredDateTime;
 use OCA\Keepiq\Service\SiemService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -38,6 +39,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,11 +52,13 @@ use stdClass;
  * The pass, the on-the-spot judgement and the quarantine audit.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(ConflictException::class)]
 #[UsesClass(ShareScanPendingException::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareQuarantineScannerPassTest extends TestCase {
 
 	/**
@@ -173,7 +177,7 @@ final class ShareQuarantineScannerPassTest extends TestCase {
 		$state->notNull = [];
 		$state->params = [];
 
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		foreach (['eq', 'gt', 'lt', 'lte'] as $method) {
 			$expr->method($method)->willReturnCallback(fn ($x, $y): string => $x.' '.$method.' '.$y);
 		}
@@ -299,7 +303,7 @@ final class ShareQuarantineScannerPassTest extends TestCase {
 		$events = [];
 		$this->audit->method('record')->willReturnCallback(function (AuditEvent $event) use (&$events) {
 			$events[] = $event;
-			return $this->createMock(\OCA\Keepiq\Db\AuditEntry::class);
+			return $this->createStub(\OCA\Keepiq\Db\AuditEntry::class);
 		});
 		$this->siem->method('buildPayload')->willReturn(['p' => 1]);
 		$this->siem->expects($this->exactly(3))->method('enqueue')->with(['p' => 1]);

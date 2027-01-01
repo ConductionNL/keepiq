@@ -25,19 +25,21 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\LegacyRegisterPlanner;
+use OCA\Keepiq\Repair\StoredIdList;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for LegacyRegisterPlanner::dataTables().
- *
- * @covers \OCA\Keepiq\Repair\LegacyRegisterPlanner
- * @uses   \OCA\Keepiq\Repair\StoredIdList
  */
+#[CoversClass(LegacyRegisterPlanner::class)]
+#[UsesClass(StoredIdList::class)]
 class LegacyRegisterPlannerDataTablesTest extends TestCase {
 
 	/**
@@ -50,9 +52,9 @@ class LegacyRegisterPlannerDataTablesTest extends TestCase {
 	/**
 	 * A planner over a database of the given platform answering the rows.
 	 *
-	 * @param string                          $platform The database provider
-	 * @param array<int,array<string,string>> $rows     The catalogue rows
-	 * @param string                          $prefix   The table prefix
+	 * @param string $platform The database provider
+	 * @param array<int,array<string,string>> $rows The catalogue rows
+	 * @param string $prefix The table prefix
 	 *
 	 * @return LegacyRegisterPlanner The planner
 	 */
@@ -61,7 +63,7 @@ class LegacyRegisterPlannerDataTablesTest extends TestCase {
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
 		$result->expects($this->once())->method('closeCursor');
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn($platform);
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql, array $params = []) use ($result): IResult {
@@ -70,10 +72,10 @@ class LegacyRegisterPlannerDataTablesTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('dbtableprefix', 'oc_')->willReturn($prefix);
+		$config = $this->createStub(IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap([['dbtableprefix', 'oc_', $prefix]]);
 
-		return new LegacyRegisterPlanner($db, $config, $this->createMock(LoggerInterface::class));
+		return new LegacyRegisterPlanner($db, $config, $this->createStub(LoggerInterface::class));
 	}//end planner()
 
 	/**
@@ -136,9 +138,9 @@ class LegacyRegisterPlannerDataTablesTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn('oracle');
 		$db->expects($this->never())->method('executeQuery');
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('oc_');
-		$planner = new LegacyRegisterPlanner($db, $config, $this->createMock(LoggerInterface::class));
+		$planner = new LegacyRegisterPlanner($db, $config, $this->createStub(LoggerInterface::class));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('cannot list OpenRegister data tables on this database');

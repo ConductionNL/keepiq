@@ -365,12 +365,12 @@ export default {
 			try {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
 				const linkStore = useLinkShareStore()
-				await linkStore.createLinkShare(
-					this.secretId,
-					linkSnapshot(secret),
-					this.usageLimit,
-					expiryTimestamp(this.expiryDate),
-				)
+				await linkStore.createLinkShare({
+					secretId: this.secretId,
+					snapshot: linkSnapshot(secret),
+					usageLimit: this.usageLimit,
+					expiresAt: expiryTimestamp(this.expiryDate),
+				})
 				this.createdUrl = linkStore.createdLinkUrl
 				this.createdPassword = linkStore.createdPassword
 				this.$emit('saved')

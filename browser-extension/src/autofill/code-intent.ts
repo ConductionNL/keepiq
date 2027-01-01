@@ -4,6 +4,7 @@
  * id, the registrable domain and an expiry; never a seed or a code. It lives in `storage.session` (or this worker's
  * memory where that is missing) and goes with the key on every lock.
  */
+import { createKeyedQueue } from '@/src/queue'
 import { baseDomain } from '@/src/vault/match'
 
 /** How long after the login fill the code page may still come. */
@@ -20,6 +21,9 @@ export interface CodeIntent {
 
 const STORE_KEY = 'codeIntents'
 const memory = new Map<string, Record<string, CodeIntent>>()
+
+/** Every change reads and rewrites the one shared record, so the changes run one after the other: two tabs, or a fill and a lock, never drop each other's write. */
+const queued = createKeyedQueue()
 
 async function readAll(): Promise<Record<string, CodeIntent>> {
 	if (!browser.storage.session) return memory.get(STORE_KEY) ?? {}
@@ -39,25 +43,31 @@ async function writeAll(intents: Record<string, CodeIntent>): Promise<void> {
 export async function rememberCodeIntent(input: { tabId: number; accountId: string; itemId: string; url: string }, now = Date.now()): Promise<void> {
 	const domain = baseDomain(input.url)
 	if (domain === null) return
-	const intents = await readAll()
-	intents[String(input.tabId)] = { tabId: input.tabId, accountId: input.accountId, itemId: input.itemId, domain, expiresAt: now + INTENT_MS }
-	await writeAll(intents)
+	await queued(STORE_KEY, async () => {
+		const intents = await readAll()
+		intents[String(input.tabId)] = { tabId: input.tabId, accountId: input.accountId, itemId: input.itemId, domain, expiresAt: now + INTENT_MS }
+		await writeAll(intents)
+	})
 }
 
 export async function codeIntentOf(tabId: number): Promise<CodeIntent | undefined> {
 	return (await readAll())[String(tabId)]
 }
 
-export async function forgetCodeIntent(tabId: number): Promise<void> {
-	const intents = await readAll()
-	if (!(String(tabId) in intents)) return
-	delete intents[String(tabId)]
-	await writeAll(intents)
+export function forgetCodeIntent(tabId: number): Promise<void> {
+	return queued(STORE_KEY, async () => {
+		const intents = await readAll()
+		if (!(String(tabId) in intents)) return
+		delete intents[String(tabId)]
+		await writeAll(intents)
+	})
 }
 
 /** Every intent of `accountId`, on a lock or a logout. */
-export async function forgetCodeIntentsOf(accountId: string): Promise<void> {
-	const intents = await readAll()
-	const kept = Object.fromEntries(Object.entries(intents).filter(([, intent]) => intent.accountId !== accountId))
-	if (Object.keys(kept).length !== Object.keys(intents).length) await writeAll(kept)
+export function forgetCodeIntentsOf(accountId: string): Promise<void> {
+	return queued(STORE_KEY, async () => {
+		const intents = await readAll()
+		const kept = Object.fromEntries(Object.entries(intents).filter(([, intent]) => intent.accountId !== accountId))
+		if (Object.keys(kept).length !== Object.keys(intents).length) await writeAll(kept)
+	})
 }

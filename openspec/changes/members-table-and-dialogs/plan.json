@@ -1,0 +1,19 @@
+{
+  "change": "members-table-and-dialogs",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2952,
+  "feature_branch": "feature/2952/members-table-and-dialogs",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "Draw or amend the People area board", "status": "todo"},
+    {"id": 2, "title": "OpenSpec change with the scenarios", "status": "done"},
+    {"id": 3, "title": "Members table, row actions open dialogs", "status": "done"},
+    {"id": 4, "title": "Force-revoke and reinstate form in a dialog", "status": "done"},
+    {"id": 5, "title": "Offboarding form in a dialog", "status": "done"},
+    {"id": 6, "title": "Drop the two prefill actions from the store", "status": "done"},
+    {"id": 7, "title": "Worded message for a refused password confirmation", "status": "done"},
+    {"id": 8, "title": "Component tests and l10n", "status": "done"}
+  ]
+}

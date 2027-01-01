@@ -46,8 +46,8 @@ class DiscoveryControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
-		$url = $this->createMock(IURLGenerator::class);
+		$request = $this->createStub(IRequest::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRoute')->willReturnCallback(
 			static function (string $route): string {
 				return match ($route) {
@@ -61,7 +61,7 @@ class DiscoveryControllerTest extends TestCase {
 			static fn (string $p) => 'https://nc.test' . $p
 		);
 
-		$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$this->logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 		$this->controller = new DiscoveryController(
 			request: $request,
 			urlGenerator: $url,
@@ -142,7 +142,7 @@ class DiscoveryControllerTest extends TestCase {
 			$this->controller->document()->getData()['lease']
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default): int => match ($key) {
 				'lease_default_ttl_seconds' => 600,
@@ -153,11 +153,11 @@ class DiscoveryControllerTest extends TestCase {
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default): bool => $key === 'lease_renewable' ? false : $default
 		);
-		$url = $this->createMock(IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRoute')->willReturn('/apps/keepiq/route');
 		$url->method('getAbsoluteURL')->willReturnArgument(0);
 		$configured = new DiscoveryController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			urlGenerator: $url,
 			appConfig: $appConfig,
 			logger: $this->logger,

@@ -22,6 +22,8 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\ApproveElapsedEmergencyRequests;
 use OCA\Keepiq\Service\EmergencyAccessService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +32,9 @@ use RuntimeException;
 
 /**
  * Tests for ApproveElapsedEmergencyRequests.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ApproveElapsedEmergencyRequests
  */
+#[CoversClass(ApproveElapsedEmergencyRequests::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApproveElapsedEmergencyRequestsTest extends TestCase {
 	/**
 	 * The service the job delegates to.
@@ -62,10 +64,10 @@ class ApproveElapsedEmergencyRequestsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = $this->createMock(originalClassName: EmergencyAccessService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(EmergencyAccessService::class);
 		$this->job = new ApproveElapsedEmergencyRequests(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			service: $this->service,
 			logger: $this->logger,
 		);

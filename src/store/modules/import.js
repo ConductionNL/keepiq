@@ -801,6 +801,9 @@ function serverRejection(item, r) {
 	}
 }
 
+/** Bumped by reset(), so a duplicate check that was cancelled can tell. */
+let duplicateRun = 0
+
 export const useImportStore = defineStore('import', {
 	state: () => ({
 		/** @type {string} The current wizard step. */
@@ -913,18 +916,51 @@ export const useImportStore = defineStore('import', {
 		 * on normalized name + url. Uses only the plaintext list metadata the
 		 * secret list API already returns — never decrypts the vault (design D6).
 		 *
-		 * @return {Promise<void>}
+		 * @return {Promise<boolean>} False when the wizard was reset while the
+		 *   check ran, so the caller must not move on to the duplicates step.
 		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
 		 */
 		async detectDuplicates() {
-			const secretStore = useSecretStore()
-			// Pull the full vault metadata (names/urls are plaintext), paged
-			// within the server's per-request cap.
-			await secretStore.fetchAllSecrets()
-			const existing = new Set(secretStore.secrets.map((s) => dedupeKey(s)))
+			const run = duplicateRun
+			const existing = await this.readVaultKeys(run)
+			if (run !== duplicateRun) {
+				return false
+			}
+			this.markDuplicates(existing)
+			return true
+		},
 
+		/**
+		 * Read the dedupe keys of every stored secret, with the wizard marked busy.
+		 *
+		 * @param {number} run The cancel counter when the check started; a reset since then leaves the busy flag alone.
+		 * @return {Promise<Set<string>>} The keys.
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async readVaultKeys(run) {
+			const secretStore = useSecretStore()
+			this.loading = true
+			try {
+				// Pull the full vault metadata (names/urls are plaintext), paged
+				// within the server's per-request cap.
+				await secretStore.fetchAllSecrets()
+			} finally {
+				if (run === duplicateRun) {
+					this.loading = false
+				}
+			}
+			return new Set(secretStore.secrets.map((s) => dedupeKey(s)))
+		},
+
+		/**
+		 * Mark the rows the vault already holds as duplicates, skipped by default.
+		 *
+		 * @param {Set<string>} existing The dedupe keys of the stored secrets.
+		 * @return {void}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		markDuplicates(existing) {
 			this.duplicates = this.rows.filter((row) => existing.has(dedupeKey(row)))
-			// Default resolution: skip.
 			const resolutions = {}
 			for (const dup of this.duplicates) {
 				resolutions[dup.sourceRow] =
@@ -1194,24 +1230,17 @@ export const useImportStore = defineStore('import', {
 		 * @return {object} The summary the result step shows.
 		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
 		 */
-		summaryOf({
-			created,
-			tagged,
-			foldersCreated,
-			teams,
-			createdTypes,
-			typeFallbacks,
-		}) {
+		summaryOf(done) {
 			return {
-				imported: created,
+				imported: done.created,
 				skippedDuplicates: skippedDuplicateCount(
 					this.duplicates,
 					this.duplicateResolutions,
 				),
 				rejected: this.rejected.length,
-				foldersCreated: foldersCreated.size,
-				tagged,
-				...this.summaryLists({ teams, createdTypes, typeFallbacks }),
+				foldersCreated: done.foldersCreated.size,
+				tagged: done.tagged,
+				...this.summaryLists(done),
 			}
 		},
 
@@ -1233,6 +1262,7 @@ export const useImportStore = defineStore('import', {
 				omittedFields: [...this.partialFields],
 				teamFolders: teams.shared,
 				teamFolderFailures: teams.failed,
+				vaultPlacements: teams.placed ?? [],
 			}
 		},
 
@@ -1345,6 +1375,7 @@ export const useImportStore = defineStore('import', {
 			this.summary = null
 			this.loading = false
 			this.error = null
+			duplicateRun += 1
 		},
 	},
 })

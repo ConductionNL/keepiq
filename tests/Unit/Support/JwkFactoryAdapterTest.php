@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Support;
 
 use OCA\Keepiq\Support\JwkFactoryAdapter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for JwkFactoryAdapter: a PEM key becomes the matching JWK.
- *
- * @covers \OCA\Keepiq\Support\JwkFactoryAdapter
  */
+#[CoversClass(JwkFactoryAdapter::class)]
 class JwkFactoryAdapterTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
 use OCA\Keepiq\Service\SecretVersionAccessGuard;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretVersion::class)]
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedCopyVersionReadTest extends TestCase {
 
 	/**
@@ -94,9 +96,9 @@ class PrivilegedCopyVersionReadTest extends TestCase {
 		$this->version->setSecretId('copy');
 
 		$this->secrets = $this->createMock(SecretMapper::class);
-		$this->secrets->method('findById')->with('copy')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['copy', $this->copy]]);
 		$this->versions = $this->createMock(SecretVersionMapper::class);
-		$this->versions->method('findById')->with('v-1')->willReturn($this->version);
+		$this->versions->method('findById')->willReturnMap([['v-1', $this->version]]);
 		$this->gate = $this->createMock(PrivilegedCopyGate::class);
 	}
 
@@ -111,7 +113,7 @@ class PrivilegedCopyVersionReadTest extends TestCase {
 		return new SecretVersionAccessGuard(
 			mapper: $this->versions,
 			secretMapper: $this->secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			privilegedGate: $withGate === true ? $this->gate : null,
 		);
 	}

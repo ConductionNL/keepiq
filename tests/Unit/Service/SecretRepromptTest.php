@@ -25,22 +25,30 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Migration\Version001021Date20261114130000;
+use OCA\Keepiq\Service\CredentialFields;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
+use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\SecretEdit;
+use OCA\Keepiq\Service\SecretPlacement;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\SecretUpdateRun;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,21 +57,20 @@ use Psr\Log\LoggerInterface;
 /**
  * The re-prompt flag is stored on create, changed on update, serialised, and
  * added by its migration.
- *
- * @covers \OCA\Keepiq\Service\SecretService
- * @covers \OCA\Keepiq\Db\Secret
- * @covers \OCA\Keepiq\Migration\Version001021Date20261114130000
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Service\CredentialFields
- * @uses   \OCA\Keepiq\Service\FolderOwnershipGuard
- * @uses   \OCA\Keepiq\Service\OfflineEditGuard
- * @uses   \OCA\Keepiq\Service\SecretPlacement
- * @uses   \OCA\Keepiq\Service\SecretUpdateRun
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[CoversClass(SecretService::class)]
+#[CoversClass(Secret::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(CredentialFields::class)]
+#[UsesClass(FolderOwnershipGuard::class)]
+#[UsesClass(OfflineEditGuard::class)]
+#[UsesClass(SecretPlacement::class)]
+#[UsesClass(SecretUpdateRun::class)]
+#[UsesClass(PendingAdditionalFields::class)]
 #[UsesClass(SecretEdit::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretRepromptTest extends TestCase {
 
 	/**
@@ -105,12 +112,12 @@ class SecretRepromptTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suite->setStatus('active');
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$typeService = $this->createMock(SecretTypeService::class);
+		$typeService = $this->createStub(SecretTypeService::class);
 		$typeService->method('resolveTypeForSecret')->willReturn('login-id');
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
 
 		// Positional on purpose, as SecretServiceFolderOwnershipTest: the guard is the constructor's last argument.
@@ -119,9 +126,9 @@ class SecretRepromptTest extends TestCase {
 			$typeService,
 			$suiteMapper,
 			$migrationService,
-			$this->createMock(LinkShareService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IDBConnection::class),
+			$this->createStub(LinkShareService::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(IDBConnection::class),
 			$this->createStub(ViewOnlyCopyGuard::class),
 			$this->createStub(ShareSaveRequiredGuard::class),
 			null,
@@ -134,7 +141,7 @@ class SecretRepromptTest extends TestCase {
 			null,
 			null,
 			new AuditEventFactory(),
-			new FolderOwnershipGuard($this->createMock(FolderMapper::class)),
+			new FolderOwnershipGuard($this->createStub(FolderMapper::class)),
 		);
 	}//end setUp()
 
@@ -224,23 +231,23 @@ class SecretRepromptTest extends TestCase {
 		// Newer OCP declares getTable(): ITable; older releases declare no return
 		// type and the server hands back Doctrine's Table.
 		$returns = (new \ReflectionMethod(ISchemaWrapper::class, 'getTable'))->getReturnType();
-		$table = $this->createMock($returns instanceof \ReflectionNamedType ? $returns->getName() : \Doctrine\DBAL\Schema\Table::class);
+		$table = $this->createStub($returns instanceof \ReflectionNamedType ? $returns->getName() : \Doctrine\DBAL\Schema\Table::class);
 		$table->method('hasColumn')->willReturnOnConsecutiveCalls(false, true);
 		// IColumn is as new as ITable; older releases hand back Doctrine's Column.
 		$column = interface_exists(IColumn::class) === true ? IColumn::class : \Doctrine\DBAL\Schema\Column::class;
 		$table->method('addColumn')->willReturnCallback(
 			function (string $name, mixed $type, array $options) use (&$added, $column): object {
 				$added[$name] = [($type instanceof \BackedEnum ? (string)$type->value : (string)$type), $options];
-				return $this->createMock($column);
+				return $this->createStub($column);
 			}
 		);
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->with(Version001021Date20261114130000::TABLE)->willReturn(true);
+		$schema = $this->createStub(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnMap([[Version001021Date20261114130000::TABLE, true]]);
 		$schema->method('getTable')->willReturn($table);
 		$step = new Version001021Date20261114130000();
 
-		$this->assertSame($schema, $step->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+		$this->assertSame($schema, $step->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []));
 		$this->assertSame(['reprompt' => ['boolean', ['notnull' => false, 'default' => false]]], $added);
-		$this->assertNull($step->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+		$this->assertNull($step->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []));
 	}//end testTheMigrationAddsTheColumnOnce()
 }//end class

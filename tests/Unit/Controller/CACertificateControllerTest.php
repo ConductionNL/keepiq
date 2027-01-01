@@ -26,6 +26,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -34,6 +35,7 @@ use RuntimeException;
 /**
  * Tests for CACertificateController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CACertificateControllerTest extends TestCase {
 
 	private CACertificateController $controller;
@@ -48,7 +50,7 @@ class CACertificateControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->caService = $this->createMock(CertificateAuthorityService::class);
 
 		$this->controller = new CACertificateController(

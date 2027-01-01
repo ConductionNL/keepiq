@@ -92,7 +92,9 @@ class SecretListOrganisation {
 
 	/**
 	 * The order terms for a sort column: last used puts never-used rows
-	 * last; every column but name breaks ties by name.
+	 * last; every column but name breaks ties by name, and the secret's id
+	 * is always the last term, so secrets that share every other value keep
+	 * one fixed order and a paged listing never repeats or skips a row.
 	 *
 	 * @param string $column    An allow-listed sort column
 	 * @param string $direction ASC or DESC
@@ -103,7 +105,7 @@ class SecretListOrganisation {
 	 */
 	public function orderTerms(string $column, string $direction): array {
 		if ($column === 'name') {
-			return [['name', $direction]];
+			return [['name', $direction], ['id', 'ASC']];
 		}
 
 		$terms = [];
@@ -113,6 +115,7 @@ class SecretListOrganisation {
 
 		$terms[] = [$column, $direction];
 		$terms[] = ['name', 'ASC'];
+		$terms[] = ['id', 'ASC'];
 
 		return $terms;
 	}//end orderTerms()

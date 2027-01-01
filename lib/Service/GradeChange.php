@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use DateTime;
+
 /**
  * A membership's new grade and restriction.
  */
@@ -38,4 +40,22 @@ final class GradeChange {
 		public readonly ShareRestriction|null $restriction=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The restriction this change applies: the one sent, else for an editing grade the given end date
+	 * with use-only off (use-only is a read-grade option; an editor sees the value), else none.
+	 *
+	 * @param DateTime|null $expiresAt The membership's end date now
+	 *
+	 * @return ShareRestriction|null
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
+	 */
+	public function restrictionKeeping(?DateTime $expiresAt): ?ShareRestriction {
+		if ($this->restriction === null && $this->grade !== 'read') {
+			return new ShareRestriction(useOnly: false, expiresAt: $expiresAt);
+		}
+
+		return $this->restriction;
+	}//end restrictionKeeping()
 }//end class

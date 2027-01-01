@@ -78,6 +78,8 @@ Each library MUST be tested on every pull request that touches its directory and
 
 #### Scenario: Tagged Python release
 
+@e2e exclude A release step with no browser surface and no code to unit test: publishing to PyPI through trusted publishing happens only on a pushed `sdk-py-v*` tag, in .github/workflows/sdk.yml, which checks that the tag matches the package version; on every pull request the same job builds the distribution without publishing it (the dry run). Nothing short of a real tag push can prove the attestation, so the workflow is the evidence (CI workflow).
+
 - **GIVEN** a maintainer pushes tag `sdk-py-v0.1.0`
 - **WHEN** the release workflow finishes
 - **THEN** version `0.1.0` of the Python package MUST be on PyPI with a trusted-publishing attestation

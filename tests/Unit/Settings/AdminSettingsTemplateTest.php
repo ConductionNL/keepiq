@@ -49,14 +49,14 @@ class AdminSettingsTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdminTemplateLinksTheLibraryStylesheet(): void {
-		$template = (string) file_get_contents($this->root() . '/templates/settings/admin.php');
+		$template = (string)file_get_contents($this->root() . '/templates/settings/admin.php');
 
-		$style  = strpos($template, "Util::addStyle(\$appId, 'nextcloud-vue');");
+		$style = strpos($template, "Util::addStyle(\$appId, 'nextcloud-vue');");
 		$script = strpos($template, "Util::addScript(\$appId, \$appId . '-shared-vendor');");
 
 		$this->assertNotFalse(condition: $style, message: 'the admin page links css/nextcloud-vue.css');
 		$this->assertNotFalse(condition: $script, message: 'the admin page loads the shared chunks');
-		$this->assertLessThan(expected: $script, actual: $style, message: 'the stylesheet is linked before the first bundle runs');
+		$this->assertLessThan($script, $style, 'the stylesheet is linked before the first bundle runs');
 	}//end testAdminTemplateLinksTheLibraryStylesheet()
 
 	/**
@@ -65,7 +65,7 @@ class AdminSettingsTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testWebpackWritesTheLinkedStylesheet(): void {
-		$config = (string) file_get_contents($this->root() . '/webpack.config.js');
+		$config = (string)file_get_contents($this->root() . '/webpack.config.js');
 
 		$this->assertStringContainsString(needle: 'LibraryStylesheetCopy', haystack: $config);
 	}//end testWebpackWritesTheLinkedStylesheet()

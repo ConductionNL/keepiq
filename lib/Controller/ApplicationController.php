@@ -226,7 +226,7 @@ class ApplicationController extends OCSController {
 	 */
 	private function registrationRefusal(?string $name, ?IUser $user): ?JSONResponse
 	{
-		if ($name === null || trim($name) === '') {
+		if ($this->isBlank(value: $name) === true) {
 			return new JSONResponse(
 				data: ['message' => 'name is required'],
 				statusCode: Http::STATUS_BAD_REQUEST
@@ -235,6 +235,18 @@ class ApplicationController extends OCSController {
 
 		return $this->anonymousRefusal(user: $user);
 	}//end registrationRefusal()
+
+	/**
+	 * Whether a text is missing or only whitespace.
+	 *
+	 * @param string|null $value The text
+	 *
+	 * @return bool
+	 */
+	private function isBlank(?string $value): bool
+	{
+		return trim((string)$value) === '';
+	}//end isBlank()
 
 	/**
 	 * Register the application and answer 201, or 400 when the service refuses it.

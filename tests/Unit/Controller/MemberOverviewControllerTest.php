@@ -78,13 +78,13 @@ class MemberOverviewControllerTest extends TestCase {
 	 */
 	public function testBadFilterAnswersBadRequest(): void {
 		$controller = new MemberOverviewController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: new MemberOverviewService(
-				userManager: $this->createMock(originalClassName: \OCP\IUserManager::class),
-				suiteMapper: $this->createMock(originalClassName: \OCA\Keepiq\Db\EncryptionSuiteMapper::class),
-				secretMapper: $this->createMock(originalClassName: \OCA\Keepiq\Db\SecretMapper::class),
-				memberMapper: $this->createMock(originalClassName: \OCA\Keepiq\Db\TeamFolderMemberMapper::class),
-				contactMapper: $this->createMock(originalClassName: \OCA\Keepiq\Db\EmergencyContactMapper::class),
+				userManager: $this->createStub(\OCP\IUserManager::class),
+				suiteMapper: $this->createStub(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+				secretMapper: $this->createStub(\OCA\Keepiq\Db\SecretMapper::class),
+				memberMapper: $this->createStub(\OCA\Keepiq\Db\TeamFolderMemberMapper::class),
+				contactMapper: $this->createStub(\OCA\Keepiq\Db\EmergencyContactMapper::class),
 			),
 		);
 

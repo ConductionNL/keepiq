@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCA\Keepiq\Service\SecretRequestService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/implement-secret-requests/tasks.md#12.2
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestFillControllerTest extends TestCase {
 
 	/**
@@ -76,9 +78,9 @@ class SecretRequestFillControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->secretRequestService = $this->createMock(originalClassName: SecretRequestService::class);
-		$this->encryptionSuiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
+		$request = $this->createStub(IRequest::class);
+		$this->secretRequestService = $this->createMock(SecretRequestService::class);
+		$this->encryptionSuiteService = $this->createMock(EncryptionSuiteService::class);
 
 		$this->controller = new SecretRequestFillController(
 			request: $request,
@@ -178,7 +180,7 @@ class SecretRequestFillControllerTest extends TestCase {
 		$this->encryptionSuiteService->method('getSuite')->willReturn($this->makeSuite());
 
 		$typed = $this->controller->show(token: 'tok-1')->getData();
-		$none  = $this->controller->show(token: 'tok-1')->getData();
+		$none = $this->controller->show(token: 'tok-1')->getData();
 
 		$this->assertEquals(expected: (object)['PIN' => ['type' => 'string', 'hidden' => true]], actual: $typed['field_schemas']);
 		$this->assertSame(expected: '{}', actual: json_encode($none['field_schemas']));
@@ -391,11 +393,11 @@ class SecretRequestFillControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function sealedToARevokedSuite(): void {
-		$requests = $this->createMock(SecretRequestMapper::class);
+		$requests = $this->createStub(SecretRequestMapper::class);
 		$requests->method('findByToken')->willReturn($this->makeRequest());
 		$suite = $this->makeSuite();
 		$suite->setStatus('revoked');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findById')->willReturn($suite);
 		$policy = new SecretRequestPolicy(mapper: $requests, suiteMapper: $suites);
 
@@ -444,7 +446,7 @@ class SecretRequestFillControllerTest extends TestCase {
 	 */
 	public function testShowWithoutACodedRefusalIs404(): void {
 		$this->secretRequestService->method('getByToken')->willThrowException(new InvalidArgumentException(message: 'Unknown token'));
-		$this->secretRequestService->method('refusalReason')->with(token: 'tok-x')->willReturn('not_found');
+		$this->secretRequestService->method('refusalReason')->willReturnMap([['tok-x', 'not_found']]);
 
 		$response = $this->controller->show(token: 'tok-x');
 
@@ -510,7 +512,7 @@ class SecretRequestFillControllerTest extends TestCase {
 		$this->secretRequestService->method('fill')->willThrowException(
 			new InvalidArgumentException(message: 'Request is no longer available', code: Http::STATUS_GONE)
 		);
-		$this->secretRequestService->method('refusalReason')->with('tok-1')->willReturn('unavailable');
+		$this->secretRequestService->method('refusalReason')->willReturnMap([['tok-1', 'unavailable']]);
 
 		$response = $this->controller->fill(token: 'tok-1', encryptedFields: ['key' => 'CIPHER']);
 

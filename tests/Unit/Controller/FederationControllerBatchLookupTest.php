@@ -27,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
  */
 #[CoversClass(FederationController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederationControllerBatchLookupTest extends TestCase {
 	/** @var PartnerCertificateBatchService&MockObject */
 	private PartnerCertificateBatchService $batch;
@@ -48,7 +50,7 @@ class FederationControllerBatchLookupTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->batch = $this->createMock(originalClassName: PartnerCertificateBatchService::class);
+		$this->batch = $this->createMock(PartnerCertificateBatchService::class);
 	}//end setUp()
 
 	/**
@@ -61,16 +63,16 @@ class FederationControllerBatchLookupTest extends TestCase {
 	private function controller(?string $uid): FederationController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createStub(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createStub(originalClassName: IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new FederationController(
-			request: $this->createStub(originalClassName: IRequest::class),
-			certificates: $this->createStub(originalClassName: FederatedCertificateServiceInterface::class),
+			request: $this->createStub(IRequest::class),
+			certificates: $this->createStub(FederatedCertificateServiceInterface::class),
 			userSession: $session,
 			batch: $this->batch,
 		);
@@ -111,7 +113,7 @@ class FederationControllerBatchLookupTest extends TestCase {
 	public function testTheAnswerIsTheServicesForTheCaller(): void {
 		$answer = [
 			'certificates' => ['s1' => ['cloudId' => 'bob@a.example']],
-			'refused'      => ['s2' => ['status' => 404, 'message' => 'unknown_share']],
+			'refused' => ['s2' => ['status' => 404, 'message' => 'unknown_share']],
 		];
 		$this->batch->expects($this->once())
 			->method('lookup')

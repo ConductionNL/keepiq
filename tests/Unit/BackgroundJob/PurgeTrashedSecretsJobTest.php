@@ -26,7 +26,9 @@ use OCA\Keepiq\Db\SecretTrashMapper;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,11 +36,12 @@ use RuntimeException;
 /**
  * The job purges what is past the retention and nothing inside it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PurgeTrashedSecretsJobTest extends TestCase {
-	/** @var SecretTrashMapper&MockObject */
+	/** @var SecretTrashMapper&Stub */
 	private SecretTrashMapper $trashMapper;
 
-	/** @var SecretService&MockObject */
+	/** @var SecretService&Stub */
 	private SecretService $secretService;
 
 	/** @var IAppConfig&MockObject */
@@ -53,14 +56,14 @@ class PurgeTrashedSecretsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->trashMapper = $this->createMock(SecretTrashMapper::class);
-		$this->secretService = $this->createMock(SecretService::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->secretService = $this->createStub(SecretService::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->job = new PurgeTrashedSecretsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			trashMapper: $this->trashMapper,
 			secretService: $this->secretService,
 			appConfig: $this->appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 

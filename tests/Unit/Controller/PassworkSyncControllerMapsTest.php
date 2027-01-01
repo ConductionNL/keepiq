@@ -27,12 +27,14 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The signed-in user's Passwork vault and item maps.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PassworkSyncControllerMapsTest extends TestCase {
 	/**
 	 * @var PassworkSyncMaps&MockObject
@@ -47,14 +49,14 @@ class PassworkSyncControllerMapsTest extends TestCase {
 	 * @return PassworkSyncController
 	 */
 	private function controller(array $params = []): PassworkSyncController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('ruben');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default);
 		$this->maps = $this->createMock(PassworkSyncMaps::class);
-		return new PassworkSyncController($request, $session, $this->createMock(PassworkCallProxy::class), $this->maps);
+		return new PassworkSyncController($request, $session, $this->createStub(PassworkCallProxy::class), $this->maps);
 	}//end controller()
 
 	/**

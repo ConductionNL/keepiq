@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -44,6 +45,7 @@ use RuntimeException;
 /**
  * Reveal and confirm.
  */
+#[AllowMockObjectsWithoutExpectations]
 class PortalHandoverServiceTest extends TestCase {
 	private const ITEM = '5b0c8f3e-7a1d-4c2e-9f00-1234567890ab';
 	private const CLIENT = 'client-zuiddrecht';
@@ -180,7 +182,7 @@ class PortalHandoverServiceTest extends TestCase {
 			expiry: $this->expiry,
 			audit: $this->audit,
 			notices: $notices,
-			rotation: $this->createMock(RotationRequestService::class),
+			rotation: $this->createStub(RotationRequestService::class),
 		);
 	}//end service()
 

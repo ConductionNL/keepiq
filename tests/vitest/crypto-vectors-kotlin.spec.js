@@ -10,7 +10,7 @@
  * The mobile CI workflow sets KEEPIQ_KOTLIN_VECTORS to the file the Kotlin
  * tests wrote in that same run, so a format drift in the core fails here.
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
  */
 
 import { readFileSync } from 'node:fs'
@@ -44,7 +44,7 @@ const passkeyVector = JSON.parse(readFileSync(join(VECTORS, 'passkey.json'), 'ut
  *
  * @param {Uint8Array} raw The 32 key bytes.
  * @return {Promise<CryptoKey>}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.4
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.4
  */
 function aesKey(raw) {
 	return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
@@ -178,7 +178,7 @@ describe('passkeys between the phone and the browser extension (task 5.3)', () =
  *
  * @param {Uint8Array} att The attestation object.
  * @return {Promise<{authData: Uint8Array, publicKey: CryptoKey}>}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#5.3
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#5.3
  */
 async function readAttestation(att) {
 	const head = '\xa3\x63fmt\x64none\x67attStmt\xa0\x68authData\x58'
@@ -214,7 +214,7 @@ async function readAttestation(att) {
  * @param {Uint8Array} clientDataJSON The client data.
  * @param {Uint8Array} signatureDer The DER signature.
  * @return {Promise<boolean>}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#5.3
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#5.3
  */
 async function verify(key, authData, clientDataJSON, signatureDer) {
 	const hash = new Uint8Array(
@@ -236,7 +236,7 @@ async function verify(key, authData, clientDataJSON, signatureDer) {
  *
  * @param {Uint8Array} der SEQUENCE(INTEGER r, INTEGER s).
  * @return {Uint8Array} 64 bytes.
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.4
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.4
  */
 function derToRaw(der) {
 	const out = new Uint8Array(64)

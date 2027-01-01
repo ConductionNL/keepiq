@@ -32,12 +32,14 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests the blob relocation step.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MoveAttachmentBlobsTest extends TestCase {
 
 	/**
@@ -99,7 +101,7 @@ class MoveAttachmentBlobsTest extends TestCase {
 	 * @return IAppDataFactory The mocked factory.
 	 */
 	private function factory(?ISimpleFolder $source, ISimpleFolder $target): IAppDataFactory {
-		$old = $this->createMock(IAppData::class);
+		$old = $this->createStub(IAppData::class);
 		if ($source === null) {
 			$old->method('getFolder')->willThrowException(new NotFoundException());
 		} else {
@@ -108,7 +110,7 @@ class MoveAttachmentBlobsTest extends TestCase {
 
 		$old->method('getDirectoryListing')->willReturn([]);
 
-		$new = $this->createMock(IAppData::class);
+		$new = $this->createStub(IAppData::class);
 		$new->method('getFolder')->willReturn($target);
 
 		$factory = $this->createMock(IAppDataFactory::class);
@@ -128,10 +130,10 @@ class MoveAttachmentBlobsTest extends TestCase {
 		$file = $this->blob('blob-1.bin', 100);
 		$file->expects($this->once())->method('delete');
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$file], []);
 
-		$written = $this->createMock(ISimpleFile::class);
+		$written = $this->createStub(ISimpleFile::class);
 		$written->method('getSize')->willReturn(100);
 
 		$target = $this->createMock(ISimpleFolder::class);
@@ -155,13 +157,13 @@ class MoveAttachmentBlobsTest extends TestCase {
 		$file = $this->blob('blob-1.bin', 100);
 		$file->expects($this->never())->method('delete');
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn([$file]);
 
-		$short = $this->createMock(ISimpleFile::class);
+		$short = $this->createStub(ISimpleFile::class);
 		$short->method('getSize')->willReturn(41);
 
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->method('newFile')->willReturn($short);
 
@@ -183,10 +185,10 @@ class MoveAttachmentBlobsTest extends TestCase {
 		$file = $this->blob('blob-1.bin', 100);
 		$file->expects($this->once())->method('delete');
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$file], []);
 
-		$existing = $this->createMock(ISimpleFile::class);
+		$existing = $this->createStub(ISimpleFile::class);
 		$existing->method('getSize')->willReturn(100);
 
 		$target = $this->createMock(ISimpleFolder::class);
@@ -211,10 +213,10 @@ class MoveAttachmentBlobsTest extends TestCase {
 		$file = $this->blob('blob-1.bin', 100);
 		$file->expects($this->never())->method('delete');
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn([$file]);
 
-		$other = $this->createMock(ISimpleFile::class);
+		$other = $this->createStub(ISimpleFile::class);
 		$other->method('getSize')->willReturn(41);
 
 		$target = $this->createMock(ISimpleFolder::class);
@@ -255,10 +257,10 @@ class MoveAttachmentBlobsTest extends TestCase {
 		$file = $this->blob('blob-1.bin', 100);
 		$file->expects($this->never())->method('delete');
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn([$file]);
 
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturn(false);
 		$target->method('newFile')->willThrowException(new RuntimeException('disk full'));
 
@@ -284,10 +286,10 @@ class MoveAttachmentBlobsTest extends TestCase {
 			$files[] = $file;
 		}
 
-		$source = $this->createMock(ISimpleFolder::class);
+		$source = $this->createStub(ISimpleFolder::class);
 		$source->method('getDirectoryListing')->willReturn($files);
 		$existing = ['same' => 30, 'clash' => 41];
-		$target = $this->createMock(ISimpleFolder::class);
+		$target = $this->createStub(ISimpleFolder::class);
 		$target->method('fileExists')->willReturnCallback(static fn (string $name): bool => isset($existing[$name]));
 		$target->method('getFile')->willReturnCallback(function (string $name) use ($existing): ISimpleFile {
 			$file = $this->createMock(ISimpleFile::class);
@@ -304,7 +306,7 @@ class MoveAttachmentBlobsTest extends TestCase {
 			$file->method('getSize')->willReturn($name === 'short' ? 7 : strlen((string)$content));
 			return $file;
 		});
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(function (string $message) use (&$events, $level): void {
 				$events[] = $level . ' ' . $message;

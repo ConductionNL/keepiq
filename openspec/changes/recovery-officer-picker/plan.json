@@ -1,0 +1,14 @@
+{
+  "change": "recovery-officer-picker",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2953,
+  "feature_branch": "feature/2953/recovery-officer-picker",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "Officers multi-select over users", "status": "done"},
+    {"id": 2, "title": "Threshold follows the picks", "status": "done"},
+    {"id": 3, "title": "Component tests and l10n", "status": "done"}
+  ]
+}

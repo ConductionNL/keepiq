@@ -21,11 +21,14 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\MigrationWorkService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[AllowMockObjectsWithoutExpectations]
 class MigrationServiceTest extends TestCase {
 
 	private MigrationService $service;
@@ -40,7 +43,7 @@ class MigrationServiceTest extends TestCase {
 
 	private LinkShareService&MockObject $linkShareService;
 
-	private WriteLockService&MockObject $writeLockService;
+	private WriteLockService&Stub $writeLockService;
 
 	protected function setUp(): void {
 		$this->migrationMapper = $this->createMock(SuiteMigrationMapper::class);
@@ -48,8 +51,8 @@ class MigrationServiceTest extends TestCase {
 		$this->workService = $this->createMock(MigrationWorkService::class);
 		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
 		$this->linkShareService = $this->createMock(LinkShareService::class);
-		$this->writeLockService = $this->createMock(WriteLockService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$this->writeLockService = $this->createStub(WriteLockService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		// Named arguments: the constructor gained collaborators for the terminal
 		// work moved out of EncryptionSuiteController, and positional wiring
@@ -188,7 +191,7 @@ class MigrationServiceTest extends TestCase {
 		$open = new SuiteMigration();
 		$open->setId('migration-9');
 
-		$this->suiteMapper->method('findByOwner')->with('user', 'alice')->willReturn([$first, $second]);
+		$this->suiteMapper->method('findByOwner')->willReturnMap([['user', 'alice', [$first, $second]]]);
 		$this->migrationMapper->method('hasInProgress')->willReturnCallback(static fn (string $id): bool => $id === 'suite-b');
 		$this->migrationMapper->expects($this->once())->method('findInProgressByOldSuiteId')->with('suite-b')->willReturn($open);
 
@@ -219,7 +222,7 @@ class MigrationServiceTest extends TestCase {
 	public function testGetMigrationReadsTheMapper(): void {
 		$migration = new SuiteMigration();
 		$migration->setId('migration-3');
-		$this->migrationMapper->method('findById')->with('migration-3')->willReturn($migration);
+		$this->migrationMapper->method('findById')->willReturnMap([['migration-3', $migration]]);
 
 		$this->assertSame($migration, $this->service->getMigration('migration-3'));
 	}//end testGetMigrationReadsTheMapper()
@@ -343,7 +346,7 @@ class MigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbortDispatchesAbortedEventNotCompleted(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$service = new MigrationService(
 			mapper: $this->migrationMapper,
 			suiteMapper: $this->suiteMapper,
@@ -351,7 +354,7 @@ class MigrationServiceTest extends TestCase {
 			linkShareService: $this->linkShareService,
 			workService: $this->workService,
 			writeLockService: $this->writeLockService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 		$this->arrangeAbortableMigration(committed: 0);
@@ -748,7 +751,7 @@ class MigrationServiceTest extends TestCase {
 		$migration->setOldSuiteId($end === 'old' ? 'suite-1' : 'other-suite');
 		$migration->setNewSuiteId($end === 'new' ? 'suite-1' : 'other-suite');
 		$migration->setStatus('in_progress');
-		$this->migrationMapper->method('findBySuiteId')->with('suite-1')->willReturn([$migration]);
+		$this->migrationMapper->method('findBySuiteId')->willReturnMap([['suite-1', [$migration]]]);
 
 		$this->expectException(SuiteMigrationInProgressException::class);
 		$this->service->assertNoMigrationInProgress(suiteId: 'suite-1');
@@ -797,7 +800,7 @@ class MigrationServiceTest extends TestCase {
 		$open = new SuiteMigration();
 		$open->setId('migration-1');
 		$open->setStatus('in_progress');
-		$this->migrationMapper->method('findBySuiteId')->with('suite-1')->willReturn([$finished, $open]);
+		$this->migrationMapper->method('findBySuiteId')->willReturnMap([['suite-1', [$finished, $open]]]);
 		$this->migrationMapper->expects($this->never())->method('update');
 
 		$this->assertSame('migration-1', $this->service->findInProgressForSuite(suiteId: 'suite-1')?->getId());
@@ -822,7 +825,7 @@ class MigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTerminateForCompromiseEndsTheMigration(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$service = new MigrationService(
 			mapper: $this->migrationMapper,
 			suiteMapper: $this->suiteMapper,
@@ -830,7 +833,7 @@ class MigrationServiceTest extends TestCase {
 			linkShareService: $this->linkShareService,
 			workService: $this->workService,
 			writeLockService: $this->writeLockService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 		$open = new SuiteMigration();
@@ -955,7 +958,7 @@ class MigrationServiceTest extends TestCase {
 	 */
 	private function serviceWithCollector(): array {
 		$dispatched = new \ArrayObject();
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($dispatched): void {
 				$dispatched->append($event);
@@ -969,7 +972,7 @@ class MigrationServiceTest extends TestCase {
 			linkShareService: $this->linkShareService,
 			workService: $this->workService,
 			writeLockService: $this->writeLockService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 

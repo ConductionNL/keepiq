@@ -80,6 +80,21 @@ describe('PasswordStrengthMeter feedback', () => {
 		expect(wrapper.emitted('strength-change').at(-1)[0].isValid).toBe(false)
 	})
 
+	it('draws a strong password below the length floor as not accepted', async () => {
+		const password = 'Xq7!vTz2#Lm'
+		expect(zxcvbn(password).score).toBeGreaterThanOrEqual(3)
+
+		const wrapper = await meter({ password, minLength: 12 })
+
+		expect(feedbackOf(wrapper)).toBe('At least {length} characters required')
+		expect(
+			wrapper.find('.password-strength-meter__feedback').classes(),
+		).toContain('password-strength-meter__feedback--danger')
+		expect(wrapper.find('.password-strength-meter__fill').classes()).toContain(
+			'password-strength-meter__fill--danger',
+		)
+	})
+
 	it("shows zxcvbn's own warning before the strength label", async () => {
 		const password = 'password1234'
 		const { warning } = zxcvbn(password).feedback

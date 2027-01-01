@@ -68,15 +68,15 @@ describe('ExportDialog.onExport', () => {
 		const backup = vi.spyOn(store, 'exportBackup').mockResolvedValue()
 		wrapper.vm.passphrase = 'pass phrase'
 		await wrapper.vm.onExport()
-		expect(backup).toHaveBeenCalledWith(
-			SECRETS,
-			FOLDERS,
-			'pass phrase',
-			{
+		expect(backup).toHaveBeenCalledWith({
+			secrets: SECRETS,
+			folders: FOLDERS,
+			passphrase: 'pass phrase',
+			scope: {
 				mode: 'vault',
 			},
-			{ types: [], omitFields: [] },
-		)
+			options: { types: [], omitFields: [] },
+		})
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.vm.passphrase).toBe('')
 	})
@@ -89,8 +89,11 @@ describe('ExportDialog.onExport', () => {
 		wrapper.vm.scopeFolderIds = ['f1']
 		wrapper.vm.omitFields = ['totp']
 		await wrapper.vm.onExport()
-		expect(backup.mock.calls[0][3]).toEqual({ folderIds: ['f1'] })
-		expect(backup.mock.calls[0][4]).toEqual({ types: [], omitFields: ['totp'] })
+		expect(backup.mock.calls[0][0].scope).toEqual({ folderIds: ['f1'] })
+		expect(backup.mock.calls[0][0].options).toEqual({
+			types: [],
+			omitFields: ['totp'],
+		})
 	})
 
 	it('narrows the chosen folders to the chosen types', async () => {
@@ -101,7 +104,7 @@ describe('ExportDialog.onExport', () => {
 		wrapper.vm.scopeFolderIds = ['f1', 'f2']
 		wrapper.vm.scopeTypeIds = ['t-api-key']
 		await wrapper.vm.onExport()
-		expect(backup.mock.calls[0][3]).toEqual({
+		expect(backup.mock.calls[0][0].scope).toEqual({
 			folderIds: ['f1', 'f2'],
 			typeIds: ['t-api-key'],
 		})
@@ -130,7 +133,7 @@ describe('ExportDialog.onExport', () => {
 		const backup = vi.spyOn(useExportStore(), 'exportBackup').mockResolvedValue()
 		wrapper.vm.scopeKind = 'selection'
 		await wrapper.vm.onExport()
-		expect(backup.mock.calls[0][3]).toEqual({
+		expect(backup.mock.calls[0][0].scope).toEqual({
 			mode: 'selection',
 			secretIds: ['s1'],
 		})

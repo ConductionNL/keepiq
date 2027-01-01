@@ -56,9 +56,9 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				[
-					'id'         => 'credentialHandovers',
-					'label'      => 'Toegangsgegevens',
-					'source'     => ['action' => 'listCredentialHandovers', 'idField' => 'itemId'],
+					'id' => 'credentialHandovers',
+					'label' => 'Toegangsgegevens',
+					'source' => ['action' => 'listCredentialHandovers', 'idField' => 'itemId'],
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
@@ -69,6 +69,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
 		$this->assertSame(expected: ['collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['record']);
+		$this->assertSame(expected: ['type' => 'action', 'action' => 'rotateCredential'], actual: $manifest['pages'][0]['blocks'][2]);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
 
 	/**
@@ -248,7 +249,7 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	public function testTheListOffersTheRowActionsAndForwardsTheRowItemId(): void {
 		$manifest = ($this->provider())->getContribution(subject: ['audience' => 'client']);
-		$byId     = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
+		$byId = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
 
 		$this->assertSame(
 			expected: ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
@@ -281,12 +282,12 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'type'     => 'richText',
+				'type' => 'richText',
 				'markdown' => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
 			],
 			actual: $manifest['pages'][0]['blocks'][0]
 		);
-		$this->assertCount(expectedCount: 2, haystack: $manifest['pages'][0]['blocks']);
+		$this->assertCount(expectedCount: 3, haystack: $manifest['pages'][0]['blocks']);
 	}//end testThePageSaysTheAdministratorAccountIsTheClients()
 
 	/**
@@ -296,7 +297,7 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	private function provider(): PortalContributionProvider {
 		$adminAccount = 'The administrator account of your environment is yours. We never had its password.';
-		$dutch        = [
+		$dutch = [
 			'Credential handovers' => 'Toegangsgegevens',
 			'Name'                 => 'Naam',
 			'Expires'              => 'Verloopt',
@@ -306,7 +307,7 @@ class PortalContributionProviderTest extends TestCase {
 			'Viewed, not yet confirmed' => 'Bekeken, nog niet bevestigd',
 			'From'                 => 'Van',
 		];
-		$l10n         = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
 
 		return new PortalContributionProvider(l10n: $l10n);

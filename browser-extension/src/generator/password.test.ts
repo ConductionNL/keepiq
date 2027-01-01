@@ -72,6 +72,7 @@ describe('generatePassword', () => {
 		expect(result.ok && /^[01]{8}$/.test(result.value)).toBe(true)
 	})
 
+	// @spec openspec/specs/extension-generator-policy/spec.md#scenario-short-password-all-kinds
 	it('puts every chosen kind of character in, even with no minimum', () => {
 		const all = { length: 8, includeUppercase: true, includeLowercase: true, includeDigits: true, includeSpecialCharacters: true, minDigits: 0, minSpecial: 0 }
 		for (let i = 0; i < 300; i++) {

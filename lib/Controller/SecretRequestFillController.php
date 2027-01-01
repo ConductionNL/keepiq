@@ -208,20 +208,31 @@ class SecretRequestFillController extends OCSController {
 		// A missing field body is a client validation error, not a 500. Without
 		// a nullable default, NC's dispatcher passes null for an omitted
 		// `encryptedFields` and PHP raises a TypeError before the body runs.
-		if ($encryptedFields === null || $encryptedFields === []) {
+		if (empty($encryptedFields) === true) {
 			return $this->message(text: 'encryptedFields is required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
 			// Plaintext metadata (url) by design: encrypting it would put
 			// ciphertext in a searchable column.
-			$entity = $this->secretRequestService->fill(token: $token, encryptedFields: $encryptedFields, plainFields: ($plainFields ?? []));
+			$entity = $this->secretRequestService->fill(token: $token, encryptedFields: $encryptedFields, plainFields: (array)$plainFields);
 		} catch (Throwable $e) {
 			return $this->fillFailure(error: $e, token: $token);
 		}
 
-		return new JSONResponse(data: ['status' => $entity->getStatus(), 'fulfilled_at' => $entity->getFulfilledAt()?->format(DATE_ATOM)]);
+		return $this->fulfilled(entity: $entity);
 	}//end fill()
+
+	/**
+	 * The answer for a fill that completed.
+	 *
+	 * @param SecretRequest $entity The fulfilled request
+	 *
+	 * @return JSONResponse
+	 */
+	private function fulfilled(SecretRequest $entity): JSONResponse {
+		return new JSONResponse(data: ['status' => $entity->getStatus(), 'fulfilled_at' => $entity->getFulfilledAt()?->format(DATE_ATOM)]);
+	}//end fulfilled()
 
 	/**
 	 * The response for a fill that did not complete.

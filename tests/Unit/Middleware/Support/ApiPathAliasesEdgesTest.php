@@ -18,16 +18,18 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Middleware\Support;
 
 use OCA\Keepiq\Middleware\Support\ApiPathAliases;
+use OCA\Keepiq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An alias is never added twice, a routes array without routes stays as it is,
  * and only a catch-all `/api/{x}` route is the API fallback.
- *
- * @covers \OCA\Keepiq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Keepiq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class ApiPathAliasesEdgesTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class ApiPathAliasesEdgesTest extends TestCase {
 	 */
 	public function testWithoutVersionedRoutesTheAliasesGoFirst(): void {
 		$routes = [
-			'ocs'    => [['name' => 'ocs#x', 'url' => '/x', 'verb' => 'GET']],
+			'ocs' => [['name' => 'ocs#x', 'url' => '/x', 'verb' => 'GET']],
 			'routes' => [
 				['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
 				['name' => 'things#show', 'url' => '/api/things/{id}', 'verb' => 'DELETE'],
@@ -118,22 +120,22 @@ class ApiPathAliasesEdgesTest extends TestCase {
 	 */
 	public static function fallbacks(): array {
 		return [
-			'catch-all'                  => [['url' => '/api/{path}', 'requirements' => ['path' => '.+']], true],
-			'catch-all without slash'    => [['url' => 'api/{rest}', 'requirements' => ['rest' => '.*']], true],
-			'single segment by default'  => [['url' => '/api/{path}'], false],
+			'catch-all' => [['url' => '/api/{path}', 'requirements' => ['path' => '.+']], true],
+			'catch-all without slash' => [['url' => 'api/{rest}', 'requirements' => ['rest' => '.*']], true],
+			'single segment by default' => [['url' => '/api/{path}'], false],
 			'requirement for other name' => [['url' => '/api/{path}', 'requirements' => ['other' => '.+']], false],
-			'digits only'                => [['url' => '/api/{id}', 'requirements' => ['id' => '\d+']], false],
-			'deeper placeholder'         => [['url' => '/api/things/{path}', 'requirements' => ['path' => '.+']], false],
-			'no placeholder'             => [['url' => '/api/things'], false],
-			'no url'                     => [[], false],
+			'digits only' => [['url' => '/api/{id}', 'requirements' => ['id' => '\d+']], false],
+			'deeper placeholder' => [['url' => '/api/things/{path}', 'requirements' => ['path' => '.+']], false],
+			'no placeholder' => [['url' => '/api/things'], false],
+			'no url' => [[], false],
 		];
 	}//end fallbacks()
 
 	/**
 	 * Only `/api/{x}` whose requirement also matches a path with a slash is the API fallback.
 	 *
-	 * @param array<string,mixed> $route    The route.
-	 * @param bool                $fallback Whether it is the API fallback.
+	 * @param array<string,mixed> $route The route.
+	 * @param bool $fallback Whether it is the API fallback.
 	 *
 	 * @return void
 	 */
@@ -149,20 +151,20 @@ class ApiPathAliasesEdgesTest extends TestCase {
 	 */
 	public static function successors(): array {
 		return [
-			'api root'              => ['/api/', '/api/v1/'],
-			'upper-case version'    => ['/api/V2/things', null],
-			'version too long'      => ['/api/v1234/things', '/api/v1/v1234/things'],
-			'version as last part'  => ['/api/zgw/v1', null],
-			'metrics under app'     => ['/apps/keepiq/api/metrics', null],
-			'no api prefix'         => ['/apiary/things', null],
-			'bare api'              => ['/api', null],
+			'api root' => ['/api/', '/api/v1/'],
+			'upper-case version' => ['/api/V2/things', null],
+			'version too long' => ['/api/v1234/things', '/api/v1/v1234/things'],
+			'version as last part' => ['/api/zgw/v1', null],
+			'metrics under app' => ['/apps/keepiq/api/metrics', null],
+			'no api prefix' => ['/apiary/things', null],
+			'bare api' => ['/api', null],
 		];
 	}//end successors()
 
 	/**
 	 * Each path has the expected successor, and is deprecated exactly when it has one.
 	 *
-	 * @param string      $path      The path.
+	 * @param string $path The path.
 	 * @param string|null $successor The expected successor.
 	 *
 	 * @return void

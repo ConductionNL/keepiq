@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\AuditEntryMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
@@ -88,23 +89,37 @@ class SuiteReinstateGuard {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-suite-revoked-as-compromised-cannot-be-reinstated
 	 */
 	private function wasRevokedAsCompromise(string $suiteId): ?bool {
+		$entry = $this->lastRevocation(suiteId: $suiteId);
+		if ($entry === null) {
+			return null;
+		}
+
+		$metadata = json_decode((string)$entry->getMetadata(), true);
+		if (is_array($metadata) === false) {
+			return null;
+		}
+
+		return ($metadata['markCompromised'] ?? false) === true;
+	}//end wasRevokedAsCompromise()
+
+	/**
+	 * The audit entry of the suite's last revocation.
+	 *
+	 * @param string $suiteId The suite
+	 *
+	 * @return AuditEntry|null Null when no audit trail is wired or no revocation is logged
+	 */
+	private function lastRevocation(string $suiteId): ?AuditEntry {
 		if ($this->auditEntries === null) {
 			return null;
 		}
 
 		foreach ($this->auditEntries->findByObject(objectType: 'suite', objectId: $suiteId) as $entry) {
-			if ($entry->getEventType() !== AuditEventTypes::SUITE_REVOKED) {
-				continue;
+			if ($entry->getEventType() === AuditEventTypes::SUITE_REVOKED) {
+				return $entry;
 			}
-
-			$metadata = json_decode((string)$entry->getMetadata(), true);
-			if (is_array($metadata) === false) {
-				return null;
-			}
-
-			return ($metadata['markCompromised'] ?? false) === true;
 		}
 
 		return null;
-	}//end wasRevokedAsCompromise()
+	}//end lastRevocation()
 }//end class

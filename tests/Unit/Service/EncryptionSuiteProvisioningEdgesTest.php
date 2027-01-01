@@ -22,11 +22,17 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\EncryptionSuiteProvisioningService;
+use OCA\Keepiq\Service\SuiteSetupGuard;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,12 +41,12 @@ use RuntimeException;
 /**
  * An application suite needs a CSR; a re-issue needs a readable certificate
  * and names a known user by their cloud id.
- *
- * @covers \OCA\Keepiq\Service\EncryptionSuiteProvisioningService
- * @uses   \OCA\Keepiq\Service\SuiteSetupGuard
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(EncryptionSuiteProvisioningService::class)]
+#[UsesClass(SuiteSetupGuard::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	/**
 	 * The CA double.
@@ -62,8 +68,8 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->ca    = $this->createMock(originalClassName: CertificateAuthorityService::class);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->ca = $this->createMock(CertificateAuthorityService::class);
+		$this->users = $this->createMock(IUserManager::class);
 	}//end setUp()
 
 	/**
@@ -103,8 +109,8 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 */
 	public function testAKnownUsersSuiteIsReissuedUnderTheirCloudId(): void {
 		$config = ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048];
-		$key    = openssl_pkey_new($config);
-		$csr    = openssl_csr_new(['CN' => 'alice'], $key, $config);
+		$key = openssl_pkey_new($config);
+		$csr = openssl_csr_new(['CN' => 'alice'], $key, $config);
 		openssl_x509_export(openssl_csr_sign($csr, null, $key, 1, $config), $certificate);
 		$publicKeyPem = openssl_pkey_get_details($key)['key'];
 
@@ -112,9 +118,9 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 		$suite->setCertificate($certificate);
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getCloudId')->willReturn('alice@cloud.example.test');
-		$this->users->method('get')->with('alice')->willReturn($user);
+		$this->users->method('get')->willReturnMap([['alice', $user]]);
 		$this->ca->expects($this->once())->method('signPublicKey')
 			->with($publicKeyPem, 'alice@cloud.example.test')
 			->willReturn('NEW-CERT');
@@ -129,11 +135,11 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 */
 	private function service(): EncryptionSuiteProvisioningService {
 		return new EncryptionSuiteProvisioningService(
-			mapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			mapper: $this->createStub(EncryptionSuiteMapper::class),
 			caService: $this->ca,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 			userManager: $this->users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 }//end class
