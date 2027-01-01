@@ -5,4 +5,4 @@
 - [x] 3. Card with name and type only
 - [x] 4. Token routes matched and answered with the no-access card, never resolved
 - [x] 5. Cache invalidation on change
-- [ ] 6. PHPUnit and Newman, including the send-survives-a-preview case
+- [x] 6. PHPUnit and Newman, including the send-survives-a-preview case
