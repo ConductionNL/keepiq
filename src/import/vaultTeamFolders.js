@@ -435,9 +435,14 @@ async function newTeamFolderOutcome(vault, { folder, destination, context }) {
 			destination: merged,
 			folders: context.folders,
 		})
-		return moved
-			? { merged: true, placed: placement(vault, { ...destination, kind: DESTINATION_EXISTING }) }
-			: { failed: true }
+		if (!moved) {
+			return { failed: true }
+		}
+		const placed = placement(vault, {
+			...destination,
+			kind: DESTINATION_EXISTING,
+		})
+		return { merged: true, placed }
 	}
 	const teamFolder =
 		(await renamedForNewTeamFolder(folder, destination))
