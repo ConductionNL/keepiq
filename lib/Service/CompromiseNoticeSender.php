@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
-use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\Secret;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,16 +56,15 @@ class CompromiseNoticeSender {
 	 * but it must say how many secrets are affected, or one name reads as
 	 * "only this one" (keepiq#875).
 	 *
-	 * @param CompromiseBlastRadius                         $radius    The collected radius
-	 * @param EncryptionSuite                               $suite     The revoked suite
-	 * @param string                                        $revokedBy The acting administrator
-	 * @param array{stamped: int, notified: int, failed: int} $tally     Running counts
+	 * @param CompromiseBlastRadius                          $radius     The collected radius
+	 * @param array{suiteId: string, revokedBy: string}      $revocation The revoked suite and the acting administrator
 	 *
-	 * @return void
+	 * @return array{notified: int, failed: int} The warnings sent and the ones that failed
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-compromise-force-revoke-contains-the-account
 	 */
-	public function warnOwners(CompromiseBlastRadius $radius, EncryptionSuite $suite, string $revokedBy, array &$tally): void {
+	public function warnOwners(CompromiseBlastRadius $radius, array $revocation): array {
+		$counts  = ['notified' => 0, 'failed' => 0];
 		$byOwner = [];
 		foreach ($radius->getSealed() as $entry) {
 			$target = $entry['target'];
@@ -81,8 +79,10 @@ class CompromiseNoticeSender {
 
 		foreach ($byOwner as $ownerId => $group) {
 			$notice = ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'first' => $group['first'], 'count' => count($group['ids'])];
-			$this->send(notice: $notice + ['extra' => ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy]], tally: $tally);
+			$this->send(notice: $notice + ['extra' => $revocation], tally: $counts);
 		}
+
+		return $counts;
 	}//end warnOwners()
 
 	/**
@@ -153,7 +153,7 @@ class CompromiseNoticeSender {
 	 * links, how many secrets it covers, and extra subject parameters.
 	 *
 	 * @param array{subject: string, recipientId: string, first: Secret, count: int, extra: array<string,string>} $notice The notice
-	 * @param array{stamped: int, notified: int, failed: int}                                                    $tally  Running counts
+	 * @param array{stamped?: int, notified: int, failed: int}                                                   $tally  Running counts
 	 *
 	 * @return void
 	 */
