@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Repair;
 
 use OCA\Keepiq\Db\LinkShareMapper;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -88,16 +89,7 @@ class ReownTransferredLinkShares implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			$moved = 0;
-			foreach ($this->leftBehind() as $linkId => $ownerId) {
-				// PHP turns a numeric string key into an int.
-				if ($this->links->reassignCreatorById(id: (string)$linkId, toUserId: $ownerId) === 0) {
-					continue;
-				}
-
-				++$moved;
-				$this->logger->info('ReownTransferredLinkShares: link share '.$linkId.' handed to '.$ownerId.', the owner of its secret', ['app' => 'keepiq']);
-			}
+			$moved = $this->reownAll();
 		} catch (Throwable $e) {
 			$this->logger->warning('ReownTransferredLinkShares failed: '.$e->getMessage(), ['exception' => $e]);
 			$output->warning('ReownTransferredLinkShares failed; see the log. It runs again with the next repair.');
@@ -106,6 +98,26 @@ class ReownTransferredLinkShares implements IRepairStep {
 
 		$output->info('ReownTransferredLinkShares: '.$moved.' link share(s) handed to their secret\'s owner.');
 	}//end run()
+
+	/**
+	 * Hand every link share left behind to its secret's owner.
+	 *
+	 * @return int The number of link shares handed over
+	 */
+	private function reownAll(): int {
+		$moved = 0;
+		foreach ($this->leftBehind() as $linkId => $ownerId) {
+			// PHP turns a numeric string key into an int.
+			if ($this->links->reassignCreatorById(id: (string)$linkId, toUserId: $ownerId) === 0) {
+				continue;
+			}
+
+			++$moved;
+			$this->logger->info('ReownTransferredLinkShares: link share '.$linkId.' handed to '.$ownerId.', the owner of its secret', ['app' => 'keepiq']);
+		}
+
+		return $moved;
+	}//end reownAll()
 
 	/**
 	 * The current owner of the secret of every link a former owner created
@@ -119,20 +131,37 @@ class ReownTransferredLinkShares implements IRepairStep {
 		$qb->selectDistinct(['l.id', 's.owner_id'])
 			->from('keepiq_link_shares', 'l')
 			->innerJoin('l', 'keepiq_secrets', 's', $qb->expr()->eq('s.id', 'l.secret_id'))
-			->innerJoin(
-				'l',
-				'keepiq_secret_delegations',
-				'd',
-				$qb->expr()->andX(
-					$qb->expr()->eq('d.secret_id', 'l.secret_id'),
-					$qb->expr()->eq('d.original_owner_id', 'l.created_by')
-				)
-			)
+			->innerJoin('l', 'keepiq_secret_delegations', 'd', self::delegationOfCreator(qb: $qb))
 			->where($qb->expr()->eq('d.is_permanent', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
 			->andWhere($qb->expr()->eq('s.owner_type', $qb->createNamedParameter('user')))
 			->andWhere($qb->expr()->neq('s.owner_id', 'l.created_by'))
 			->andWhere($qb->expr()->lte('l.created_at', 'd.delegated_at'));
 
+		return self::ownersFrom(qb: $qb);
+	}//end leftBehind()
+
+	/**
+	 * The join condition: a delegation of the link's secret away from the link's creator.
+	 *
+	 * @param IQueryBuilder $qb The query being built
+	 *
+	 * @return ICompositeExpression
+	 */
+	private static function delegationOfCreator(IQueryBuilder $qb): ICompositeExpression {
+		return $qb->expr()->andX(
+			$qb->expr()->eq('d.secret_id', 'l.secret_id'),
+			$qb->expr()->eq('d.original_owner_id', 'l.created_by')
+		);
+	}//end delegationOfCreator()
+
+	/**
+	 * The secret owner per link id from the query's rows.
+	 *
+	 * @param IQueryBuilder $qb The built query
+	 *
+	 * @return array<string,string>
+	 */
+	private static function ownersFrom(IQueryBuilder $qb): array {
 		$owners = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
@@ -142,5 +171,5 @@ class ReownTransferredLinkShares implements IRepairStep {
 		$result->closeCursor();
 
 		return $owners;
-	}//end leftBehind()
+	}//end ownersFrom()
 }//end class
