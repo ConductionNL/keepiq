@@ -64,10 +64,26 @@ class CompromiseNoticeSender {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-compromise-force-revoke-contains-the-account
 	 */
 	public function warnOwners(CompromiseBlastRadius $radius, array $revocation): array {
-		$counts  = ['notified' => 0, 'failed' => 0];
+		$counts = ['notified' => 0, 'failed' => 0];
+		foreach ($this->sealedByOwner(radius: $radius) as $ownerId => $group) {
+			$notice = ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'first' => $group['first'], 'count' => count($group['ids'])];
+			$this->send(notice: $notice + ['extra' => $revocation], tally: $counts);
+		}
+
+		return $counts;
+	}//end warnOwners()
+
+	/**
+	 * Group the sealed secrets by owner: the first secret and the set of ids.
+	 *
+	 * @param CompromiseBlastRadius $radius The collected radius
+	 *
+	 * @return array<string, array{first: Secret, ids: array<int|string, true>}>
+	 */
+	private function sealedByOwner(CompromiseBlastRadius $radius): array {
 		$byOwner = [];
 		foreach ($radius->getSealed() as $entry) {
-			$target = $entry['target'];
+			$target  = $entry['target'];
 			$ownerId = (string)$target->getOwnerId();
 			if ($ownerId === '') {
 				continue;
@@ -77,13 +93,8 @@ class CompromiseNoticeSender {
 			$byOwner[$ownerId]['ids'][$target->getId()] = true;
 		}
 
-		foreach ($byOwner as $ownerId => $group) {
-			$notice = ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'first' => $group['first'], 'count' => count($group['ids'])];
-			$this->send(notice: $notice + ['extra' => $revocation], tally: $counts);
-		}
-
-		return $counts;
-	}//end warnOwners()
+		return $byOwner;
+	}//end sealedByOwner()
 
 	/**
 	 * Warn each holder of a copy of the revoked user's secrets, once.
