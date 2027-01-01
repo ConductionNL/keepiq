@@ -80,7 +80,7 @@ class DevVaultLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSuiteSkipsTheSeed(): void {
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->never())->method('findByOwner');
@@ -98,9 +98,9 @@ class DevVaultLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSecretsSkipsTheSeed(): void {
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn($this->suite('suite-1'));
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findByOwner')->willReturn([]);
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Keepiq: no dev secrets, skipping delegations');

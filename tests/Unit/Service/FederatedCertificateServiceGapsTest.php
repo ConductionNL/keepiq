@@ -42,8 +42,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Keepiq\Support\FailedRequestStatus;
 
 #[CoversClass(FederatedCertificateService::class)]
+#[UsesClass(FailedRequestStatus::class)]
 #[UsesClass(FederationPartner::class)]
 #[UsesClass(FederationPartnerAuditTrail::class)]
 #[AllowMockObjectsWithoutExpectations]
