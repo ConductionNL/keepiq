@@ -55,13 +55,14 @@ final class PortalContribution {
 
 	/**
 	 * The questions of the rotation form: the same whether it opens from a row or from the page.
+	 * The note's `help` is the line the portal shows under it (REQ-CRR-002): never a secret in the note.
 	 *
 	 * @var array<string, array<string, mixed>>
 	 */
 	public const ROTATION_FIELD_CONFIGS = [
 		'reason' => ['label' => 'Why do you want a new value?', 'required' => true],
 		'urgency' => ['label' => 'How fast', 'required' => true],
-		'note' => ['label' => 'Explanation'],
+		'note' => ['label' => 'Explanation', 'help' => 'Never name a password or key here.'],
 	];
 
 	/**

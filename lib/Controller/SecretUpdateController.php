@@ -135,17 +135,13 @@ class SecretUpdateController extends OCSController {
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 */
 	private function refusal(Throwable $exception, string $userId): JSONResponse {
-		$message = $exception->getMessage();
 		if ($exception instanceof StaleWriteException) {
-			return new JSONResponse(
-				data: ['message' => $message, 'current' => $this->serialised(secret: $exception->getCurrent(), userId: $userId)],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->staleWrite(exception: $exception, userId: $userId);
 		}
 
 		if ($exception instanceof ShareSaveRequiredException) {
 			$code = ShareSaveRequiredException::CODE;
-			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $message], statusCode: Http::STATUS_CONFLICT);
+			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		if ($exception instanceof ForbiddenException) {
@@ -154,6 +150,23 @@ class SecretUpdateController extends OCSController {
 
 		return $this->plainRefusal(exception: $exception);
 	}//end refusal()
+
+	/**
+	 * The conflict response of a write against a newer server copy, with that copy.
+	 *
+	 * @param StaleWriteException $exception The refusal
+	 * @param string              $userId    The requesting user
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function staleWrite(StaleWriteException $exception, string $userId): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => $exception->getMessage(), 'current' => $this->serialised(secret: $exception->getCurrent(), userId: $userId)],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end staleWrite()
 
 	/**
 	 * The response of a refusal that carries only its message.

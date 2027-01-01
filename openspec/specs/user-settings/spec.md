@@ -33,6 +33,7 @@ See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the notification event map
 The app MUST provide user settings via `NcAppSettingsDialog` (NOT `NcDialog`), accessible from the app navigation gear icon.
 
 #### Scenario: User opens settings
+@e2e tests/e2e/spec-coverage/keepiq-coverage.spec.ts
 - GIVEN a user clicks the gear icon in the Keepiq navigation
 - WHEN the dialog opens
 - THEN the system MUST display `NcAppSettingsDialog` with user preference sections
