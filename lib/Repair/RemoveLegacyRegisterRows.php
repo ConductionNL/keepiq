@@ -149,7 +149,7 @@ class RemoveLegacyRegisterRows implements IRepairStep {
 	 * @throws Throwable When a change fails; the transaction is rolled back first
 	 */
 	private function apply(array $plan): void {
-		if ($plan['schemas'] === [] && $plan['registers'] === [] && $plan['rewrites'] === [] && $plan['configurations'] === []) {
+		if ($this->isEmptyPlan(plan: $plan) === true) {
 			return;
 		}
 
@@ -165,6 +165,20 @@ class RemoveLegacyRegisterRows implements IRepairStep {
 			throw $e;
 		}
 	}//end apply()
+
+	/**
+	 * Whether a plan holds no change at all.
+	 *
+	 * @param array<string,array> $plan The plan from LegacyRegisterPlanner::plan()
+	 *
+	 * @return bool
+	 */
+	private function isEmptyPlan(array $plan): bool {
+		return $plan['schemas'] === []
+			&& $plan['registers'] === []
+			&& $plan['rewrites'] === []
+			&& $plan['configurations'] === [];
+	}//end isEmptyPlan()
 
 	/**
 	 * Delete schema rows, logging each first.

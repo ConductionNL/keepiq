@@ -151,7 +151,7 @@ class RecoveryKeyService implements RecoveryKeyServiceInterface {
 		$key = $this->keyMapper->insert($key);
 
 		foreach ($copies as $uid => $wrapped) {
-			$this->storeCopy(key: $key, officerUid: (string)$uid, wrapped: (string)$wrapped, addedBy: $officerUid);
+			$this->storeCopy(key: $key, officerUid: (string)$uid, wrapped: (string)$wrapped);
 		}
 
 		$this->audit->record(actorId: $officerUid, eventType: RecoveryAudit::KEY_CREATED, objectId: $key->getId());
@@ -293,16 +293,15 @@ class RecoveryKeyService implements RecoveryKeyServiceInterface {
 	}//end fingerprint()
 
 	/**
-	 * Store one officer's wrapped copy.
+	 * Store one officer's wrapped copy, added by the officer who created the key.
 	 *
 	 * @param RecoveryKey $key        The key
 	 * @param string      $officerUid The officer
 	 * @param string      $wrapped    The wrapped private key
-	 * @param string      $addedBy    Who stored it
 	 *
 	 * @return void
 	 */
-	private function storeCopy(RecoveryKey $key, string $officerUid, string $wrapped, string $addedBy): void {
+	private function storeCopy(RecoveryKey $key, string $officerUid, string $wrapped): void {
 		if (trim($wrapped) === '') {
 			throw new InvalidArgumentException(message: 'A wrapped copy is empty');
 		}
@@ -313,7 +312,7 @@ class RecoveryKeyService implements RecoveryKeyServiceInterface {
 		$copy->setOfficerUid($officerUid);
 		$copy->setOfficerSuiteId($this->activeSuiteId(userId: $officerUid));
 		$copy->setWrappedPrivateKey($wrapped);
-		$copy->setAddedBy($addedBy);
+		$copy->setAddedBy($key->getCreatedBy());
 		$copy->setAddedAt(new DateTime());
 		$this->officerMapper->insert($copy);
 	}//end storeCopy()
