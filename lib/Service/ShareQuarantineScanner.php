@@ -67,7 +67,6 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\ShareQuarantineScannerInterface;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -185,18 +184,18 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	private const TABLE = 'keepiq_share_targets';
 
 	/**
-	 * The secrets table.
-	 *
-	 * @var string
-	 */
-	private const SECRETS_TABLE = 'keepiq_secrets';
-
-	/**
 	 * The audit log table.
 	 *
 	 * @var string
 	 */
 	private const AUDIT_TABLE = 'keepiq_audit_log';
+
+	/**
+	 * Reads the candidate rows the scan judges.
+	 *
+	 * @var ShareQuarantineCandidateReader
+	 */
+	private ShareQuarantineCandidateReader $candidateReader;
 
 	/**
 	 * Constructor.
@@ -222,6 +221,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		private int $pageSize = self::PAGE_SIZE,
 		private AuditEventFactory $auditEvents = new AuditEventFactory(),
 	) {
+		$this->candidateReader = new ShareQuarantineCandidateReader(db: $db, pageSize: $pageSize);
 	}//end __construct()
 
 	/**
@@ -407,11 +407,9 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return string|null HELD_QUARANTINED or null
 	 */
 	private function judgeOnTheSpot(string $id): ?string {
-		$qb = $this->candidateQuery();
-		$qb->andWhere($qb->expr()->eq('st.id', $qb->createNamedParameter($id)));
-		$candidates = $this->candidates(qb: $qb);
-		if ($candidates !== []) {
-			$this->judge(row: $candidates[0], output: null);
+		$candidate = $this->candidateReader->one(id: $id);
+		if ($candidate !== null) {
+			$this->judge(row: $candidate, output: null);
 		}
 
 		// Read without the candidate query's quarantine filter: the row may
@@ -477,7 +475,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		$quarantined = 0;
 		$after = '';
 		do {
-			$page = $this->candidatePage(after: $after);
+			$page = $this->candidateReader->page(after: $after);
 			foreach ($page as $row) {
 				$after = $row['id'];
 				if ($this->judge(row: $row, output: $output) === true) {
@@ -501,117 +499,9 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	}//end generation()
 
 	/**
-	 * One page of candidates after the given row id.
-	 *
-	 * @param string $after The last row id of the previous page ('' for the first)
-	 *
-	 * @return list<array<string,string>> Rows keyed id, sourceSecretId, targetUserId, secretId, createdBy,
-	 *                                    rowCreatedAt, copyCreatedAt, createdAsSecret ('1' or '0'),
-	 *                                    copyUseOnly ('1' or '0') and copyAccessEndsAt ('' when none)
-	 */
-	private function candidatePage(string $after): array {
-		$qb = $this->candidateQuery();
-		$qb->andWhere($qb->expr()->gt('st.id', $qb->createNamedParameter($after)))
-			->orderBy('st.id', 'ASC')
-			->setMaxResults($this->pageSize);
-
-		return $this->candidates(qb: $qb);
-	}//end candidatePage()
-
-	/**
-	 * The candidates a candidateQuery() returns.
-	 *
-	 * @param IQueryBuilder $qb The candidate query
-	 *
-	 * @return list<array<string,string>> Rows as candidatePage() describes them
-	 */
-	private function candidates(IQueryBuilder $qb): array {
-		$rows   = [];
-		$result = $qb->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			$accessEndsAt = (new StoredDateTime())->parse(value: (string)$row['copy_access_expires_at']);
-			$rows[]       = [
-				'id' => (string)$row['id'],
-				'sourceSecretId' => (string)$row['source_secret_id'],
-				'targetUserId' => (string)$row['target_user_id'],
-				'secretId' => (string)$row['secret_id'],
-				'createdBy' => (string)$row['created_by'],
-				'rowCreatedAt' => (string)$row['row_created_at'],
-				'copyCreatedAt' => (string)$row['copy_created_at'],
-				'createdAsSecret' => (string)(int)($row['created_entry_id'] !== null),
-				'copyUseOnly' => (string)(int)(bool)$row['copy_use_only'],
-				'copyAccessEndsAt' => ($accessEndsAt?->format(DATE_ATOM) ?? ''),
-			];
-		}
-
-		$result->closeCursor();
-
-		return $rows;
-	}//end candidates()
-
-	/**
-	 * The candidates: live, unjudged rows whose copy was created before the
-	 * row or has a `secret.created` entry. Every server-minted copy shares its
-	 * row's second and has no such entry, so this leaves out nearly every
-	 * legitimate row in SQL.
-	 *
-	 * @return IQueryBuilder
-	 */
-	private function candidateQuery(): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$this->selectCandidateColumns(qb: $qb);
-		$qb->from(self::TABLE, 'st')
-			->innerJoin('st', self::SECRETS_TABLE, 's', $qb->expr()->eq('s.id', 'st.secret_id'))
-			// The copy's `secret.created` entry, which no server-minted copy has.
-			->leftJoin('st', self::AUDIT_TABLE, 'c', $this->createdEntryCondition(qb: $qb))
-			->where($qb->expr()->isNull('st.quarantined_at'))
-			->andWhere($qb->expr()->isNull('st.quarantine_reason'))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->lt('s.created_at', 'st.created_at'),
-					$qb->expr()->isNotNull('c.id')
-				)
-			);
-
-		return $qb;
-	}//end candidateQuery()
-
-	/**
-	 * Select the row's columns and, under their aliases, the copy's dates and
-	 * use-only flag and the id of its `secret.created` entry.
-	 *
-	 * @param IQueryBuilder $qb The candidate query
-	 *
-	 * @return void
-	 */
-	private function selectCandidateColumns(IQueryBuilder $qb): void {
-		$qb->select('st.id', 'st.source_secret_id', 'st.target_user_id', 'st.secret_id', 'st.created_by')
-			->selectAlias('st.created_at', 'row_created_at')
-			->selectAlias('s.created_at', 'copy_created_at')
-			->selectAlias('s.use_only', 'copy_use_only')
-			->selectAlias('s.access_expires_at', 'copy_access_expires_at')
-			->selectAlias('c.id', 'created_entry_id');
-	}//end selectCandidateColumns()
-
-	/**
-	 * The join condition for the copy's `secret.created` audit entry.
-	 *
-	 * @param IQueryBuilder $qb The candidate query
-	 *
-	 * @return ICompositeExpression
-	 */
-	private function createdEntryCondition(IQueryBuilder $qb): ICompositeExpression {
-		return $qb->expr()->andX(
-			$qb->expr()->eq('c.object_type', $qb->createNamedParameter('secret')),
-			$qb->expr()->eq('c.object_id', 'st.secret_id'),
-			$qb->expr()->eq('c.event_type', $qb->createNamedParameter(AuditEventTypes::SECRET_CREATED))
-		);
-	}//end createdEntryCondition()
-
-	/**
 	 * Quarantine one candidate row when a signal holds.
 	 *
-	 * @param array<string,string> $row    The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row    The candidate, as ShareQuarantineCandidateReader::page() reads it
 	 * @param IOutput|null         $output The migration output
 	 *
 	 * @return bool Whether the row was quarantined
@@ -638,7 +528,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * the share rows that holds, else a copy that predates its share row by more than the mint window. Null when
 	 * either time is unreadable or no signal holds.
 	 *
-	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row The candidate, as ShareQuarantineCandidateReader::page() reads it
 	 *
 	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
 	 */
@@ -661,7 +551,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	/**
 	 * When a candidate's share row and its copy were created, or null when either time is unreadable.
 	 *
-	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row The candidate, as ShareQuarantineCandidateReader::page() reads it
 	 *
 	 * @return array{row: DateTime, copy: DateTime}|null
 	 */
@@ -678,7 +568,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	/**
 	 * The first signal about the share rows that holds for a candidate row, or null when none does.
 	 *
-	 * @param array<string,string> $row          The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row          The candidate, as ShareQuarantineCandidateReader::page() reads it
 	 * @param DateTime             $rowCreatedAt When the share row was created
 	 *
 	 * @return string|null One of the REASON_ constants
@@ -790,7 +680,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * so neither depends on the app's listeners being registered when the scan
 	 * runs. Fail-soft: the row stays quarantined and the log keeps the error.
 	 *
-	 * @param array<string,string> $row    The row, as candidatePage() reads it
+	 * @param array<string,string> $row    The row, as ShareQuarantineCandidateReader::page() reads it
 	 * @param string               $reason The signal that caught it
 	 *
 	 * @return void
@@ -829,7 +719,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 *
 	 * @param IOutput|null         $output  The migration output
 	 * @param string               $message What happened to the row
-	 * @param array<string,string> $row     The row, as candidatePage() reads it
+	 * @param array<string,string> $row     The row, as ShareQuarantineCandidateReader::page() reads it
 	 *
 	 * @return void
 	 */
