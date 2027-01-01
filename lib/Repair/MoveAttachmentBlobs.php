@@ -147,6 +147,21 @@ class MoveAttachmentBlobs implements IRepairStep {
 			return;
 		}
 
+		$this->relocate(source: $source, target: $target, listing: $listing, output: $output);
+	}//end run()
+
+	/**
+	 * Move each listed file into the target, report the counts, and remove the
+	 * old folder when nothing was skipped.
+	 *
+	 * @param ISimpleFolder $source  The old blob folder.
+	 * @param ISimpleFolder $target  The new blob folder.
+	 * @param ISimpleFile[] $listing The files to move.
+	 * @param IOutput       $output  Repair output.
+	 *
+	 * @return void
+	 */
+	private function relocate(ISimpleFolder $source, ISimpleFolder $target, array $listing, IOutput $output): void {
 		$relocation = new BlobRelocation(target: $target, output: $output);
 		foreach ($listing as $file) {
 			$relocation->count(moved: $this->moveOne(file: $file, relocation: $relocation));
@@ -158,7 +173,7 @@ class MoveAttachmentBlobs implements IRepairStep {
 			$this->removeEmptySource(source: $source, output: $output);
 			$this->reportEmptyNamespace(output: $output);
 		}
-	}//end run()
+	}//end relocate()
 
 	/**
 	 * The blob folder under the old namespace, or null when there is none.
