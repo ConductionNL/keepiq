@@ -270,6 +270,7 @@ class HandoverListServiceTest extends TestCase {
 
 		$detail = $service->detail('i-1');
 		$this->assertSame('revoke', $detail['item']['action']);
+		$this->assertSame(['revoke'], $detail['item']['actions']);
 		$this->assertNull($detail['item']['rotationRequestId']);
 		$this->assertSame([['text' => 'x']], $detail['log']);
 

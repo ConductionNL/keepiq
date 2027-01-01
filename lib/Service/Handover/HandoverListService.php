@@ -308,6 +308,7 @@ class HandoverListService {
 			'type' => $item->getType(),
 			'status' => $item->getStatus(),
 			'action' => self::ACTIONS[$item->getStatus()],
+			'actions' => [self::ACTIONS[$item->getStatus()]],
 		] + $this->handoverIdentity(handover: $handover);
 	}//end rowIdentity()
 
