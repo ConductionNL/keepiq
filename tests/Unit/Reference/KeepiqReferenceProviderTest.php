@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Reference;
 
+use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -131,6 +132,27 @@ final class KeepiqReferenceProviderTest extends TestCase {
 		self::assertSame('Folder', $reference?->getDescription());
 		self::assertSame('folder/f-1', $this->provider->getCachePrefix(self::BASE . 'folders/f-1'));
 		self::assertSame('alice', $this->provider->getCacheKey(self::BASE . 'folders/f-1'));
+	}
+
+	public function testApplicationCardUsesTheAdminFlagAndHidesRefusals(): void {
+		$application = new Application();
+		$application->setName('Billing API');
+		$applications = $this->createMock(ApplicationService::class);
+		$applications->method('get')->willReturnCallback(static function (string $applicationId, string $userId, bool $isAdmin) use ($application): Application {
+			if ($applicationId !== 'a-1' || $userId !== 'alice' || $isAdmin !== true) {
+				throw new \InvalidArgumentException('Not authorized to view this application');
+			}
+			return $application;
+		});
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$l10n = $this->createStub(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$lookup = new KeepiqItemLookup($this->secrets, $this->folders, $applications, $groups, $l10n);
+
+		self::assertSame(['name' => 'Billing API', 'type' => 'Application'], $lookup->find(new KeepiqLink(KeepiqLink::KIND_APPLICATION, 'a-1'), 'alice'));
+		self::assertNull($lookup->find(new KeepiqLink(KeepiqLink::KIND_APPLICATION, 'a-2'), 'alice'));
+		self::assertNull($lookup->find(new KeepiqLink(KeepiqLink::KIND_BEARER, 'tok'), 'alice'));
 	}
 
 	public function testUnrelatedUrlIsNotMatched(): void {
