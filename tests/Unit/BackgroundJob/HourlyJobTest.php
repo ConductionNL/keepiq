@@ -42,7 +42,7 @@ class HourlyJobTest extends TestCase {
 	 */
 	private function job(LoggerInterface $logger, ?RuntimeException $failure): HourlyJob {
 		return new class (
-			$this->createMock(ITimeFactory::class),
+			$this->createStub(ITimeFactory::class),
 			$logger,
 			'Hourly sweep failed: ',
 			$failure
@@ -97,7 +97,7 @@ class HourlyJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsEveryHour(): void {
-		$job = $this->job($this->createMock(LoggerInterface::class), null);
+		$job = $this->job($this->createStub(LoggerInterface::class), null);
 
 		$this->assertSame(expected: 3600, actual: $job->getInterval());
 	}//end testItRunsEveryHour()
