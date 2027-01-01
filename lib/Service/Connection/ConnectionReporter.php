@@ -330,11 +330,8 @@ class ConnectionReporter implements ConnectionReporterInterface {
 
 		try {
 			$observed = $observe();
-			if ($observed === null) {
-				return false;
-			}
 
-			return $this->sendWhenDue(key: $key, report: ['observed' => $observed, 'eventClass' => $eventClass]);
+			return $observed !== null && $this->sendWhenDue(key: $key, report: ['observed' => $observed, 'eventClass' => $eventClass]);
 		} catch (Throwable $e) {
 			$this->warnUnreported(key: $key, exception: $e);
 			return false;
