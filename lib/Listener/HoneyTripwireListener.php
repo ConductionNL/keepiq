@@ -84,11 +84,7 @@ class HoneyTripwireListener implements IEventListener {
 		}
 
 		try {
-			$this->trip(
-				event: $event,
-				remoteIp: $this->resolveRemoteIp(),
-				userAgent: $this->resolveUserAgent()
-			);
+			$this->trip(event: $event, origin: ['remoteIp' => $this->resolveRemoteIp(), 'userAgent' => $this->resolveUserAgent()]);
 		} catch (Throwable $exception) {
 			// Fail-soft: the tripwire never breaks the observed access.
 			$this->logger->error(
@@ -129,28 +125,34 @@ class HoneyTripwireListener implements IEventListener {
 	/**
 	 * Route one audit event onto the honey channel it belongs to.
 	 *
-	 * @param AuditEvent $event The dispatched audit event
-	 * @param string|null $remoteIp Remote address of the access
-	 * @param string|null $userAgent User agent of the access
+	 * @param AuditEvent                                       $event  The dispatched audit event
+	 * @param array{remoteIp: string|null, userAgent: string|null} $origin Remote address and user agent of the access
 	 *
 	 * @return void
 	 */
-	private function trip(AuditEvent $event, ?string $remoteIp, ?string $userAgent): void {
-		$origin = ['remoteIp' => $remoteIp, 'userAgent' => $userAgent];
+	private function trip(AuditEvent $event, array $origin): void {
 		match ($this->channelOf(event: $event)) {
 			'ui' => $this->tripRead(event: $event, origin: $origin),
 			'machine_api' => $this->honeyService->raiseAlert(
 				access: $this->accessFrom(event: $event, facts: ['secretId' => (string)$event->getObjectId(), 'channel' => 'machine_api'] + $origin)
 			),
 			'link' => $this->honeyService->raiseAlert(
-				access: $this->accessFrom(
-					event: $event,
-					facts: ['secretId' => $this->linkShareMapper->findById((string)$event->getObjectId())->getSecretId(), 'channel' => 'link'] + $origin
-				)
+				access: $this->accessFrom(event: $event, facts: ['secretId' => $this->linkSecretId(event: $event), 'channel' => 'link'] + $origin)
 			),
 			default => null,
 		};
 	}//end trip()
+
+	/**
+	 * The secret behind the link share an event names.
+	 *
+	 * @param AuditEvent $event The link-share access event
+	 *
+	 * @return string|null
+	 */
+	private function linkSecretId(AuditEvent $event): ?string {
+		return $this->linkShareMapper->findById((string)$event->getObjectId())->getSecretId();
+	}//end linkSecretId()
 
 	/**
 	 * The honey channel an event belongs to, or null when it is none.
