@@ -29,6 +29,8 @@ use OCA\Keepiq\Listener\PassworkSyncStateListener;
 use OCA\Keepiq\Listener\SiteDirectoryStateListener;
 use OCA\Keepiq\Middleware\MiddlewareRegistrar;
 use OCA\Keepiq\Notification\NotificationRegistrar;
+use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Listener\ReferenceCacheListener;
 use OCA\Keepiq\Reference\KeepiqReferenceProvider;
 use OCA\Keepiq\Search\SearchRegistrar;
 use OCA\Keepiq\SetupCheck\SetupCheckRegistrar;
@@ -64,6 +66,7 @@ final class PlatformIntegrationRegistrar {
 
 		// Cards for pasted Keepiq links; bearer links answer "No access" unread.
 		$context->registerReferenceProvider(KeepiqReferenceProvider::class);
+		$context->registerEventListener(event: AuditEvent::class, listener: ReferenceCacheListener::class);
 		(new NotificationRegistrar())->register(context: $context);
 		(new MiddlewareRegistrar())->registerPlatformMiddleware(context: $context);
 		(new SetupCheckRegistrar())->register(context: $context);

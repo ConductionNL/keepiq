@@ -4,5 +4,5 @@
 - [x] 2. Access through Keepiq's own share and ACL check for one item
 - [x] 3. Card with name and type only
 - [x] 4. Token routes matched and answered with the no-access card, never resolved
-- [ ] 5. Cache invalidation on change
+- [x] 5. Cache invalidation on change
 - [ ] 6. PHPUnit and Newman, including the send-survives-a-preview case
