@@ -63,6 +63,17 @@ class PortalContributionProvider {
 	public const WAITING_STATUS = 'sent';
 
 	/**
+	 * The row field that is a handover row's id: rows carry `itemId`, never `id`.
+	 */
+	public const ID_FIELD = 'itemId';
+
+	/**
+	 * The actions after whose success the portal opens the row's own page
+	 * (boards PtCredentialDone: confirming shows the done step).
+	 */
+	public const THEN_OPEN_RECORD = ['confirmCredential'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n Keepiq's translator; portaliq sets the portal's language before it asks for the contribution.
@@ -126,23 +137,39 @@ class PortalContributionProvider {
 
 	/**
 	 * The handover page: a line that the environment's administrator account is the client's, the collection,
-	 * and a menu count of the items that wait (portaliq-contract.md section 2.4).
+	 * a menu count of the items that wait (portaliq-contract.md section 2.4), and the collection as its record,
+	 * so one handover opens on its own page.
 	 *
 	 * @return array<string, mixed> The page.
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-the-client-reads-that-the-admin-account-is-theirs-commongroundptcredentials
 	 */
 	private function page(): array {
+		$badge = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+
+		return [
+			'id'     => self::COLLECTION,
+			'label'  => $this->l10n->t('Credential handovers'),
+			'blocks' => $this->pageBlocks(),
+			'badge'  => $badge,
+			'record' => ['collection' => self::COLLECTION],
+		];
+	}//end page()
+
+	/**
+	 * The handover page's blocks: the administrator-account line, the collection and the rotate action.
+	 *
+	 * @return array<int, array<string, mixed>> The blocks, in page order.
+	 */
+	private function pageBlocks(): array {
 		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
-		$blocks       = [
+
+		return [
 			['type' => 'richText', 'markdown' => $adminAccount],
 			$this->collectionBlock(),
 			['type' => 'action', 'action' => 'rotateCredential'],
 		];
-		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
-
-		return ['id' => self::COLLECTION, 'label' => $this->l10n->t('Credential handovers'), 'blocks' => $blocks, 'badge' => $badge];
-	}//end page()
+	}//end pageBlocks()
 
 	/**
 	 * The page's collection block: one row per item, titled by its label. An item someone revealed
@@ -176,7 +203,7 @@ class PortalContributionProvider {
 		return [
 			'id'         => self::COLLECTION,
 			'label'      => $this->l10n->t('Credential handovers'),
-			'source'     => ['action' => self::LIST_ACTION],
+			'source'     => ['action' => self::LIST_ACTION, 'idField' => self::ID_FIELD],
 			'columns'    => $this->columns(),
 			'rowActions' => self::rowActions(),
 		];
@@ -263,6 +290,10 @@ class PortalContributionProvider {
 			$declared = ['id' => $id, 'type' => 'endpoint-forward', 'scopeClaim' => self::SCOPE_CLAIM, ...$action];
 			if ($action['sensitive'] === true) {
 				$declared['hideAfterSeconds'] = self::HIDE_AFTER_SECONDS;
+			}
+
+			if (in_array($id, self::THEN_OPEN_RECORD, true) === true) {
+				$declared['thenOpen'] = 'record';
 			}
 
 			$actions[] = $declared;

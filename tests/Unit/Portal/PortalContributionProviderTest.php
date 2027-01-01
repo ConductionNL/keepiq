@@ -58,7 +58,7 @@ class PortalContributionProviderTest extends TestCase {
 				[
 					'id' => 'credentialHandovers',
 					'label' => 'Toegangsgegevens',
-					'source' => ['action' => 'listCredentialHandovers'],
+					'source' => ['action' => 'listCredentialHandovers', 'idField' => 'itemId'],
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
@@ -68,8 +68,27 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
 		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
+		$this->assertSame(expected: ['collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['record']);
 		$this->assertSame(expected: ['type' => 'action', 'action' => 'rotateCredential'], actual: $manifest['pages'][0]['blocks'][2]);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * Only confirming opens the row's own page afterwards (the done step,
+	 * boards PtCredentialDone); every other action keeps the list.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheConfirmOpensTheRowsOwnPage(): void {
+		$actions = $this->provider()->getContribution(subject: ['audience' => 'client'])['actions'];
+		$opening = [];
+		foreach ($actions as $action) {
+			if (($action['thenOpen'] ?? null) !== null) {
+				$opening[$action['id']] = $action['thenOpen'];
+			}
+		}
+
+		$this->assertSame(expected: ['confirmCredential' => 'record'], actual: $opening);
+	}//end testOnlyTheConfirmOpensTheRowsOwnPage()
 
 	/**
 	 * An item someone revealed reads "Bekeken, nog niet bevestigd" with who revealed it and when,

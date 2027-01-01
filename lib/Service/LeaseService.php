@@ -282,11 +282,6 @@ class LeaseService implements LeaseServiceInterface {
 	 * @return void
 	 */
 	private function dispatchAudit(string $eventType, MachineLease $lease): void {
-		$extra = [];
-		if ($eventType === AuditEventTypes::LEASE_GRANTED) {
-			$extra['ttl'] = (int)$lease->getExpiresAt()?->getTimestamp() - (int)$lease->getGrantedAt()?->getTimestamp();
-		}
-
 		$this->eventDispatcher?->dispatchTyped(
 			$this->auditEvents->forApplication(
 				actorId: $this->auditActor(eventType: $eventType, lease: $lease),
@@ -294,17 +289,31 @@ class LeaseService implements LeaseServiceInterface {
 				objectType: 'lease',
 				objectId: $lease->getId(),
 				objectName: '',
-				metadata: array_merge(
-					[
-						'leaseId' => $lease->getId(),
-						'secretId' => $lease->getSecretId(),
-						'expiresAt' => $lease->getExpiresAt()?->format('c'),
-					],
-					$extra
-				),
+				metadata: $this->auditMetadata(eventType: $eventType, lease: $lease),
 			)
 		);
 	}//end dispatchAudit()
+
+	/**
+	 * The whitelisted metadata of a lease event; a grant also carries its TTL.
+	 *
+	 * @param string $eventType The lease event type
+	 * @param MachineLease $lease The lease row
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function auditMetadata(string $eventType, MachineLease $lease): array {
+		$metadata = [
+			'leaseId' => $lease->getId(),
+			'secretId' => $lease->getSecretId(),
+			'expiresAt' => $lease->getExpiresAt()?->format('c'),
+		];
+		if ($eventType === AuditEventTypes::LEASE_GRANTED) {
+			$metadata['ttl'] = (int)$lease->getExpiresAt()?->getTimestamp() - (int)$lease->getGrantedAt()?->getTimestamp();
+		}
+
+		return $metadata;
+	}//end auditMetadata()
 
 	/**
 	 * Who a lease event is attributed to: the holding application for a grant,

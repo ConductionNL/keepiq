@@ -96,6 +96,15 @@ class EncryptionSuiteController extends OCSController {
 	];
 
 	/**
+	 * What a revoke that would delete usable emergency access answers with.
+	 *
+	 * @var string
+	 */
+	private const EMERGENCY_LOSS_MESSAGE = 'Revoking this suite permanently deletes its emergency access. '
+		. 'Any emergency accessor must retrieve the secrets first, while the suite is still active. '
+		. 'Confirm to proceed.';
+
+	/**
 	 * Constructor for EncryptionSuiteController.
 	 *
 	 * @param IRequest $request The request object
@@ -546,7 +555,9 @@ class EncryptionSuiteController extends OCSController {
 		}
 
 		try {
-			return $this->revokeOwnedSuite(id: $id, reason: $reason, acceptEmergencyLoss: $acceptEmergencyLoss, userId: $user->getUID());
+			return $this->revokeOwnedSuite(
+				request: ['id' => $id, 'reason' => $reason, 'acceptEmergencyLoss' => $acceptEmergencyLoss, 'userId' => $user->getUID()]
+			);
 		} catch (SuiteMigrationInProgressException $e) {
 			return new JSONResponse(
 				data: ['error' => 'migration_in_progress', 'message' => $e->getMessage()],
@@ -563,19 +574,16 @@ class EncryptionSuiteController extends OCSController {
 	 * Revoke a suite after the ownership, migration and emergency-access
 	 * safeguards; the caller maps the exceptions they throw.
 	 *
-	 * @param string $id                  The suite ID
-	 * @param string $reason              The revocation reason
-	 * @param bool   $acceptEmergencyLoss Proceed even though emergency access will be deleted
-	 * @param string $userId              The revoking user
+	 * @param array{id: string, reason: string, acceptEmergencyLoss: bool, userId: string} $request The revoke request:
+	 *   the suite, the reason, the caller's consent to losing emergency access, and the revoking user
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the caller's knowing
-	 *   consent from revoke(); it only lifts the safeguard refusal.
-	 *
 	 * @spec openspec/specs/vault-key-proof/spec.md#requirement-irreversible-operations-require-a-verified-key-proof
 	 */
-	private function revokeOwnedSuite(string $id, string $reason, bool $acceptEmergencyLoss, string $userId): JSONResponse {
+	private function revokeOwnedSuite(array $request): JSONResponse {
+		$id = $request['id'];
+
 		// AUTHORISATION, not authentication. The login check in
 		// revoke() only asks whether ANYONE is logged in; it does not ask
 		// whether THIS user owns THIS suite. `revokeSuite()` records
@@ -597,23 +605,17 @@ class EncryptionSuiteController extends OCSController {
 		// Listener, downstream of the event revokeSuite dispatches, so the
 		// safeguard must gate HERE, before that call. Only the count crosses
 		// the wire — the contacts' identities stay grantor-private.
-		if ($acceptEmergencyLoss === false) {
+		$usableContacts = 0;
+		if ($request['acceptEmergencyLoss'] === false) {
 			$usableContacts = $this->emergencyService->countUsableForGrantorSuite($id);
-			if ($usableContacts > 0) {
-				return new JSONResponse(
-					data: [
-						'error' => 'emergency_access_present',
-						'usableEmergencyContacts' => $usableContacts,
-						'message' => 'Revoking this suite permanently deletes its emergency access. '
-							. 'Any emergency accessor must retrieve the secrets first, while the suite is still active. '
-							. 'Confirm to proceed.',
-					],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
 		}
 
-		$suite = $this->suiteService->revokeSuite(id: $id, revocation: new SuiteRevocation(reason: $reason, revokedBy: $userId));
+		if ($usableContacts > 0) {
+			$refusal = ['error' => 'emergency_access_present', 'usableEmergencyContacts' => $usableContacts, 'message' => self::EMERGENCY_LOSS_MESSAGE];
+			return new JSONResponse(data: $refusal, statusCode: Http::STATUS_CONFLICT);
+		}
+
+		$suite = $this->suiteService->revokeSuite(id: $id, revocation: new SuiteRevocation(reason: $request['reason'], revokedBy: $request['userId']));
 		return new JSONResponse(data: $suite->jsonSerialize());
 	}//end revokeOwnedSuite()
 

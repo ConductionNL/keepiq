@@ -38,6 +38,7 @@ use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedCertificateServiceInterface;
+use OCA\Keepiq\Support\FailedRequestStatus;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
@@ -286,7 +287,7 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 
 			return [$response->getStatusCode(), json_decode((string)$response->getBody(), true)];
 		} catch (Throwable $exception) {
-			return [$this->statusOf(exception: $exception), null];
+			return [(new FailedRequestStatus())->statusOf(exception: $exception), null];
 		}
 	}//end askPartner()
 
@@ -462,22 +463,4 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 
 		return $own->getUser() === $userId && $ownHost !== null && $ownHost === $this->partners->hostOf(url: $remote);
 	}//end isOwnCloudId()
-
-	/**
-	 * The HTTP status a failed partner request carried, or 0.
-	 *
-	 * @param Throwable $exception The failure
-	 *
-	 * @return int
-	 */
-	private function statusOf(Throwable $exception): int {
-		if (method_exists($exception, 'getResponse') === true) {
-			$response = $exception->getResponse();
-			if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
-				return (int)$response->getStatusCode();
-			}
-		}
-
-		return 0;
-	}//end statusOf()
 }//end class

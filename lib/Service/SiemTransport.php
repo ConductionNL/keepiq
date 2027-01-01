@@ -32,9 +32,7 @@ use DateTime;
 use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Exception\SiemDeliveryException;
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCA\Keepiq\Service\Siem\CefFormatter;
-use OCA\Keepiq\Service\Siem\SentinelRowFormatter;
-use OCA\Keepiq\Service\Siem\SplunkHecFormatter;
+use OCA\Keepiq\Service\Siem\PayloadFormats;
 use OCA\Keepiq\Support\SuppressesDiagnostics;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
@@ -103,7 +101,7 @@ class SiemTransport {
 			// sink sends the CEF line in the same RFC 5424 frame.
 			$message = $payloadJson;
 			if ($sink->getFormat() === 'cef') {
-				$message = (new CefFormatter())->format(payload: $this->decode(payloadJson: $payloadJson), appVersion: $this->appVersion());
+				$message = (new PayloadFormats())->cef(payload: $this->decode(payloadJson: $payloadJson), appVersion: $this->appVersion());
 			}
 
 			$this->deliverSyslog(sink: $sink, payloadJson: $message);
@@ -188,8 +186,7 @@ class SiemTransport {
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-splunk-http-event-collector-delivery
 	 */
 	private function deliverSplunk(SiemSink $sink, array $payload): void {
-		$host = (string)gethostname();
-		$body = (new SplunkHecFormatter())->format(payload: $payload, host: $host, options: $sink->connectorOptionsArray());
+		$body = (new PayloadFormats())->splunk(payload: $payload, options: $sink->connectorOptionsArray());
 		$response = $this->clientService->newClient()->post(
 			$sink->getEndpoint(),
 			[
@@ -233,7 +230,7 @@ class SiemTransport {
 		$endpoint = rtrim(($options['dataCollectionEndpoint'] ?? $sink->getEndpoint()), '/');
 		$url = $endpoint . '/dataCollectionRules/' . rawurlencode(($options['dcrImmutableId'] ?? ''))
 			. '/streams/' . rawurlencode(($options['streamName'] ?? 'Custom-KeepiqAudit')) . '?api-version=2023-01-01';
-		$body = (string)json_encode([(new SentinelRowFormatter())->format(payload: $payload)]);
+		$body = (string)json_encode([(new PayloadFormats())->sentinelRow(payload: $payload)]);
 
 		for ($attempt = 0; $attempt < 2; $attempt++) {
 			$token = $this->sentinelToken(sink: $sink, options: $options);
