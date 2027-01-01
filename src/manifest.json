@@ -749,7 +749,7 @@
 			"type": "index",
 			"title": "Client handovers",
 			"config": {
-				"_note": "keepiq#2978: client credential handovers (portal-handover, handover-receipt-and-status) over GET /api/handovers/items. The list never holds a value: the server answers labels, names, statuses and times only. The endpoint pages by offset (HandoverController::index turns it into a page), filters by tab, search, client and type, and answers per row the one action its status allows under `actions` (rowActionField): Revoke for a sent item, Remind for a shown one, Resend for an expired one. Details for a confirmed or revoked item has no declared equivalent yet and is left out. Still custom elsewhere: the key figures, the waiting-on-staff list and the export link.",
+				"_note": "keepiq#2978: client credential handovers (portal-handover, handover-receipt-and-status) over GET /api/handovers/items. The list never holds a value: the server answers labels, names, statuses and times only. The Type strip filters through searchFields. The endpoint pages by offset (HandoverController::index turns it into a page), filters by tab, search, client and type, and answers per row the one action its status allows under `actions` (rowActionField): Revoke for a sent item, Remind for a shown one, Resend for an expired one. Details for a confirmed or revoked item has no declared equivalent yet and is left out. Still custom elsewhere: the key figures, the waiting-on-staff list and the export link.",
 				"entitySource": "endpoint",
 				"sourceConfig": {
 					"url": "/apps/keepiq/api/handovers/items",
@@ -757,7 +757,19 @@
 					"totalPath": "total",
 					"pages": true,
 					"limit": 20,
-					"searchParam": "search"
+					"searchParam": "search",
+					"searchFields": { "type": { "param": "type", "single": true } }
+				},
+				"filterStrip": {
+					"field": "type",
+					"label": "Type",
+					"allLabel": "All types",
+					"options": [
+						{ "value": "api_key", "label": "API key" },
+						{ "value": "client_secret", "label": "Client secret" },
+						{ "value": "password", "label": "Password" },
+						{ "value": "login", "label": "Login" }
+					]
 				},
 				"rowKey": "itemId",
 				"rowActionField": "actions",
