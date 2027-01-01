@@ -147,8 +147,6 @@ class MigrationController extends OCSController {
 	 *   the caller picks: it only selects which terminal status string is recorded.
 	 *   Splitting the method would split the route and change the HTTP contract.
 	 *
-	 * @openapi-status 400 403 404 409
-	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-4
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-migration-always-has-a-way-to-terminate
 	 */
