@@ -209,7 +209,7 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 	 * @return bool
 	 */
 	private function inOwnTeamFolder(string $userId, ?string $folderId): bool {
-		if ($folderId === null || $folderId === '') {
+		if ((string)$folderId === '') {
 			return false;
 		}
 

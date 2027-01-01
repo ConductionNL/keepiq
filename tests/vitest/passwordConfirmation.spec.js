@@ -10,9 +10,8 @@ const confirmPassword = vi.fn()
 vi.mock('@nextcloud/password-confirmation', () => ({ confirmPassword }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text }))
 
-const { confirmPasswordFirst } = await import(
-	'../../src/utils/passwordConfirmation.js'
-)
+const { confirmPasswordFirst } =
+	await import('../../src/utils/passwordConfirmation.js')
 
 describe('confirmPasswordFirst', () => {
 	it('resolves when the password is confirmed', async () => {

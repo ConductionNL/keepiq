@@ -19,11 +19,14 @@ const types = await import('../../src/utils/secretTypes.js')
 const { uniqueSharees } = await import('../../src/utils/sharees.js')
 const { secretPlacement } = await import('../../src/utils/secretPlacement.js')
 const { isSnoozed } = await import('../../src/utils/honeyAlerts.js')
-const { confirmPasswordFirst } = await import('../../src/utils/passwordConfirmation.js')
+const { confirmPasswordFirst } =
+	await import('../../src/utils/passwordConfirmation.js')
 
 describe('secret types', () => {
 	it('translates the label of a type, falls back to its name and gives nothing without a type', () => {
-		expect(types.secretTypeLabel({ label: 'Login', name: 'login' })).toBe('[keepiq] Login')
+		expect(types.secretTypeLabel({ label: 'Login', name: 'login' })).toBe(
+			'[keepiq] Login',
+		)
 		expect(types.secretTypeLabel({ name: 'card' })).toBe('[keepiq] card')
 		expect(types.secretTypeLabel({})).toBe('')
 		expect(types.secretTypeLabel(null)).toBe('')
@@ -71,8 +74,20 @@ describe('uniqueSharees', () => {
 
 describe('secretPlacement', () => {
 	it('keeps the name and defaults a missing url, type and folder to null', () => {
-		expect(secretPlacement({ name: 'Bank', password: 'x' })).toEqual({ name: 'Bank', url: null, typeId: null, folderId: null })
-		expect(secretPlacement({ name: 'Bank', url: 'https://b.test', typeId: 3, folderId: 0 })).toEqual({
+		expect(secretPlacement({ name: 'Bank', password: 'x' })).toEqual({
+			name: 'Bank',
+			url: null,
+			typeId: null,
+			folderId: null,
+		})
+		expect(
+			secretPlacement({
+				name: 'Bank',
+				url: 'https://b.test',
+				typeId: 3,
+				folderId: 0,
+			}),
+		).toEqual({
 			name: 'Bank',
 			url: 'https://b.test',
 			typeId: 3,
@@ -112,6 +127,8 @@ describe('confirmPasswordFirst', () => {
 	it('stops when the password is not confirmed', async () => {
 		confirm.confirmPassword.mockRejectedValue(new Error('cancelled'))
 
-		await expect(confirmPasswordFirst()).rejects.toThrow('cancelled')
+		await expect(confirmPasswordFirst()).rejects.toThrow(
+			'Your Nextcloud password was not confirmed',
+		)
 	})
 })

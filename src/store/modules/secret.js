@@ -1028,7 +1028,9 @@ export const useSecretStore = defineStore('secret', {
 				})
 				const batch = this.secrets || []
 				all.push(...batch)
-				if (batch.length < PAGE_SIZE || all.length >= this.totalCount) {
+				// A page shorter than PAGE_SIZE is not the last one: the server may
+				// cap a page lower. Stop on an empty page or once the total is read.
+				if (batch.length === 0 || all.length >= this.totalCount) {
 					break
 				}
 				page += 1

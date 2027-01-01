@@ -541,11 +541,7 @@ class MigrationService implements MigrationServiceInterface {
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
 	private function assertNothingUnaccountedFor(SuiteMigration $migration, string $ownerId): void {
-		$outstanding = $this->workService->countOutstanding(
-			migration: $migration,
-			ownerId: $ownerId
-		);
-
+		$outstanding = $this->workService->countOutstanding(migration: $migration, ownerId: $ownerId);
 		if ($outstanding['unaccountedTotal'] === 0) {
 			return;
 		}
@@ -560,7 +556,19 @@ class MigrationService implements MigrationServiceInterface {
 			]
 		);
 
-		throw new MigrationIncompleteException(
+		throw $this->incompleteMigration(outstanding: $outstanding);
+	}//end assertNothingUnaccountedFor()
+
+	/**
+	 * The refusal for a migration that still has rows nobody attempted,
+	 * counting them per kind.
+	 *
+	 * @param array<string,int> $outstanding The outstanding counts of the old suite
+	 *
+	 * @return MigrationIncompleteException
+	 */
+	private function incompleteMigration(array $outstanding): MigrationIncompleteException {
+		return new MigrationIncompleteException(
 			message: sprintf(
 				'Migration is not complete: %d record(s) have not been migrated yet '
 				. '(%d secret(s), %d version(s), %d attachment grant(s)). '
@@ -571,7 +579,7 @@ class MigrationService implements MigrationServiceInterface {
 				$outstanding['unaccountedGrants']
 			)
 		);
-	}//end assertNothingUnaccountedFor()
+	}//end incompleteMigration()
 
 	/**
 	 * Refuse to lock secrets out of the vault without an explicit acknowledgement.

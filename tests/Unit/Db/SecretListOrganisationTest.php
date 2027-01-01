@@ -55,15 +55,15 @@ class SecretListOrganisationTest extends TestCase {
 		$filter = new SecretListOrganisation();
 
 		$this->assertSame(
-			[[SecretListOrganisation::NEVER_USED_LAST, 'ASC'], ['last_used_at', 'DESC'], ['name', 'ASC']],
+			[[SecretListOrganisation::NEVER_USED_LAST, 'ASC'], ['last_used_at', 'DESC'], ['name', 'ASC'], ['id', 'ASC']],
 			$filter->orderTerms('last_used_at', 'DESC')
 		);
 		$this->assertSame(
-			[[SecretListOrganisation::NEVER_USED_LAST, 'ASC'], ['last_used_at', 'ASC'], ['name', 'ASC']],
+			[[SecretListOrganisation::NEVER_USED_LAST, 'ASC'], ['last_used_at', 'ASC'], ['name', 'ASC'], ['id', 'ASC']],
 			$filter->orderTerms('last_used_at', 'ASC')
 		);
-		$this->assertSame([['name', 'DESC']], $filter->orderTerms('name', 'DESC'));
-		$this->assertSame([['updated_at', 'ASC'], ['name', 'ASC']], $filter->orderTerms('updated_at', 'ASC'));
+		$this->assertSame([['name', 'DESC'], ['id', 'ASC']], $filter->orderTerms('name', 'DESC'));
+		$this->assertSame([['updated_at', 'ASC'], ['name', 'ASC'], ['id', 'ASC']], $filter->orderTerms('updated_at', 'ASC'));
 	}//end testLastUsedSortsNeverUsedLast()
 
 	/**
@@ -82,7 +82,7 @@ class SecretListOrganisationTest extends TestCase {
 			->willReturn($neverUsedLast);
 		$qb->expects($this->once())->method('orderBy')->with($neverUsedLast, 'ASC');
 		$added = [];
-		$qb->expects($this->exactly(2))->method('addOrderBy')
+		$qb->expects($this->exactly(3))->method('addOrderBy')
 			->willReturnCallback(function ($sort, $dir) use (&$added, $qb) {
 				$added[] = [$sort, $dir];
 				return $qb;
@@ -90,11 +90,11 @@ class SecretListOrganisationTest extends TestCase {
 
 		(new SecretListOrganisation())->order($qb, 'last_used_at', 'DESC');
 
-		$this->assertSame([['last_used_at', 'DESC'], ['name', 'ASC']], $added);
+		$this->assertSame([['last_used_at', 'DESC'], ['name', 'ASC'], ['id', 'ASC']], $added);
 	}//end testOrderAppliesTheTermsToTheQuery()
 
 	/**
-	 * A plain column orders by itself first and by name after, with no SQL function.
+	 * A plain column orders by itself first, then by name and by id, with no SQL function.
 	 *
 	 * @return void
 	 */
@@ -102,8 +102,15 @@ class SecretListOrganisationTest extends TestCase {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->expects($this->never())->method('createFunction');
 		$qb->expects($this->once())->method('orderBy')->with('updated_at', 'ASC');
-		$qb->expects($this->once())->method('addOrderBy')->with('name', 'ASC');
+		$added = [];
+		$qb->expects($this->exactly(2))->method('addOrderBy')
+			->willReturnCallback(function ($sort, $dir) use (&$added, $qb) {
+				$added[] = [$sort, $dir];
+				return $qb;
+			});
 
 		(new SecretListOrganisation())->order($qb, 'updated_at', 'ASC');
+
+		$this->assertSame([['name', 'ASC'], ['id', 'ASC']], $added);
 	}//end testOrderByAPlainColumnUsesNoFunction()
 }//end class

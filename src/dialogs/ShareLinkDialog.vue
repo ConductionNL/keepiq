@@ -521,13 +521,10 @@ function previewExpiresLine(expiry, now) {
 		return ''
 	}
 	return t('keepiq', 'The link works until {date}', {
-		date: until.toLocaleString(
-			undefined,
-			{
-				dateStyle: 'long',
-				timeStyle: 'short',
-			},
-		),
+		date: until.toLocaleString(undefined, {
+			dateStyle: 'long',
+			timeStyle: 'short',
+		}),
 	})
 }
 

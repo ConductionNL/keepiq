@@ -11,7 +11,11 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { generateKeyPair, importPrivateKey, rsaDecrypt } from '../../src/crypto/rsa.js'
+import {
+	generateKeyPair,
+	importPrivateKey,
+	rsaDecrypt,
+} from '../../src/crypto/rsa.js'
 import { copyCiphertext, recipientFields } from '../../src/services/recipientCopy.js'
 import { useShareStore } from '../../src/store/modules/share.js'
 import { generateTotp, parseOtpauth } from '../../src/totp/totp.js'

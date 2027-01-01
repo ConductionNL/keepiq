@@ -77,38 +77,46 @@ class TeamSecretTransferService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
 	public function transfer(string $leavingUserId, string $successorUserId, string $adminId): array {
-		$transferred = 0;
-		$linksTransferred = 0;
-		$skipped = [];
+		$result   = ['transferred' => 0, 'linksTransferred' => 0, 'skipped' => []];
+		$handover = ['from' => $leavingUserId, 'to' => $successorUserId, 'by' => $adminId];
 		foreach ($this->mapper->findByOwner(ownerId: $leavingUserId) as $teamFolder) {
 			foreach ($this->memberships->subtreeSecretRefs(teamFolder: $teamFolder) as $secretRef) {
 				if ($this->rowJudge->forPair(sourceId: $secretRef['id'], targetUserId: $successorUserId)->trustedRow() === null) {
 					// Delegation promotes an existing recipient copy; the
 					// successor holds none for this secret yet.
-					$skipped[] = $secretRef['id'];
+					$result['skipped'][] = $secretRef['id'];
 					continue;
 				}
 
-				$delegation = $this->permanentDelegation(secretId: $secretRef['id'], leavingUserId: $leavingUserId);
-				$delegation->setDelegatedTo($successorUserId);
-				$delegation->setInitiatedBy($adminId);
-				$this->delegationMapper->insert($delegation);
+				$result['linksTransferred'] += $this->handOver(secretId: $secretRef['id'], handover: $handover);
+				++$result['transferred'];
+			}
+		}
 
-				$linksTransferred += $this->ownerTransfer->transfer(
-					secretId: $secretRef['id'],
-					fromOwnerId: $leavingUserId,
-					newOwnerId: $successorUserId
-				);
-				++$transferred;
-			}//end foreach
-		}//end foreach
-
-		return [
-			'transferred' => $transferred,
-			'linksTransferred' => $linksTransferred,
-			'skipped' => $skipped,
-		];
+		return $result;
 	}//end transfer()
+
+	/**
+	 * Hand one secret over: record the permanent delegation, then move its
+	 * ownership and the owner's link shares to the successor.
+	 *
+	 * @param string                                       $secretId The team secret
+	 * @param array{from: string, to: string, by: string} $handover The leaver, the successor and the admin
+	 *
+	 * @return int How many link shares moved with it
+	 */
+	private function handOver(string $secretId, array $handover): int {
+		$delegation = $this->permanentDelegation(secretId: $secretId, leavingUserId: $handover['from']);
+		$delegation->setDelegatedTo($handover['to']);
+		$delegation->setInitiatedBy($handover['by']);
+		$this->delegationMapper->insert($delegation);
+
+		return $this->ownerTransfer->transfer(
+			secretId: $secretId,
+			fromOwnerId: $handover['from'],
+			newOwnerId: $handover['to']
+		);
+	}//end handOver()
 
 	/**
 	 * A permanent delegation of one of the leaver's secrets, made now; the

@@ -183,9 +183,7 @@ describe('MemberOverviewSection', () => {
 		expect(dialog.find('[data-testid="revoke-suite-names"]').text()).toContain(
 			'suite-alice',
 		)
-		expect(
-			list.findComponent(AdminSuiteSection).vm.suiteId,
-		).toBe('suite-alice')
+		expect(list.findComponent(AdminSuiteSection).vm.suiteId).toBe('suite-alice')
 		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
 			false,
 		)
@@ -228,7 +226,9 @@ describe('MemberOverviewSection', () => {
 		list.findComponent({ name: 'OffboardUserDialog' }).vm.$emit('close')
 		await flushPromises()
 
-		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(false)
+		expect(list.find('[data-testid="offboard-user-dialog"]').exists()).toBe(
+			false,
+		)
 		expect(document.activeElement).toBe(button.element)
 		list.unmount()
 	})
@@ -240,9 +240,9 @@ describe('MemberOverviewSection', () => {
 		await flushPromises()
 		axios.get.mockClear()
 
-		list
-			.findComponent({ name: 'RevokeSuiteDialog' })
-			.vm.onRevoked({ clean: false })
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: false,
+		})
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/apps/keepiq/api/v1/admin/members',
@@ -250,9 +250,9 @@ describe('MemberOverviewSection', () => {
 		)
 		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(true)
 
-		list
-			.findComponent({ name: 'RevokeSuiteDialog' })
-			.vm.onRevoked({ clean: true })
+		list.findComponent({ name: 'RevokeSuiteDialog' }).vm.onRevoked({
+			clean: true,
+		})
 		await flushPromises()
 		expect(list.find('[data-testid="revoke-suite-dialog"]').exists()).toBe(false)
 	})

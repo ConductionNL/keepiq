@@ -132,6 +132,43 @@ class LinkShareMailTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testAShareWithoutRecipientNameOrEnvironmentLeavesThemOut(): void {
+		$share = $this->share();
+		$share->setRecipientName('  ');
+		$share->setEnvironment('');
+		$this->mail(config: [])->render(linkShare: $share, linkUrl: 'https://x.example/share/link/TOKEN');
+
+		$this->assertContains(needle: 'Hello,', haystack: $this->written);
+		$this->assertNotContains(needle: 'Environment', haystack: $this->written);
+		$this->assertContains(needle: 'Beheeraccount Nextcloud', haystack: $this->written);
+		$this->assertContains(needle: 'Label', haystack: $this->written);
+	}//end testAShareWithoutRecipientNameOrEnvironmentLeavesThemOut()
+
+	/**
+	 * @return void
+	 */
+	public function testTheClosingParagraphsFollowTheButtonInOrder(): void {
+		$this->mail(config: [])->render(linkShare: $this->share(), linkUrl: 'https://x.example/share/link/TOKEN');
+
+		$written = array_values(array: array_filter(array: $this->written, callback: fn (string $text): bool => $text !== ''));
+		$button  = array_search(needle: 'Open the link', haystack: $written, strict: true);
+		$this->assertIsInt(actual: $button);
+		$this->assertSame(
+			expected: [
+				'Open the link',
+				'https://x.example/share/link/TOKEN',
+				'Or copy this link into your browser: https://x.example/share/link/TOKEN',
+				'You get the passphrase from Noor de Vries in another way, never in this mail.',
+				'Not sure this mail is from Conduction? Reply to it, or call us before you open the link.',
+				'Kind regards, Noor de Vries',
+			],
+			actual: array_slice(array: $written, offset: $button, length: 6)
+		);
+	}//end testTheClosingParagraphsFollowTheButtonInOrder()
+
+	/**
+	 * @return void
+	 */
 	public function testTheFooterTakesOnlyConfiguredLines(): void {
 		$this->mail(config: ['mail_footer_kvk' => '76741850', 'mail_footer_support_phone' => ''])->render(linkShare: $this->share(), linkUrl: 'https://x');
 

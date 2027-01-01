@@ -435,6 +435,9 @@ PEM;
 		$this->assertFalse($checklist['renewable']);
 		$this->assertSame('externally_issued', $checklist['reason']);
 		$this->assertNotEmpty($checklist['steps']);
+		$this->assertCount(expectedCount: 5, haystack: $checklist['steps']);
+		$this->assertStringContainsString(needle: 'issuing CA', haystack: $checklist['steps'][0]);
+		$this->assertStringContainsString(needle: 'Re-parse', haystack: $checklist['steps'][4]);
 	}//end testRenewalChecklistIsHonest()
 	/**
 	 * A DSA certificate reports DSA, and a DN attribute that occurs twice is

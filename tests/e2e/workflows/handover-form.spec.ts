@@ -155,7 +155,7 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 			const body = JSON.parse(sent ?? '{}')
 			return answer(route, {
 				id: 'handover-1',
-				items: body.items.map((item: { id: string, label: string }) => ({
+				items: body.items.map((item: { id: string; label: string }) => ({
 					id: item.id,
 					label: item.label,
 					status: 'sent',
@@ -169,17 +169,24 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 			.locator('[data-testid="handover-environment"]')
 			.selectOption(ENVIRONMENT.ref)
 		await page
-			.locator('[data-testid="handover-recipients"] input[value="contact-fatima"]')
+			.locator(
+				'[data-testid="handover-recipients"] input[value="contact-fatima"]',
+			)
 			.check()
 		await page.locator('[data-testid="handover-secret-search"]').fill('GitHub')
 		const add = page
-			.locator('[data-testid="handover-secret-results"] [data-testid^="handover-add-"]')
+			.locator(
+				'[data-testid="handover-secret-results"] [data-testid^="handover-add-"]',
+			)
 			.first()
 		await expect(add).toBeVisible({ timeout: 15_000 })
 		await add.click()
-		await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(1, {
-			timeout: 15_000,
-		})
+		await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(
+			1,
+			{
+				timeout: 15_000,
+			},
+		)
 		await page.locator('[data-testid="handover-submit"]').click()
 
 		await expect(page.locator('[data-testid="handover-created"]')).toBeVisible({
@@ -274,14 +281,16 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		]) {
 			await search.fill(name)
 			await expect(
-				page.getByText(/No API keys, client secrets, passwords or logins match|Geen API-sleutels/i),
+				page.getByText(
+					/No API keys, client secrets, passwords or logins match|Geen API-sleutels/i,
+				),
 				`${name} is not offered`,
 			).toBeVisible({ timeout: 15_000 })
 			await expect(results).toHaveCount(0)
 		}
 	})
 
-	test('Noor hands the client\'s secrets over for 7 days with confirmation and rotation on', async ({
+	test("Noor hands the client's secrets over for 7 days with confirmation and rotation on", async ({
 		page,
 	}) => {
 		// The scenario names three secrets; the development seed holds two of
@@ -298,11 +307,13 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 			const body = JSON.parse(sent ?? '{}')
 			return answer(route, {
 				id: 'handover-1',
-				items: body.items.map((item: { id: string, label: string }) => ({
+				items: body.items.map((item: { id: string; label: string }) => ({
 					id: item.id,
 					label: item.label,
 					status: 'sent',
-					expiresAt: new Date(Date.now() + body.expiryHours * 3_600_000).toISOString(),
+					expiresAt: new Date(
+						Date.now() + body.expiryHours * 3_600_000,
+					).toISOString(),
 				})),
 			})
 		})
@@ -313,17 +324,23 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 			.selectOption(ENVIRONMENT.ref)
 		for (const contact of ['contact-fatima', 'contact-joris']) {
 			await page
-				.locator(`[data-testid="handover-recipients"] input[value="${contact}"]`)
+				.locator(
+					`[data-testid="handover-recipients"] input[value="${contact}"]`,
+				)
 				.check()
 		}
 		for (const [index, name] of ['GitHub', 'AWS Console'].entries()) {
 			await page.locator('[data-testid="handover-secret-search"]').fill(name)
 			const add = page
-				.locator('[data-testid="handover-secret-results"] li', { hasText: name })
+				.locator('[data-testid="handover-secret-results"] li', {
+					hasText: name,
+				})
 				.locator('[data-testid^="handover-add-"]')
 			await expect(add).toBeVisible({ timeout: 15_000 })
 			await add.click()
-			await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(index + 1, {
+			await expect(
+				page.locator('[data-testid^="handover-item-"]'),
+			).toHaveCount(index + 1, {
 				timeout: 15_000,
 			})
 		}
@@ -333,7 +350,9 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		await page
 			.locator('[data-testid="handover-note"]')
 			.fill('De sleutels voor de livegang van zuiddrecht.conduction.cloud.')
-		await expect(page.locator('[data-testid="handover-views"]')).toContainText('1')
+		await expect(page.locator('[data-testid="handover-views"]')).toContainText(
+			'1',
+		)
 		await page.locator('[data-testid="handover-submit"]').click()
 
 		const created = page.locator('[data-testid="handover-created"]')
@@ -343,7 +362,10 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		const body = JSON.parse(sent ?? '{}')
 		expect(body.clientOrganisationId).toBe(ZUIDDRECHT.id)
 		expect(body.environmentRef).toBe(ENVIRONMENT.ref)
-		expect([...body.recipients].sort()).toEqual(['contact-fatima', 'contact-joris'])
+		expect([...body.recipients].sort()).toEqual([
+			'contact-fatima',
+			'contact-joris',
+		])
 		expect(body.items).toHaveLength(2)
 		expect(body.expiryHours).toBe(168)
 		expect(body.confirmationRequired).toBe(true)

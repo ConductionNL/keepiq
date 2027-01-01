@@ -113,9 +113,9 @@ class PasskeyChallengeStore {
 			return null;
 		}
 
-		$challenge = base64_decode((string)($pending['challenge'] ?? ''), true);
-		$assertionChallenge = base64_decode((string)($pending['assertionChallenge'] ?? ''), true);
-		if ($challenge === false || $challenge === '' || $assertionChallenge === false || $assertionChallenge === '') {
+		$challenge          = $this->decoded(pending: $pending, field: 'challenge');
+		$assertionChallenge = $this->decoded(pending: $pending, field: 'assertionChallenge');
+		if ($challenge === null || $assertionChallenge === null) {
 			return null;
 		}
 
@@ -163,13 +163,26 @@ class PasskeyChallengeStore {
 			return null;
 		}
 
-		$challenge = base64_decode((string)($pending['challenge'] ?? ''), true);
-		if ($challenge === false || $challenge === '') {
+		return $this->decoded(pending: $pending, field: 'challenge');
+	}//end takeUnlock()
+
+	/**
+	 * The raw bytes of one base64 field of a pending entry; null when the
+	 * field is missing, not valid base64, or decodes to nothing.
+	 *
+	 * @param array<string,mixed> $pending The pending entry
+	 * @param string              $field   The field to decode
+	 *
+	 * @return string|null Raw bytes
+	 */
+	private function decoded(array $pending, string $field): ?string {
+		$bytes = base64_decode((string)($pending[$field] ?? ''), true);
+		if ($bytes === false || $bytes === '') {
 			return null;
 		}
 
-		return $challenge;
-	}//end takeUnlock()
+		return $bytes;
+	}//end decoded()
 
 	/**
 	 * Remove a pending entry from the session and return it when it belongs
@@ -183,14 +196,23 @@ class PasskeyChallengeStore {
 	private function takePending(string $key, string $uid): ?array {
 		$pending = $this->session->get($key);
 		$this->session->remove($key);
-		if (is_array($pending) === false
-			|| ($pending['uid'] ?? null) !== $uid
-			|| is_int($pending['expiresAt'] ?? null) === false
-			|| $pending['expiresAt'] < $this->timeFactory->getTime()
-		) {
+		if (is_array($pending) === false || ($pending['uid'] ?? null) !== $uid || $this->isLive(pending: $pending) === false) {
 			return null;
 		}
 
 		return $pending;
 	}//end takePending()
+
+	/**
+	 * Whether a pending entry carries an expiry that has not passed.
+	 *
+	 * @param array<string,mixed> $pending The pending entry
+	 *
+	 * @return bool
+	 */
+	private function isLive(array $pending): bool {
+		$expiresAt = $pending['expiresAt'] ?? null;
+
+		return is_int($expiresAt) === true && $expiresAt >= $this->timeFactory->getTime();
+	}//end isLive()
 }//end class

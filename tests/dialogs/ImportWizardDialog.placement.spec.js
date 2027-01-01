@@ -16,24 +16,28 @@ describe('the summary line per vault', () => {
 	const stub = globalThis.t
 	beforeEach(() => {
 		// The shared stub returns the key as is; fill the placeholders here.
-		globalThis.t = (app, text, vars = {}) => text.replace(/{(\w+)}/g, (_, key) => vars[key] ?? '')
+		globalThis.t = (app, text, vars = {}) =>
+			text.replace(/{(\w+)}/g, (_, key) => vars[key] ?? '')
 	})
 	afterEach(() => {
 		globalThis.t = stub
 	})
 
 	it('names the existing team folder a vault moved into', () => {
-		expect(placementText({ vault: 'Algemeen', kind: 'existing', name: 'Algemeen' }))
-			.toBe('Algemeen: moved into the existing team folder Algemeen')
+		expect(
+			placementText({ vault: 'Algemeen', kind: 'existing', name: 'Algemeen' }),
+		).toBe('Algemeen: moved into the existing team folder Algemeen')
 	})
 
 	it('names the new team folder a vault became', () => {
-		expect(placementText({ vault: 'Backoffice', kind: 'new', name: 'Back office' }))
-			.toBe('Backoffice: shared as the new team folder Back office')
+		expect(
+			placementText({ vault: 'Backoffice', kind: 'new', name: 'Back office' }),
+		).toBe('Backoffice: shared as the new team folder Back office')
 	})
 
-	it('says a vault that was not shared stayed in the importer\'s own vault', () => {
-		expect(placementText({ vault: 'Prive', kind: 'none', name: 'Prive' }))
-			.toBe('Prive: kept in your own vault, not shared')
+	it("says a vault that was not shared stayed in the importer's own vault", () => {
+		expect(placementText({ vault: 'Prive', kind: 'none', name: 'Prive' })).toBe(
+			'Prive: kept in your own vault, not shared',
+		)
 	})
 })

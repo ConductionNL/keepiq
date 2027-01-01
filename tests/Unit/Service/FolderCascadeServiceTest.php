@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\FolderCascadeService;
 use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FolderCascadeService::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(FolderPlace::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[AllowMockObjectsWithoutExpectations]
 class FolderCascadeServiceTest extends TestCase {
 	private FolderMapper&MockObject $mapper;
