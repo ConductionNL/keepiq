@@ -39,11 +39,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Keepiq\Service\ShareQuarantineCandidateReader;
 
 /**
  * The scan gate as callers meet it before the scan has finished.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(ShareQuarantineCandidateReader::class)]
 #[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(Secret::class)]

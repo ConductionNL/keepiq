@@ -228,7 +228,8 @@ class AdminApiContractTest extends TestCase {
 		// The row the service builds carries exactly these keys.
 		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Service/MemberOverviewService.php');
 		foreach ($row as $field) {
-			$this->assertStringContainsString("'" . $field . "' =>", $source, $field . ' is documented but not built');
+			// The row's keys are aligned, so any whitespace may sit before the arrow.
+			$this->assertMatchesRegularExpression('/\'' . preg_quote($field, '/') . '\'\s*=>/', $source, $field . ' is documented but not built');
 		}
 
 		$this->assertSame(MemberOverviewService::STATUSES, array_values(array_filter($operation['parameters'][1]['schema']['enum'])));

@@ -47,11 +47,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Keepiq\Service\ShareQuarantineCandidateReader;
 
 /**
  * The pass, the on-the-spot judgement and the quarantine audit.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(ShareQuarantineCandidateReader::class)]
 #[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(AuditEvent::class)]
