@@ -99,33 +99,68 @@ class AttachmentController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$raw = base64_decode($blob, true);
-		if ($raw === false) {
-			return new JSONResponse(
-				data: ['message' => 'blob must be base64-encoded ciphertext'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
 		try {
-			$result = $this->attachmentService->upload(
-				upload: new AttachmentUpload(
-					secretId: $secretId,
-					userId: $userId,
-					blob: $raw,
-					encryptedMetadata: $encryptedMetadata,
-					wrappedFileKey: $wrappedFileKey,
-				)
+			$row = $this->uploadedRow(
+				fields: [
+					'secretId'          => $secretId,
+					'userId'            => $userId,
+					'blob'              => $blob,
+					'encryptedMetadata' => $encryptedMetadata,
+					'wrappedFileKey'    => $wrappedFileKey,
+				]
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new MessageResponse(error: $exception, status: Http::STATUS_BAD_REQUEST);
 		}
 
+		return new JSONResponse(data: $row, statusCode: Http::STATUS_CREATED);
+	}//end create()
+
+	/**
+	 * Store an upload and return the stored attachment with the caller's wrapped key.
+	 *
+	 * @param array<string, string> $fields secretId, userId, blob (base64), encryptedMetadata, wrappedFileKey
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the blob is not base64 or the service refuses the upload
+	 *
+	 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-client-side-encrypted-attachment-upload
+	 */
+	private function uploadedRow(array $fields): array {
+		$raw = $this->decodedBlob(blob: $fields['blob']);
+		$result = $this->attachmentService->upload(
+			upload: new AttachmentUpload(
+				secretId: $fields['secretId'],
+				userId: $fields['userId'],
+				blob: $raw,
+				encryptedMetadata: $fields['encryptedMetadata'],
+				wrappedFileKey: $fields['wrappedFileKey'],
+			)
+		);
 		$row = $result['attachment']->jsonSerialize();
 		$row['wrappedFileKey'] = $result['grant']->getWrappedFileKey();
 
-		return new JSONResponse(data: $row, statusCode: Http::STATUS_CREATED);
-	}//end create()
+		return $row;
+	}//end uploadedRow()
+
+	/**
+	 * The raw ciphertext of a base64-encoded upload blob.
+	 *
+	 * @param string $blob The base64-encoded blob
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the blob is not valid base64
+	 */
+	private function decodedBlob(string $blob): string {
+		$raw = base64_decode($blob, true);
+		if ($raw === false) {
+			throw new InvalidArgumentException('blob must be base64-encoded ciphertext');
+		}
+
+		return $raw;
+	}//end decodedBlob()
 
 	/**
 	 * List a secret's attachments with the caller's own wrapped keys.

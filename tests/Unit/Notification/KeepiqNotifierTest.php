@@ -29,6 +29,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * disclosure-adjacent. Every subject branch is therefore pinned on its exact
  * parsed subject, parsed message and link.
  */
+#[AllowMockObjectsWithoutExpectations]
 class KeepiqNotifierTest extends TestCase {
 
 	/**
@@ -81,10 +83,10 @@ class KeepiqNotifierTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->l10nFactory = $this->createMock(originalClassName: IFactory::class);
-		$this->url = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->l10nFactory = $this->createStub(IFactory::class);
+		$this->url = $this->createStub(IURLGenerator::class);
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			static function (string $text, $parameters = []): string {
 				if (is_array($parameters) === false) {
@@ -137,7 +139,7 @@ class KeepiqNotifierTest extends TestCase {
 			'linkCalls' => 0,
 		];
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('getApp')->willReturn($app ?? Application::APP_ID);
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -268,12 +270,12 @@ class KeepiqNotifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testPrepareResolvesL10nForRequestedLanguage(): void {
-		$l10nFactory = $this->createMock(originalClassName: IFactory::class);
+		$l10nFactory = $this->createMock(IFactory::class);
 		$l10nFactory
 			->expects($this->once())
 			->method('get')
 			->with(Application::APP_ID, 'de')
-			->willReturn($this->createMock(originalClassName: IL10N::class));
+			->willReturn($this->createStub(IL10N::class));
 
 		$notifier = new KeepiqNotifier(l10nFactory: $l10nFactory, url: $this->url);
 		$notifier->prepare(
@@ -390,7 +392,7 @@ class KeepiqNotifierTest extends TestCase {
 			function () use (&$actions): IAction {
 				$index = count($actions);
 				$actions[$index] = [];
-				$action = $this->createMock(originalClassName: IAction::class);
+				$action = $this->createMock(IAction::class);
 				$action->method('setLabel')->willReturnCallback(
 					static function (string $label) use (&$actions, $index, $action): IAction {
 						$actions[$index]['label'] = $label;
@@ -589,6 +591,30 @@ class KeepiqNotifierTest extends TestCase {
 			actual: $recorded['parsedMessage']
 		);
 	}//end testShareRequestResultApproved()
+
+	/**
+	 * share_request_result: the service sends camelCase keys
+	 * (ShareRequestService::notifyRequester), and the requester still reads
+	 * the secret's name rather than "a secret".
+	 *
+	 * @return void
+	 */
+	public function testShareRequestResultReadsTheServicesCamelCaseName(): void {
+		$recorded = $this->prepareSubject(
+			subject: 'share_request_result',
+			params: [
+				'sourceSecretId' => 'src-1',
+				'secretName' => 'SSH key',
+				'targetUserId' => 'carol',
+				'result' => 'approved',
+			]
+		);
+
+		$this->assertSame(
+			expected: 'Your share request for "SSH key" was approved.',
+			actual: $recorded['parsedMessage']
+		);
+	}//end testShareRequestResultReadsTheServicesCamelCaseName()
 
 	/**
 	 * share_request_result: an explicit denial reads as denied.
@@ -1170,7 +1196,7 @@ class KeepiqNotifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testSecretLinkIsSkippedWhenRouteCannotBeResolved(): void {
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('imagePath')->willReturn('/apps/keepiq/img/app.svg');
 		$url->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => self::BASE_URL . $path

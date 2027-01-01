@@ -57,6 +57,8 @@ const ADMIN_SETTINGS_API = `${APP_BASE}/api/settings/admin/general`
 const DECLARED = [
 	{ key: 'hibp', title: 'Breach check' },
 	{ key: 'siem', title: 'SIEM audit export' },
+	// No settingsUrl until the Passwork sync admin section (passwork-sync 4.2).
+	{ key: 'passwork', title: 'Passwork sync', noSection: true },
 ]
 
 /** Headers for the JSON API reads. */
@@ -112,14 +114,14 @@ async function saveBreachCheck(page: Page, enabled: boolean): Promise<void> {
 }
 
 test.describe('Integrations over the connection registry', () => {
-	test("lists the two declared connections, both of them Keepiq's", async ({
+	test("lists the three declared connections, all of them Keepiq's", async ({
 		page,
 	}) => {
 		const byKey = await rowsByKey(page.request)
 		expect(Object.keys(byKey).sort()).toEqual(DECLARED.map((d) => d.key).sort())
 
 		// Every row links to a section of Keepiq's own admin page.
-		for (const { key } of DECLARED) {
+		for (const { key } of DECLARED.filter((d) => !d.noSection)) {
 			expect(String(byKey[key]?.settingsUrl ?? ''), key).toMatch(
 				/^\/settings\/admin\/keepiq#section-/,
 			)

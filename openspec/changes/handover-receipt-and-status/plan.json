@@ -1,0 +1,56 @@
+{
+  "change": "handover-receipt-and-status",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2450,
+  "feature_branch": "feature/2450/handover-receipt-and-status",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `HandoverStatus` transition table used by every write (REQ-HST-001). Verify: `HandoverStatusTest` covering every allowed and one refused transition per state.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `HandoverService::confirm` and the portal `confirm` endpoint: revealer only, statement required, closes a linked rotation request (REQ-HST-002). Verify: `HandoverServiceTest`, `PortalHandoverControllerTest`.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Staff notifications for shown and confirmed through `INotificationManager` with a `Notifier` (REQ-HST-003). Verify: `HandoverNotifierTest`.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 `HandoverReminderJob` for the two reminders, each once (REQ-HST-004). Verify: `HandoverReminderJobTest`.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 Item log builder shared by the portal `log` endpoint and the staff view (REQ-HST-005). Verify: `HandoverLogTest` asserting identical lines for both readers and no vault name.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.6 Staff list endpoint with tabs, search, filters, paging, actions per status, \"Wacht op jou\", key figures and CSV export (REQ-HST-006, 007). Verify: `HandoverListServiceTest`, `HandoverFiguresTest`.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "1.7 The Overdrachten aan klanten page after conduction/CnKqHandovers (CnDataTable). Verify: the Playwright test replaces the `@e2e exclude` lines of REQ-HST-006.",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.1 Confirm step on the reveal page, Done page, item log, environment log merge, status words (`portaliq-contract.md` §3).",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "3.1 Diff check on touched files; `composer check:strict` and `npm run lint` once before the PR.",
+      "status": "pending"
+    }
+  ]
+}

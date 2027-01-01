@@ -81,42 +81,62 @@ class CheckRootCertificateExpiry extends TimedJob {
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
 	 */
 	protected function run($argument): void {
-		try {
-			$root = $this->caCertMapper->findRoot();
-		} catch (Exception) {
+		$expiry = $this->rootExpiryTimestamp();
+		if ($expiry === null) {
 			return;
 		}
 
-		$expiresAt = $root->getExpiresAt();
-		if ($expiresAt === null) {
-			return;
-		}
-
-		// Days from NOW until expiry, positive while the root is valid. The
-		// former expiry->diff(now) ran backwards, so no threshold ever matched
-		// and no admin heard about an expiring root (keepiq#741).
-		$now = $this->time->getDateTime();
-		$daysUntilExpiry = (int)floor(($expiresAt->getTimestamp() - $now->getTimestamp()) / 86400);
+		$daysUntilExpiry = (int)floor(($expiry - $this->time->getDateTime()->getTimestamp()) / 86400);
 
 		$threshold = $this->thresholdFor(daysUntilExpiry: $daysUntilExpiry);
 		if ($threshold === null) {
 			return;
 		}
 
+		$this->announce(expiry: $expiry, params: ['days_left' => $daysUntilExpiry, 'threshold' => $threshold]);
+	}//end run()
+
+	/**
+	 * Log the expiring root and tell the admins, once per threshold of each root.
+	 *
+	 * The announced key names the root's expiry, so a renewed root starts over.
+	 *
+	 * @param int                                $expiry The root's expiry timestamp
+	 * @param array{days_left:int,threshold:int} $params Days until the root expires and the threshold they fall in
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 */
+	private function announce(int $expiry, array $params): void {
 		$this->logger->warning(
-			"Keepiq: Root certificate expires in {$daysUntilExpiry} days (threshold: {$threshold})"
+			"Keepiq: Root certificate expires in {$params['days_left']} days (threshold: {$params['threshold']})"
 		);
 
-		// Announce each threshold of each root once, not every day: the key
-		// names the root's expiry, so a renewed root starts over.
-		$announced = $expiresAt->getTimestamp().':'.$threshold;
+		$announced = $expiry.':'.$params['threshold'];
 		if ($this->appConfig->getValueString('keepiq', self::ANNOUNCED_KEY, '') === $announced) {
 			return;
 		}
 
-		$this->notifyAdmins(daysUntilExpiry: $daysUntilExpiry, threshold: $threshold);
+		$this->notifyAdmins(params: $params);
 		$this->appConfig->setValueString('keepiq', self::ANNOUNCED_KEY, $announced);
-	}//end run()
+	}//end announce()
+
+	/**
+	 * The root's expiry as a timestamp, or null when there is no root or it
+	 * carries no expiry.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 */
+	private function rootExpiryTimestamp(): ?int {
+		try {
+			return $this->caCertMapper->findRoot()->getExpiresAt()?->getTimestamp();
+		} catch (Exception) {
+			return null;
+		}
+	}//end rootExpiryTimestamp()
 
 	/**
 	 * The threshold a day count falls in: (30, 90] is 90, (7, 30] is 30 and
@@ -144,33 +164,46 @@ class CheckRootCertificateExpiry extends TimedJob {
 	/**
 	 * Notify every admin that the root is expiring.
 	 *
-	 * @param int $daysUntilExpiry Days until the root expires
-	 * @param int $threshold The threshold the day count falls in
+	 * @param array{days_left:int,threshold:int} $params Days until the root expires and the threshold they fall in
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
 	 */
-	private function notifyAdmins(int $daysUntilExpiry, int $threshold): void {
+	private function notifyAdmins(array $params): void {
 		$adminGroup = $this->groupManager->get('admin');
 		if ($adminGroup === null) {
 			return;
 		}
 
 		foreach ($adminGroup->getUsers() as $admin) {
-			try {
-				$this->notificationService->notify(
-					subject: 'ca_root_expiring',
-					recipientId: $admin->getUID(),
-					params: ['days_left' => $daysUntilExpiry, 'threshold' => $threshold],
-					objectType: 'ca_root',
-					objectId: 'threshold-'.$threshold,
-				);
-			} catch (Throwable $exception) {
-				$this->logger->warning(
-					'Keepiq: root certificate expiry notification failed: '.$exception::class
-				);
-			}
+			$this->notifyAdmin(recipientId: $admin->getUID(), params: $params);
 		}
 	}//end notifyAdmins()
+
+	/**
+	 * Notify one admin, logging instead of failing when the notification breaks.
+	 *
+	 * @param string                             $recipientId The admin's user id
+	 * @param array{days_left:int,threshold:int} $params      Days until the root expires and the threshold they fall in
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 */
+	private function notifyAdmin(string $recipientId, array $params): void {
+		try {
+			$this->notificationService->notify(
+				subject: 'ca_root_expiring',
+				recipientId: $recipientId,
+				params: $params,
+				objectType: 'ca_root',
+				objectId: 'threshold-'.$params['threshold'],
+			);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'Keepiq: root certificate expiry notification failed: '.$exception::class
+			);
+		}
+	}//end notifyAdmin()
 }//end class

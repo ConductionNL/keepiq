@@ -24,14 +24,10 @@ namespace OCA\Keepiq\Controller;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
-use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\AppFramework\Services\IInitialState;
-use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -42,21 +38,17 @@ class DashboardController extends Controller {
 	/**
 	 * Constructor for the DashboardController.
 	 *
-	 * @param IRequest $request The request object
-	 * @param IInitialState $initialState The initial state service
-	 * @param IAppConfig $appConfig The app config interface
-	 * @param IAppManager $appManager The app manager (version source)
+	 * @param IRequest                         $request        The request object
+	 * @param DashboardPage                    $dashboardPage  Renders the SPA shell of the page
 	 * @param DashboardSummaryServiceInterface $summaryService The dashboard summary aggregator
-	 * @param IUserSession $userSession The user session
-	 * @param AdminAreaAuthorizerInterface $areas Whether the caller holds the Applications admin area
+	 * @param IUserSession                     $userSession    The user session
+	 * @param AdminAreaAuthorizerInterface     $areas          Whether the caller holds the Applications admin area
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private IInitialState $initialState,
-		private IAppConfig $appConfig,
-		private IAppManager $appManager,
+		private DashboardPage $dashboardPage,
 		private DashboardSummaryServiceInterface $summaryService,
 		private IUserSession $userSession,
 		private AdminAreaAuthorizerInterface $areas,
@@ -97,55 +89,7 @@ class DashboardController extends Controller {
 	 * @spec exclude SPA-shell render — returns the index TemplateResponse with no domain logic; framework plumbing.
 	 */
 	public function page(): TemplateResponse {
-		// Privacy-respecting default: favicons disabled unless an admin opts in.
-		$faviconServiceUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'favicon_service_url', '');
-		$this->initialState->provideInitialState(key: 'faviconServiceUrl', data: $faviconServiceUrl);
-		// Site previews (vault-website-addresses D4): off unless an admin sets a template with {url}.
-		$this->initialState->provideInitialState(
-			key: 'sitePreviewServiceUrl',
-			data: $this->appConfig->getValueString(AppIdentity::APP_ID, 'site_preview_service_url', ''),
-		);
-
-		// Password-health breach-check admin gate (password-health §1.4). The
-		// per-user opt-in lives in user prefs; the breach UI shows only when
-		// BOTH gates are on. This is the boolean instance-wide gate only.
-		$this->initialState->provideInitialState(
-			key: 'breachCheckEnabled',
-			data: $this->appConfig->getValueBool(AppIdentity::APP_ID, 'breach_check_enabled', false),
-		);
-
-		// The user-settings dialog renders this as its version footer.
-		// IAppManager reads appinfo/info.xml — the version truth; the
-		// package.json version is stale and must not be used.
-		$this->initialState->provideInitialState(
-			key: 'appVersion',
-			data: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-		);
-
-		// A login's `totp` and `passkeys` are stored by this server; the web app reads the release
-		// that first stored them from here, so it keeps no version number of its own (keepiq#1326).
-		$this->initialState->provideInitialState(
-			key: 'loginValueFields',
-			data: ['since' => AppIdentity::TOTP_PASSKEYS_FIELDS_SINCE],
-		);
-
-		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
-
-		// Link-share encryption derives its AES key client-side via the Argon2id
-		// WASM module (argon2-browser). Nextcloud's default CSP forbids
-		// WebAssembly compilation, so opt in to `'wasm-unsafe-eval'` for this SPA
-		// page. No external script/connect domains are added — the WASM is
-		// app-local (served from custom_apps/keepiq/js/argon2.wasm).
-		$csp = new ContentSecurityPolicy();
-		$csp->allowEvalWasm(true);
-		// The password-health analysis runs in a dedicated same-origin web worker
-		// (src/health/worker.js, bundled to custom_apps/keepiq/js). NC's default
-		// CSP has no `worker-src`, so it falls back to the nonce-only `script-src`
-		// and blocks the dynamically-created worker. Allow workers from 'self'.
-		$csp->addAllowedWorkerSrcDomain("'self'");
-		$response->setContentSecurityPolicy($csp);
-
-		return $response;
+		return $this->dashboardPage->render();
 	}//end page()
 
 	/**

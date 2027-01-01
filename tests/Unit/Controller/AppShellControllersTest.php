@@ -38,6 +38,7 @@ use OCP\ITempManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * Tests for HealthController, MetricsController, PreferencesController and
  * SettingsSection.
  */
+#[AllowMockObjectsWithoutExpectations]
 final class AppShellControllersTest extends TestCase {
 	/**
 	 * A database whose query builder runs, or throws on executeQuery().
@@ -56,7 +58,7 @@ final class AppShellControllersTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(?\Throwable $failure = null, string $count = '0', array &$params = []): IDBConnection {
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		foreach (['select', 'from', 'where', 'setMaxResults'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
@@ -65,14 +67,14 @@ final class AppShellControllersTest extends TestCase {
 			$params[] = $value;
 			return ':p';
 		});
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('eq');
 		$qb->method('expr')->willReturn($expr);
-		$func = $this->createMock(IFunctionBuilder::class);
-		$func->method('count')->willReturn($this->createMock(IQueryFunction::class));
+		$func = $this->createStub(IFunctionBuilder::class);
+		$func->method('count')->willReturn($this->createStub(IQueryFunction::class));
 		$qb->method('func')->willReturn($func);
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetchOne')->willReturn($count);
 		if ($failure !== null) {
 			$qb->method('executeQuery')->willThrowException($failure);
@@ -92,7 +94,7 @@ final class AppShellControllersTest extends TestCase {
 	 */
 	private function appManager(): IAppManager {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('keepiq')->willReturn('0.3.7');
+		$appManager->method('getAppVersion')->willReturnMap([['keepiq', '0.3.7']]);
 		return $appManager;
 	}//end appManager()
 
@@ -108,16 +110,19 @@ final class AppShellControllersTest extends TestCase {
 		$temp = $this->createMock(ITempManager::class);
 		$temp->method('getTempBaseDir')->willReturn($tempDir);
 		return new HealthController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$db,
 			$this->appManager(),
 			$temp,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(LoggerInterface::class)
 		);
 	}//end health()
 
 	/**
 	 * Healthy: 200, status ok, and only the four keys.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-anonymous-health-check-succeeds
+	 * @spec openspec/specs/app-shell/spec.md#scenario-health-response-carries-no-secret-material
 	 *
 	 * @return void
 	 */
@@ -134,6 +139,8 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * A non-writable temp directory degrades, but stays 200.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-degraded-filesystem-does-not-mask-database-health
+	 *
 	 * @return void
 	 */
 	public function testHealthDegradesOnTheFilesystem(): void {
@@ -148,6 +155,8 @@ final class AppShellControllersTest extends TestCase {
 
 	/**
 	 * A failing database is 503 with the exception class only, never its message.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-unreachable-database-reports-an-error
 	 *
 	 * @return void
 	 */
@@ -177,18 +186,20 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * Metrics: the three series, the active-only count and the content type.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-metrics-report-the-active-suite-count
+	 *
 	 * @return void
 	 */
 	public function testMetricsReportTheActiveSuiteCount(): void {
 		$params = [];
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('version', 'unknown')->willReturn('35.0.0.1');
+		$config = $this->createStub(IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap([['version', 'unknown', '35.0.0.1']]);
 		$controller = new MetricsController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->db(count: '4', params: $params),
 			$this->appManager(),
 			$config,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(LoggerInterface::class)
 		);
 
 		$response = $controller->index();
@@ -209,12 +220,12 @@ final class AppShellControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetricsSurviveAFailingCount(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('35.0.0.1');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning');
 		$controller = new MetricsController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->db(failure: new \RuntimeException('database gone')),
 			$this->appManager(),
 			$config,
@@ -226,6 +237,7 @@ final class AppShellControllersTest extends TestCase {
 		self::assertStringContainsString("keepiq_up 1\n", $body);
 		self::assertStringContainsString('keepiq_info{', $body);
 		self::assertStringNotContainsString('keepiq_suites_total', $body);
+		self::assertStringEndsWith("keepiq_up 1\n\n", $body, 'nothing follows the liveness series when the count fails');
 	}//end testMetricsSurviveAFailingCount()
 
 	/**
@@ -259,16 +271,18 @@ final class AppShellControllersTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		return new PreferencesController($this->createMock(IRequest::class), $config, $session);
+		return new PreferencesController($this->createStub(IRequest::class), $config, $session);
 	}//end preferences()
 
 	/**
 	 * The walkthrough preference round-trips under the AppHost storage key.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-walkthrough-preference-round-trips
 	 *
 	 * @return void
 	 */
@@ -284,6 +298,8 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * Preferences are per user.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-preferences-are-per-user
+	 *
 	 * @return void
 	 */
 	public function testPreferencesArePerUser(): void {
@@ -294,6 +310,8 @@ final class AppShellControllersTest extends TestCase {
 
 	/**
 	 * An empty PUT deletes and answers null; an invalid key is 400 and touches nothing.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-an-invalid-key-is-refused
 	 *
 	 * @return void
 	 */
@@ -332,8 +350,8 @@ final class AppShellControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSettingsSectionKeepsItsPlace(): void {
-		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('imagePath')->with('keepiq', 'app-dark.svg')->willReturn('/apps/keepiq/img/app-dark.svg');
+		$urls = $this->createStub(IURLGenerator::class);
+		$urls->method('imagePath')->willReturnMap([['keepiq', 'app-dark.svg', '/apps/keepiq/img/app-dark.svg']]);
 		$section = new SettingsSection($urls);
 
 		self::assertSame('keepiq', $section->getID());

@@ -1,0 +1,36 @@
+{
+  "id": "6c0000000000000000000002",
+  "vaultId": "6a0000000000000000000001",
+  "folderId": null,
+  "passwordEncrypted": "amt4cwv48xb6pp1h71q34whp5x25gyjf9tbn6cac9tp32kar8xd5jm3e9ct3awuj74rk0f8",
+  "keyEncrypted": "amt4cwv48xb6pp1h5x6qmybc9dpp8xb96tq6ppbt9np4jhtmct93aavq658nmxhr8d8kewtf65a2ygb4ad1qjctrb56mjpj36tajpju285h46m3beh77actj65qnekvh71bkjp3adx630hbfa91k6tap613pyv2genhq6atkb5a7etbr9mwngc9b8d172rjt9gnm2htgax1muj399gt32nkpatgqartja0wk4watd923euahd1562ubgdmrqgc339d3k8ja5d99qcyhgb4yg",
+  "customs": [
+    {
+      "name": "amt4cwv48xb6pp1h5dbkge1f71w70jtb8n6pewhhddvpcjkgcn6k4jb5dxx6ge26cwtnjf8",
+      "type": "amt4cwv48xb6pp1h71cm6vk260nqjy3j6d9ncvundxp6rv3q6d744gb568u4ack5dcnmjf8",
+      "value": "amt4cwv48xb6pp1h5xc46ub5ctmpmwb4d8u3cku9b1gq8jb385ckgvute1r68kvu90wpee2h6drppvtfenp4pd2b8mwpenvna8wneyg"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "6d0000000000000000000002",
+      "encryptedKey": "amt4cwv48xb6pp1h5d456rju8t74mebtf8u74rvq61v62d2d71j58rafe134ehk6cxjnmwac99mpwkaudxn4cdktctu48pk3b5a2pck5f9tp2k1he5v7epbg71vk0p39cn1pwphj8h4narvt8ttq2v2net768wjg9n56webkd5u66m3rcgnnckhm99x30mvra1542y3patmm6dtq9hrmuh9bb0wnjjj5e1nmuu2b60qq0y1q91932c278njmgnkq8mvnmdutexrmwk3fewyg",
+      "name": "recovery-codes.txt"
+    }
+  ],
+  "name": "GitHub admin",
+  "login": "admin@example.test",
+  "url": "https://github.com",
+  "urls": [
+    "https://github.com"
+  ],
+  "description": "",
+  "tags": [
+    "code"
+  ],
+  "fieldsOrder": null,
+  "isDeleted": false,
+  "color": 0,
+  "isFavorite": false,
+  "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+}

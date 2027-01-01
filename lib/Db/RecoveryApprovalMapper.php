@@ -30,6 +30,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<RecoveryApproval>
  */
 class RecoveryApprovalMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -67,11 +68,6 @@ class RecoveryApprovalMapper extends QBMapper {
 	 * @return RecoveryApproval[]
 	 */
 	public function findByRequest(string $requestId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('request_id', $qb->createNamedParameter($requestId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'request_id', value: $requestId));
 	}//end findByRequest()
 }//end class

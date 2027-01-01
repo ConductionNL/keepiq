@@ -92,11 +92,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcLoadingIcon,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon } from '@nextcloud/vue'
 import {
 	loadGroup,
 	mergedFields,

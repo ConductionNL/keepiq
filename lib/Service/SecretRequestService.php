@@ -55,6 +55,10 @@ use Throwable;
  * (DateTime, Uuid) —
  * none of them indirection worth adding a class to hide.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) 51 against a threshold of 50.
+ * Class complexity is the sum of its methods' complexity, so splitting create()
+ * into checkedSchemas() and pending() to keep each unit small added one point
+ * without adding a branch.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) 11 against a threshold of 10.
  * The public surface IS the request state machine — create (plain / fresh /
  * application / re-request), fill, approve, decline, and the read paths. The
@@ -426,11 +430,7 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	/**
 	 * Create a new pending secret request.
 	 *
-	 * @param string $secretId The Secret ID (unfilled or re-request)
-	 * @param string $encryptionSuiteId The recipient's active suite ID
-	 * @param RequestedFields $requestedFields Field names to be filled in, with the schemas of the custom ones
-	 * @param bool $isReRequest Whether this is a re-request
-	 * @param DateTime|null $expiresAt Optional expiry
+	 * @param NewSecretRequest $request The Secret, suite, fields and expiry of the request
 	 * @param string $userId The Nextcloud user creating the request
 	 *
 	 * @return SecretRequest
@@ -440,61 +440,93 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.5
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	public function create(
-		string $secretId,
-		string $encryptionSuiteId,
-		RequestedFields $requestedFields,
-		bool $isReRequest,
-		?DateTime $expiresAt,
-		string $userId,
-	): SecretRequest {
+	public function create(NewSecretRequest $request, string $userId): SecretRequest {
 		// Pending requests are locked for the duration of a migration and
 		// re-pointed to the new suite on completion. A request created now would
 		// be born locked, so refuse it with an explanation instead.
 		$this->writeLockService->assertNotWriteLocked(ownerId: $userId);
 
-		$arguments = new SecretRequestArguments();
-		$arguments->requireComplete(
-			secretId: $secretId,
-			encryptionSuiteId: $encryptionSuiteId,
-			requestedFields: $requestedFields,
+		(new SecretRequestArguments())->requireComplete(
+			secretId: $request->secretId,
+			encryptionSuiteId: $request->encryptionSuiteId,
+			requestedFields: $request->requestedFields,
 			userId: $userId
 		);
 
-		$names   = $requestedFields->names;
-		$target  = $this->requireRequestableSecret(secretId: $secretId, userId: $userId);
-		$shape   = new FieldSchemaShape();
-		$schemas = $shape->normalize(schemas: $requestedFields->schemas, requestedFields: $names);
-		$this->refuseSchemasForAnApplication(secret: $target, schemas: $schemas);
-
-		$entity = new SecretRequest();
-		$entity->setId(Uuid::uuid4()->toString());
-		$entity->setSecretId($secretId);
-		$entity->setEncryptionSuiteId($encryptionSuiteId);
-		$entity->setToken(bin2hex(random_bytes(16)));
-		$encodedFields = json_encode(array_values($names));
-		if ($encodedFields === false) {
-			$encodedFields = '[]';
-		}
-
-		$entity->setRequestedFields($encodedFields);
-		$entity->setFieldSchemas($shape->encode(schemas: $schemas));
-		$entity->setStatus(SecretRequest::STATUS_PENDING);
-		$entity->setIsReRequest($isReRequest);
-		$entity->setExpiresAt($expiresAt);
-		$entity->setCreatedBy($userId);
-		$entity->setCreatedAt(new DateTime());
-
-		$persisted = $this->mapper->insert($entity);
+		$persisted = $this->mapper->insert($this->pending(request: $request, userId: $userId));
 
 		// Re-requests dispatch their own REQUEST_RE_REQUESTED event from
 		// createReRequest(); a plain create dispatches REQUEST_CREATED.
-		if ($isReRequest === false) {
+		if ($request->isReRequest() === false) {
 			$this->outbox->recordCreated(userId: $userId, requestId: $persisted->getId());
 		}
 
 		return $persisted;
 	}//end create()
+
+	/**
+	 * Normalise the field schemas of a new request, refusing them for an application.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return array<string,mixed> The normalised schemas, keyed by field name
+	 *
+	 * @throws InvalidArgumentException
+	 */
+	private function checkedSchemas(NewSecretRequest $request, string $userId): array {
+		$target  = $this->requireRequestableSecret(secretId: $request->secretId, userId: $userId);
+		$schemas = (new FieldSchemaShape())->normalize(
+			schemas: $request->requestedFields->schemas,
+			requestedFields: $request->requestedFields->names
+		);
+		$this->refuseSchemasForAnApplication(secret: $target, schemas: $schemas);
+
+		return $schemas;
+	}//end checkedSchemas()
+
+	/**
+	 * Build the pending entity of a new request, with its checked field schemas.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return SecretRequest The entity, not yet inserted
+	 *
+	 * @throws InvalidArgumentException When the Secret or its schemas may not be requested
+	 */
+	private function pending(NewSecretRequest $request, string $userId): SecretRequest {
+		$entity = new SecretRequest();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setSecretId($request->secretId);
+		$entity->setEncryptionSuiteId($request->encryptionSuiteId);
+		$entity->setToken(bin2hex(random_bytes(16)));
+		$entity->setRequestedFields($this->encodedFieldNames(request: $request));
+		$entity->setFieldSchemas((new FieldSchemaShape())->encode(schemas: $this->checkedSchemas(request: $request, userId: $userId)));
+		$entity->setStatus(SecretRequest::STATUS_PENDING);
+		$entity->setIsReRequest($request->isReRequest());
+		$entity->setExpiresAt($request->expiresAt);
+		$entity->setCreatedBy($userId);
+		$entity->setCreatedAt(new DateTime());
+
+		return $entity;
+	}//end pending()
+
+	/**
+	 * The requested field names as stored: a JSON list.
+	 *
+	 * @param NewSecretRequest $request The new request
+	 *
+	 * @return string
+	 */
+	private function encodedFieldNames(NewSecretRequest $request): string {
+		$encodedFields = json_encode(array_values($request->requestedFields->names));
+		if ($encodedFields === false) {
+			return '[]';
+		}
+
+		return $encodedFields;
+	}//end encodedFieldNames()
 
 	/**
 	 * Refuse a request for a Secret whose type may not be requested.
@@ -610,38 +642,20 @@ class SecretRequestService implements SecretRequestServiceInterface {
 		$this->policy->requireRequestableType(typeId: $typeId);
 
 		$secretService = $this->container->get(SecretService::class);
-
-		$shell = $secretService->create(
-			data: [
-				'name' => ($placeholder['name'] ?? 'Unfilled request'),
-				'folderId' => ($placeholder['folderId'] ?? null),
-				// The type the requester picked, so the placeholder is filed as
-				// what is being asked for. SecretService validates it (unknown, or
-				// another user's private type, is refused) and applies the team
-				// folder rule to it, exactly as for a secret created directly.
-				'typeId' => $typeId,
-				// Keyless by design: the recipient supplies the value and the
-				// server never holds a plaintext one (ADR-003). Permitted only
-				// because a pending request will target this Secret.
-				'key' => '',
-			],
-			userId: $userId,
-			allowUnfilled: true
-		);
+		$shell         = $this->createPlaceholder(secretService: $secretService, placeholder: ($placeholder + ['userId' => $userId]));
 
 		try {
-			return $this->create(
+			// The suite is read off the Secret the system just created rather
+			// than taken from a caller parameter: SecretService linked the shell
+			// to the user's active suite, so re-deriving it here cannot drift
+			// from the Secret the values will actually be written to.
+			$request = new NewSecretRequest(
 				secretId: $shell->getId(),
-				// Read off the Secret the system just created rather than taken
-				// from a caller parameter: SecretService linked the shell to the
-				// user's active suite, so re-deriving it here cannot drift from
-				// the Secret the values will actually be written to.
 				encryptionSuiteId: (string)$shell->getEncryptionSuiteId(),
 				requestedFields: $requestedFields,
-				isReRequest: false,
-				expiresAt: $expiresAt,
-				userId: $userId
+				expiresAt: $expiresAt
 			);
+			return $this->create(request: $request, userId: $userId);
 		} catch (Throwable $exception) {
 			// No orphan shell: it holds no value and exists only for this
 			// request. Rollback failure must not mask the original error.
@@ -659,6 +673,37 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	}//end createForUserVault()
 
 	/**
+	 * Create the keyless placeholder Secret a user-vault request targets.
+	 *
+	 * @param SecretService $secretService The secret service
+	 * @param array{name?: ?string, folderId?: ?string, typeId?: ?string, userId: string} $placeholder The Secret's name, folder and type, and
+	 *        the Nextcloud user creating the request
+	 *
+	 * @return Secret The placeholder
+	 *
+	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
+	 */
+	private function createPlaceholder(SecretService $secretService, array $placeholder): Secret {
+		return $secretService->create(
+			data: [
+				'name' => ($placeholder['name'] ?? 'Unfilled request'),
+				'folderId' => ($placeholder['folderId'] ?? null),
+				// The type the requester picked, so the placeholder is filed as
+				// what is being asked for. SecretService validates it (unknown, or
+				// another user's private type, is refused) and applies the team
+				// folder rule to it, exactly as for a secret created directly.
+				'typeId' => ($placeholder['typeId'] ?? null),
+				// Keyless by design: the recipient supplies the value and the
+				// server never holds a plaintext one (ADR-003). Permitted only
+				// because a pending request will target this Secret.
+				'key' => '',
+			],
+			userId: $placeholder['userId'],
+			allowUnfilled: true
+		);
+	}//end createPlaceholder()
+
+	/**
 	 * Create a new pending secret request keyed to an application.
 	 *
 	 * Resolves the application's active EncryptionSuite through the policy
@@ -666,10 +711,8 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	 * invariants as `create()` plus an explicit application-active check
 	 * (no requests for pending or rejected applications).
 	 *
-	 * @param string $secretId The Secret ID
 	 * @param string $applicationId The recipient application ID
-	 * @param RequestedFields $requestedFields Field names to be filled in, with the schemas of the custom ones
-	 * @param DateTime|null $expiresAt Optional expiry
+	 * @param NewSecretRequest $request The Secret, requested fields and expiry; its suite is replaced by the application's
 	 * @param string $userId The Nextcloud user creating the request
 	 *
 	 * @return SecretRequest
@@ -679,23 +722,10 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-3.3
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	public function createForApplication(
-		string $secretId,
-		string $applicationId,
-		RequestedFields $requestedFields,
-		?DateTime $expiresAt,
-		string $userId,
-	): SecretRequest {
+	public function createForApplication(string $applicationId, NewSecretRequest $request, string $userId): SecretRequest {
 		$suiteId = $this->policy->requireApplicationSuiteId(applicationId: $applicationId);
 
-		return $this->create(
-			secretId: $secretId,
-			encryptionSuiteId: $suiteId,
-			requestedFields: $requestedFields,
-			isReRequest: false,
-			expiresAt: $expiresAt,
-			userId: $userId,
-		);
+		return $this->create(request: $request->withSuite(encryptionSuiteId: $suiteId), userId: $userId);
 	}//end createForApplication()
 
 	/**
@@ -732,14 +762,13 @@ class SecretRequestService implements SecretRequestServiceInterface {
 		$secret = $this->policy->requireReRequestableSecret(secretId: $secretId, userId: $userId);
 		$this->policy->requireNoPendingRequest(secretId: $secretId);
 
-		$persisted = $this->create(
+		$request   = new NewSecretRequest(
 			secretId: $secretId,
 			encryptionSuiteId: $secret->getEncryptionSuiteId(),
 			requestedFields: $requestedFields,
-			isReRequest: true,
-			expiresAt: $expiresAt,
-			userId: $userId,
+			expiresAt: $expiresAt
 		);
+		$persisted = $this->create(request: $request->asReRequest(), userId: $userId);
 
 		$this->outbox->recordReRequested(userId: $userId, requestId: $persisted->getId());
 

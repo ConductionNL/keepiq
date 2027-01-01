@@ -347,21 +347,7 @@ class GroupShareService implements GroupShareServiceInterface {
 		$secret = $this->loadSecret(secretId: $entity->getSecretId());
 		$this->assertOwnerOrDelegate(secret: $secret, userId: $userId);
 
-		// Every row is judged before anything changes, so a row the pending
-		// quarantine scan cannot judge refuses the revoke rather than leave
-		// its copy behind with no row, and a quarantine this makes is not
-		// rolled back with it. A row it quarantines goes with the group share
-		// below and keeps its copy.
-		$live = [];
-		foreach ($this->bulkGrantMapper->findByGroupShare(groupShareId: $groupShareId) as $target) {
-			if ($this->quarantineScan->refuseUnjudged(
-				row: $target,
-				refusal: 'A share of this group waits for the share quarantine scan, so the group share cannot be revoked yet'
-			) !== true
-			) {
-				$live[] = $target;
-			}
-		}
+		$live = $this->judgeMemberShares(groupShareId: $groupShareId);
 
 		$this->db?->beginTransaction();
 		try {
@@ -385,6 +371,35 @@ class GroupShareService implements GroupShareServiceInterface {
 			['app' => 'keepiq']
 		);
 	}//end revokeGroupShare()
+
+	/**
+	 * Judge every member share of a group share before a revoke changes anything.
+	 *
+	 * A row the pending quarantine scan cannot judge refuses the revoke rather
+	 * than leave its copy behind with no row, and a quarantine this makes is not
+	 * rolled back with it. A row it quarantines goes with the group share and
+	 * keeps its copy, so it is left out of the returned live rows.
+	 *
+	 * @param string $groupShareId The GroupShare row ID
+	 *
+	 * @return array The member share rows still live
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge a row
+	 */
+	private function judgeMemberShares(string $groupShareId): array {
+		$live = [];
+		foreach ($this->bulkGrantMapper->findByGroupShare(groupShareId: $groupShareId) as $target) {
+			if ($this->quarantineScan->refuseUnjudged(
+				row: $target,
+				refusal: 'A share of this group waits for the share quarantine scan, so the group share cannot be revoked yet'
+			) !== true
+			) {
+				$live[] = $target;
+			}
+		}
+
+		return $live;
+	}//end judgeMemberShares()
 
 	/**
 	 * List the group shares for a given source secret — only visible to
@@ -457,27 +472,14 @@ class GroupShareService implements GroupShareServiceInterface {
 	public function handleNewGroupMember(string $userId, string $groupId): int {
 		$dispatched = 0;
 		foreach ($this->mapper->findByGroup($groupId) as $groupShare) {
-			try {
-				$secret = $this->secretMapper->findById($groupShare->getSecretId());
-			} catch (DoesNotExistException) {
+			$secret = $this->secretOfOther(groupShare: $groupShare, userId: $userId);
+			if ($secret === null) {
 				continue;
 			}
 
-			// Skip if the new member IS the owner.
-			if ($secret->getOwnerId() === $userId) {
+			$subject = $this->memberSubject(secret: $secret, userId: $userId);
+			if ($subject === null || ($subject === 'group_member_gained_write' && $groupShare->isFullAndLive() === false)) {
 				continue;
-			}
-
-			$subject = 'group_member_added';
-			$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
-			if ($copyGrade !== null) {
-				if ($copyGrade !== 'write' || $groupShare->isFullAndLive() === false
-					|| $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true
-				) {
-					continue;
-				}
-
-				$subject = 'group_member_gained_write';
 			}
 
 			$this->notificationService->notify(
@@ -498,6 +500,53 @@ class GroupShareService implements GroupShareServiceInterface {
 
 		return $dispatched;
 	}//end handleNewGroupMember()
+
+	/**
+	 * The notification subject for a new member: added when the member holds no copy, gained write
+	 * for a write copy (sent only through a full and live group share), null when the owner is not told.
+	 *
+	 * @param Secret $secret The shared secret
+	 * @param string $userId The new group member
+	 *
+	 * @return string|null
+	 */
+	private function memberSubject(Secret $secret, string $userId): ?string {
+		$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
+		if ($copyGrade === null) {
+			return 'group_member_added';
+		}
+
+		if ($copyGrade !== 'write' || $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true) {
+			return null;
+		}
+
+		return 'group_member_gained_write';
+	}//end memberSubject()
+
+	/**
+	 * The secret a group share shares, or null when it no longer exists or the user owns it.
+	 *
+	 * @param GroupShare $groupShare The group share
+	 * @param string     $userId     The new group member
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/changes/implement-user-sharing/tasks.md#4.4
+	 */
+	private function secretOfOther(GroupShare $groupShare, string $userId): ?Secret {
+		try {
+			$secret = $this->secretMapper->findById($groupShare->getSecretId());
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
+		// The new member IS the owner: nothing to approve.
+		if ($secret->getOwnerId() === $userId) {
+			return null;
+		}
+
+		return $secret;
+	}//end secretOfOther()
 
 	/**
 	 * Handle a member leaving a group — revoke only the ShareTargets that

@@ -117,10 +117,37 @@ export default {
 		command() {
 			const count = this.bulk.selectionCount
 			return {
-				archive: this.n('keepiq', 'Archive {count} secret', 'Archive {count} secrets', count, { count }),
-				unarchive: this.n('keepiq', 'Unarchive {count} secret', 'Unarchive {count} secrets', count, { count }),
-				restore: this.n('keepiq', 'Restore {count} secret', 'Restore {count} secrets', count, { count }),
-				purge: this.n('keepiq', 'Delete {count} secret for good', 'Delete {count} secrets for good', count, { count }),
+				archive: this.n(
+					'keepiq',
+					'Archive {count} secret',
+					'Archive {count} secrets',
+					count,
+					{ count },
+				),
+
+				unarchive: this.n(
+					'keepiq',
+					'Unarchive {count} secret',
+					'Unarchive {count} secrets',
+					count,
+					{ count },
+				),
+
+				restore: this.n(
+					'keepiq',
+					'Restore {count} secret',
+					'Restore {count} secrets',
+					count,
+					{ count },
+				),
+
+				purge: this.n(
+					'keepiq',
+					'Delete {count} secret for good',
+					'Delete {count} secrets for good',
+					count,
+					{ count },
+				),
 			}[this.action]
 		},
 

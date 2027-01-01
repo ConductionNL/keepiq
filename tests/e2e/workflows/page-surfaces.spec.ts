@@ -180,23 +180,19 @@ test.describe('Routed page surfaces — authenticated', () => {
 			.toBeGreaterThan(0)
 	})
 
-	test('PersonalActivityView renders the personal audit trail at #/my-activity', async ({
+	test('PersonalActivity renders the personal audit trail at #/my-activity', async ({
 		page,
 	}) => {
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'my-activity')
-		await expectComponentMounted(page, 'personal-activity-view')
+		const index = page.locator('[data-testid="cn-index-page"]')
+		await expect(index).toBeVisible({ timeout: 30_000 })
 		// Component-specific, not chrome: this heading exists on no other route.
-		await expect(
-			page
-				.locator('[data-testid="personal-activity-view"]')
-				.getByText('My activity', { exact: true }),
-		).toBeVisible()
-		// The trail is either populated or explicitly empty — both are the
-		// component's own rendering, and a third outcome (neither) would mean
-		// the body never resolved.
-		const rows = page.locator('[data-testid="personal-activity-item"]')
-		const empty = page.locator('[data-testid="personal-activity-empty"]')
+		await expect(index.getByText('My activity', { exact: true })).toBeVisible()
+		// The trail is either populated or explicitly empty — a third outcome
+		// (neither) would mean the body never resolved.
+		const rows = index.locator('tbody tr')
+		const empty = index.getByText('No activity recorded yet')
 		await expect
 			.poll(async () => (await rows.count()) + (await empty.count()), {
 				message: 'neither activity rows nor the empty state rendered',
@@ -407,6 +403,61 @@ test.describe('Routed page surfaces — authenticated', () => {
 		await expect(
 			page.locator('[data-testid="application-secrets-panel"]'),
 		).toBeVisible()
+	})
+
+	test('HandoversView renders the client handover list at #/handovers', async ({
+		page,
+	}) => {
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'handovers')
+		await expectComponentMounted(page, 'handovers-view')
+		// Component-specific, not chrome: the heading is scoped to the view root.
+		await expect(
+			page
+				.locator('[data-testid="handovers-view"]')
+				.getByRole('heading', { name: 'Client handovers' }),
+		).toBeVisible()
+		// The body resolves to the table, the not-staff / off notices or the
+		// error state. None of them means the shell mounted and never loaded.
+		const outcome = page.locator(
+			'[data-testid="handovers-table"], [data-testid="handovers-not-staff"], [data-testid="handovers-off"], [data-testid="handovers-error"], [data-testid="handovers-search"]',
+		)
+		await expect
+			.poll(async () => await outcome.count(), {
+				message: 'the handover list reached none of its terminal states',
+			})
+			.toBeGreaterThan(0)
+	})
+
+	test('HandoverFormView renders the new handover form at #/handovers/new', async ({
+		page,
+	}) => {
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'handovers/new')
+		await expectComponentMounted(page, 'handover-form')
+		// The form resolves to the form itself or to one of its own notices.
+		const outcome = page.locator(
+			'[data-testid="handover-submit"], [data-testid="handover-off"], [data-testid="handover-not-staff"], [data-testid="handover-no-clients"], [data-testid="handover-load-error"]',
+		)
+		await expect
+			.poll(async () => await outcome.count(), {
+				message: 'the handover form reached none of its terminal states',
+			})
+			.toBeGreaterThan(0)
+	})
+
+	test('RotationRequestView renders its shell at #/handovers/rotation/:id', async ({
+		page,
+	}) => {
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'handovers/rotation/e2e-unknown-request')
+		await expectComponentMounted(page, 'rotation-view')
+		// The back link belongs to this component only, and renders in every
+		// state (loading, load error, request).
+		await expect(page.locator('[data-testid="rotation-back"]')).toBeVisible()
+		await expect(page.locator('[data-testid="rotation-view"]')).toContainText(
+			'Client handovers',
+		)
 	})
 })
 

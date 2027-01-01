@@ -21,6 +21,9 @@ namespace OCA\Keepiq\Mcp;
 
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -102,27 +105,36 @@ class EntryMetadataTools {
 	 *
 	 * @return list<array<string,scalar|null>>
 	 */
-	private function rows(string $userId, ?string $folderId, ?string $typeId, ?string $query): array {
+	private function rows(string $userId, string|null $folderId, string|null $typeId, string|null $query): array {
+		$filters = new SecretListFilters(folderId: $folderId, typeId: $typeId);
 		if ($query !== null && trim($query) !== '') {
-			$found = array_filter(
-				$this->secretService->search(userId: $userId, term: $query, page: 1, limit: self::LIMIT)['items'],
-				static fn (array $row): bool => ($folderId === null || ($row['folderId'] ?? null) === $folderId)
-					&& ($typeId === null || ($row['typeId'] ?? null) === $typeId)
-			);
-			return $this->project(items: $found);
+			$hits = $this->secretService->search(
+				userId: $userId,
+				term: $query,
+				query: new SecretListQuery(window: new SecretListWindow(limit: self::LIMIT))
+			)['items'];
+			return $this->project(items: array_filter($hits, static fn (array $row): bool => self::matches(row: $row, filters: $filters)));
 		}
 
 		$items = $this->secretService->list(
 			userId: $userId,
-			folderId: $folderId,
-			sort: null,
-			direction: 'asc',
-			page: 1,
-			limit: self::LIMIT,
-			typeId: $typeId
+			query: new SecretListQuery(filters: $filters, window: new SecretListWindow(limit: self::LIMIT))
 		)['items'];
 		return $this->project(items: $items);
 	}//end rows()
+
+	/**
+	 * Whether a row is in the filtered folder and of the filtered type.
+	 *
+	 * @param array<string,mixed> $row A search hit
+	 * @param SecretListFilters $filters The folder and type filters
+	 *
+	 * @return bool
+	 */
+	private static function matches(array $row, SecretListFilters $filters): bool {
+		return ($filters->folderId === null || ($row['folderId'] ?? null) === $filters->folderId)
+			&& ($filters->typeId === null || ($row['typeId'] ?? null) === $filters->typeId);
+	}//end matches()
 
 	/**
 	 * Project each row onto the entry allow-list.

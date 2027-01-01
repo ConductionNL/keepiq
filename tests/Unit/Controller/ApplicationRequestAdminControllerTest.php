@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
 /**
  * Tests for the admin-scoped application-request surface.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationRequestAdminControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -79,7 +81,7 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -87,7 +89,7 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		return new ApplicationRequestAdminController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $session,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager),
@@ -127,6 +129,7 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-an-administrator-sees-what-an-application-is-asking-for
 	 */
 	public function testAnAdministratorSeesTheApplicationsRequests(): void {
 		$this->service->expects($this->once())
@@ -139,6 +142,28 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertCount(1, $response->getData());
 	}//end testAnAdministratorSeesTheApplicationsRequests()
+
+	/**
+	 * The admin listing carries request metadata only, never a submitted value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-the-listing-does-not-leak-the-token-or-the-values
+	 */
+	public function testTheListingCarriesNoSubmittedValue(): void {
+		$this->service->method('listForApplication')->willReturn([$this->row()]);
+
+		$rows = $this->controllerFor('admin', true)->index(id: 'app-1')->getData();
+
+		$this->assertSame(
+			[
+				'id', 'secretId', 'encryptionSuiteId', 'token', 'requestedFields', 'fieldSchemas',
+				'status', 'isReRequest', 'expiresAt', 'createdBy', 'createdAt', 'fulfilledAt',
+			],
+			array_keys($rows[0])
+		);
+	}//end testTheListingCarriesNoSubmittedValue()
 
 	/**
 	 * A non-administrator is refused, and the service is never consulted.

@@ -18,6 +18,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-files-his-copy-in-a-folder
+ * @spec openspec/specs/secret-version-history/spec.md#scenario-a-read-only-copy-keeps-no-version
  */
 
 declare(strict_types=1);
@@ -30,17 +31,21 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\SecretVersionAccessGuard;
+use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -71,7 +76,7 @@ class ReadOnlyCopyFilingTest extends TestCase {
 	 * @return \OCP\AppFramework\Http\JSONResponse
 	 */
 	private function put(array $params) {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($this->copy);
 		$secrets->method('advanceVersion')->willReturn(1);
 		$secrets->method('update')->willReturnCallback(
@@ -81,29 +86,44 @@ class ReadOnlyCopyFilingTest extends TestCase {
 			}
 		);
 
-		$folders = $this->createMock(FolderOwnershipGuard::class);
+		$folders = $this->createStub(FolderOwnershipGuard::class);
 		$folders->method('requireOwned')->willReturn(new Folder());
+
+		// No version of a read-only copy is ever stored, whatever the PUT does.
+		$versionMapper = $this->createMock(SecretVersionMapper::class);
+		$versionMapper->expects($this->never())->method('insert');
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
+		$versions = new SecretVersionService(
+			mapper: $versionMapper,
+			secretMapper: $secrets,
+			accessGuard: new SecretVersionAccessGuard(mapper: $versionMapper, secretMapper: $secrets, suiteMapper: $suites),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
+		);
 
 		$service = new SecretService(
 			mapper: $secrets,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $suites,
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $folders,
+			versionService: $versions,
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => array_key_exists($name, $params) ? $params[$name] : $default
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return (new SecretUpdateController($request, $service, $session))->update('copy');
@@ -146,10 +166,10 @@ class ReadOnlyCopyFilingTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider changesBesidesTheFolder
 	 *
 	 * @param array<string,mixed> $params The request body
 	 */
+	#[DataProvider('changesBesidesTheFolder')]
 	public function testAnythingBesidesTheFolderIsStillRefused(array $params): void {
 		$response = $this->put($params);
 

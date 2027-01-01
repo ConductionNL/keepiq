@@ -21,9 +21,9 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\GroupShare;
 use OCA\Keepiq\Db\GroupShareMapper;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegation;
@@ -37,10 +37,11 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\WriteLockService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IGroupManager;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
 /**
  * Tests for LinkShareService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -71,8 +73,8 @@ class LinkShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: LinkShareMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(LinkShareMapper::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		// The REAL authorization service over mocked mappers (keepiq#214):
 		// every secret is alice's own unless a test says otherwise.
@@ -134,7 +136,7 @@ class LinkShareServiceTest extends TestCase {
 		$this->service = new LinkShareService(
 			mapper: $this->mapper,
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,
@@ -195,7 +197,7 @@ class LinkShareServiceTest extends TestCase {
 	/**
 	 * Build a user-owned secret row.
 	 *
-	 * @param string $id      The secret id
+	 * @param string $id The secret id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
@@ -212,7 +214,7 @@ class LinkShareServiceTest extends TestCase {
 	 * Create a link share as $userId for $secretId with valid fields.
 	 *
 	 * @param string $secretId The secret id
-	 * @param string $userId   The acting user
+	 * @param string $userId The acting user
 	 *
 	 * @return LinkShare
 	 */
@@ -347,8 +349,8 @@ class LinkShareServiceTest extends TestCase {
 
 		return new LinkShareService(
 			mapper: $this->mapper,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,
@@ -453,12 +455,12 @@ class LinkShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSecretIsRefusedTheSameWay(): void {
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$service = new LinkShareService(
 			mapper: $this->mapper,
-			logger: $this->createMock(LoggerInterface::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $secrets,
 				delegationMapper: $this->delegations,
@@ -665,7 +667,7 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testGetByTokenReturnsValidShare(): void {
 		$share = $this->makeShare(['token' => 'good', 'usageCount' => 1, 'usageLimit' => 3]);
-		$this->mapper->method('findByToken')->with('good')->willReturn($share);
+		$this->mapper->method('findByToken')->willReturnMap([['good', $share]]);
 
 		$result = $this->service->getByToken('good');
 
@@ -748,8 +750,26 @@ class LinkShareServiceTest extends TestCase {
 	}//end testServeCountsTheUseBeforeReturningTheBlob()
 
 	/**
-	 * The serve that reaches the usage limit deletes the share, without a
-	 * confirm from the client.
+	 * After two serves without a confirmed decrypt, three attempts are left (REQ-KSR-003).
+	 *
+	 * @return void
+	 */
+	public function testServeSaysHowManyAttemptsAreLeft(): void {
+		$before = $this->makeShare(overrides: ['usageCount' => 1, 'usageLimit' => 10, 'failedAttempts' => 1]);
+		$after = $this->makeShare(overrides: ['usageCount' => 2, 'usageLimit' => 10, 'failedAttempts' => 2]);
+		$this->mapper->method('countServeIfAllowed')->willReturn(1);
+		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
+
+		$payload = $this->service->serve(token: 'tok');
+
+		$this->assertSame(expected: 3, actual: $payload['attemptsLeft']);
+		$this->assertArrayNotHasKey(key: 'failedAttempts', array: $payload);
+	}//end testServeSaysHowManyAttemptsAreLeft()
+
+	/**
+	 * The serve that reaches the usage limit burns the share: the snapshot
+	 * and salt are wiped and the row waits at most a day for its confirm
+	 * (REQ-KSR-006). The served payload still carries the snapshot.
 	 *
 	 * @return void
 	 */
@@ -758,13 +778,116 @@ class LinkShareServiceTest extends TestCase {
 		$after = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'failedAttempts' => 1]);
 		$this->mapper->method('countServeIfAllowed')->willReturn(1);
 		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
-		$this->mapper->expects($this->once())->method('delete')->with($after);
+		$this->mapper->expects($this->never())->method('delete');
+		$this->mapper->expects($this->once())->method('update')->with($after);
 
-		$this->service->serve('tok');
+		$payload = $this->service->serve('tok');
+
+		$this->assertSame('blob', $payload['encryptedSecretSnapshot']);
+		$this->assertSame('', $after->getEncryptedSecretSnapshot());
+		$this->assertSame('', $after->getArgon2idSalt());
+		$this->assertTrue($after->isBurnt());
+		$window = $after->getExpiresAt()->getTimestamp() - time();
+		$this->assertGreaterThan(LinkShareService::BURNT_CONFIRM_WINDOW - 60, $window);
+		$this->assertLessThanOrEqual(LinkShareService::BURNT_CONFIRM_WINDOW, $window);
 	}//end testServeBurnsAtTheUsageLimitWithoutAConfirm()
 
 	/**
-	 * The fifth serve without a confirmed decrypt deletes the share.
+	 * A burn keeps an earlier own expiry instead of extending it.
+	 *
+	 * @return void
+	 */
+	public function testServeBurnKeepsAnEarlierExpiry(): void {
+		$soon = new DateTime('+1 hour');
+		$before = $this->makeShare(['usageCount' => 0, 'usageLimit' => 1, 'expiresAt' => $soon]);
+		$after = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'expiresAt' => $soon]);
+		$this->mapper->method('countServeIfAllowed')->willReturn(1);
+		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
+
+		$this->service->serve('tok');
+
+		$this->assertSame($soon->getTimestamp(), $after->getExpiresAt()->getTimestamp());
+	}//end testServeBurnKeepsAnEarlierExpiry()
+
+	/**
+	 * A burnt share answers the generic 404 and is not deleted before its
+	 * window has passed, so the confirm can still arrive.
+	 *
+	 * @return void
+	 */
+	public function testGetByTokenRefusesABurntShareWithoutDeletingIt(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->getByToken('tok');
+	}//end testGetByTokenRefusesABurntShareWithoutDeletingIt()
+
+	/**
+	 * The confirm of a burnt share records 'bevestigd' and deletes it.
+	 *
+	 * @return void
+	 */
+	public function testConfirmAccessOfABurntShareDeletesIt(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+		$this->mapper->expects($this->never())->method('resetFailedAttempts');
+
+		$result = $this->service->confirmAccess('tok');
+
+		$this->assertSame('ls-1', $result->getId());
+	}//end testConfirmAccessOfABurntShareDeletesIt()
+
+	/**
+	 * A confirm after the window has passed deletes the share and throws.
+	 *
+	 * @return void
+	 */
+	public function testConfirmAccessAfterTheWindowThrows(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('-1 minute')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+
+		$this->expectException(RuntimeException::class);
+		$this->service->confirmAccess('tok');
+	}//end testConfirmAccessAfterTheWindowThrows()
+
+	/**
+	 * A failed decrypt of the last use deletes the burnt share: no confirm
+	 * will come.
+	 *
+	 * @return void
+	 */
+	public function testRecordFailedAttemptDeletesABurntShare(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->service->recordFailedAttempt('tok');
+	}//end testRecordFailedAttemptDeletesABurntShare()
+
+	/**
+	 * The sender's list hides a burnt share.
+	 *
+	 * @return void
+	 */
+	public function testListBySecretHidesBurntShares(): void {
+		$live = $this->makeShare(['id' => 'a']);
+		$burnt = $this->makeShare(['id' => 'b', 'usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '']);
+		$this->mapper->method('findBySecretId')->willReturn([$live, $burnt]);
+
+		$result = $this->service->listBySecret('secret-1', 'alice');
+
+		$this->assertCount(1, $result);
+		$this->assertSame('a', $result[0]->getId());
+	}//end testListBySecretHidesBurntShares()
+
+	/**
+	 * The fifth serve without a confirmed decrypt burns the share: no
+	 * snapshot is left, and a successful decrypt can still confirm.
 	 *
 	 * @return void
 	 */
@@ -773,9 +896,13 @@ class LinkShareServiceTest extends TestCase {
 		$after = $this->makeShare(['usageCount' => 5, 'usageLimit' => 10, 'failedAttempts' => 5]);
 		$this->mapper->method('countServeIfAllowed')->willReturn(1);
 		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
-		$this->mapper->expects($this->once())->method('delete')->with($after);
+		$this->mapper->expects($this->never())->method('delete');
+		$this->mapper->expects($this->once())->method('update')->with($after);
 
 		$this->service->serve('tok');
+
+		$this->assertTrue($after->isBurnt());
+		$this->assertSame('', $after->getArgon2idSalt());
 	}//end testServeBurnsAtTheAttemptCap()
 
 	/**
@@ -877,7 +1004,7 @@ class LinkShareServiceTest extends TestCase {
 	public function testListBySecretFiltersByOwner(): void {
 		$mine = $this->makeShare(['id' => 'a', 'createdBy' => 'alice']);
 		$theirs = $this->makeShare(['id' => 'b', 'createdBy' => 'bob']);
-		$this->mapper->method('findBySecretId')->with('secret-1')->willReturn([$mine, $theirs]);
+		$this->mapper->method('findBySecretId')->willReturnMap([['secret-1', [$mine, $theirs]]]);
 
 		$result = $this->service->listBySecret('secret-1', 'alice');
 
@@ -892,7 +1019,7 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testDeleteByOwnerSucceeds(): void {
 		$share = $this->makeShare(['id' => 'ls-7', 'createdBy' => 'alice']);
-		$this->mapper->method('findById')->with('ls-7')->willReturn($share);
+		$this->mapper->method('findById')->willReturnMap([['ls-7', $share]]);
 		$this->mapper->expects($this->once())->method('delete')->with($share);
 
 		$this->service->delete('ls-7', 'alice');
@@ -954,11 +1081,11 @@ class LinkShareServiceTest extends TestCase {
 	 */
 	public function testCreateStoresLogsAndAuditsTheLinkShare(): void {
 		$calls = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = ['info', $message];
 		});
-		$events = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$events = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$calls): void {
 			$calls[] = ['audit', $event->getActorId(), $event->getEventType(), $event->getObjectId() !== null, $event->getMetadata()];
 		});
@@ -969,7 +1096,7 @@ class LinkShareServiceTest extends TestCase {
 		$service = new LinkShareService(
 			mapper: $this->mapper,
 			logger: $logger,
-			writeLockService: $this->createMock(WriteLockService::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			shareAuth: new ShareAuthorizationService(
 				secretMapper: $this->secrets,
 				delegationMapper: $this->delegations,
@@ -997,4 +1124,73 @@ class LinkShareServiceTest extends TestCase {
 		$this->assertCount(3, $calls);
 		$this->assertSame('2099-05-06T07:08:09+00:00', $calls[2][4]['expiresAt'] ?? null);
 	}//end testCreateStoresLogsAndAuditsTheLinkShare()
+
+	/**
+	 * Two links on one secret: revoking one leaves the other usable with its own token, salt and limit.
+	 *
+	 * @return void
+	 */
+	public function testConcurrentLinksAreIndependent(): void {
+		$table = [];
+		$this->mapper->method('insert')->willReturnCallback(
+			static function (LinkShare $share) use (&$table): LinkShare {
+				$table[$share->getId()] = $share;
+				return $share;
+			}
+		);
+		$this->mapper->method('findById')->willReturnCallback(
+			static function (string $id) use (&$table): LinkShare {
+				return $table[$id] ?? throw new DoesNotExistException('gone');
+			}
+		);
+		$this->mapper->method('findByToken')->willReturnCallback(
+			static function (string $token) use (&$table): LinkShare {
+				foreach ($table as $share) {
+					if ($share->getToken() === $token) {
+						return $share;
+					}
+				}
+
+				throw new DoesNotExistException('gone');
+			}
+		);
+		$this->mapper->method('delete')->willReturnCallback(
+			static function (LinkShare $share) use (&$table): LinkShare {
+				unset($table[$share->getId()]);
+				return $share;
+			}
+		);
+		$link = fn (string $salt, int $limit): LinkShare => $this->service->create(
+			link: new NewLinkShare(
+				secretId: 'secret-9',
+				encryptedSnapshot: 'blob-' . $salt,
+				salt: $salt,
+				encryptionSuiteId: 'suite-42',
+				usageLimit: $limit,
+				expiresAt: null,
+				userId: 'alice'
+			)
+		);
+		$first = $link('salt-a', 1);
+		$second = $link('salt-b', 5);
+		$this->assertNotSame($first->getId(), $second->getId());
+		$this->assertNotSame($first->getToken(), $second->getToken());
+
+		$this->service->delete(id: $first->getId(), userId: 'alice');
+
+		$refused = false;
+		try {
+			$this->service->getByToken($first->getToken());
+		} catch (RuntimeException) {
+			$refused = true;
+		}
+
+		$this->assertTrue($refused, 'the revoked link still opens');
+
+		$other = $this->service->getByToken($second->getToken());
+		$this->assertSame($second->getId(), $other->getId());
+		$this->assertSame('salt-b', $other->getArgon2idSalt());
+		$this->assertSame('blob-salt-b', $other->getEncryptedSecretSnapshot());
+		$this->assertSame(5, $other->getUsageLimit());
+	}//end testConcurrentLinksAreIndependent()
 }//end class

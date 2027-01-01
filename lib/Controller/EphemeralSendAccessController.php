@@ -63,6 +63,8 @@ class EphemeralSendAccessController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/ephemeral-send/spec.md#requirement-anonymous-recipient-access-with-no-account
 	 */
 	#[PublicPage]
@@ -83,6 +85,8 @@ class EphemeralSendAccessController extends Controller {
 	 * @param string $token The URL token
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/ephemeral-send/spec.md#requirement-anonymous-recipient-access-with-no-account
 	 */
@@ -105,6 +109,8 @@ class EphemeralSendAccessController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/ephemeral-send/spec.md#requirement-burn-after-read-and-optional-expiry
 	 */
 	#[PublicPage]
@@ -124,6 +130,8 @@ class EphemeralSendAccessController extends Controller {
 	 * @param string $token The URL token
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-brute-force-attempts-burn-the-send
 	 */

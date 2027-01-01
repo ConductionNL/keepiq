@@ -27,6 +27,7 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\FederatedValueFields;
 use OCA\Keepiq\Service\JudgedShareRows;
+use OCA\Keepiq\Service\LockedSync;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
@@ -123,9 +124,7 @@ class ShareSyncGuards {
 	 * must get the new value.
 	 *
 	 * @param ShareSyncService $sync Who may write the source
-	 * @param Secret $source The source secret being synced
-	 * @param array<int,array<string,string|null>> $updates The per-recipient blobs
-	 * @param string $userId The requesting user
+	 * @param LockedSync $locked The source secret being synced, the per-recipient blobs and the requesting user
 	 * @param JudgedShareRows|null $judged The source's rows already judged for this sync, or null to read them
 	 *
 	 * @return array{0:string|null,1:array<string,bool>} How the audit names the write now, and the ids to write
@@ -137,20 +136,15 @@ class ShareSyncGuards {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
-	public function assertGroupWrite(
-		ShareSyncService $sync,
-		Secret $source,
-		array $updates,
-		string $userId,
-		?JudgedShareRows $judged = null,
-	): array {
+	public function assertGroupWrite(ShareSyncService $sync, LockedSync $locked, ?JudgedShareRows $judged = null): array {
+		$source = $locked->source;
 		// Read again, as share-save's assertStillWriter() does: becoming a
 		// read-only or use-only copy does not move the version the lock checks.
 		$current = $this->auth->loadSecret(secretId: $source->getId());
 		$this->assertWritable(source: $current);
 
-		$writesOn = $sync->resolveSyncWriter(source: $current, userId: $userId);
-		$this->assertBody(updates: $updates);
+		$writesOn = $sync->resolveSyncWriter(source: $current, userId: $locked->terms->userId);
+		$this->assertBody(updates: $locked->updates);
 
 		$live = $this->liveCopies(source: $source, leaveOut: null, judged: $judged);
 		// As share-save: a copy whose row the pending scan cannot judge is
@@ -161,19 +155,9 @@ class ShareSyncGuards {
 
 		$required = [$source->getId() => ['secretId' => $source->getId(), 'holder' => 'owner', 'targetUserId' => null]] + $live['copies'];
 
-		[$named, $valueless] = $this->namedRows(updates: $updates);
-		if (array_diff_key($required, $named) !== [] || array_diff_key($named, $required, $live['ignored']) !== []) {
-			throw new InvalidArgumentException(
-				message: 'Name the source and every copy whose access has not ended, and nothing else'
-			);
-		}
-
-		foreach (array_keys(array_intersect_key($valueless, $required)) as $copyId) {
-			$this->assertHolderHasNoVaultKey(source: $source, copy: $required[$copyId]);
-			// No vault key to encrypt for: the row keeps its value. A copy keeps
-			// its version too; the source's version already moved with the lock.
-			unset($required[$copyId]);
-		}
+		[$named, $valueless] = $this->namedRows(updates: $locked->updates);
+		$this->assertNamesExactly(missing: array_diff_key($required, $named), unexpected: array_diff_key($named, $required, $live['ignored']));
+		$required = array_diff_key($required, $this->valuelessCopiesToLeave(source: $source, copies: array_intersect_key($required, $valueless)));
 
 		return [$writesOn, array_fill_keys(array_keys($required), true)];
 	}//end assertGroupWrite()
@@ -423,32 +407,116 @@ class ShareSyncGuards {
 	 * @throws InvalidArgumentException When a row does not mirror the source
 	 */
 	private function mirrorField(string $field, bool $sourceHolds, array $rows, array $updates): array {
-		$blobs = new FederatedValueFields();
-		$carried = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
-		foreach ($rows as $index => $update) {
-			if ($this->carriesValue(update: $update) === false) {
-				continue;
+		$carried     = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
+		$whenLeftOut = self::whenLeftOut(sourceHolds: $sourceHolds, carried: $carried);
+		foreach (array_filter($rows, fn (array $update): bool => $this->carriesValue(update: $update)) as $index => $update) {
+			// A row that carries the field is checked; one that leaves it out does what whenLeftOut() says.
+			$action = $whenLeftOut;
+			if (array_key_exists($field, $update) === true) {
+				$action = 'check';
 			}
 
-			$present = array_key_exists($field, $update);
-			if ($present === false && $sourceHolds === false) {
+			if ($action === 'clear') {
 				$updates[$index][$field] = null;
-				continue;
 			}
 
-			if ($present === false && $carried === false) {
-				continue;
-			}
-
-			if (($blobs->blob(value: $update[$field] ?? null) !== null) !== $sourceHolds) {
-				throw new InvalidArgumentException(
-					message: 'Every row must carry the '.$field.' the source holds, and none it does not'
-				);
+			if ($action === 'check') {
+				$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
 			}
 		}
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * What a row that carries a value but leaves the field out does: blank the field when the source holds none,
+	 * check it against the source when another row carries it, else leave it alone.
+	 *
+	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
+	 * @param bool $carried     Whether any row of the sync carries the field
+	 *
+	 * @return string `clear`, `check` or `skip`
+	 */
+	private static function whenLeftOut(bool $sourceHolds, bool $carried): string {
+		if ($sourceHolds === false) {
+			return 'clear';
+		}
+
+		if ($carried === true) {
+			return 'check';
+		}
+
+		return 'skip';
+	}//end whenLeftOut()
+
+	/**
+	 * Refuse a sync that does not name the source and every live copy, and nothing else.
+	 *
+	 * @param array<int|string,mixed> $missing The required rows the sync does not name
+	 * @param array<int|string,mixed> $unexpected The named rows that are neither required nor ignored
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a required row is missing or an unexpected one is named
+	 */
+	private function assertNamesExactly(array $missing, array $unexpected): void {
+		if ($missing !== [] || $unexpected !== []) {
+			throw new InvalidArgumentException(
+				message: 'Name the source and every copy whose access has not ended, and nothing else'
+			);
+		}
+	}//end assertNamesExactly()
+
+	/**
+	 * The copies a sync names without a value that are left out of the write,
+	 * once their holder is shown to have no vault key.
+	 *
+	 * @param Secret $source The source secret
+	 * @param array<int|string,array<string,mixed>> $copies The required rows the sync names without a value
+	 *
+	 * @return array<int|string,array<string,mixed>> The rows to leave out of the write
+	 *
+	 * @throws InvalidArgumentException When a valueless copy's holder has a vault key
+	 */
+	private function valuelessCopiesToLeave(Secret $source, array $copies): array {
+		foreach ($copies as $copy) {
+			$this->assertHolderHasNoVaultKey(source: $source, copy: $copy);
+		}
+
+		// No vault key to encrypt for: the row keeps its value. A copy keeps
+		// its version too; the source's version already moved with the lock.
+		return $copies;
+	}//end valuelessCopiesToLeave()
+
+	/**
+	 * Whether an update row carries a value blob for a field.
+	 *
+	 * @param array<string,mixed> $update The blob row
+	 * @param string $field `totp` or `passkeys`
+	 *
+	 * @return bool
+	 */
+	private function rowHolds(array $update, string $field): bool {
+		return (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
+	}//end rowHolds()
+
+	/**
+	 * Refuse a row whose value for a field disagrees with what the source holds.
+	 *
+	 * @param string $field `totp` or `passkeys`
+	 * @param bool $mirrors Whether the row's value for the field agrees with what the source holds
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the row does not mirror the source
+	 */
+	private function assertRowMirrorsSource(string $field, bool $mirrors): void {
+		if ($mirrors === false) {
+			throw new InvalidArgumentException(
+				message: 'Every row must carry the '.$field.' the source holds, and none it does not'
+			);
+		}
+	}//end assertRowMirrorsSource()
 
 	/**
 	 * Whether an update row carries ciphertext for its copy: a non-empty key,
@@ -459,10 +527,6 @@ class ShareSyncGuards {
 	 * @return bool
 	 */
 	private function carriesValue(array $update): bool {
-		if (isset($update['key']) === true && $update['key'] !== '') {
-			return true;
-		}
-
-		return array_intersect(array_diff(Secret::VALUE_FIELDS, ['key']), array_keys($update)) !== [];
+		return ($update['key'] ?? '') !== '' || array_intersect(array_diff(Secret::VALUE_FIELDS, ['key']), array_keys($update)) !== [];
 	}//end carriesValue()
 }//end class

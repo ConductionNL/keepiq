@@ -88,6 +88,8 @@ use Throwable;
  *   them, and that record is scan state, read with the completion it waits for.
  */
 class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
+	use DescribesCopyRestrictions;
+
 
 	/**
 	 * The app config key that records the generation a full pass completed in.
@@ -182,18 +184,18 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	private const TABLE = 'keepiq_share_targets';
 
 	/**
-	 * The secrets table.
-	 *
-	 * @var string
-	 */
-	private const SECRETS_TABLE = 'keepiq_secrets';
-
-	/**
 	 * The audit log table.
 	 *
 	 * @var string
 	 */
 	private const AUDIT_TABLE = 'keepiq_audit_log';
+
+	/**
+	 * Reads the candidate rows the scan judges.
+	 *
+	 * @var ShareQuarantineCandidateReader
+	 */
+	private ShareQuarantineCandidateReader $candidateReader;
 
 	/**
 	 * Constructor.
@@ -219,6 +221,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		private int $pageSize = self::PAGE_SIZE,
 		private AuditEventFactory $auditEvents = new AuditEventFactory(),
 	) {
+		$this->candidateReader = new ShareQuarantineCandidateReader(db: $db, pageSize: $pageSize);
 	}//end __construct()
 
 	/**
@@ -404,11 +407,9 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return string|null HELD_QUARANTINED or null
 	 */
 	private function judgeOnTheSpot(string $id): ?string {
-		$qb = $this->candidateQuery();
-		$qb->andWhere($qb->expr()->eq('st.id', $qb->createNamedParameter($id)));
-		$candidates = $this->candidates(qb: $qb);
-		if ($candidates !== []) {
-			$this->judge(row: $candidates[0], output: null);
+		$candidate = $this->candidateReader->one(id: $id);
+		if ($candidate !== null) {
+			$this->judge(row: $candidate, output: null);
 		}
 
 		// Read without the candidate query's quarantine filter: the row may
@@ -474,7 +475,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		$quarantined = 0;
 		$after = '';
 		do {
-			$page = $this->candidatePage(after: $after);
+			$page = $this->candidateReader->page(after: $after);
 			foreach ($page as $row) {
 				$after = $row['id'];
 				if ($this->judge(row: $row, output: $output) === true) {
@@ -498,139 +499,91 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	}//end generation()
 
 	/**
-	 * One page of candidates after the given row id.
-	 *
-	 * @param string $after The last row id of the previous page ('' for the first)
-	 *
-	 * @return list<array<string,string>> Rows keyed id, sourceSecretId, targetUserId, secretId, createdBy,
-	 *                                    rowCreatedAt, copyCreatedAt, createdAsSecret ('1' or '0'),
-	 *                                    copyUseOnly ('1' or '0') and copyAccessEndsAt ('' when none)
-	 */
-	private function candidatePage(string $after): array {
-		$qb = $this->candidateQuery();
-		$qb->andWhere($qb->expr()->gt('st.id', $qb->createNamedParameter($after)))
-			->orderBy('st.id', 'ASC')
-			->setMaxResults($this->pageSize);
-
-		return $this->candidates(qb: $qb);
-	}//end candidatePage()
-
-	/**
-	 * The candidates a candidateQuery() returns.
-	 *
-	 * @param IQueryBuilder $qb The candidate query
-	 *
-	 * @return list<array<string,string>> Rows as candidatePage() describes them
-	 */
-	private function candidates(IQueryBuilder $qb): array {
-		$rows   = [];
-		$result = $qb->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			$accessEndsAt = $this->toDateTime(value: (string)$row['copy_access_expires_at']);
-			$rows[]       = [
-				'id' => (string)$row['id'],
-				'sourceSecretId' => (string)$row['source_secret_id'],
-				'targetUserId' => (string)$row['target_user_id'],
-				'secretId' => (string)$row['secret_id'],
-				'createdBy' => (string)$row['created_by'],
-				'rowCreatedAt' => (string)$row['row_created_at'],
-				'copyCreatedAt' => (string)$row['copy_created_at'],
-				'createdAsSecret' => (string)(int)($row['created_entry_id'] !== null),
-				'copyUseOnly' => (string)(int)(bool)$row['copy_use_only'],
-				'copyAccessEndsAt' => ($accessEndsAt?->format(DATE_ATOM) ?? ''),
-			];
-		}
-
-		$result->closeCursor();
-
-		return $rows;
-	}//end candidates()
-
-	/**
-	 * The candidates: live, unjudged rows whose copy was created before the
-	 * row or has a `secret.created` entry. Every server-minted copy shares its
-	 * row's second and has no such entry, so this leaves out nearly every
-	 * legitimate row in SQL.
-	 *
-	 * @return IQueryBuilder
-	 */
-	private function candidateQuery(): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('st.id', 'st.source_secret_id', 'st.target_user_id', 'st.secret_id', 'st.created_by')
-			->selectAlias('st.created_at', 'row_created_at')
-			->selectAlias('s.created_at', 'copy_created_at')
-			->selectAlias('s.use_only', 'copy_use_only')
-			->selectAlias('s.access_expires_at', 'copy_access_expires_at')
-			->selectAlias('c.id', 'created_entry_id')
-			->from(self::TABLE, 'st')
-			->innerJoin('st', self::SECRETS_TABLE, 's', $qb->expr()->eq('s.id', 'st.secret_id'))
-			// The copy's `secret.created` entry, which no server-minted copy has.
-			->leftJoin(
-				'st',
-				self::AUDIT_TABLE,
-				'c',
-				$qb->expr()->andX(
-					$qb->expr()->eq('c.object_type', $qb->createNamedParameter('secret')),
-					$qb->expr()->eq('c.object_id', 'st.secret_id'),
-					$qb->expr()->eq('c.event_type', $qb->createNamedParameter(AuditEventTypes::SECRET_CREATED))
-				)
-			)
-			->where($qb->expr()->isNull('st.quarantined_at'))
-			->andWhere($qb->expr()->isNull('st.quarantine_reason'))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->lt('s.created_at', 'st.created_at'),
-					$qb->expr()->isNotNull('c.id')
-				)
-			);
-
-		return $qb;
-	}//end candidateQuery()
-
-	/**
 	 * Quarantine one candidate row when a signal holds.
 	 *
-	 * @param array<string,string> $row    The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row    The candidate, as ShareQuarantineCandidateReader::page() reads it
 	 * @param IOutput|null         $output The migration output
 	 *
 	 * @return bool Whether the row was quarantined
 	 */
 	private function judge(array $row, ?IOutput $output): bool {
-		$rowCreatedAt  = $this->toDateTime(value: $row['rowCreatedAt']);
-		$copyCreatedAt = $this->toDateTime(value: $row['copyCreatedAt']);
-		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+		$verdict = $this->verdict(row: $row);
+		if ($verdict === null || $this->quarantine(id: $row['id'], reason: $verdict['reason']) === false) {
 			return false;
 		}
 
-		$gap = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
-
-		$reason = null;
-		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
-			$reason = self::REASON_COPY_SHARED_BEFORE_ROW;
-		} elseif ($row['createdAsSecret'] === '1') {
-			$reason = self::REASON_COPY_CREATED_AS_SECRET;
-		} elseif ($gap > self::MINT_WINDOW_SECONDS) {
-			$reason = self::REASON_COPY_PREDATES_ROW;
-		}
-
-		if ($reason === null) {
-			return false;
-		}
-
-		if ($this->quarantine(id: $row['id'], reason: $reason) === false) {
-			return false;
-		}
-
-		$this->audit(row: $row, reason: $reason);
+		$this->audit(row: $row, reason: $verdict['reason']);
 		$this->report(
 			output: $output,
-			message: 'quarantined keepiq_share_targets row '.$row['id'].' ('.$reason.'; the copy predates it by '.$gap
+			message: 'quarantined keepiq_share_targets row '.$row['id'].' ('.$verdict['reason'].'; the copy predates it by '.$verdict['gap']
 				.'s); its secret was left untouched',
 			row: $row,
 		);
 
 		return true;
 	}//end judge()
+
+	/**
+	 * The reason to quarantine a candidate row and by how many seconds its copy predates it: the first signal about
+	 * the share rows that holds, else a copy that predates its share row by more than the mint window. Null when
+	 * either time is unreadable or no signal holds.
+	 *
+	 * @param array<string,string> $row The candidate, as ShareQuarantineCandidateReader::page() reads it
+	 *
+	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
+	 */
+	private function verdict(array $row): ?array {
+		$times = $this->createdTimes(row: $row);
+		if ($times === null) {
+			return null;
+		}
+
+		$gap    = ($times['row']->getTimestamp() - $times['copy']->getTimestamp());
+		$reason = $this->signalFor(row: $row, rowCreatedAt: $times['row']);
+		if ($reason !== null || $gap > self::MINT_WINDOW_SECONDS) {
+			// Without a signal about the share rows, the reason is a copy that predates its row by more than the mint window.
+			return ['reason' => ($reason ?? self::REASON_COPY_PREDATES_ROW), 'gap' => $gap];
+		}
+
+		return null;
+	}//end verdict()
+
+	/**
+	 * When a candidate's share row and its copy were created, or null when either time is unreadable.
+	 *
+	 * @param array<string,string> $row The candidate, as ShareQuarantineCandidateReader::page() reads it
+	 *
+	 * @return array{row: DateTime, copy: DateTime}|null
+	 */
+	private function createdTimes(array $row): ?array {
+		$rowCreatedAt  = (new StoredDateTime())->parse(value: $row['rowCreatedAt']);
+		$copyCreatedAt = (new StoredDateTime())->parse(value: $row['copyCreatedAt']);
+		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+			return null;
+		}
+
+		return ['row' => $rowCreatedAt, 'copy' => $copyCreatedAt];
+	}//end createdTimes()
+
+	/**
+	 * The first signal about the share rows that holds for a candidate row, or null when none does.
+	 *
+	 * @param array<string,string> $row          The candidate, as ShareQuarantineCandidateReader::page() reads it
+	 * @param DateTime             $rowCreatedAt When the share row was created
+	 *
+	 * @return string|null One of the REASON_ constants
+	 */
+	private function signalFor(array $row, DateTime $rowCreatedAt): ?string {
+		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
+			return self::REASON_COPY_SHARED_BEFORE_ROW;
+		}
+
+		if ($row['createdAsSecret'] === '1') {
+			return self::REASON_COPY_CREATED_AS_SECRET;
+		}
+
+		return null;
+	}//end signalFor()
 
 	/**
 	 * Whether the copy was shared, with anyone, no later than the given
@@ -727,7 +680,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * so neither depends on the app's listeners being registered when the scan
 	 * runs. Fail-soft: the row stays quarantined and the log keeps the error.
 	 *
-	 * @param array<string,string> $row    The row, as candidatePage() reads it
+	 * @param array<string,string> $row    The row, as ShareQuarantineCandidateReader::page() reads it
 	 * @param string               $reason The signal that caught it
 	 *
 	 * @return void
@@ -744,7 +697,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 					'copyId' => $row['secretId'],
 					'reason' => $reason,
 					'copyUseOnly' => ($row['copyUseOnly'] === '1'),
-					'copyAccessEndsAt' => $this->toDateTime(value: $row['copyAccessEndsAt'])?->format(DATE_ATOM),
+					'copyAccessEndsAt' => (new StoredDateTime())->parse(value: $row['copyAccessEndsAt'])?->format(DATE_ATOM),
 				],
 			);
 			$this->auditService->record($event);
@@ -766,7 +719,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 *
 	 * @param IOutput|null         $output  The migration output
 	 * @param string               $message What happened to the row
-	 * @param array<string,string> $row     The row, as candidatePage() reads it
+	 * @param array<string,string> $row     The row, as ShareQuarantineCandidateReader::page() reads it
 	 *
 	 * @return void
 	 */
@@ -790,45 +743,4 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 			]
 		);
 	}//end report()
-
-	/**
-	 * The restrictions the copy carries, for a report: a planted row's
-	 * restriction may have been written onto the target's own secret.
-	 *
-	 * @param array<string,string> $row The row, as candidatePage() reads it
-	 *
-	 * @return string '' when the copy carries none
-	 */
-	private function restrictionNote(array $row): string {
-		$notes = [];
-		if ($row['copyUseOnly'] === '1') {
-			$notes[] = 'is use-only';
-		}
-
-		if ($row['copyAccessEndsAt'] !== '') {
-			$notes[] = 'has its access end at '.$row['copyAccessEndsAt'];
-		}
-
-		if ($notes === []) {
-			return '';
-		}
-
-		return '; the copy '.implode(' and ', $notes);
-	}//end restrictionNote()
-
-	/**
-	 * Parse a stored datetime, or null when it cannot be read (so an unreadable
-	 * value never triggers a quarantine).
-	 *
-	 * @param string $value The stored datetime
-	 *
-	 * @return DateTime|null
-	 */
-	private function toDateTime(string $value): ?DateTime {
-		if ($value === '' || strtotime($value) === false) {
-			return null;
-		}
-
-		return new DateTime($value);
-	}//end toDateTime()
 }//end class

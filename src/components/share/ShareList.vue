@@ -41,10 +41,10 @@
 				<span
 					class="keepiq-share-list__user"
 					data-testid="share-row-target"
-					>{{ share.target_user_id }}</span
+					>{{ share.targetUserId }}</span
 				>
 				<span
-					v-if="share.group_share_id"
+					v-if="share.groupShareId"
 					class="keepiq-share-list__group-badge">
 					{{ t('keepiq', 'via group') }}
 				</span>

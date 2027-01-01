@@ -34,6 +34,8 @@ use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\RotationPolicyServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -61,6 +63,8 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @param IEventDispatcher|null $eventDispatcher The audit event dispatcher
 	 * @param IConfig|null $config The NC config (user max-age override)
 	 * @param AuditEventFactory $auditEvents The audit-event factory
+	 * @param FolderOwnershipGuard|null $folderOwnership Checks a folder policy names a folder the caller owns
+	 * @param ExpiryPolicyInput $policyInput Validates and normalises policy input
 	 *
 	 * @return void
 	 */
@@ -71,6 +75,8 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 		private ?IEventDispatcher $eventDispatcher = null,
 		private ?IConfig $config = null,
 		private AuditEventFactory $auditEvents = new AuditEventFactory(),
+		private ?FolderOwnershipGuard $folderOwnership = null,
+		private ExpiryPolicyInput $policyInput = new ExpiryPolicyInput(),
 	) {
 	}//end __construct()
 
@@ -176,22 +182,38 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md
 	 */
 	public function reminderDaysFor(Secret $secret): ?array {
-		$days = null;
+		$lists = [];
 		foreach ($this->policyMapper->findApplicable(ownerId: $secret->getOwnerId()) as $policy) {
-			$own = $policy->decodedReminderDays();
-			if ($own === null || $this->policyApplies(policy: $policy, secret: $secret) === false) {
-				continue;
+			$own = $this->applicableReminderDays(policy: $policy, secret: $secret);
+			if ($own !== null) {
+				$lists[] = $own;
 			}
-
-			$days = array_merge($days ?? [], array_map('intval', $own));
 		}
 
-		if ($days === null) {
+		if ($lists === []) {
 			return null;
 		}
 
-		return array_values(array_unique($days));
+		return array_values(array_unique(array_merge(...$lists)));
 	}//end reminderDaysFor()
+
+	/**
+	 * One policy's reminder days for a secret, or null when the policy sets
+	 * none or does not scope the secret.
+	 *
+	 * @param ExpiryPolicy $policy The policy
+	 * @param Secret $secret The secret
+	 *
+	 * @return array<int,int>|null
+	 */
+	private function applicableReminderDays(ExpiryPolicy $policy, Secret $secret): ?array {
+		$own = $policy->decodedReminderDays();
+		if ($own === null || $this->policyApplies(policy: $policy, secret: $secret) === false) {
+			return null;
+		}
+
+		return array_map('intval', $own);
+	}//end applicableReminderDays()
 
 	/**
 	 * Whether a policy's scope matches a secret.
@@ -230,27 +252,23 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * Create or update a type/folder policy for the caller.
 	 *
 	 * @param string $userId The caller
-	 * @param string $scope The scope (`type`|`folder`)
-	 * @param string $scopeId The scoped type/folder id
-	 * @param int|null $maxAgeDays Max credential age in days (null = reminder-only)
-	 * @param int[] $reminderDays Reminder thresholds in days
+	 * @param ExpiryPolicyTerms $terms The scope, the scoped type/folder id, the max age in days (null = reminder-only) and the reminder thresholds
 	 *
 	 * @return ExpiryPolicy
 	 *
 	 * @throws InvalidArgumentException On invalid input
+	 * @throws NotFoundException When a folder policy names a folder the caller does not own
 	 *
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies
 	 */
-	public function upsertPolicy(
-		string $userId,
-		string $scope,
-		string $scopeId,
-		?int $maxAgeDays,
-		array $reminderDays = [],
-	): ExpiryPolicy {
-		$this->assertPolicyInput(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays);
+	public function upsertPolicy(string $userId, ExpiryPolicyTerms $terms): ExpiryPolicy {
+		[$scope, $scopeId, $maxAgeDays, $reminderDays] = [$terms->scope, $terms->scopeId, $terms->maxAgeDays, $terms->reminderDays];
+		$this->policyInput->assertValid(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays);
+		if ($scope === 'folder') {
+			$this->assertOwnFolder(folderId: $scopeId, userId: $userId);
+		}
 
-		$encodedReminders = $this->encodeReminderDays(reminderDays: $reminderDays);
+		$encodedReminders = $this->policyInput->encodeReminderDays(reminderDays: $reminderDays);
 		$policy = $this->findScopedPolicy(userId: $userId, scope: $scope, scopeId: $scopeId);
 
 		$isNew = ($policy === null);
@@ -273,6 +291,33 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 
 		return $policy;
 	}//end upsertPolicy()
+
+	/**
+	 * Refuse a folder policy on a folder the caller does not own.
+	 *
+	 * A folder that does not exist and a folder of another user read the
+	 * same, so the answer does not reveal which folder ids exist.
+	 *
+	 * @param string $folderId The folder UUID the policy is scoped to
+	 * @param string $userId   The caller
+	 *
+	 * @return void
+	 *
+	 * @throws NotFoundException When the folder does not exist, is not the caller's, or cannot be checked
+	 *
+	 * @spec openspec/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies-with-admin-default-and-user-override
+	 */
+	private function assertOwnFolder(string $folderId, string $userId): void {
+		if ($this->folderOwnership === null) {
+			throw new NotFoundException(message: 'Folder not found');
+		}
+
+		try {
+			$this->folderOwnership->requireOwned(id: $folderId, userId: $userId);
+		} catch (ForbiddenException) {
+			throw new NotFoundException(message: 'Folder not found');
+		}
+	}//end assertOwnFolder()
 
 	/**
 	 * Insert a new policy, or update the one found for its scope.
@@ -312,50 +357,6 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 			],
 		);
 	}//end auditPolicyChange()
-
-	/**
-	 * Reject a policy the service cannot store.
-	 *
-	 * @param string $scope The policy scope (`type`|`folder`)
-	 * @param string $scopeId The scoped type or folder UUID
-	 * @param int|null $maxAgeDays The maximum key age in days, or null for none
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On an invalid scope, scopeId or age.
-	 */
-	private function assertPolicyInput(string $scope, string $scopeId, ?int $maxAgeDays): void {
-		if (in_array($scope, ['type', 'folder'], true) === false) {
-			throw new InvalidArgumentException('scope must be type or folder');
-		}
-
-		if ($scopeId === '') {
-			throw new InvalidArgumentException('scopeId is required');
-		}
-
-		if ($maxAgeDays !== null && $maxAgeDays < 1) {
-			throw new InvalidArgumentException('maxAgeDays must be positive or null');
-		}
-	}//end assertPolicyInput()
-
-	/**
-	 * Normalise the reminder thresholds to a stored JSON list of positive
-	 * ints, or null when none survive.
-	 *
-	 * @param array<int,mixed> $reminderDays The requested thresholds
-	 *
-	 * @return string|null
-	 */
-	private function encodeReminderDays(array $reminderDays): ?string {
-		$thresholds = array_values(
-			array_filter(array_map('intval', $reminderDays), static fn ($days) => $days > 0)
-		);
-		if ($thresholds === []) {
-			return null;
-		}
-
-		return (string)json_encode($thresholds);
-	}//end encodeReminderDays()
 
 	/**
 	 * The caller's existing policy for a scope, or null when they have none.

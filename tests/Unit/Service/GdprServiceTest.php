@@ -32,11 +32,13 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\GdprService;
 use OCA\Keepiq\Service\SettingsService;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for GdprService::collectMetadata.
  */
+#[AllowMockObjectsWithoutExpectations]
 class GdprServiceTest extends TestCase {
 	use ShareTargetDatabase;
 
@@ -47,10 +49,10 @@ class GdprServiceTest extends TestCase {
 	 */
 	private function build(): array {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareMapper = $this->createMock(ShareTargetMapper::class);
-		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
-		$linkShareMapper = $this->createMock(LinkShareMapper::class);
-		$requestMapper = $this->createMock(SecretRequestMapper::class);
+		$shareMapper = $this->createStub(ShareTargetMapper::class);
+		$delegationMapper = $this->createStub(SecretDelegationMapper::class);
+		$linkShareMapper = $this->createStub(LinkShareMapper::class);
+		$requestMapper = $this->createStub(SecretRequestMapper::class);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$settingsService = $this->createMock(SettingsService::class);
 
@@ -74,7 +76,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testCollectMetadataHasAllSections(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$suiteMapper->method('findByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn(['default_view' => 'list']);
 
@@ -83,9 +85,13 @@ class GdprServiceTest extends TestCase {
 		$this->assertSame('keepiq-gdpr-metadata', $doc['format']);
 		$this->assertSame(1, $doc['version']);
 		$this->assertSame('alice', $doc['subject']);
-		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings'] as $section) {
+		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings', 'attachments', 'organisation'] as $section) {
 			$this->assertArrayHasKey($section, $doc);
 		}
+		// The two notes say what the document leaves out, and why.
+		$this->assertSame(['privateKeyExcluded', 'vaultHalf'], array_keys($doc['notes']));
+		$this->assertStringContainsString('private-key blobs are excluded', $doc['notes']['privateKeyExcluded']);
+		$this->assertStringContainsString('never produced server-side (ADR-003)', $doc['notes']['vaultHalf']);
 
 		$this->assertSame(['default_view' => 'list'], $doc['settings']);
 	}//end testCollectMetadataHasAllSections()
@@ -98,7 +104,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testSuitePrivateKeyExcludedWithNote(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn([]);
 
 		$suite = new EncryptionSuite();
@@ -137,13 +143,13 @@ class GdprServiceTest extends TestCase {
 		$link->setCreatedBy('dave');
 		$link->setOriginalCreatedBy('alice');
 
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([]);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getUserPreferences')->willReturn([]);
-		$linkShareMapper = $this->createMock(LinkShareMapper::class);
+		$linkShareMapper = $this->createStub(LinkShareMapper::class);
 		$linkShareMapper->method('findByCreatedBy')->willReturnCallback(
 			static fn (string $userId): array => array_values(array_filter([$link], static fn (LinkShare $row): bool => $row->getCreatedBy() === $userId))
 		);
@@ -153,10 +159,10 @@ class GdprServiceTest extends TestCase {
 
 		$service = new GdprService(
 			secretMapper: $secretMapper,
-			shareMapper: $this->createMock(ShareTargetMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			shareMapper: $this->createStub(ShareTargetMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			linkShareMapper: $linkShareMapper,
-			requestMapper: $this->createMock(SecretRequestMapper::class),
+			requestMapper: $this->createStub(SecretRequestMapper::class),
 			suiteMapper: $suiteMapper,
 			settingsService: $settingsService,
 		);
@@ -184,8 +190,8 @@ class GdprServiceTest extends TestCase {
 	public function testStrictlySelfScoped(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
 		$secretMapper->expects($this->once())
-			->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 100000, 0)
+			->method('findAllByOwner')
+			->with('user', 'alice')
 			->willReturn([]);
 		$suiteMapper->expects($this->once())
 			->method('findByOwner')
@@ -237,11 +243,11 @@ class GdprServiceTest extends TestCase {
 			$doc = (new GdprService(
 				secretMapper: new SecretMapper(db: $this->db),
 				shareMapper: new ShareTargetMapper(db: $this->db),
-				delegationMapper: $this->createMock(SecretDelegationMapper::class),
-				linkShareMapper: $this->createMock(LinkShareMapper::class),
-				requestMapper: $this->createMock(SecretRequestMapper::class),
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				settingsService: $this->createMock(SettingsService::class),
+				delegationMapper: $this->createStub(SecretDelegationMapper::class),
+				linkShareMapper: $this->createStub(LinkShareMapper::class),
+				requestMapper: $this->createStub(SecretRequestMapper::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				settingsService: $this->createStub(SettingsService::class),
 				quarantinedMapper: new QuarantinedShareTargetMapper(db: $this->db),
 			))->collectMetadata($subject);
 

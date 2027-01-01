@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\RotationFlagService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,14 +42,14 @@ use PHPUnit\Framework\TestCase;
  */
 class RotationFlagServiceTest extends TestCase {
 	/**
-	 * @var RotationFlagMapper&MockObject
+	 * @var RotationFlagMapper&Stub
 	 */
 	private RotationFlagMapper&MockObject $flagMapper;
 
 	/**
 	 * @var SecretMapper&MockObject
 	 */
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
 	/**
 	 * The audit events dispatched.
@@ -71,14 +72,14 @@ class RotationFlagServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->flagMapper   = $this->createMock(RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setKeyUpdatedAt(new DateTime('2026-01-02T00:00:00Z'));
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$this->flagMapper->method('update')->willReturnArgument(0);
 		$this->flagMapper->method('insert')->willReturnArgument(0);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->events[] = $event;
 		});

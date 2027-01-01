@@ -238,6 +238,31 @@ describe('org policy', () => {
 	})
 
 	it.each([
+		['^[a-zA-Z0-9]{8}$', /^[a-zA-Z0-9]{8}$/],
+		['^[a-zA-Z0-9!@#]{8,12}$', /^[a-zA-Z0-9!@#]{8,12}$/],
+		['/^[^\\s<>]{8}$/', /^[^\s<>]{8}$/],
+	])('puts every required class in a value from %s', (regex, pattern) => {
+		const policy = {
+			policy_enabled: true,
+			generator_min_length: 8,
+			generator_require_upper: true,
+			generator_require_lower: true,
+			generator_require_digit: true,
+			generator_require_symbol: !regex.includes('a-zA-Z0-9]'),
+		}
+		for (let seed = 1; seed <= 2000; seed++) {
+			const key = generateKey({ regex }, policy, seededRandom(seed))
+			expect(key).toMatch(pattern)
+			expect(key).toMatch(/[A-Z]/)
+			expect(key).toMatch(/[a-z]/)
+			expect(key).toMatch(/[0-9]/)
+			if (policy.generator_require_symbol) {
+				expect(key).toMatch(SPECIAL)
+			}
+		}
+	})
+
+	it.each([
 		['generator_require_upper', 'includeUppercase', /[A-Z]/],
 		['generator_require_lower', 'includeLowercase', /[a-z]/],
 		['generator_require_digit', 'includeDigits', /[0-9]/],

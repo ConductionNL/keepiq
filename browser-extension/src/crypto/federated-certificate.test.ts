@@ -1,6 +1,6 @@
 import { createPublicKey, X509Certificate } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { caConstraintsChain, FEDERATION_NAMES, federationChain, phpseclibChain } from '@/src/testing/vectors'
+import { caConstraintsChain, cloudIdCases, FEDERATION_NAMES, federationChain, phpseclibChain } from '@/src/testing/vectors'
 import { fromBase64, toBase64 } from './base64'
 import { canonicalCloudId, FederatedCertificateError, verifyFederatedCertificate, type FederatedCertificateInput } from './federated-certificate'
 import { extractSpki, importPrivateKey, importSpki, pemToPkcs8, rsaDecrypt, rsaEncrypt } from './rsa'
@@ -177,6 +177,13 @@ describe('verifyFederatedCertificate', () => {
 		expect(await reasonOf(verify({ cloudId: 'BOB@cloud.partner.example' }))).toBe('name_mismatch')
 		expect(await reasonOf(verify({ cloudId: 'bob@cloud.partner.example.evil' }))).toBe('name_mismatch')
 		expect(await reasonOf(verify({ cloudId: 'bob@http://cloud.other.example' }))).toBe('name_mismatch')
+	})
+
+	it('splits the common name where Nextcloud splits a cloud id', async () => {
+		await expect(verify({ certificate: F.aliceEmail, cloudId: 'alice@example.com@Cloud.Partner.example' })).resolves.toMatchObject({ fingerprint: FINGERPRINT })
+		await expect(verify({ certificate: F.bobPath, cloudId: 'bob@cloud.partner.example/NC' })).resolves.toMatchObject({ fingerprint: FINGERPRINT })
+		expect(await reasonOf(verify({ certificate: F.bobPath, cloudId: 'bob@cloud.partner.example/nc' }))).toBe('name_mismatch')
+		expect(await reasonOf(verify({ certificate: F.bobAtRemote, cloudId: 'bob@hostB:443@cloud.partner.example' }))).toBe('name_mismatch')
 	})
 
 	it('refuses a certificate outside its validity', async () => {
@@ -681,14 +688,11 @@ describe('verifyFederatedCertificate on chains built here', () => {
 })
 
 describe('canonicalCloudId', () => {
-	it.each([
-		['bob@http://Cloud.Partner.example/', 'bob@cloud.partner.example'],
-		['Bob@https://cloud.partner.example:8443/nc', 'Bob@cloud.partner.example:8443/nc'],
-		['bob@Cloud.Partner.example/NC/', 'bob@cloud.partner.example/NC'],
-		['bob', ''],
-		['bob@', ''],
-		[null, ''],
-	])('%s → %s', (input, expected) => {
+	it.each(cloudIdCases().map((c) => [c.name, c.input, c.canonical]))('%s: %s → %s', (_, input, expected) => {
 		expect(canonicalCloudId(input)).toBe(expected)
+	})
+
+	it('gives nothing for null', () => {
+		expect(canonicalCloudId(null)).toBe('')
 	})
 })

@@ -33,6 +33,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCA\Keepiq\Service\EmergencyAccessService;
 use OCA\Keepiq\Service\EmergencyDesignation;
@@ -40,12 +41,14 @@ use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the emergency-access lifecycle service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessServiceTest extends TestCase {
 
 	/**
@@ -92,7 +95,7 @@ class EmergencyAccessServiceTest extends TestCase {
 		$this->mapper = $this->createMock(EmergencyContactMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
-		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->dispatcher = $this->createStub(IEventDispatcher::class);
 		$this->dispatched = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
@@ -109,7 +112,7 @@ class EmergencyAccessServiceTest extends TestCase {
 			suiteMapper: $this->suiteMapper,
 			notificationService: $this->notificationService,
 			auditTrail: $auditTrail,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->invalidationService = new EmergencyEnvelopeInvalidationService(
@@ -192,6 +195,8 @@ class EmergencyAccessServiceTest extends TestCase {
 		);
 
 		$this->assertSame(EmergencyContact::STATE_GRANTED, $contact->getState());
+		$this->assertSame(EmergencyContact::ACCESS_VIEW, $contact->getAccessLevel());
+		$this->assertSame(7, $contact->getWaitPeriodDays());
 		$this->assertSame('ENVELOPE-CIPHERTEXT', $contact->getRecoveryEnvelope());
 		$this->assertSame(1, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_GRANTED));
 	}//end testDesignateCreatesGrantedRelationship()
@@ -223,7 +228,9 @@ class EmergencyAccessServiceTest extends TestCase {
 	 */
 	public function testDesignateRejectsGranteeWithoutSuite(): void {
 		$this->suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->expects($this->never())->method('insert');
 		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessageMatches('/encryption suite/i');
 		$this->service->designate(new EmergencyDesignation('alice', 'bob', 7, 'view', 'ENV'));
 	}//end testDesignateRejectsGranteeWithoutSuite()
 
@@ -245,6 +252,16 @@ class EmergencyAccessServiceTest extends TestCase {
 		$this->assertSame(EmergencyContact::STATE_REQUESTED, $contact->getState());
 		$this->assertNotNull($contact->getRequestedAt());
 		$this->assertSame(1, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_REQUESTED));
+
+		// The 7-day timer runs from now: the request is not approved yet, and
+		// no envelope is released to the grantee.
+		$this->assertSame(EmergencyContact::STATE_REQUESTED, $this->service->promoteIfElapsed(contact: $contact)->getState());
+		try {
+			$this->service->fetchEnvelope(granteeUserId: 'bob', id: 'rel-1');
+			$this->fail('The envelope was released on a fresh request.');
+		} catch (ForbiddenException) {
+			$this->assertSame(0, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_ACCESSED));
+		}
 	}//end testRequestStartsTimerAndNotifiesGrantor()
 
 	/**
@@ -272,6 +289,10 @@ class EmergencyAccessServiceTest extends TestCase {
 		$this->assertSame(EmergencyContact::STATE_GRANTED, $contact->getState());
 		$this->assertNull($contact->getRequestedAt());
 		$this->assertSame(1, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_DECLINED));
+
+		// Declined: the grantee gets no envelope.
+		$this->expectException(ForbiddenException::class);
+		$this->service->fetchEnvelope(granteeUserId: 'bob', id: 'rel-1');
 	}//end testDeclineReleasesNothing()
 
 	/**
@@ -370,9 +391,54 @@ class EmergencyAccessServiceTest extends TestCase {
 	}//end testRevokeDeletesEnvelope()
 
 	/**
+	 * A revoked contact cannot break glass: revoking deletes the relationship
+	 * with its envelope and any pending request, so a later request or envelope
+	 * fetch by the former grantee finds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#requirement-revoke-emergency-contact
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-revoked-contact-cannot-break-glass
+	 */
+	public function testRevokedContactCannotBreakGlass(): void {
+		$stored  = $this->contact(EmergencyContact::STATE_REQUESTED);
+		$deleted = false;
+		$this->mapper->method('findById')->willReturnCallback(
+			static function () use (&$stored, &$deleted): EmergencyContact {
+				if ($deleted === true) {
+					throw new DoesNotExistException('deleted');
+				}
+				return $stored;
+			}
+		);
+		$this->mapper->expects($this->once())->method('delete')->willReturnCallback(
+			static function (EmergencyContact $c) use (&$deleted): EmergencyContact {
+				$deleted = true;
+				return $c;
+			}
+		);
+
+		$this->service->revoke(grantorUserId: 'alice', id: 'rel-1');
+
+		try {
+			$this->service->request(granteeUserId: 'bob', id: 'rel-1');
+			$this->fail('A revoked contact could start a request.');
+		} catch (NotFoundException) {
+			$this->assertSame(0, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_REQUESTED));
+		}
+
+		// The fetch refuses in the same shape as a wrong state or caller (no oracle).
+		$this->expectException(ForbiddenException::class);
+		$this->service->fetchEnvelope(granteeUserId: 'bob', id: 'rel-1');
+	}//end testRevokedContactCannotBreakGlass()
+
+	/**
 	 * Suite rotation invalidates a grantor's envelopes and audits invalidated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-names-the-contacts-it-removed
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-finished-by-accepting-a-loss-names-the-contacts-it-removed
 	 */
 	public function testRotationInvalidatesGrantorEnvelopes(): void {
 		$this->mapper->method('findByGrantorSuite')->willReturn([$this->contact(EmergencyContact::STATE_GRANTED)]);

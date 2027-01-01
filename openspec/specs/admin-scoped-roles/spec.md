@@ -37,8 +37,10 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **GIVEN** a member of a group delegated only the "Applications and machine access" area and a pending application
 - **WHEN** they call `POST /api/v1/applications/{id}/approve`
 - **THEN** the application MUST be approved with that member recorded as approver
+- @e2e exclude covered by tests/Unit/Controller/ApplicationControllerCertificateTest.php::testAnApplicationsAreaHolderApprovesAndIsRecordedAsApprover (phpunit)
 
 #### Scenario: Instance administrator keeps every action
+@e2e exclude Server-side guard; covered by AdminAreaAuthorizerTest::testAnInstanceAdminHoldsEveryArea and AdminAreaGuardTest::testTheMiddlewareAdmitsOnlyTheArea (phpunit).
 
 - **GIVEN** an instance administrator with no Keepiq delegation
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` after password confirmation
@@ -49,12 +51,15 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 The admin handover panel in the secret sidebar and the team offboarding action MUST be available exactly to instance administrators and holders of the "People and offboarding" area. `GET /api/v1/delegations/capabilities` MUST report `canHandover` from the same check the handover endpoint enforces. Membership of the `vault_admin` group MUST NOT count as holding that area or any other area: the alias was removed in #1043, and the admin settings show no notice about that group.
 
 #### Scenario: Helpdesk member sees the handover panel
+@e2e exclude Needs a second group delegated in Nextcloud's Administration privileges; covered by DelegationHelpdeskHandoverTest (phpunit: a member delegated only People and offboarding gets canHandover and passes the handover check through the real area authorizer, an audit-only member does not) and tests/components/AdminHandoverPanel.spec.js 'shows the panel to a holder of the handover capability and nothing to anyone else' (vitest).
 
 - **GIVEN** a member of a group delegated only "People and offboarding", holding a share of a secret owned by another user
 - **WHEN** they open that secret's sidebar at `/secrets/{id}`
 - **THEN** the admin handover panel MUST be shown
+- @e2e exclude covered by tests/Unit/Service/PeopleAreaAgreementTest.php::testTheFlagAndBothGuardsAgree with 'people delegate' (a user delegated only PeopleAdminSettings gets canHandover true, and the handover guard admits them) and tests/components/AdminHandoverPanel.spec.js 'shows the panel to a holder of the handover capability and nothing to anyone else' (the sidebar's handover panel renders for canHandover true) (phpunit and vitest)
 
 #### Scenario: A vault_admin member without a delegation is refused
+@e2e exclude Covered by tests/Unit/Service/VaultAdminWithoutDelegationTest.php::testHandoverAndOffboardingAreRefusedAndCanHandoverIsFalse (a vault_admin member with no delegated area: canHandover false, the admin handover refused, offboarding refused before any share or transfer work) and tests/Unit/Controller/DelegationHandoverControllerTest.php::testCapabilitiesReportsFalseForANonAdmin (GET /api/v1/delegations/capabilities reports canHandover false) (phpunit).
 
 - **GIVEN** a member of the `vault_admin` group who is not an instance administrator, and no area is delegated to any of their groups
 - **WHEN** they ask for the admin handover of a secret they hold a share of, or offboard a team member

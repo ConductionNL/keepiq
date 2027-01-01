@@ -33,11 +33,13 @@ use OCA\Keepiq\Service\RecipientSecretCopyService;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretUrlService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RecipientSecretCopyService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class RecipientSecretCopyServiceTest extends TestCase {
 
 	/**
@@ -61,7 +63,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->service = new RecipientSecretCopyService(
 			secretMapper: $this->secretMapper,
-			copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class), typeService: $this->createMock(SecretTypeService::class)),
+			copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class), typeService: $this->createStub(SecretTypeService::class)),
 			partnerShares: $this->createStub(PartnerShareRevoker::class),
 		);
 	}//end setUp()
@@ -139,7 +141,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 	public function testCreateSetsEveryValueFieldOnTheCopy(): void {
 		$service = new RecipientSecretCopyService(
 			secretMapper: $this->secretMapper,
-			copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), typeService: $this->createMock(SecretTypeService::class)),
+			copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), typeService: $this->createStub(SecretTypeService::class)),
 			partnerShares: $this->createStub(PartnerShareRevoker::class),
 		);
 		$withFields = $this->secret('src-1', 'user', 'alice');
@@ -173,15 +175,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper());
 		$this->secretMapper->method('insert')->willReturnArgument(0);
 
-		$copy = $factory->create(
-			source: $this->secret('src-1', 'user', 'alice'),
-			targetUserId: 'bob',
-			encryptedKey: 'K',
-			encryptedLogin: 'L',
-			encryptedExtras: 'F',
-			encryptedTotp: 'T',
-			encryptedPasskeys: 'P',
-		);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: 'L', additionalFields: 'F', totp: 'T', passkeys: 'P'));
 
 		$this->assertSame(['K', 'L', 'F', 'T', 'P'], [$copy?->getKey(), $copy?->getLogin(), $copy?->getAdditionalFields(), $copy?->getTotp(), $copy?->getPasskeys()]);
 	}//end testTheCopyFactorySetsEveryValueFieldOnTheCopy()
@@ -195,7 +189,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 	public function testANewCopyCarriesTheSourcesExtraAddresses(): void {
 		$this->secretMapper->method('insert')->willReturnArgument(0);
 		$urlMapper = $this->createMock(SecretUrlMapper::class);
-		$urlMapper->method('findUrlsBySecretIds')->with(['src-1'])->willReturn(['src-1' => ['https://login.example.net', 'https://example.org']]);
+		$urlMapper->method('findUrlsBySecretIds')->willReturnMap([[['src-1'], ['src-1' => ['https://login.example.net', 'https://example.org']]]]);
 		$written = [];
 		$urlMapper->expects($this->once())->method('replaceForSecret')->willReturnCallback(
 			function (string $secretId, string $ownerId, array $urls) use (&$written): void {
@@ -204,7 +198,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		);
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), urls: new SecretUrlService($urlMapper));
 
-		$copy = $factory->create(source: $this->secret('src-1', 'user', 'alice'), targetUserId: 'bob', encryptedKey: 'K', encryptedLogin: null, encryptedExtras: null);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: null, additionalFields: null, totp: null, passkeys: null));
 
 		$this->assertNotNull($copy);
 		$this->assertSame([$copy->getId(), 'bob', ['https://login.example.net', 'https://example.org']], $written);
@@ -223,7 +217,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		$urlMapper->expects($this->never())->method('replaceForSecret');
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), urls: new SecretUrlService($urlMapper));
 
-		$copy = $factory->create(source: $this->secret('src-1', 'user', 'alice'), targetUserId: 'bob', encryptedKey: 'K', encryptedLogin: null, encryptedExtras: null);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: null, additionalFields: null, totp: null, passkeys: null));
 
 		$this->assertSame('bob', $copy?->getOwnerId());
 	}//end testASourceWithoutExtraAddressesWritesNoneOntoItsCopy()

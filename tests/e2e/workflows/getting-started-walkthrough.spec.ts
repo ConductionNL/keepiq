@@ -39,7 +39,11 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 		await api.dispose()
 		;({ context, page } = await signedInContext(browser, user))
 		page.on('request', (req) => {
-			if (/\/api\/preferences\/walkthrough[_a-z]*completed[_a-z]*version/i.test(req.url())) {
+			if (
+				/\/api\/preferences\/walkthrough[_a-z]*completed[_a-z]*version/i.test(
+					req.url(),
+				)
+			) {
 				preferenceRequests.push(`${req.method()} ${req.url()}`)
 			}
 		})
@@ -57,7 +61,9 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 		test.setTimeout(90_000)
 		await page.goto(APP_BASE, { waitUntil: 'domcontentloaded' })
 		// A new account owns no vault: the lock screen offers the setup form.
-		await expect(page.locator('.lock-screen input[type="password"]')).toHaveCount(2, { timeout: 40_000 })
+		await expect(
+			page.locator('.lock-screen input[type="password"]'),
+		).toHaveCount(2, { timeout: 40_000 })
 		// Give the shell the time it takes to compose and show a tour.
 		await page.waitForTimeout(4_000)
 		await expect(page.locator('.cn-walkthrough')).toHaveCount(0)
@@ -66,6 +72,7 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 	})
 
 	// Proves the first test could fail: the same account, once unlocked, does get the tour.
+	// @e2e getting-started-walkthrough::unlocking-brings-the-tour
 	test('once the vault is set up and unlocked, the welcome step appears', async () => {
 		test.setTimeout(120_000)
 		await setUpVault(page, user)
@@ -73,5 +80,56 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 		await expect(tour).toBeVisible({ timeout: 30_000 })
 		await expect(tour).toContainText('Welcome to Keepiq')
 		expect(preferenceRequests.length).toBeGreaterThan(0)
+	})
+
+	// @e2e getting-started-walkthrough::a-first-visit-starts-the-tour
+	// @e2e getting-started-walkthrough::a-nav-item-step-highlights-its-entry
+	test('each later step spotlights its menu entry and advances when that page opens', async () => {
+		test.setTimeout(120_000)
+		const tour = page.locator('.cn-walkthrough')
+		const task = tour.locator('.cn-walkthrough__task')
+		await expect(tour).toContainText('Welcome to Keepiq', { timeout: 30_000 })
+		// Native click: the themed NcButton swallows Playwright's synthetic click.
+		await tour
+			.getByRole('button', { name: 'Next' })
+			.evaluate((el: HTMLElement) => el.click())
+
+		for (const [route, label, next] of [
+			[
+				'Dashboard',
+				'Click Dashboard in the menu',
+				'Click All secrets in the menu',
+			],
+			[
+				'SecretList',
+				'Click All secrets in the menu',
+				'Click Features & roadmap in the menu',
+			],
+		]) {
+			const entry = page.locator(`[data-cn-route="${route}"]`).first()
+			await expect(task).toContainText(label, { timeout: 20_000 })
+			await expect(entry).toBeVisible()
+			// The ring sits on the entry, six pixels around it.
+			await expect
+				.poll(
+					async () => {
+						const ring = await tour
+							.locator('.cn-walkthrough__ring')
+							.boundingBox()
+						const box = await entry.boundingBox()
+						return ring && box
+							? Math.abs(ring.x + 6 - box.x)
+									+ Math.abs(ring.y + 6 - box.y)
+							: 999
+					},
+					{ timeout: 10_000 },
+				)
+				.toBeLessThan(3)
+			await entry
+				.locator('a')
+				.first()
+				.evaluate((el: HTMLElement) => el.click())
+			await expect(task).toContainText(next, { timeout: 20_000 })
+		}
 	})
 })

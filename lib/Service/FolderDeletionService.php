@@ -85,13 +85,7 @@ class FolderDeletionService {
 	public function describeChildren(string $id): array {
 		$subfolders = [];
 		foreach ($this->mapper->findChildren($id) as $child) {
-			$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
-			$subfolders[] = [
-				'id' => $child->getId(),
-				'name' => $child->getName(),
-				'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
-				'subfolderCount' => (count($subtreeIds) - 1),
-			];
+			$subfolders[] = $this->describeSubfolder(child: $child);
 		}
 
 		return [
@@ -99,6 +93,24 @@ class FolderDeletionService {
 			'subfolders' => $subfolders,
 		];
 	}//end describeChildren()
+
+	/**
+	 * One direct subfolder with the secrets and subfolders of its whole subtree.
+	 *
+	 * @param Folder $child The direct subfolder
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function describeSubfolder(Folder $child): array {
+		$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
+
+		return [
+			'id' => $child->getId(),
+			'name' => $child->getName(),
+			'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
+			'subfolderCount' => (count($subtreeIds) - 1),
+		];
+	}//end describeSubfolder()
 
 	/**
 	 * Delete a folder, applying the appropriate protocol. Every refusal comes
@@ -152,17 +164,8 @@ class FolderDeletionService {
 	 */
 	private function deleteBranch(FolderDeletion $deletion, array $children): void {
 		$plan = $this->resolutionPlan(folder: $deletion->folder, children: $children, resolution: $deletion->resolution);
-		$purgeSecrets = (($deletion->resolution['directSecrets'] ?? 'move') === 'delete');
-		$this->atomic(
-			fn: fn () => $this->deleteWithSubfolders(
-				folder: $deletion->folder,
-				children: $children,
-				plan: $plan,
-				purgeSecrets: $purgeSecrets,
-				userId: $deletion->userId
-			),
-			db: $this->db
-		);
+		$steps = array_map(static fn (Folder $child): array => [$child, $plan[$child->getId()]], $children);
+		$this->atomic(fn: fn () => $this->deleteWithSubfolders(deletion: $deletion, steps: $steps), db: $this->db);
 	}//end deleteBranch()
 
 	/**
@@ -243,21 +246,7 @@ class FolderDeletionService {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	private function resolutionPlan(Folder $folder, array $children, ?array $resolution): array {
-		if ($resolution === null || isset($resolution['subfolders']) === false) {
-			throw new ConflictException(message: 'Folder contains subfolders — resolution required');
-		}
-
-		$plan = $resolution['subfolders'];
-		if (is_array($plan) === false) {
-			throw new InvalidArgumentException('Invalid resolution body');
-		}
-
-		// Every direct subfolder must be accounted for.
-		foreach ($children as $child) {
-			if (array_key_exists($child->getId(), $plan) === false) {
-				throw new InvalidArgumentException('Resolution body is missing one or more subfolders');
-			}
-		}
+		$plan = $this->requiredPlan(resolution: $resolution, children: $children);
 
 		$actions = [];
 		foreach ($children as $child) {
@@ -274,26 +263,64 @@ class FolderDeletionService {
 	}//end resolutionPlan()
 
 	/**
+	 * The per-subfolder plan of a resolution body, checked to name every direct subfolder.
+	 *
+	 * @param array<string,mixed>|null $resolution The resolution body
+	 * @param Folder[]                 $children   The direct subfolders
+	 *
+	 * @return array<mixed> The plan keyed by subfolder ID
+	 *
+	 * @throws ConflictException When no resolution body is supplied
+	 * @throws InvalidArgumentException When the plan is incomplete or invalid
+	 */
+	private function requiredPlan(?array $resolution, array $children): array {
+		if ($resolution === null || isset($resolution['subfolders']) === false) {
+			throw new ConflictException(message: 'Folder contains subfolders — resolution required');
+		}
+
+		$plan = $resolution['subfolders'];
+		if (is_array($plan) === false) {
+			throw new InvalidArgumentException('Invalid resolution body');
+		}
+
+		$this->assertPlanCovers(plan: $plan, children: $children);
+
+		return $plan;
+	}//end requiredPlan()
+
+	/**
+	 * Refuse a plan that does not account for every direct subfolder.
+	 *
+	 * @param array<mixed> $plan     The plan keyed by subfolder ID
+	 * @param Folder[]     $children The direct subfolders
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a subfolder has no entry in the plan
+	 */
+	private function assertPlanCovers(array $plan, array $children): void {
+		foreach ($children as $child) {
+			if (array_key_exists($child->getId(), $plan) === false) {
+				throw new InvalidArgumentException('Resolution body is missing one or more subfolders');
+			}
+		}
+	}//end assertPlanCovers()
+
+	/**
 	 * Delete a folder that contains subfolders, using a checked resolution plan.
 	 *
-	 * @param Folder $folder The folder to delete
-	 * @param Folder[] $children The direct subfolders
-	 * @param array<string,string> $plan The action per direct subfolder ID
-	 * @param bool $purgeSecrets Whether the folder's direct secrets are deleted instead of moved
-	 * @param string $userId The requesting Nextcloud user ID
+	 * @param FolderDeletion                    $deletion The deletion request: the folder, the requesting user and the resolution
+	 * @param array<int,array{0:Folder,1:string}> $steps    Each direct subfolder with its checked action
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.2
 	 */
-	private function deleteWithSubfolders(
-		Folder $folder,
-		array $children,
-		array $plan,
-		bool $purgeSecrets,
-		string $userId,
-	): void {
+	private function deleteWithSubfolders(FolderDeletion $deletion, array $steps): void {
+		$folder = $deletion->folder;
 		$parentId = $folder->getParentId();
+		// The folder's direct secrets are deleted instead of moved only on request.
+		$purgeSecrets = (($deletion->resolution['directSecrets'] ?? 'move') === 'delete');
 
 		if ($purgeSecrets === true) {
 			$this->cascade->purgeSecretsIn(folderId: $folder->getId());
@@ -303,15 +330,11 @@ class FolderDeletionService {
 			$this->cascade->moveSecretsFrom(folderId: $folder->getId(), targetId: $parentId);
 		}
 
-		foreach ($children as $child) {
-			$this->cascade->applySubfolderAction(
-				subfolder: $child,
-				action: $plan[$child->getId()],
-				deletedParentId: $parentId
-			);
+		foreach ($steps as [$child, $action]) {
+			$this->cascade->applySubfolderAction(subfolder: $child, action: $action, deletedParentId: $parentId);
 		}
 
 		$this->mapper->delete($folder);
-		$this->logger->info("Keepiq: folder {$folder->getId()} deleted with resolution by {$userId}");
+		$this->logger->info("Keepiq: folder {$folder->getId()} deleted with resolution by {$deletion->userId}");
 	}//end deleteWithSubfolders()
 }//end class

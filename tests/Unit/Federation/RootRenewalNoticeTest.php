@@ -28,12 +28,13 @@ namespace OCA\Keepiq\Tests\Unit\Federation;
 use DateTime;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
-use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCA\Keepiq\Service\RootRenewalNoticeSender;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,6 +42,7 @@ use RuntimeException;
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class RootRenewalNoticeTest extends TestCase {
 	use FederationFixtures;
 
@@ -81,9 +83,9 @@ class RootRenewalNoticeTest extends TestCase {
 				)
 			)
 		);
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
-		$ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$ocm->method('sendCloudNotification')->willReturnCallback(
 			function (string $remote, FakeCloudFederationNotification $notification): IResponse {
 				$this->sent[] = [$remote, $notification->getMessage()];
@@ -97,7 +99,7 @@ class RootRenewalNoticeTest extends TestCase {
 				return $response;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});
@@ -201,10 +203,10 @@ class RootRenewalNoticeTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider retriedAnswers
 	 *
 	 * @param int $status The partner's answer to the first send
 	 */
+	#[DataProvider('retriedAnswers')]
 	public function testARetryThatGetsThroughClearsTheNotice(int $status): void {
 		$this->partners = [$this->partner('cloud.in.example', false, true)];
 		$this->answers['https://cloud.in.example'] = $status;

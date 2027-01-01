@@ -36,6 +36,8 @@ use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,6 +46,7 @@ use RuntimeException;
  * Tests for JwtAuthService — covers the exchange, signature verification,
  * claim checks, replay protection, and access-token validation paths.
  */
+#[AllowMockObjectsWithoutExpectations]
 class JwtAuthServiceTest extends TestCase {
 
 	private ApplicationMapper $applicationMapper;
@@ -85,9 +88,9 @@ class JwtAuthServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->applicationMapper = $this->createMock(ApplicationMapper::class);
-		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
-		$this->cacheFactory = $this->createMock(ICacheFactory::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
+		$this->cacheFactory = $this->createStub(ICacheFactory::class);
+		$this->logger = $this->createStub(LoggerInterface::class);
 
 		$this->cacheFactory->method('createDistributed')
 			->willReturnCallback(fn (string $ns) => $this->buildInMemoryCache($ns));
@@ -108,7 +111,7 @@ class JwtAuthServiceTest extends TestCase {
 		openssl_pkey_export($pkey, $privPem);
 		$this->certificatePem = $certPem;
 		$this->privateKeyPem = $privPem;
-		$this->signingKey = JWKFactory::createFromKey($privPem);
+		$this->signingKey = (new JWKFactory())->fromKey($privPem);
 
 		$this->service = new JwtAuthService(
 			applicationMapper: $this->applicationMapper,
@@ -169,7 +172,7 @@ class JwtAuthServiceTest extends TestCase {
 		$algorithmManager = new AlgorithmManager([new RS256()]);
 		$builder = new JWSBuilder($algorithmManager);
 
-		$jws = $builder->create()
+		$jws = $builder
 			->withPayload(json_encode($claims))
 			->addSignature($this->signingKey, ['alg' => $alg, 'typ' => 'JWT'])
 			->build();
@@ -244,11 +247,11 @@ class JwtAuthServiceTest extends TestCase {
 			['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]
 		);
 		openssl_pkey_export($otherPkey, $otherPem);
-		$otherKey = JWKFactory::createFromKey($otherPem);
+		$otherKey = (new JWKFactory())->fromKey($otherPem);
 		$algorithmManager = new AlgorithmManager([new RS256()]);
 		$builder = new JWSBuilder($algorithmManager);
 		$now = time();
-		$jws = $builder->create()
+		$jws = $builder
 			->withPayload(
 				json_encode(
 					[
@@ -472,10 +475,10 @@ class JwtAuthServiceTest extends TestCase {
 	 *
 	 * @param mixed $aud The malformed claim value.
 	 *
-	 * @dataProvider malformedAudiences
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformedAudiences')]
 	public function testNonStringAudienceIsRejected(mixed $aud): void {
 		$this->stubActiveApp('app-1');
 
@@ -596,9 +599,9 @@ class JwtAuthServiceTest extends TestCase {
 		);
 		openssl_pkey_export($foreignPkey, $foreignPem);
 
-		$jws = (new JWSBuilder(new AlgorithmManager([new RS256()])))->create()
+		$jws = (new JWSBuilder(new AlgorithmManager([new RS256()])))
 			->withPayload((string)json_encode($claims))
-			->addSignature(JWKFactory::createFromKey($foreignPem), ['alg' => 'RS256', 'typ' => 'JWT'])
+			->addSignature((new JWKFactory())->fromKey($foreignPem), ['alg' => 'RS256', 'typ' => 'JWT'])
 			->build();
 
 		return (new CompactSerializer())->serialize($jws, 0);

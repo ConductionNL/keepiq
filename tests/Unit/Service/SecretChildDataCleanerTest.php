@@ -23,16 +23,19 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each secret of a folder or of a departing owner has its child data purged.
- *
- * @covers \OCA\Keepiq\Service\SecretChildDataCleaner
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SecretChildDataCleaner::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class SecretChildDataCleanerTest extends TestCase {
 	/**
 	 * Every direct secret of a folder loses its tags and addresses.
@@ -40,10 +43,10 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFoldersSecretsArePurged(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findByFolderId')->with('fol-1')
 			->willReturn([$this->secret('s-1'), $this->secret('s-2')]);
-		$tags   = $this->createMock(originalClassName: SecretTagMapper::class);
+		$tags = $this->createMock(SecretTagMapper::class);
 		$purged = [];
 		$tags->expects($this->exactly(2))->method('deleteBySecret')->willReturnCallback(
 			static function (string $id) use (&$purged): int {
@@ -51,7 +54,7 @@ final class SecretChildDataCleanerTest extends TestCase {
 				return 1;
 			}
 		);
-		$urls = $this->createMock(originalClassName: SecretUrlMapper::class);
+		$urls = $this->createMock(SecretUrlMapper::class);
 		$urls->expects($this->exactly(2))->method('deleteBySecret');
 
 		(new SecretChildDataCleaner(secretMapper: $secrets, tagMapper: $tags, urlMapper: $urls))->purgeForFolder(folderId: 'fol-1');
@@ -65,9 +68,9 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCascadeListsNothing(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->never())->method('findByFolderId');
-		$secrets->expects($this->never())->method('findByOwner');
+		$secrets->expects($this->never())->method('findAllByOwner');
 
 		$cleaner = new SecretChildDataCleaner(secretMapper: $secrets);
 		$cleaner->purgeForFolder(folderId: 'fol-1');
@@ -82,11 +85,11 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADepartingOwnersSecretsArePurged(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$secrets->expects($this->once())->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 100000, 0)
+		$secrets = $this->createMock(SecretMapper::class);
+		$secrets->expects($this->once())->method('findAllByOwner')
+			->with('user', 'alice')
 			->willReturn([$this->secret('s-9')]);
-		$tags = $this->createMock(originalClassName: SecretTagMapper::class);
+		$tags = $this->createMock(SecretTagMapper::class);
 		$tags->expects($this->once())->method('deleteByOwner')->with('alice');
 		$tags->expects($this->once())->method('deleteBySecret')->with('s-9');
 

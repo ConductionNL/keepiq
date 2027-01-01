@@ -100,30 +100,10 @@ class ExpireSecretRequestsJob extends TimedJob {
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-optional-expiry
 	 */
 	protected function run($argument): void {
-		try {
-			$lapsed = $this->mapper->findLapsedPending(now: new DateTime(), limit: self::BATCH);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'Keepiq: could not select lapsed secret requests: ' . $exception->getMessage(),
-				['exception' => $exception, 'app' => 'keepiq']
-			);
-
-			return;
-		}
-
+		$lapsed = $this->selectLapsed();
 		$expired = 0;
 		foreach ($lapsed as $request) {
-			try {
-				if ($this->service->expire(request: $request) !== null) {
-					$expired++;
-				}
-			} catch (Throwable $exception) {
-				$this->logger->error(
-					'Keepiq: could not expire secret request ' . $request->getId()
-					. ': ' . $exception->getMessage(),
-					['exception' => $exception, 'app' => 'keepiq']
-				);
-			}
+			$expired += $this->expireOne(request: $request);
 		}
 
 		if ($expired > 0) {
@@ -133,4 +113,43 @@ class ExpireSecretRequestsJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Select the next batch of lapsed pending requests; an empty batch when the query fails.
+	 *
+	 * @return array The lapsed requests
+	 */
+	private function selectLapsed(): array {
+		try {
+			return $this->mapper->findLapsedPending(now: new DateTime(), limit: self::BATCH);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'Keepiq: could not select lapsed secret requests: ' . $exception->getMessage(),
+				['exception' => $exception, 'app' => 'keepiq']
+			);
+
+			return [];
+		}
+	}//end selectLapsed()
+
+	/**
+	 * Expire one request, logging instead of throwing.
+	 *
+	 * @param mixed $request The lapsed request
+	 *
+	 * @return int 1 when it was expired, 0 otherwise
+	 */
+	private function expireOne(mixed $request): int {
+		try {
+			return (int) ($this->service->expire(request: $request) !== null);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'Keepiq: could not expire secret request ' . $request->getId()
+				. ': ' . $exception->getMessage(),
+				['exception' => $exception, 'app' => 'keepiq']
+			);
+
+			return 0;
+		}
+	}//end expireOne()
 }//end class

@@ -90,7 +90,7 @@ class SiteDirectoryController extends Controller {
 		}
 
 		$etag = hash('sha256', $copy);
-		if (trim($this->request->getHeader('If-None-Match'), " \t\"") === $etag) {
+		if (hash_equals($etag, trim($this->request->getHeader('If-None-Match'), " \t\"")) === true) {
 			$notModified = new Response();
 			$notModified->setStatus(Http::STATUS_NOT_MODIFIED);
 			$notModified->setETag($etag);

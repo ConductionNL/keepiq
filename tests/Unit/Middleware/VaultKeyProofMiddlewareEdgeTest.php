@@ -27,6 +27,7 @@ use OCA\Keepiq\Exception\KeyProofRequiredException;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Middleware\VaultKeyProofMiddleware;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\KeyProof;
 use OCA\Keepiq\Service\VaultKeyProofExemption;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Controller;
@@ -34,9 +35,11 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -69,9 +72,11 @@ class ProofEdgeFixtureController extends Controller {
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(KeyProofRequiredException::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[UsesClass(KeyProof::class)]
+#[AllowMockObjectsWithoutExpectations]
 class VaultKeyProofMiddlewareEdgeTest extends TestCase {
-	private IRequest&MockObject $request;
-	private IUserSession&MockObject $userSession;
+	private IRequest&Stub $request;
+	private IUserSession&Stub $userSession;
 	private EncryptionSuiteService&MockObject $suiteService;
 	private VaultKeyProofService&MockObject $proofService;
 	private LoggerInterface&MockObject $logger;
@@ -80,8 +85,8 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 	private ProofEdgeFixtureController $controller;
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(IRequest::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
 		$this->proofService = $this->createMock(VaultKeyProofService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -96,7 +101,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 			userSession: $this->userSession,
 			suiteService: $this->suiteService,
 			proofService: $this->proofService,
-			migrationMapper: $this->createMock(SuiteMigrationMapper::class),
+			migrationMapper: $this->createStub(SuiteMigrationMapper::class),
 			logger: $this->logger,
 			eventDispatcher: $this->dispatcher,
 			container: $this->container,
@@ -104,7 +109,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 	}
 
 	private function signedIn(string $uid = 'alice'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}
@@ -152,7 +157,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 
 	public function testADecliningExemptionStillRequiresTheProof(): void {
 		$this->signedIn();
-		$exemption = $this->createMock(VaultKeyProofExemption::class);
+		$exemption = $this->createStub(VaultKeyProofExemption::class);
 		$exemption->method('exempts')->willReturn(false);
 		$this->container->method('get')->willReturn($exemption);
 		$this->suiteService->method('getActiveSuite')->willReturn(self::suite('CERT'));
@@ -213,9 +218,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 		]);
 		$this->suiteService->expects($this->once())->method('getSuite')->with('s-9')->willReturn(self::suite('CERT-9'));
 		$this->proofService->expects($this->once())->method('verify')->with(
-			'N',
-			'SIG',
-			'CERT-9',
+			new KeyProof('N', 'SIG', 'CERT-9'),
 			'alice',
 			'edge-param',
 			[],
@@ -230,7 +233,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 		$this->request->method('getHeader')->willReturn('');
 		$this->suiteService->method('getActiveSuite')->willReturn(self::suite('CERT'));
 		$this->proofService->expects($this->once())->method('verify')
-			->with($this->anything(), $this->anything(), 'CERT', 'alice', 'edge-active', ['12', '']);
+			->with(new KeyProof('', '', 'CERT'), 'alice', 'edge-active', ['12', '']);
 
 		$this->middleware()->beforeController($this->controller, 'guardedActive');
 	}

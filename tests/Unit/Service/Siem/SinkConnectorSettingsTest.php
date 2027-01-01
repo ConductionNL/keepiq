@@ -22,14 +22,15 @@ namespace OCA\Keepiq\Tests\Unit\Service\Siem;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Service\Siem\SinkConnectorSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SinkConnectorSettings.
- *
- * @covers \OCA\Keepiq\Service\Siem\SinkConnectorSettings
- * @uses   \OCA\Keepiq\Db\SiemSink
  */
+#[CoversClass(SinkConnectorSettings::class)]
+#[UsesClass(SiemSink::class)]
 class SinkConnectorSettingsTest extends TestCase {
 	/**
 	 * The settings under test.
@@ -55,18 +56,18 @@ class SinkConnectorSettingsTest extends TestCase {
 	 */
 	private function sentinelOptions(): array {
 		return [
-			'tenantId'               => 'tenant',
-			'clientId'               => 'client',
+			'tenantId' => 'tenant',
+			'clientId' => 'client',
 			'dataCollectionEndpoint' => 'https://dce.example',
-			'dcrImmutableId'         => 'dcr-1',
+			'dcrImmutableId' => 'dcr-1',
 		];
 	}//end sentinelOptions()
 
 	/**
 	 * Assert that forCreate refuses the params with the exact message.
 	 *
-	 * @param array<string, mixed> $params  The params.
-	 * @param string               $message The expected message.
+	 * @param array<string, mixed> $params The params.
+	 * @param string $message The expected message.
 	 *
 	 * @return void
 	 */
@@ -78,7 +79,7 @@ class SinkConnectorSettingsTest extends TestCase {
 			return;
 		}
 
-		$this->fail('forCreate accepted '.json_encode($params));
+		$this->fail('forCreate accepted ' . json_encode($params));
 	}//end assertCreateRefused()
 
 	/**
@@ -152,9 +153,9 @@ class SinkConnectorSettingsTest extends TestCase {
 	public function testSplunkOptionsAreCleanedAndEncoded(): void {
 		$result = $this->settings->forCreate(
 			params: [
-				'type'             => 'splunk_hec',
-				'endpoint'         => 'https://hec',
-				'credential'       => 'token',
+				'type' => 'splunk_hec',
+				'endpoint' => 'https://hec',
+				'credential' => 'token',
 				'connectorOptions' => ['index' => 'main', 'sourcetype' => ''],
 			]
 		);

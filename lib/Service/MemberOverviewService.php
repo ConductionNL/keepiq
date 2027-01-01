@@ -101,19 +101,8 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 	 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-lists-vault-status-per-user
 	 */
 	public function list(string $status, string $search, int $limit, int $offset): array {
-		if ($status !== '' && in_array($status, self::STATUSES, true) === false) {
-			throw new InvalidArgumentException(
-				message: 'status must be one of: ' . implode(', ', self::STATUSES)
-			);
-		}
-
-		if ($limit < 1 || $limit > self::MAX_LIMIT) {
-			throw new InvalidArgumentException(message: 'limit must be between 1 and ' . self::MAX_LIMIT);
-		}
-
-		if ($offset < 0) {
-			throw new InvalidArgumentException(message: 'offset must be 0 or more');
-		}
+		$this->assertStatus(status: $status);
+		$this->assertRange(limit: $limit, offset: $offset);
 
 		$rows = $this->pageRows(status: $status, search: $search, limit: $limit, offset: $offset);
 
@@ -124,6 +113,43 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 			'hasMore' => count($rows) > $limit,
 		];
 	}//end list()
+
+	/**
+	 * Refuse an unknown status.
+	 *
+	 * @param string $status The vault status filter, or ''
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an unknown status
+	 */
+	private function assertStatus(string $status): void {
+		if ($status !== '' && in_array($status, self::STATUSES, true) === false) {
+			throw new InvalidArgumentException(
+				message: 'status must be one of: ' . implode(', ', self::STATUSES)
+			);
+		}
+	}//end assertStatus()
+
+	/**
+	 * Refuse a page size or start outside the allowed range.
+	 *
+	 * @param int $limit The page size
+	 * @param int $offset The page start
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an out-of-range page
+	 */
+	private function assertRange(int $limit, int $offset): void {
+		if ($limit < 1 || $limit > self::MAX_LIMIT) {
+			throw new InvalidArgumentException(message: 'limit must be between 1 and ' . self::MAX_LIMIT);
+		}
+
+		if ($offset < 0) {
+			throw new InvalidArgumentException(message: 'offset must be 0 or more');
+		}
+	}//end assertRange()
 
 	/**
 	 * The rows for one page plus one extra, which tells whether another page exists.
@@ -195,34 +221,63 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 			return [];
 		}
 
-		$active = $this->suiteMapper->findActiveByOwners(ownerType: 'user', ownerIds: $userIds);
-		$inactive = $this->suiteMapper->latestInactiveStatusByOwners(
-			ownerType: 'user',
-			ownerIds: array_values(array_diff($userIds, array_keys($active)))
-		);
-		$secretCounts = $this->secretMapper->countByUserOwners(ownerIds: $userIds);
-		$memberships = $this->memberMapper->countUserMemberships(userIds: $userIds);
-		$withContact = array_flip($this->contactMapper->grantorsWithContact(userIds: $userIds));
-
-		$rows = [];
+		$lookups = $this->lookups(userIds: $userIds);
+		$rows    = [];
 		foreach ($users as $user) {
-			$uid = $user->getUID();
-			$suite = ($active[$uid] ?? null);
-			$rows[] = [
-				'userId' => $uid,
-				'displayName' => $user->getDisplayName(),
-				'enabled' => $user->isEnabled(),
-				'vaultStatus' => $this->vaultStatus(hasActive: $suite !== null, inactiveStatus: ($inactive[$uid] ?? null)),
-				'activeSuiteId' => $suite?->getId(),
-				'suiteCreatedAt' => $suite?->getCreatedAt()?->format('c'),
-				'secretCount' => ($secretCounts[$uid] ?? 0),
-				'teamFolderMemberships' => ($memberships[$uid] ?? 0),
-				'hasEmergencyContact' => isset($withContact[$uid]),
-			];
+			$rows[] = $this->row(user: $user, lookups: $lookups);
 		}
 
 		return $rows;
 	}//end resolve()
+
+	/**
+	 * Read every data source once for a page of users: active suites, the
+	 * newest inactive status, secret counts, team folder memberships and who
+	 * has an emergency contact.
+	 *
+	 * @param string[] $userIds The user IDs of this page
+	 *
+	 * @return array<string,array<string,mixed>> The lookups keyed active, inactive, secretCounts, memberships and withContact
+	 */
+	private function lookups(array $userIds): array {
+		$active = $this->suiteMapper->findActiveByOwners(ownerType: 'user', ownerIds: $userIds);
+
+		return [
+			'active'       => $active,
+			'inactive'     => $this->suiteMapper->latestInactiveStatusByOwners(
+				ownerType: 'user',
+				ownerIds: array_values(array_diff($userIds, array_keys($active)))
+			),
+			'secretCounts' => $this->secretMapper->countByUserOwners(ownerIds: $userIds),
+			'memberships'  => $this->memberMapper->countUserMemberships(userIds: $userIds),
+			'withContact'  => array_flip($this->contactMapper->grantorsWithContact(userIds: $userIds)),
+		];
+	}//end lookups()
+
+	/**
+	 * One overview row for a user from the page's lookups.
+	 *
+	 * @param IUser                              $user    The user
+	 * @param array<string,array<string,mixed>> $lookups What lookups() read for the page
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function row(IUser $user, array $lookups): array {
+		$uid   = $user->getUID();
+		$suite = ($lookups['active'][$uid] ?? null);
+
+		return [
+			'userId'                => $uid,
+			'displayName'           => $user->getDisplayName(),
+			'enabled'               => $user->isEnabled(),
+			'vaultStatus'           => $this->vaultStatus(hasActive: $suite !== null, inactiveStatus: ($lookups['inactive'][$uid] ?? null)),
+			'activeSuiteId'         => $suite?->getId(),
+			'suiteCreatedAt'        => $suite?->getCreatedAt()?->format('c'),
+			'secretCount'           => ($lookups['secretCounts'][$uid] ?? 0),
+			'teamFolderMemberships' => ($lookups['memberships'][$uid] ?? 0),
+			'hasEmergencyContact'   => isset($lookups['withContact'][$uid]),
+		];
+	}//end row()
 
 	/**
 	 * Map the suite lookups to one vault status.

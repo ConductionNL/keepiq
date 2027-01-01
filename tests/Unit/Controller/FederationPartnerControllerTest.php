@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederationPartnerChanges;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\NewPartner;
 use OCA\Keepiq\Service\PartnerRootRenewalNotifier;
 use OCA\Keepiq\Service\PartnerRootRenewalService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -37,13 +38,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\FederationPartnerController
- * @uses \OCA\Keepiq\Service\FederationPartnerChanges
- */
+#[CoversClass(FederationPartnerController::class)]
+#[UsesClass(FederationPartnerChanges::class)]
+#[UsesClass(NewPartner::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederationPartnerControllerTest extends TestCase {
 
 	/**
@@ -102,7 +106,7 @@ class FederationPartnerControllerTest extends TestCase {
 	 */
 	private function controller(): FederationPartnerController {
 		return new FederationPartnerController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			partners: $this->partners,
 			root: $this->root,
 			userSession: $this->session,
@@ -110,7 +114,7 @@ class FederationPartnerControllerTest extends TestCase {
 				partners: $this->partners,
 				federatedShares: $this->shares,
 				renewals: $this->renewals,
-				renewalNotices: $this->createMock(PartnerRootRenewalNotifier::class),
+				renewalNotices: $this->createStub(PartnerRootRenewalNotifier::class),
 			),
 		);
 	}//end controller()
@@ -122,7 +126,7 @@ class FederationPartnerControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptingARenewalGoesThroughTheRenewalCheck(): void {
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->root->method('isSupported')->willReturn(true);
@@ -225,11 +229,11 @@ class FederationPartnerControllerTest extends TestCase {
 	 */
 	public function testCreatePassesTheFieldsAndTheAdminAndAnswers201(): void {
 		$this->root->method('isSupported')->willReturn(true);
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->partners->expects($this->once())->method('add')
-			->with('https://partner.example', 'sha256:p', true, false, 'admin')
+			->with(new NewPartner(url: 'https://partner.example', confirmedFingerprint: 'sha256:p', allowOutbound: true, allowInbound: false), 'admin')
 			->willReturn($this->partner(['id' => 'p-1']));
 
 		$response = $this->controller()->create(
@@ -285,9 +289,10 @@ class FederationPartnerControllerTest extends TestCase {
 	 * changed.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testRepinAnswersThePartnerAndWhetherItChanged(): void {
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->root->method('isSupported')->willReturn(true);

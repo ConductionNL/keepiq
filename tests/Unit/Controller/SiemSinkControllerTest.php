@@ -34,6 +34,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * of a blanket success.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -103,10 +105,10 @@ class SiemSinkControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
-			$this->groupManager->method('isAdmin')->with($userId)->willReturn($isAdmin);
+			$this->groupManager->method('isAdmin')->willReturnMap([[$userId, $isAdmin]]);
 		}
 
 		return new SiemSinkController(

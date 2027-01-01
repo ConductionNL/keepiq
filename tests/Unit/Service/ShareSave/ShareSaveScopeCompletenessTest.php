@@ -41,6 +41,7 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(\OCA\Keepiq\Service\ShareSave\ShareSavePartners::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveScopeCompletenessTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -111,14 +113,14 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
 			suites: $this->suites,
-			auth: $this->createMock(ShareAuthorizationService::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
 		);
 
 		return new ShareSaveScope(
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			secrets: $this->secrets,
 			partners: new ShareSavePartners(federatedShares: $this->federated, logger: $logger),
-			sync: $this->createMock(ShareSyncService::class),
+			sync: $this->createStub(ShareSyncService::class),
 			guards: $guards,
 		);
 	}//end scopeWith()
@@ -258,6 +260,26 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 	}//end testEveryGapIsListedInTheRefusal()
 
 	/**
+	 * A save that names every copy and partner share but also a copy it may not touch is refused for that copy alone.
+	 *
+	 * @return void
+	 */
+	public function testAStrayCopyAloneRefusesTheSave(): void {
+		$this->federated->method('findBySourceSecret')->willReturn([$this->partnerShare('f-1', 'alice')]);
+		$entries = new ShareSaveEntries(
+			copies: [['secretId' => 'copy-bob'], ['secretId' => 'copy-dave'], ['secretId' => 'stray']],
+			federated: [['shareId' => 'f-1']],
+		);
+
+		$body = $this->incomplete(path: $this->ownerPath(), entries: $entries);
+
+		$this->assertSame(['stray'], $body['copies']['unexpected']);
+		$this->assertSame([], $body['copies']['missing']);
+		$this->assertSame([], $body['federated']['missing']);
+		$this->assertSame([], $body['federated']['unexpected']);
+	}//end testAStrayCopyAloneRefusesTheSave()
+
+	/**
 	 * A copy may be skipped only when its holder has no vault key to re-encrypt it with.
 	 *
 	 * @return void
@@ -369,7 +391,7 @@ class ShareSaveScopeCompletenessTest extends TestCase {
 			[$this->partnerShare('f-1', 'alice'), $this->partnerShare('f-2', 'erin'), $this->partnerShare('f-3', 'erin', 'revoked')]
 		);
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message, array $context) use (&$logged): void {
 			$logged[] = $context;
 		});

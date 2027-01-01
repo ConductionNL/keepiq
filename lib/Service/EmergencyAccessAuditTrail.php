@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -59,35 +60,24 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a grantor designated (or re-established) a grantee.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
-	 * @param string $accessLevel The granted access level
-	 * @param int $waitPeriodDays The configured wait period
+	 * @param EmergencyContact $contact The saved relationship: its grantor, grantee, id, access level and wait period
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-designate-emergency-contact
 	 */
-	public function recordGranted(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		string $accessLevel,
-		int $waitPeriodDays,
-	): void {
+	public function recordGranted(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_GRANTED,
+				actorId: $contact->getGrantorUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_GRANTED,
 				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-					'accessLevel' => $accessLevel,
-					'waitPeriodDays' => $waitPeriodDays,
+					...$this->relationOf(contact: $contact),
+					'accessLevel' => $contact->getAccessLevel(),
+					'waitPeriodDays' => $contact->getWaitPeriodDays(),
 				],
 			)
 		);
@@ -96,36 +86,22 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a granted contact was carried to the new key in a rotation.
 	 *
-	 * @param string $grantorUserId The grantor (the rotating owner)
-	 * @param string $granteeUserId The grantee
-	 * @param string $id            The emergency-contact id
-	 * @param string $fromSuiteId   The suite rotated away from
-	 * @param string $toSuiteId     The suite the new envelope escrows
+	 * @param EmergencyContact $contact     The carried contact: its grantor (the rotating owner), grantee, id, and the suite its new envelope escrows
+	 * @param string           $fromSuiteId The suite rotated away from
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-designate-emergency-contact
 	 */
-	public function recordCarried(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		string $fromSuiteId,
-		string $toSuiteId,
-	): void {
+	public function recordCarried(EmergencyContact $contact, string $fromSuiteId): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_CARRIED,
+				actorId: $contact->getGrantorUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-					'fromSuiteId' => $fromSuiteId,
-					'toSuiteId' => $toSuiteId,
-				],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_CARRIED,
+				metadata: [...$this->relationOf(contact: $contact), 'fromSuiteId' => $fromSuiteId, 'toSuiteId' => $contact->getGrantorSuiteId()],
 			)
 		);
 	}//end recordCarried()
@@ -133,57 +109,43 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a grantor revoked an emergency contact.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
+	 * @param EmergencyContact $contact The relationship: its grantor, grantee and id
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-revoke-emergency-contact
 	 */
-	public function recordRevoked(string $grantorUserId, string $granteeUserId, string $id): void {
+	public function recordRevoked(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_REVOKED,
+				actorId: $contact->getGrantorUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: ['grantorUserId' => $grantorUserId, 'granteeUserId' => $granteeUserId],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_REVOKED,
+				metadata: $this->relationOf(contact: $contact),
 			)
 		);
 	}//end recordRevoked()
 
 	/**
-	 * Record that a grantee initiated a break-glass request.
+	 * Record that a grantee initiated a break-glass request; the wait period now runs.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
-	 * @param int $waitPeriodDays The wait period that now runs
+	 * @param EmergencyContact $contact The requested relationship: its grantor, grantee, id and wait period
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-break-glass-request-and-wait-timer
 	 */
-	public function recordRequested(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		int $waitPeriodDays,
-	): void {
+	public function recordRequested(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $granteeUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_REQUESTED,
+				actorId: $contact->getGranteeUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-					'waitPeriodDays' => $waitPeriodDays,
-				],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_REQUESTED,
+				metadata: [...$this->relationOf(contact: $contact), 'waitPeriodDays' => $contact->getWaitPeriodDays()],
 			)
 		);
 	}//end recordRequested()
@@ -191,23 +153,21 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a grantor vetoed a pending break-glass request.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
+	 * @param EmergencyContact $contact The relationship: its grantor, grantee and id
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-grantor-decline-veto
 	 */
-	public function recordDeclined(string $grantorUserId, string $granteeUserId, string $id): void {
+	public function recordDeclined(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_DECLINED,
+				actorId: $contact->getGrantorUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: ['grantorUserId' => $grantorUserId, 'granteeUserId' => $granteeUserId],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_DECLINED,
+				metadata: $this->relationOf(contact: $contact),
 			)
 		);
 	}//end recordDeclined()
@@ -215,23 +175,21 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a grantee actually fetched the recovery envelope.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
+	 * @param EmergencyContact $contact The relationship: its grantor, grantee and id
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-approval-by-timeout-and-grantee-view-access
 	 */
-	public function recordAccessed(string $grantorUserId, string $granteeUserId, string $id): void {
+	public function recordAccessed(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $granteeUserId,
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_ACCESSED,
+				actorId: $contact->getGranteeUserId(),
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: ['grantorUserId' => $grantorUserId, 'granteeUserId' => $granteeUserId],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_ACCESSED,
+				metadata: $this->relationOf(contact: $contact),
 			)
 		);
 	}//end recordAccessed()
@@ -239,25 +197,20 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record the system-actor approval of a request whose wait period elapsed.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
+	 * @param EmergencyContact $contact The relationship: its grantor, grantee and id
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-approval-by-timeout-and-grantee-view-access
 	 */
-	public function recordApproved(string $grantorUserId, string $granteeUserId, string $id): void {
+	public function recordApproved(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forSystem(
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_APPROVED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-				],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_APPROVED,
+				metadata: $this->relationOf(contact: $contact),
 			)
 		);
 	}//end recordApproved()
@@ -265,33 +218,38 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that an envelope was invalidated or cleared by a key change.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
-	 * @param string $reason The invalidation reason tag
+	 * @param EmergencyContact $contact The relationship: its grantor, grantee and id
+	 * @param string           $reason  The invalidation reason tag
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-envelope-invalidation-on-key-change
 	 */
-	public function recordInvalidated(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		string $reason,
-	): void {
+	public function recordInvalidated(EmergencyContact $contact, string $reason): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forSystem(
-				eventType: AuditEventTypes::EMERGENCY_ACCESS_INVALIDATED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
-				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-					'reason' => $reason,
-				],
+				objectId: (string)$contact->getId(),
+				objectName: $contact->getGranteeUserId(),
+				eventType: AuditEventTypes::EMERGENCY_ACCESS_INVALIDATED,
+				metadata: [...$this->relationOf(contact: $contact), 'reason' => $reason],
 			)
 		);
 	}//end recordInvalidated()
+
+	/**
+	 * The two parties of a relationship, the metadata every entry carries.
+	 *
+	 * @param EmergencyContact $contact The relationship
+	 *
+	 * @return array{grantorUserId: string, granteeUserId: string}
+	 *
+	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-designate-emergency-contact
+	 */
+	private function relationOf(EmergencyContact $contact): array {
+		return [
+			'grantorUserId' => $contact->getGrantorUserId(),
+			'granteeUserId' => $contact->getGranteeUserId(),
+		];
+	}//end relationOf()
 }//end class

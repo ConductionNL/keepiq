@@ -4,5 +4,14 @@
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V."
 	},
-	"sites": {}
+	"sites": {
+		"lib/Notification/SubjectRendering.php::text::$fallback": {
+			"source": "tree",
+			"note": "Callers pass the fallback as a string literal, for example 'a secret' in KeepiqNotifier."
+		},
+		"lib/Portal/PortalContributionProvider.php::words::$word": {
+			"source": "tree",
+			"note": "The words are the string values of TYPE_WORDS and STATUS_WORDS in the same class."
+		}
+	}
 }

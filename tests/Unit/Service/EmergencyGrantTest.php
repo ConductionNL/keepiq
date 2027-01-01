@@ -79,8 +79,8 @@ class EmergencyGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFirstGrantInsertsAContact(): void {
-		$mapper = $this->createMock(originalClassName: EmergencyContactMapper::class);
-		$mapper->method('findByGrantorAndGrantee')->with('anne', 'bob')->willThrowException(new DoesNotExistException('none'));
+		$mapper = $this->createMock(EmergencyContactMapper::class);
+		$mapper->expects($this->once())->method('findByGrantorAndGrantee')->with('anne', 'bob')->willThrowException(new DoesNotExistException('none'));
 		$mapper->expects($this->never())->method('update');
 		$mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 		$contact = $this->grant()->save(mapper: $mapper);
@@ -102,7 +102,7 @@ class EmergencyGrantTest extends TestCase {
 		$earlier->setRequestedAt(new DateTime('2026-11-01'));
 		$earlier->setInvalidatedReason('suite_rotated');
 		$earlier->setAccessLevel('takeover');
-		$mapper = $this->createMock(originalClassName: EmergencyContactMapper::class);
+		$mapper = $this->createMock(EmergencyContactMapper::class);
 		$mapper->method('findByGrantorAndGrantee')->willReturn($earlier);
 		$mapper->expects($this->never())->method('insert');
 		$mapper->expects($this->once())->method('update')->with($earlier)->willReturnArgument(0);

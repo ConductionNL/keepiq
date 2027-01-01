@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BulkShareDialog from '../../src/dialogs/BulkShareDialog.vue'
 import { useSecretStore } from '../../src/store/modules/secret.js'
 import { useShareStore } from '../../src/store/modules/share.js'
+import { accessEndTimestamp } from '../../src/utils/shareRestriction.js'
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
@@ -52,6 +53,26 @@ describe('BulkShareDialog per-item outcome', () => {
 		registerBatch = vi.spyOn(useShareStore(), 'registerBatch')
 	})
 
+	// @spec openspec/specs/expiring-shares/spec.md#requirement-shares-and-memberships-can-carry-an-end-date
+	it("sends the picked 'Access ends on' date with the recipient's copy", async () => {
+		wrapper.vm.restriction = { useOnly: false, endDate: '2099-05-01' }
+
+		const row = await wrapper.vm.copyRow('payroll', {
+			id: 'payroll',
+			key: 'plain',
+			login: 'u',
+		})
+
+		expect(row).toMatchObject({
+			sourceSecretId: 'payroll',
+			targetUserId: 'bob',
+			useOnly: false,
+			expiresAt: accessEndTimestamp('2099-05-01'),
+		})
+		expect(new Date(row.expiresAt).getDate()).toBe(1)
+	})
+
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-mixed-selection-skips-the-non-permitted
 	it('skips a restricted copy before encrypting anything', async () => {
 		expect(await wrapper.vm.shareOne('expiring')).toEqual({
 			status: 'skipped',

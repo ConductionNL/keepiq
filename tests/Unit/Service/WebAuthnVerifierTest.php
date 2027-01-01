@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
-use OCA\Keepiq\Service\VerifiedPasskey;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
+use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCA\Keepiq\Tests\Support\WebAuthnFixture;
 use OCP\IAppConfig;
@@ -62,7 +65,7 @@ class WebAuthnVerifierTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(originalClassName: IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createStub(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->challenge = random_bytes(32);
 		$this->assertionChallenge = random_bytes(32);
@@ -81,10 +84,7 @@ class WebAuthnVerifierTest extends TestCase {
 		return $this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: $rpId,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, $attestation),
-			assertion: $this->passkey->assertion($assertion['challenge'] ?? $this->assertionChallenge, self::UID, $assertion),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, $attestation), assertion: $this->passkey->assertion($assertion['challenge'] ?? $this->assertionChallenge, self::UID, $assertion)),
 		);
 	}//end verify()
 
@@ -193,10 +193,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: ['id' => 'x'],
-			assertion: [],
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: ['id' => 'x'], assertion: []),
 		);
 	}//end testRefusesMalformedInput()
 
@@ -209,7 +206,7 @@ class WebAuthnVerifierTest extends TestCase {
 	 * @return WebAuthnVerifier
 	 */
 	private function extensionVerifier(bool $enabled = true, string $origins = '["' . self::EXTENSION_ORIGIN . '"]'): WebAuthnVerifier {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn($enabled);
 		$appConfig->method('getValueString')->willReturn($origins);
 
@@ -230,10 +227,7 @@ class WebAuthnVerifierTest extends TestCase {
 		return $verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, $override),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, $override),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, $override), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, $override)),
 			extension: true,
 		);
 	}//end verifyExtension()
@@ -297,10 +291,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->extensionVerifier()->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, ['origin' => self::EXTENSION_ORIGIN]),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, ['origin' => self::EXTENSION_ORIGIN]),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, ['origin' => self::EXTENSION_ORIGIN]), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, ['origin' => self::EXTENSION_ORIGIN])),
 		);
 	}//end testAWebCeremonyRefusesATrustedExtensionOrigin()
 
@@ -315,13 +306,10 @@ class WebAuthnVerifierTest extends TestCase {
 
 		$this->expectException(PasskeyCounterException::class);
 		$this->verifier->verifyUnlock(
-			uid: self::UID,
-			rpId: WebAuthnFixture::RP_ID,
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
 			challenge: $challenge,
 			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 2]),
-			credentialId: $verified->credentialId,
-			publicKey: $verified->publicKey,
-			counter: 2,
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),
 		);
 	}//end testACounterThatDidNotIncreaseIsToldApart()
 	/**
@@ -336,10 +324,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->assertion($this->assertionChallenge, self::UID),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->assertion($this->assertionChallenge, self::UID), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID)),
 		);
 	}//end testRefusesAnAssertionInPlaceOfTheAttestation()
 
@@ -355,10 +340,45 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge),
-			assertion: $this->passkey->attestation($this->assertionChallenge),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge), assertion: $this->passkey->attestation($this->assertionChallenge)),
 		);
 	}//end testRefusesAnAttestationInPlaceOfTheAssertion()
+
+	/**
+	 * An unlock with an increased counter verifies and returns the new counter.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlockWithAnIncreasedCounterReturnsIt(): void {
+		$verified = $this->verify(attestation: ['counter' => 1], assertion: ['counter' => 2]);
+		$challenge = random_bytes(32);
+
+		$counter = $this->verifier->verifyUnlock(
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
+			challenge: $challenge,
+			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 3]),
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),
+		);
+
+		$this->assertSame(3, $counter);
+	}//end testAnUnlockWithAnIncreasedCounterReturnsIt()
+
+	/**
+	 * An enrolled credential without a stored public key is refused before any check runs.
+	 *
+	 * @return void
+	 */
+	public function testAnEnrolledCredentialWithoutAPublicKeyIsRefused(): void {
+		$verified = $this->verify();
+		$challenge = random_bytes(32);
+
+		$this->expectException(PasskeyVerificationException::class);
+		$this->expectExceptionMessage('The passkey has no verified public key');
+		$this->verifier->verifyUnlock(
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
+			challenge: $challenge,
+			assertion: $this->passkey->assertion($challenge, self::UID),
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: '', counter: 0),
+		);
+	}//end testAnEnrolledCredentialWithoutAPublicKeyIsRefused()
 }//end class

@@ -38,11 +38,10 @@ use OCA\Keepiq\Controller\EmergencyAccessController;
 use OCA\Keepiq\Controller\EncryptionSuiteController;
 use OCA\Keepiq\Controller\GdprController;
 use OCA\Keepiq\Controller\MigrationController;
-use OCA\Keepiq\Controller\ShareController;
-use OCA\Keepiq\Service\KnownShareRecipientExemption;
-use OCA\Keepiq\Service\VaultKeyProofExemption;
 use OCA\Keepiq\Controller\RecoveryOfficerController;
+use OCA\Keepiq\Controller\ShareController;
 use OCA\Keepiq\Service\VaultKeyProofService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -173,7 +172,6 @@ class VaultKeyProofAttributesTest extends TestCase {
 	}//end guardedMethodsProvider()
 
 	/**
-	 * @dataProvider guardedMethodsProvider
 	 *
 	 * @param class-string $class The controller class
 	 * @param string $method The method name
@@ -183,6 +181,7 @@ class VaultKeyProofAttributesTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('guardedMethodsProvider')]
 	public function testDestructiveMethodCarriesTheGuard(
 		string $class,
 		string $method,
@@ -259,7 +258,6 @@ class VaultKeyProofAttributesTest extends TestCase {
 	}//end deliberatelyUnguardedProvider()
 
 	/**
-	 * @dataProvider deliberatelyUnguardedProvider
 	 *
 	 * @param class-string $class The controller class
 	 * @param string $method The method name
@@ -267,6 +265,7 @@ class VaultKeyProofAttributesTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliberatelyUnguardedProvider')]
 	public function testDeliberatelyUnguardedMethodHasNoGuard(
 		string $class,
 		string $method,

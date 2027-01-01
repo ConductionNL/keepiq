@@ -98,6 +98,46 @@ func TestOnceRotatesAndSyncs(t *testing.T) {
 	}
 }
 
+// run --once starts from the application key alone: the first request is the
+// discovery read, the bearer token comes from the RFC 7523 exchange at
+// POST /api/v1/app/token, and neither the private key nor a secret value is
+// in any request body or log line.
+//
+// @spec openspec/specs/secret-rotation-runner/spec.md#scenario-runner-starts-with-an-application-key
+func TestOnceStartsWithAnApplicationKey(t *testing.T) {
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	r, stub, target, _, logs := build(t, &now)
+	if err := r.Tick(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	stub.Mu.Lock()
+	requests := append([]string(nil), stub.Requests...)
+	exchanges := stub.Exchanges
+	stub.Mu.Unlock()
+	if exchanges < 1 {
+		t.Fatalf("no token exchange: %v", requests)
+	}
+	tokenAt, firstSecret := -1, -1
+	for i, req := range requests {
+		if req == "POST "+keepiqtest.Webroot+"/apps/keepiq/api/v1/app/token" && tokenAt < 0 {
+			tokenAt = i
+		}
+		if strings.Contains(req, "/api/v1/app/secrets") && firstSecret < 0 {
+			firstSecret = i
+		}
+	}
+	if tokenAt < 0 || firstSecret < 0 || tokenAt > firstSecret {
+		t.Fatalf("the token must be obtained before any secret is read: %v", requests)
+	}
+	pem := stub.Fixture.PrivateKeyPem
+	keyBody := strings.Split(strings.TrimSpace(pem), "\n")[1]
+	for _, v := range []string{pem, keyBody, target.pw, "initial-pg-1", "sk_live_one"} {
+		if strings.Contains(logs.String(), v) || stub.BodiesContain(v) {
+			t.Fatalf("%q leaked into a request body or the log", v)
+		}
+	}
+}
+
 // The daemon does not rotate at start; it waits for the schedule, or for the
 // expiry lead time.
 func TestDaemonWaitsForScheduleOrExpiry(t *testing.T) {

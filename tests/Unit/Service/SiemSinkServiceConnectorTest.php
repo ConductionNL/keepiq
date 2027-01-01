@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\SiemTransport;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Http\Client\IClientService;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/siem-vendor-connectors/spec.md
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkServiceConnectorTest extends TestCase {
 	private SiemSinkService $service;
 
@@ -60,15 +62,15 @@ class SiemSinkServiceConnectorTest extends TestCase {
 		$this->sinkMapper->method('update')->willReturnArgument(0);
 		$this->crypto = $this->createMock(ICrypto::class);
 		$this->crypto->method('encrypt')->willReturnCallback(static fn (string $v): string => 'ENC(' . strlen($v) . ')');
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $e): void {
 			$this->audits[] = $e;
 		});
 		$this->service = new SiemSinkService(
 			sinkMapper: $this->sinkMapper,
-			queueMapper: $this->createMock(SiemQueueItemMapper::class),
+			queueMapper: $this->createStub(SiemQueueItemMapper::class),
 			crypto: $this->crypto,
-			transport: new SiemTransport(crypto: $this->crypto, clientService: $this->createMock(IClientService::class)),
+			transport: new SiemTransport(crypto: $this->crypto, clientService: $this->createStub(IClientService::class)),
 			auditTrail: new SiemAuditTrail(eventDispatcher: $dispatcher),
 		);
 	}//end setUp()
@@ -92,6 +94,8 @@ class SiemSinkServiceConnectorTest extends TestCase {
 	 * serialized sink reports hasCredential but no token.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/siem-vendor-connectors/spec.md#scenario-administrator-creates-a-splunk-connector
 	 */
 	public function testSplunkSinkIsAccepted(): void {
 		$sink = $this->service->createSink(adminUid: 'admin', params: [
@@ -101,6 +105,7 @@ class SiemSinkServiceConnectorTest extends TestCase {
 			'connectorOptions' => ['index' => 'security'],
 		]);
 		$this->assertSame('splunk_hec', $sink->getType());
+		$this->assertTrue($sink->getEnabled(), 'a new Splunk sink is enabled, so the drain delivers to it');
 		$this->assertSame('json', $sink->getFormat());
 		$this->assertSame('ENC(14)', $sink->getCredentialEnc());
 		$data = $sink->jsonSerialize();
@@ -108,6 +113,53 @@ class SiemSinkServiceConnectorTest extends TestCase {
 		$this->assertSame(['index' => 'security'], $data['connectorOptions']);
 		$this->assertStringNotContainsString('hec-token-0f9e', (string)json_encode($data));
 	}//end testSplunkSinkIsAccepted()
+
+	/**
+	 * An administrator creates an enabled HTTPS webhook sink with an HMAC
+	 * secret: it is stored enabled (so the drain picks it up), the secret is
+	 * kept encrypted, and no read of the sink returns it.
+	 *
+	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
+	 *
+	 * @return void
+	 */
+	public function testAnEnabledWebhookSinkIsStoredAndItsHmacSecretNeverRead(): void {
+		$inserted = [];
+		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$this->sinkMapper->method('insert')->willReturnCallback(static function (SiemSink $sink) use (&$inserted): SiemSink {
+			$inserted[] = $sink;
+			return $sink;
+		});
+		$this->sinkMapper->method('findAll')->willReturnCallback(static function () use (&$inserted): array {
+			return $inserted;
+		});
+		$this->service = new SiemSinkService(
+			sinkMapper: $this->sinkMapper,
+			queueMapper: $this->createStub(SiemQueueItemMapper::class),
+			crypto: $this->crypto,
+			transport: new SiemTransport(crypto: $this->crypto, clientService: $this->createStub(IClientService::class)),
+		);
+
+		$sink = $this->service->createSink(adminUid: 'admin', params: [
+			'name' => 'SOC webhook',
+			'type' => 'webhook',
+			'endpoint' => 'https://soc.example.org/keepiq',
+			'enabled' => true,
+			'hmacSecret' => 'whsec-7f3a9c',
+		]);
+
+		$this->assertCount(1, $inserted);
+		$this->assertTrue($sink->getEnabled());
+		$this->assertSame('https://soc.example.org/keepiq', $sink->getEndpoint());
+		$this->assertSame('ENC(12)', $sink->getHmacSecretEnc());
+		$read = (string)json_encode($sink->jsonSerialize());
+		$listed = (string)json_encode(array_map(static fn (SiemSink $s): array => $s->jsonSerialize(), $this->service->listSinks()));
+		foreach ([$read, $listed] as $json) {
+			$this->assertStringContainsString('"hasHmacSecret":true', $json);
+			$this->assertStringNotContainsString('whsec-7f3a9c', $json);
+			$this->assertStringNotContainsString('ENC(12)', $json);
+		}
+	}//end testAnEnabledWebhookSinkIsStoredAndItsHmacSecretNeverRead()
 
 	/**
 	 * Sentinel: the stream and authority host get their defaults.

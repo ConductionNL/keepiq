@@ -38,10 +38,9 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Listener\FederationOcmDiscoveryListener;
 use OCA\Keepiq\Service\FederatedCertificateService;
-use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerCertificateBatchService;
 use OCA\Keepiq\Service\ShareService;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -55,6 +54,7 @@ use OCP\IUserSession;
 use OCP\OCM\Events\LocalOCMDiscoveryEvent;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\OCM\IOCMProvider;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,6 +62,7 @@ use RuntimeException;
 
 require_once __DIR__ . '/FederationFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederationLookupTest extends TestCase {
 	use FederationFixtures;
 
@@ -96,7 +97,7 @@ class FederationLookupTest extends TestCase {
 	private function controller(array $partners): FederationController {
 		$this->ocm = $this->createMock(IOCMDiscoveryService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$this->partnerTable = $this->partnerMapper($partners);
 		$this->partnerTable->method('update')->willReturnCallback(
@@ -105,34 +106,34 @@ class FederationLookupTest extends TestCase {
 				return $partner;
 			}
 		);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audits[] = $event;
 			}
 		);
 		$service = new FederatedCertificateService(
-			new FederationPartnerService($this->partnerTable, $this->createMock(IClientService::class), $config),
+			new FederationPartnerService($this->partnerTable, $this->createStub(IClientService::class), $config),
 			$this->rootService($this->caMapper()),
-			$this->createMock(ShareService::class),
+			$this->createStub(ShareService::class),
 			$this->cloudIdManager(),
-			$this->createMock(IUserManager::class),
+			$this->createStub(IUserManager::class),
 			$config,
 			$this->ocm,
 			$this->logger,
 			$this->partnerTable,
 			new FederationPartnerAuditTrail($dispatcher),
 		);
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session->method('getUser')->willReturn($user);
 
 		return new FederationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			certificates: $service,
 			userSession: $session,
-			batch: $this->createStub(originalClassName: PartnerCertificateBatchService::class),
+			batch: $this->createStub(PartnerCertificateBatchService::class),
 		);
 	}
 
@@ -375,13 +376,13 @@ class FederationLookupTest extends TestCase {
 
 	public function testRefusesWithoutASession(): void {
 		$controller = $this->controller([]);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$anonymous = new FederationController(
-			$this->createMock(IRequest::class),
-			$this->createMock(FederatedCertificateService::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(FederatedCertificateService::class),
 			$session,
-			$this->createStub(originalClassName: PartnerCertificateBatchService::class)
+			$this->createStub(PartnerCertificateBatchService::class)
 		);
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->recipientCertificate('bob@cloud.partner.example')->getStatus());
@@ -406,21 +407,21 @@ class FederationLookupTest extends TestCase {
 		$renewals = $this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalService::class);
 		$announcement = ['newRoot' => 'NEW-ROOT-PEM'];
 		$renewals->expects($this->once())->method('announcedInLookup')->with($partner, $announcement);
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('requestRemoteOcmEndpoint')->willReturn(
 			$this->response(200, ['certificate' => 'BOB', 'chain' => ['INT', 'ROOT'], 'rootRenewal' => $announcement])
 		);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$mapper = $this->partnerMapper([$partner]);
 		$service = new FederatedCertificateService(
-			partners: new FederationPartnerService($mapper, $this->createMock(IClientService::class), $config),
+			partners: new FederationPartnerService($mapper, $this->createStub(IClientService::class), $config),
 			root: $this->rootService($this->caMapper()),
-			shareService: $this->createMock(ShareService::class),
+			shareService: $this->createStub(ShareService::class),
 			cloudIdManager: $this->cloudIdManager(),
-			userManager: $this->createMock(IUserManager::class),
+			userManager: $this->createStub(IUserManager::class),
 			config: $config,
 			ocmDiscovery: $ocm,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			partnerMapper: $mapper,
 			renewals: $renewals,
 		);
@@ -438,19 +439,19 @@ class FederationLookupTest extends TestCase {
 		$partner = $this->partner('cloud.partner.example', true, false);
 		$renewals = $this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalService::class);
 		$renewals->expects($this->never())->method('announcedInLookup');
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		$ocm->method('requestRemoteOcmEndpoint')->willReturn($this->response(200, ['rootRenewal' => ['newRoot' => 'X']]));
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$mapper = $this->partnerMapper([$partner]);
 		$service = new FederatedCertificateService(
-			partners: new FederationPartnerService($mapper, $this->createMock(IClientService::class), $config),
+			partners: new FederationPartnerService($mapper, $this->createStub(IClientService::class), $config),
 			root: $this->rootService($this->caMapper()),
-			shareService: $this->createMock(ShareService::class),
+			shareService: $this->createStub(ShareService::class),
 			cloudIdManager: $this->cloudIdManager(),
-			userManager: $this->createMock(IUserManager::class),
+			userManager: $this->createStub(IUserManager::class),
 			config: $config,
 			ocmDiscovery: $ocm,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			partnerMapper: $mapper,
 			renewals: $renewals,
 		);
@@ -460,16 +461,16 @@ class FederationLookupTest extends TestCase {
 	}
 
 	public function testAdvertisesTheKeepiqCapabilityOnlyWhileAPartnerExists(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$withPartner = new FederationOcmDiscoveryListener(
 			new FederationPartnerService(
 				$this->partnerMapper([$this->partner('cloud.partner.example', true, true)]),
-				$this->createMock(IClientService::class),
+				$this->createStub(IClientService::class),
 				$config
 			)
 		);
 		$withoutPartner = new FederationOcmDiscoveryListener(
-			new FederationPartnerService($this->partnerMapper([]), $this->createMock(IClientService::class), $config)
+			new FederationPartnerService($this->partnerMapper([]), $this->createStub(IClientService::class), $config)
 		);
 
 		$advertising = $this->createMock(IOCMProvider::class);

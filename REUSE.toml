@@ -49,3 +49,11 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Conduction B.V. <info@conduction.nl>", "2009-2018 Braintree, a division of PayPal, Inc."]
 SPDX-License-Identifier = "EUPL-1.2 AND MIT"
 
+
+# Passwork responses recorded by Passwork, copied from passwork-python's
+# tests/mock_data (passwork-sync reader tests).
+[[annotations]]
+path = "tests/fixtures/passwork/upstream/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Passwork"
+SPDX-License-Identifier = "MIT"

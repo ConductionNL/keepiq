@@ -9,17 +9,19 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\JudgedShareRows;
+use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
-use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/user-sharing/spec.md#requirement-sync-on-update
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSyncServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -40,23 +43,23 @@ class ShareSyncServiceTest extends TestCase {
 	private ShareSyncService $sync;
 
 	protected function setUp(): void {
-		$this->mapper       = $this->createMock(ShareTargetMapper::class);
+		$this->mapper = $this->createMock(ShareTargetMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->sync         = new ShareSyncService(
+		$this->sync = new ShareSyncService(
 			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 			secretMapper: $this->secretMapper,
-			db: $this->createMock(IDBConnection::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			db: $this->createStub(IDBConnection::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 		);
 	}
 
 	/**
 	 * Build a secret with a user owner.
 	 *
-	 * @param string $id      The id
+	 * @param string $id The id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
@@ -96,20 +99,20 @@ class ShareSyncServiceTest extends TestCase {
 	 * was judged, how often the source was locked, and how often it had been
 	 * locked when each row was judged.
 	 *
-	 * @param bool $foreign           Whether every row is foreign
-	 * @param int  $rowsBeforeTheSync How many rows the first read returns
+	 * @param bool $foreign Whether every row is foreign
+	 * @param int $rowsBeforeTheSync How many rows the first read returns
 	 *
 	 * @return array{0:ShareSyncService,1:\ArrayObject<string,int>,2:\ArrayObject<int,int>,3:\ArrayObject<string,int>}
 	 */
-	private function syncWhoseRowsAppearUnderTheLock(bool $foreign=false, int $rowsBeforeTheSync=0): array {
+	private function syncWhoseRowsAppearUnderTheLock(bool $foreign = false, int $rowsBeforeTheSync = 0): array {
 		$source = $this->secret('src-1', 'alice');
 		$source->setUpdatedAt(new DateTime('2026-11-01T00:00:00+00:00'));
-		$depth   = new \ArrayObject([0]);
+		$depth = new \ArrayObject([0]);
 		$judgedAt = new \ArrayObject();
-		$locks   = new \ArrayObject([0]);
+		$locks = new \ArrayObject([0]);
 		$lockedBefore = new \ArrayObject();
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(static function () use ($depth): void {
 			$depth[0]++;
 		});
@@ -126,8 +129,8 @@ class ShareSyncServiceTest extends TestCase {
 			$rows = [];
 			$reads++;
 			for ($i = 1; $i < ($reads + $rowsBeforeTheSync); $i++) {
-				$row = $this->row('copy-'.$i, 'bob');
-				$row->setId('row-'.$i);
+				$row = $this->row('copy-' . $i, 'bob');
+				$row->setId('row-' . $i);
 				$rows[] = $row;
 			}
 
@@ -151,7 +154,7 @@ class ShareSyncServiceTest extends TestCase {
 			return $copies;
 		});
 
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturnCallback(static function (ShareTarget $row) use ($depth, $judgedAt, $locks, $lockedBefore): ?string {
 			$judgedAt[(string)$row->getId()] = $depth[0];
 			$lockedBefore[(string)$row->getId()] = $locks[0];
@@ -159,15 +162,15 @@ class ShareSyncServiceTest extends TestCase {
 		});
 		$judge = $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper, scanner: $scanner);
 
-		$auth = $this->createMock(ShareAuthorizationService::class);
+		$auth = $this->createStub(ShareAuthorizationService::class);
 		$auth->method('loadSecret')->willReturn($source);
 		$realGuards = new ShareSyncGuards(
 			rowJudge: $judge,
 			secrets: $this->secretMapper,
-			suites: $this->createMock(originalClassName: \OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+			suites: $this->createStub(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
 			auth: $auth,
 		);
-		$guards = $this->createMock(ShareSyncGuards::class);
+		$guards = $this->createStub(ShareSyncGuards::class);
 		$guards->method('judgedRowsOf')->willReturnCallback(
 			static fn (Secret $source, ?JudgedShareRows $before = null): JudgedShareRows => $judge->rowsOfSource(sourceId: $source->getId(), before: $before)
 		);
@@ -181,7 +184,7 @@ class ShareSyncServiceTest extends TestCase {
 				$judged->heldBack();
 			}
 		);
-		$contexts = $this->createMock(ShareWriteContext::class);
+		$contexts = $this->createStub(ShareWriteContext::class);
 		$contexts->method('standingOn')->willReturn(['grade' => 'owner', 'writesOn' => null]);
 		$contexts->method('writesForEveryone')->willReturn(true);
 
@@ -190,7 +193,7 @@ class ShareSyncServiceTest extends TestCase {
 			secretMapper: $this->secretMapper,
 			db: $db,
 			auth: $auth,
-			versionService: $this->createMock(SecretVersionService::class),
+			versionService: $this->createStub(SecretVersionService::class),
 			guards: $guards,
 			contexts: $contexts,
 		);
@@ -270,8 +273,8 @@ class ShareSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopyNotHeldByItsTargetIsNotWritten(): void {
-		$source     = $this->secret('src-1', 'alice');
-		$heldCopy   = $this->secret('copy-held', 'bob');
+		$source = $this->secret('src-1', 'alice');
+		$heldCopy = $this->secret('copy-held', 'bob');
 		$victimCopy = $this->secret('victim', 'carol');
 
 		$this->secretMapper->method('findById')->willReturnMap(
@@ -303,15 +306,13 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'victim', 'key' => 'EVIL'],
 			],
 			allowedIds: ['src-1' => true, 'copy-held' => true, 'victim' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(2, $count);
 		$this->assertEqualsCanonicalizing(['src-1', 'copy-held'], $written);
 		$this->assertNotContains('victim', $written);
 	}
-
 
 	/**
 	 * A copy whose row is gone entirely is also skipped (there is nothing to
@@ -334,8 +335,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'orphan', 'key' => 'EVIL']],
 			allowedIds: ['orphan' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(0, $count);
@@ -372,8 +372,7 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'copy-moved', 'key' => 'NEW-K', 'login' => 'NEW-L', 'additionalFields' => null],
 			],
 			allowedIds: ['copy-kept' => true, 'copy-moved' => true],
-			savedAt: $savedAt,
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: $savedAt, writerId: 'alice')
 		);
 
 		$this->assertSame(['SAME', null, 'OLD-A'], [$kept->getKey(), $kept->getLogin(), $kept->getAdditionalFields()]);
@@ -383,6 +382,34 @@ class ShareSyncServiceTest extends TestCase {
 		$this->assertNotSame($savedAt, $moved->getKeyUpdatedAt());
 		$this->assertSame('2026-10-21T00:00:00+00:00', $kept->getUpdatedAt()->format(DATE_ATOM));
 	}
+
+	/**
+	 * A recipient's own organisation of their copy (the star) is theirs:
+	 * an owner's password change re-encrypts the copy's key and leaves it.
+	 *
+	 * @spec openspec/specs/vault-list-organisation/spec.md#scenario-a-recipients-star-survives-the-owners-edit
+	 *
+	 * @return void
+	 */
+	public function testARecipientsStarSurvivesTheOwnersPasswordChange(): void {
+		$source = $this->secret('src-1', 'alice');
+		$copy = $this->secret('copy-1', 'bob');
+		$copy->setKey('OLD-K');
+		$copy->setIsFavourite(true);
+		$this->secretMapper->method('findById')->willReturnMap([['src-1', $source], ['copy-1', $copy]]);
+		$this->mapper->method('findBySourceSecret')->willReturn([$this->row('copy-1', 'bob')]);
+		$this->secretMapper->method('update')->willReturnArgument(0);
+
+		$this->sync->writeCopyBlobs(
+			source: $source,
+			updates: [['secretId' => 'copy-1', 'key' => 'NEW-K']],
+			allowedIds: ['copy-1' => true],
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
+		);
+
+		$this->assertSame('NEW-K', $copy->getKey());
+		$this->assertTrue($copy->getIsFavourite());
+	}//end testARecipientsStarSurvivesTheOwnersPasswordChange()
 
 	/**
 	 * The TOTP seed and passkeys are written like the other value fields:
@@ -408,8 +435,7 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'copy-held', 'totp' => 'T-BOB', 'passkeys' => null],
 			],
 			allowedIds: ['src-1' => true, 'copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(['OLD-T', 'OLD-P'], [$source->getTotp(), $source->getPasskeys()]);
@@ -435,8 +461,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held', 'key' => 'K', 'totp' => '', 'passkeys' => '']],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertNull($copy->getTotp());
@@ -454,8 +479,8 @@ class ShareSyncServiceTest extends TestCase {
 		$guards = new ShareSyncGuards(
 			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 			secrets: $this->secretMapper,
-			suites: $this->createMock(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
+			suites: $this->createStub(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
 		);
 		$source = $this->secret('src-1', 'alice');
 		$copy = $this->secret('copy-held', 'bob');
@@ -469,8 +494,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: $updates,
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 		$this->assertNull($copy->getTotp());
 
@@ -500,8 +524,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held'] + $update],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime($at),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime($at), writerId: 'alice')
 		);
 
 		$write(['key' => 'NEW-K'], '2026-10-21T00:00:00+00:00');
@@ -532,8 +555,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held'] + $update],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$write(['key' => 'NEW-K', 'login' => 'L']);
@@ -566,8 +588,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'gone', 'key' => 'X']],
 			allowedIds: ['gone' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(0, $count);
@@ -584,10 +605,10 @@ class ShareSyncServiceTest extends TestCase {
 		$sync = new ShareSyncService(
 			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 			secretMapper: $this->secretMapper,
-			db: $this->createMock(IDBConnection::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
+			db: $this->createStub(IDBConnection::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
 			contexts: $contexts,
 		);
 

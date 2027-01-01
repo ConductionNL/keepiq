@@ -289,22 +289,23 @@ export const useApplicationStore = defineStore('application', {
 		},
 
 		/**
-		 * List secrets owned by an application. Returns the ciphertext
-		 * rows — only the application itself can decrypt them; the UI
-		 * shows metadata (name, type, created_at).
+		 * List the secrets in an application's vault as metadata (name,
+		 * address, type, created_at); the server sends no value. Only an
+		 * applications admin and the registrant get rows; anyone else an
+		 * empty list.
 		 *
 		 * @param {string} applicationId The owning application ID.
 		 * @return {Promise<Array<object>>} The application's secrets.
-		 * @spec openspec/specs/application-mgmt/spec.md#requirement-attribute-secrets-to-application
+		 * @spec openspec/specs/application-mgmt/spec.md#requirement-the-application-page-lists-the-secrets-in-its-vault
 		 */
 		async listApplicationSecrets(applicationId) {
 			const response = await axios.get(
-				generateUrl('/apps/keepiq/api/v1/secrets'),
-				{ params: { ownerType: 'application', ownerId: applicationId } },
+				generateUrl(
+					`/apps/keepiq/api/v1/applications/${encodeURIComponent(applicationId)}/secrets`,
+				),
 			)
-			// SecretController.index returns a paginated envelope; fall
-			// back to the response body itself when the shape is a bare
-			// array (legacy unit fixtures).
+			// The endpoint answers a bare list; a paginated envelope is
+			// still read, as the old route answered one.
 			return Array.isArray(response.data)
 				? response.data
 				: (response.data?.items ?? [])

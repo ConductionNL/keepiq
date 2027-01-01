@@ -27,15 +27,18 @@ use InvalidArgumentException;
 use OCA\Keepiq\Controller\AdminAreaSettingsController;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCA\Keepiq\Service\SettingsService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\AdminAreaSettingsController
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(AdminAreaSettingsController::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AdminAreaSettingsControllerTest extends TestCase {
 
 	/**
@@ -131,6 +134,8 @@ class AdminAreaSettingsControllerTest extends TestCase {
 	 * An invalid write answers 400 with the service's message.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-an-area-write-carries-only-its-own-keys
 	 */
 	public function testAnInvalidWriteAnswers400(): void {
 		$this->request->method('getParams')->willReturn(['k' => 'bad']);

@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DiscoveryController;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -45,8 +46,8 @@ class DiscoveryControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
-		$url = $this->createMock(IURLGenerator::class);
+		$request = $this->createStub(IRequest::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRoute')->willReturnCallback(
 			static function (string $route): string {
 				return match ($route) {
@@ -60,7 +61,7 @@ class DiscoveryControllerTest extends TestCase {
 			static fn (string $p) => 'https://nc.test' . $p
 		);
 
-		$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$this->logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 		$this->controller = new DiscoveryController(
 			request: $request,
 			urlGenerator: $url,
@@ -91,6 +92,29 @@ class DiscoveryControllerTest extends TestCase {
 	}//end testDocumentShape()
 
 	/**
+	 * The secret routes and the audience URL are the consumer's addresses: each is built from the generated route,
+	 * and the audience URL is the token endpoint as an absolute URL.
+	 *
+	 * @return void
+	 */
+	public function testDocumentPublishesTheSecretRoutesAndTheAudienceUrl(): void {
+		$data = $this->controller->document()->getData();
+		$index = '/apps/keepiq/api/v1/app/secrets';
+
+		$this->assertSame(
+			[
+				'list' => $index,
+				'byId' => $index . '/{id}',
+				'byName' => $index . '/by-name/{name}',
+				'create' => $index,
+				'update' => $index . '/{id}',
+			],
+			$data['secrets']
+		);
+		$this->assertSame('https://nc.test/apps/keepiq/api/v1/token', $data['assertion']['audienceUrl']);
+	}//end testDocumentPublishesTheSecretRoutesAndTheAudienceUrl()
+
+	/**
 	 * The document advertises conditional write-back and the expiry date in
 	 * the envelope, so a consumer can rely on both.
 	 *
@@ -103,6 +127,49 @@ class DiscoveryControllerTest extends TestCase {
 		$this->assertTrue($data['conditionalWrite']);
 		$this->assertTrue($data['expiresAt']);
 	}//end testDocumentAdvertisesConditionalWriteAndExpiresAt()
+
+	/**
+	 * The document advertises the instance lease policy, from the app config
+	 * or its defaults, without changing the envelope format or addressing.
+	 *
+	 * @spec openspec/specs/machine-secret-leases/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDocumentAdvertisesTheLeasePolicy(): void {
+		$this->assertSame(
+			['supported' => true, 'defaultTtl' => 900, 'maxTtl' => 86400, 'renewable' => true],
+			$this->controller->document()->getData()['lease']
+		);
+
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default): int => match ($key) {
+				'lease_default_ttl_seconds' => 600,
+				'lease_max_ttl_seconds' => 3600,
+				default => $default,
+			}
+		);
+		$appConfig->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default): bool => $key === 'lease_renewable' ? false : $default
+		);
+		$url = $this->createStub(IURLGenerator::class);
+		$url->method('linkToRoute')->willReturn('/apps/keepiq/route');
+		$url->method('getAbsoluteURL')->willReturnArgument(0);
+		$configured = new DiscoveryController(
+			request: $this->createStub(IRequest::class),
+			urlGenerator: $url,
+			appConfig: $appConfig,
+			logger: $this->logger,
+		);
+
+		$data = $configured->document()->getData();
+		$this->assertSame(
+			['supported' => true, 'defaultTtl' => 600, 'maxTtl' => 3600, 'renewable' => false],
+			$data['lease']
+		);
+		$this->assertSame($this->controller->document()->getData()['envelopeFormats'], $data['envelopeFormats']);
+	}//end testDocumentAdvertisesTheLeasePolicy()
 
 	/**
 	 * The document contains no instance-private data (no keys, certs,

@@ -222,7 +222,36 @@ describe('LockScreen — suite check', () => {
 		expect(wrapper.find('[data-testid="unlock-with-passkey"]').exists()).toBe(
 			true,
 		)
+		// A lost authenticator never locks the user out: the master password
+		// stays offered next to the passkey.
+		expect(wrapper.find('[data-testid="unlock-with-password"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.find('.stub-dar').exists()).toBe(true)
+	})
+
+	// @spec openspec/specs/passkey-vault-login/spec.md#requirement-master-password-remains-the-canonical-fallback
+	it('online: without a passkey offer shows only the master-password unlock', async () => {
+		const { wrapper } = await arrange({ passkey: false, deviceApproval: false })
+
+		expect(wrapper.vm.passkeyOffered).toBe(false)
+		expect(wrapper.find('[data-testid="unlock-with-passkey"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="unlock-with-password"]').exists()).toBe(
+			true,
+		)
+	})
+
+	it('online: shows no device approval option when the administrator turned it off', async () => {
+		const { wrapper, fetchStatus } = await arrange({
+			passkey: false,
+			deviceApproval: false,
+		})
+
+		expect(fetchStatus).toHaveBeenCalledTimes(1)
+		expect(wrapper.vm.deviceApprovalOffered).toBe(false)
+		expect(wrapper.find('.stub-dar').exists()).toBe(false)
 	})
 
 	it('offline: never asks for passkey or device-approval offers', async () => {
@@ -566,6 +595,7 @@ describe('LockScreen — passkey and alternate unlock paths', () => {
 
 	it('recovery: names the officer in a permanent toast, then enters the vault', async () => {
 		const { wrapper, push } = await arrange()
+		const translate = vi.spyOn(globalThis, 't')
 		vi.useFakeTimers()
 		await runWithTimers(() => wrapper.vm.onRecovered('Alice'))
 
@@ -573,6 +603,13 @@ describe('LockScreen — passkey and alternate unlock paths', () => {
 			'Recovered with help from {officer}. Rotate your vault key now in Settings, Security: "My master password was compromised".',
 			{ timeout: -1 },
 		)
+		// The officer who handled it is named in the notice.
+		expect(translate).toHaveBeenCalledWith(
+			'keepiq',
+			'Recovered with help from {officer}. Rotate your vault key now in Settings, Security: "My master password was compromised".',
+			{ officer: 'Alice' },
+		)
+		translate.mockRestore()
 		expect(push).toHaveBeenCalledWith('/')
 	})
 

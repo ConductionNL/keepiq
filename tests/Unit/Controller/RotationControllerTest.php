@@ -30,12 +30,14 @@ use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * that only a test comparing BOTH branches' bodies can protect.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class RotationControllerTest extends TestCase {
 
 	/**
@@ -98,10 +101,10 @@ class RotationControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->rotationService = $this->createMock(originalClassName: RotationPolicyService::class);
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->rotationService = $this->createMock(RotationPolicyService::class);
+		$this->secretService = $this->createMock(SecretService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -115,7 +118,7 @@ class RotationControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}
@@ -550,7 +553,7 @@ class RotationControllerTest extends TestCase {
 
 		$this->rotationService->expects($this->once())
 			->method('upsertPolicy')
-			->with('alice', 'type', 'api-key', 180, [30, 7, 1])
+			->with('alice', new ExpiryPolicyTerms(scope: 'type', scopeId: 'api-key', maxAgeDays: 180, reminderDays: [30, 7, 1]))
 			->willReturn($policy);
 
 		$response = $controller->upsertPolicy(
@@ -589,7 +592,7 @@ class RotationControllerTest extends TestCase {
 
 		$this->rotationService->expects($this->once())
 			->method('upsertPolicy')
-			->with('alice', 'folder', 'b4000000-0000-4000-8000-0000000000b4', null, [])
+			->with('alice', new ExpiryPolicyTerms(scope: 'folder', scopeId: 'b4000000-0000-4000-8000-0000000000b4'))
 			->willReturn($policy);
 
 		$data = $controller->upsertPolicy(
@@ -623,6 +626,24 @@ class RotationControllerTest extends TestCase {
 			'the caller must be told which field was refused and why'
 		);
 	}//end testUpsertPolicyReportsTheServiceRefusalAsABadRequest()
+
+	/**
+	 * A folder policy on a folder the caller does not own answers 404.
+	 *
+	 * @return void
+	 */
+	public function testUpsertPolicyAnswersNotFoundForAFolderTheCallerDoesNotOwn(): void {
+		$controller = $this->controller('alice');
+
+		$this->rotationService->expects($this->once())
+			->method('upsertPolicy')
+			->willThrowException(new NotFoundException(message: 'Folder not found'));
+
+		$response = $controller->upsertPolicy(scope: 'folder', scopeId: 'b4000000-0000-4000-8000-0000000000b4', maxAgeDays: 30);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Folder not found'], $response->getData());
+	}//end testUpsertPolicyAnswersNotFoundForAFolderTheCallerDoesNotOwn()
 
 	/**
 	 * An anonymous caller gets 401 and no policy is written.

@@ -34,6 +34,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
+use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -238,7 +239,7 @@ class SecretRequestPolicy {
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-item-types-that-cannot-be-requested
 	 */
 	public function requireRequestableType(?string $typeId): void {
-		if ($typeId === null || $typeId === '') {
+		if ((string)$typeId === '') {
 			return;
 		}
 
@@ -246,13 +247,8 @@ class SecretRequestPolicy {
 			throw new RuntimeException(message: 'Type mapper not wired for the requestable-type rule');
 		}
 
-		try {
-			$type = $this->typeMapper->findById($typeId);
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-			return;
-		}
-
-		if (in_array($type->getName(), self::NOT_REQUESTABLE_TYPE_NAMES, true) === true) {
+		$type = $this->findTypeOrNull(typeId: (string)$typeId);
+		if ($this->isNotRequestable(type: $type) === true) {
 			throw new InvalidArgumentException(
 				message: 'Payment cards, identities, authenticator keys and passkeys cannot be requested',
 				code: 403
@@ -330,23 +326,71 @@ class SecretRequestPolicy {
 			return null;
 		}
 
+		$type = $this->findTypeOrNull(typeId: $this->typeIdOf(secretId: $secretId));
+
+		return $this->systemTypeName(type: $type);
+	}//end secretTypeName()
+
+	/**
+	 * The type id of a Secret, or '' when the Secret is not found or not unique.
+	 *
+	 * @param string $secretId The Secret id
+	 *
+	 * @return string
+	 */
+	private function typeIdOf(string $secretId): string {
 		try {
-			$typeId = $this->secretMapper->findById($secretId)->getTypeId();
-			if ($typeId === '') {
-				return null;
-			}
-
-			$type = $this->typeMapper->findById($typeId);
+			return $this->secretMapper->findById($secretId)->getTypeId();
 		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-			return null;
+			return '';
 		}
+	}//end typeIdOf()
 
-		if ($type->getScope() !== 'system') {
+	/**
+	 * The name of a system type, or null for a custom type or no type.
+	 *
+	 * @param SecretType|null $type The type
+	 *
+	 * @return string|null
+	 */
+	private function systemTypeName(?SecretType $type): ?string {
+		if ($type === null || $type->getScope() !== 'system') {
 			return null;
 		}
 
 		return $type->getName();
-	}//end secretTypeName()
+	}//end systemTypeName()
+
+	/**
+	 * Whether a type is one of the types that cannot be requested.
+	 *
+	 * @param SecretType|null $type The type, or null when it was not found
+	 *
+	 * @return bool
+	 */
+	private function isNotRequestable(?SecretType $type): bool {
+		return $type !== null && in_array($type->getName(), self::NOT_REQUESTABLE_TYPE_NAMES, true) === true;
+	}//end isNotRequestable()
+
+	/**
+	 * The type with the given id, or null when it is not found or not unique.
+	 * An empty id is no type. Needs the type mapper to be wired.
+	 *
+	 * @param string $typeId The type id
+	 *
+	 * @return SecretType|null
+	 */
+	private function findTypeOrNull(string $typeId): ?SecretType {
+		if ($typeId === '') {
+			return null;
+		}
+
+		try {
+			return $this->typeMapper->findById($typeId);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end findTypeOrNull()
 
 	/**
 	 * Look up a pending, non-expired request by its public access token.
@@ -548,33 +592,62 @@ class SecretRequestPolicy {
 			return;
 		}
 
+		$buckets = ['encrypted' => $encryptedFields, 'plain' => $plainFields];
 		foreach ($requested as $field) {
-			// `url` is plaintext metadata and arrives in its own bucket; the two
-			// ciphertext columns arrive in the encrypted one. Anything else is an
-			// additional member, which lives INSIDE the single encrypted blob —
-			// so the most that can be checked is that the blob arrived. Looking
-			// for the member by name would require decrypting it, which the
-			// server never does (ADR-003), so per-member completeness is a
-			// client-side concern and is documented as such in the spec.
-			$bucket = $encryptedFields;
-			$lookFor = $field;
-
-			if (in_array($field, self::PLAINTEXT_FIELDS, true) === true) {
-				$bucket = $plainFields;
-			} elseif (in_array($field, self::ENCRYPTED_FIELDS, true) === false) {
-				$lookFor = self::ADDITIONAL_BLOB;
-			}
-
-			if (array_key_exists($lookFor, $bucket) === false) {
-				throw new InvalidArgumentException(message: 'Missing required field: ' . $field, code: 400);
-			}
-
-			$value = $bucket[$lookFor];
-			if (is_string($value) === false || $value === '') {
-				throw new InvalidArgumentException(message: 'Empty value for field: ' . $field, code: 400);
-			}
+			$this->requireField(field: $field, buckets: $buckets);
 		}
 	}//end requireAllRequestedFields()
+
+	/**
+	 * One requested field must arrive as a non-empty string in its bucket.
+	 *
+	 * @param mixed $field The requested field name
+	 * @param array{encrypted: array<string,mixed>, plain: array<string,mixed>} $buckets The client-encrypted values and the plaintext metadata (url)
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the field is absent or empty.
+	 */
+	private function requireField(mixed $field, array $buckets): void {
+		[$bucket, $lookFor] = $this->locateField(field: $field, buckets: $buckets);
+
+		if (array_key_exists($lookFor, $bucket) === false) {
+			throw new InvalidArgumentException(message: 'Missing required field: ' . $field, code: 400);
+		}
+
+		$value = $bucket[$lookFor];
+		if (is_string($value) === false || $value === '') {
+			throw new InvalidArgumentException(message: 'Empty value for field: ' . $field, code: 400);
+		}
+	}//end requireField()
+
+	/**
+	 * The bucket a requested field arrives in, and the key to look for there.
+	 *
+	 * `url` is plaintext metadata and arrives in its own bucket; the two
+	 * ciphertext columns arrive in the encrypted one. Anything else is an
+	 * additional member, which lives INSIDE the single encrypted blob, so the
+	 * most that can be checked is that the blob arrived. Looking for the member
+	 * by name would require decrypting it, which the server never does
+	 * (ADR-003), so per-member completeness is a client-side concern and is
+	 * documented as such in the spec.
+	 *
+	 * @param mixed $field The requested field name
+	 * @param array{encrypted: array<string,mixed>, plain: array<string,mixed>} $buckets The client-encrypted values and the plaintext metadata (url)
+	 *
+	 * @return array{0: array<string,mixed>, 1: mixed} The bucket and the key in it.
+	 */
+	private function locateField(mixed $field, array $buckets): array {
+		if (in_array($field, self::PLAINTEXT_FIELDS, true) === true) {
+			return [$buckets['plain'], $field];
+		}
+
+		if (in_array($field, self::ENCRYPTED_FIELDS, true) === false) {
+			return [$buckets['encrypted'], self::ADDITIONAL_BLOB];
+		}
+
+		return [$buckets['encrypted'], $field];
+	}//end locateField()
 
 	/**
 	 * Look up a request and verify the caller is its creator.

@@ -84,6 +84,38 @@ describe('keepiq/no-bare-hex-color', () => {
 		expect(results[0].warnings).toEqual([])
 	})
 
+	// platform-properties 'A municipality applies its house style': every
+	// stylesheet in src/ takes its colours from the theme, so the theme thematiq
+	// sets reaches buttons, links, tiles and headings.
+	it('passes every stylesheet in src/, so the theme sets every colour', async () => {
+		const { results } = await stylelint.lint({
+			files: ['src/**/*.{vue,scss,css}'],
+			cwd: ROOT,
+			config: {
+				extends: undefined,
+				plugins: [plugin],
+				rules: { [ruleName]: true },
+				overrides: [
+					{
+						files: ['**/*.vue'],
+						customSyntax: 'postcss-html',
+					},
+					{ files: ['**/*.scss'], customSyntax: 'postcss-scss' },
+				],
+			},
+		})
+		const bare = results.flatMap((result) =>
+			result.warnings
+				.filter((warning) => warning.rule === ruleName)
+				.map(
+					(warning) =>
+						`${path.relative(ROOT, result.source)}:${warning.line}`,
+				),
+		)
+		expect(results.length).toBeGreaterThan(50)
+		expect(bare).toEqual([])
+	}, 60000)
+
 	it('is switched on in the app stylelint config', () => {
 		const config = require(path.join(ROOT, 'stylelint.config.js'))
 		expect(config.rules[ruleName]).toBe(true)

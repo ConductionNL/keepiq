@@ -22,16 +22,20 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use DateTime;
 use OCA\Keepiq\Controller\LinkShareAccessController;
 use OCA\Keepiq\Db\LinkShare;
+use OCA\Keepiq\Service\LinkShareAboutService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for LinkShareAccessController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareAccessControllerTest extends TestCase {
 
 	/**
@@ -44,9 +48,16 @@ class LinkShareAccessControllerTest extends TestCase {
 	/**
 	 * The mocked link share service.
 	 *
-	 * @var LinkShareService&MockObject
+	 * @var LinkShareService&Stub
 	 */
 	private LinkShareService&MockObject $linkShareService;
+
+	/**
+	 * The mocked about service.
+	 *
+	 * @var LinkShareAboutService&MockObject
+	 */
+	private LinkShareAboutService&Stub $aboutService;
 
 	/**
 	 * Set up test fixtures.
@@ -56,12 +67,14 @@ class LinkShareAccessControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->linkShareService = $this->createMock(originalClassName: LinkShareService::class);
+		$request = $this->createStub(IRequest::class);
+		$this->linkShareService = $this->createMock(LinkShareService::class);
+		$this->aboutService = $this->createStub(LinkShareAboutService::class);
 
 		$this->controller = new LinkShareAccessController(
 			request: $request,
 			linkShareService: $this->linkShareService,
+			aboutService: $this->aboutService,
 		);
 	}//end setUp()
 
@@ -129,7 +142,7 @@ class LinkShareAccessControllerTest extends TestCase {
 	public function testConfirmReturnsUsage(): void {
 		$share = $this->makeShare();
 		$share->setUsageCount(2);
-		$this->linkShareService->method('confirmAccess')->with('tok-1')->willReturn($share);
+		$this->linkShareService->method('confirmAccess')->willReturnMap([['tok-1', $share]]);
 
 		$response = $this->controller->confirm('tok-1');
 		$data = $response->getData();
@@ -153,4 +166,21 @@ class LinkShareAccessControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testConfirmReturnsNotFound()
+	public function testAboutReturnsTheMetadata(): void {
+		$this->aboutService->method('about')->willReturnMap([['tok', ['senderName' => 'Noor de Vries', 'label' => 'Beheeraccount Nextcloud']]]);
+
+		$response = $this->controller->about(token: 'tok');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('Noor de Vries', $response->getData()['senderName']);
+	}//end testAboutReturnsTheMetadata()
+
+	public function testAboutOnADeadTokenIsTheGeneric404(): void {
+		$this->aboutService->method('about')->willThrowException(new \RuntimeException('Link not found or expired'));
+
+		$response = $this->controller->about(token: 'dead');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Link not found or expired'], $response->getData());
+	}//end testAboutOnADeadTokenIsTheGeneric404()
 }//end class

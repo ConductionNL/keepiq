@@ -32,7 +32,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +48,7 @@ use ReflectionProperty;
 #[UsesClass(MachineLease::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MachineSecretResponseServiceTest extends TestCase {
 	private IRequest&MockObject $request;
 
@@ -76,14 +79,14 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name): string => $this->headers[$name] ?? '');
 		$this->request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $this->params[$key] ?? $default);
-		$this->envelopes = $this->createMock(originalClassName: MachineSecretEnvelopeService::class);
+		$this->envelopes = $this->createMock(MachineSecretEnvelopeService::class);
 		$this->envelopes->method('etag')->willReturn('"v1"');
 		$this->envelopes->method('serialize')->willReturn(['apiVersion' => 'v1', 'value' => 'x']);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->leases = $this->createMock(originalClassName: LeaseService::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->leases = $this->createMock(LeaseService::class);
 	}//end setUp()
 
 	/**
@@ -135,7 +138,7 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlockedLeaseRefusesTheFetch(): void {
-		$this->leases->method('fetchBlocked')->with('app-1', 'secret-1')->willReturn(true);
+		$this->leases->method('fetchBlocked')->willReturnMap([['app-1', 'secret-1', true]]);
 		$this->leases->expects($this->never())->method('grantOrReuse');
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 
@@ -245,9 +248,8 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 * @param string $header The If-None-Match header value
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchingHeaders
 	 */
+	#[DataProvider('matchingHeaders')]
 	public function testMatchingIfNoneMatchIsNotModified(string $header): void {
 		$this->headers['If-None-Match'] = $header;
 		$lease = new MachineLease();

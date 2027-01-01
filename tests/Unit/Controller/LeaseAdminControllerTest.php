@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * writes nothing.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class LeaseAdminControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -111,7 +113,7 @@ class LeaseAdminControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -123,9 +125,9 @@ class LeaseAdminControllerTest extends TestCase {
 	 */
 	private function controller(): LeaseAdminController {
 		return new LeaseAdminController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			leaseService: $this->leaseService,
-			leaseMapper: $this->createMock(MachineLeaseMapper::class),
+			leaseMapper: $this->createStub(MachineLeaseMapper::class),
 			applicationMapper: $this->applicationMapper,
 			userSession: $this->userSession,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager)
@@ -148,7 +150,7 @@ class LeaseAdminControllerTest extends TestCase {
 		$this->applicationMapper->expects($this->once())
 			->method('findById')
 			->with('app-0000-4000-8000-000000000001')
-			->willReturn($this->createMock(Application::class));
+			->willReturn($this->createStub(Application::class));
 
 		$this->leaseService->expects($this->once())
 			->method('setPolicyOverride')
@@ -196,7 +198,7 @@ class LeaseAdminControllerTest extends TestCase {
 		$this->applicationMapper->expects($this->once())
 			->method('findById')
 			->with('app-0000-4000-8000-000000000002')
-			->willReturn($this->createMock(Application::class));
+			->willReturn($this->createStub(Application::class));
 
 		$this->leaseService->expects($this->once())
 			->method('setPolicyOverride')
@@ -307,7 +309,7 @@ class LeaseAdminControllerTest extends TestCase {
 	public function testSetPolicyWithARefusedTtlAnswers400AndReportsNoPolicy(): void {
 		$this->signIn('root');
 		$this->groupManager->method('isAdmin')->willReturn(true);
-		$this->applicationMapper->method('findById')->willReturn($this->createMock(Application::class));
+		$this->applicationMapper->method('findById')->willReturn($this->createStub(Application::class));
 
 		$this->leaseService->expects($this->once())
 			->method('setPolicyOverride')
@@ -366,7 +368,7 @@ class LeaseAdminControllerTest extends TestCase {
 	 */
 	public function testGetPolicyByAnAdminReturnsTheViewAndMayEdit(): void {
 		$this->signIn('root');
-		$this->groupManager->method('isAdmin')->with('root')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnMap([['root', true]]);
 		$this->applicationMapper->expects($this->once())
 			->method('findById')
 			->with('app-1')
@@ -390,8 +392,8 @@ class LeaseAdminControllerTest extends TestCase {
 	 */
 	public function testGetPolicyByTheRegistrantIsReadOnly(): void {
 		$this->signIn('bob');
-		$this->groupManager->method('isAdmin')->with('bob')->willReturn(false);
-		$this->applicationMapper->method('findById')->with('app-1')->willReturn($this->applicationOf('bob'));
+		$this->groupManager->method('isAdmin')->willReturnMap([['bob', false]]);
+		$this->applicationMapper->method('findById')->willReturnMap([['app-1', $this->applicationOf('bob')]]);
 		$this->leaseService->method('policyView')->willReturn($this->policyView());
 
 		$response = $this->controller()->getPolicy(id: 'app-1');
@@ -407,8 +409,8 @@ class LeaseAdminControllerTest extends TestCase {
 	 */
 	public function testGetPolicyByAnotherUserIs404AndRevealsNothing(): void {
 		$this->signIn('mallory');
-		$this->groupManager->method('isAdmin')->with('mallory')->willReturn(false);
-		$this->applicationMapper->method('findById')->with('app-1')->willReturn($this->applicationOf('bob'));
+		$this->groupManager->method('isAdmin')->willReturnMap([['mallory', false]]);
+		$this->applicationMapper->method('findById')->willReturnMap([['app-1', $this->applicationOf('bob')]]);
 		$this->leaseService->expects($this->never())->method('policyView');
 
 		$response = $this->controller()->getPolicy(id: 'app-1');

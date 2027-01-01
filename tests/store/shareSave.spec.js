@@ -1393,6 +1393,168 @@ describe("saveShared by the secret's owner through their own copy", () => {
 		])
 	})
 
+	// @spec openspec/specs/federated-sharing/spec.md#scenario-sharing-to-bobs-partner-is-turned-off
+	it('stops the save for a partner whose outbound sharing is off, and suspends its share only when the user saves without it', async () => {
+		const server = () =>
+			shareSaveServer({
+				id: 'copy-me',
+				context,
+				required,
+				partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+				lookup: {
+					[PARTNER]: {
+						reject: httpError(403, { message: 'outbound_disabled' }),
+					},
+				},
+			})
+		const stopped = server()
+
+		const error = await save().catch((e) => e)
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_unreachable')
+		expect(error.partners).toEqual([
+			{
+				shareId: 'fs-1',
+				recipientCloudId: PARTNER,
+				reason: 'outbound_disabled',
+			},
+		])
+		expect(stopped.saves.some((s) => 'federated' in s)).toBe(false)
+		expect(stopped.saves.some((s) => 'suspend' in s)).toBe(false)
+		expect(shareSaveErrorText(error)).toContain('turned off')
+
+		vi.restoreAllMocks()
+		const log = server()
+		await save({ withoutUnreachable: ['fs-1'] })
+
+		expect(log.saves.at(-1).federated).toEqual([])
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'outbound_disabled' },
+		])
+	})
+
+	// @spec openspec/specs/federated-sharing/spec.md#scenario-alices-clock-is-wrong
+	it('refuses the save and keeps the partner share when this device clock is past the certificate validity', async () => {
+		const log = shareSaveServer({
+			id: 'copy-me',
+			context,
+			required,
+			partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+			lookup: { [PARTNER]: VALID },
+		})
+		vi.useFakeTimers({ toFake: ['Date'] })
+		// The fixture chain is valid for a century; a clock beyond that is wrong
+		// whichever way it drifted.
+		vi.setSystemTime(new Date(Date.now() + 101 * 366 * 24 * 3600 * 1000))
+
+		let error
+		try {
+			error = await save().catch((e) => e)
+		} finally {
+			vi.useRealTimers()
+		}
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_clock')
+		// The text asks Alice to check her device's date and time, and the
+		// refusal carries no partner to leave out, so she is not offered to
+		// save without Bob.
+		expect(error.partners).toEqual([])
+		expect(shareSaveErrorText(error)).toContain(
+			"check this device's date and time",
+		)
+		expect(log.saves.some((s) => 'federated' in s)).toBe(false)
+	})
+
+	it('stops for a partner whose server is down, and suspends that share only when the user saves without it', async () => {
+		const server = () =>
+			shareSaveServer({
+				id: 'copy-me',
+				context,
+				required,
+				partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+				lookup: {
+					[PARTNER]: {
+						reject: httpError(502, { message: 'partner_unreachable' }),
+					},
+				},
+			})
+		const stopped = server()
+
+		const error = await save().catch((e) => e)
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_unreachable')
+		expect(error.partners).toEqual([
+			{
+				shareId: 'fs-1',
+				recipientCloudId: PARTNER,
+				reason: 'partner_unreachable',
+			},
+		])
+		expect(stopped.saves.some((s) => 'federated' in s)).toBe(false)
+		expect(shareSaveErrorText(error)).toContain(PARTNER)
+		// Nothing saved, and saving without them stops sharing until shared again.
+		expect(shareSaveErrorText(error)).toContain('Nothing was saved')
+		expect(shareSaveErrorText(error)).toContain(
+			'save without them, which stops sharing this secret with them',
+		)
+
+		vi.restoreAllMocks()
+		const log = server()
+		await save({ withoutUnreachable: ['fs-1'] })
+
+		expect(log.saves.at(-1).federated).toEqual([])
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'partner_unreachable' },
+		])
+	})
+
+	it('waits out the lookup limit for 250 partner shares and saves them in one share-save', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+		try {
+			const partners = Array.from({ length: 250 }, (_, i) => ({
+				shareId: `fs-${i}`,
+				recipientCloudId: PARTNER,
+			}))
+			const log = shareSaveServer({
+				id: 'copy-me',
+				context,
+				required,
+				partners,
+				lookup: { [PARTNER]: VALID },
+				lookupLimit: { perMinute: 2 },
+			})
+			const waits = []
+
+			const result = await settleWithTimers(
+				save({ onWait: (ms) => waits.push(ms) }),
+			)
+
+			// Batches of 100; the third waits for the limit, then goes through.
+			expect(log.partnerBatches.map((b) => b.length)).toEqual([
+				100, 100, 50, 50,
+			])
+			expect(waits.length).toBeGreaterThan(0)
+			// Staged in chunks under one stage, committed by one final save.
+			const staged = log.saves.filter((body) => body.stage)
+			expect(new Set(staged.map((body) => body.stage.id ?? 'new')).size).toBe(
+				2,
+			)
+			const finals = staged.filter((body) => body.stage.final === true)
+			expect(finals).toHaveLength(1)
+			expect(finals[0].patch).toBeDefined()
+			const sent = new Set(
+				staged.flatMap((body) => body.federated.map((f) => f.shareId)),
+			)
+			expect(sent.size).toBe(250)
+			expect(result.federated.suspended).toBe(0)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
 	it('sends no partner lists and looks no partner up when the server requires none', async () => {
 		const log = shareSaveServer({ id: 'copy-me', context, required })
 

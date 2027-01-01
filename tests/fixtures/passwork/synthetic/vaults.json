@@ -1,0 +1,26 @@
+[
+  {
+    "id": "6a0000000000000000000001",
+    "name": "Infra",
+    "typeId": "685cfa5a3d0ba75d2f041972",
+    "permissions": [
+      "directory:read"
+    ],
+    "masterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg==",
+    "masterKeyHash": "3baacebd05559a9e9a36f9dbf0b76b6e17cc9441b90387e424ddb0ef19ed8e4b",
+    "salt": "V7Whgmxpt6g2Dl4D2D0PwZ74kIZZ!rKu",
+    "isVisible": true
+  },
+  {
+    "id": "6a0000000000000000000002",
+    "name": "Legacy",
+    "typeId": "685cfa5a3d0ba75d2f041972",
+    "permissions": [
+      "directory:read"
+    ],
+    "masterKeyEncrypted": "I3Nos5sTUFCFE5TjSJNxMXzXzdYjRW7e8w29R5jAYH0zbZWzKBcMtMPM2XtmD1ifav/zNR1L3krHnpNn3CAbdycvE1pd7+zbRS9u/uz+7jwvwYC7B1aPwYzu9JKG3WooIwXB2SFJdKmnm5n8nC4Zu2HZ4yK9979LnaOwdFp0wE2/UYTHw+I/TtqDXiOwOThWvXuM4kRXhztFh8Yh0iikmQ5m2tzXIFnpMrHYI5lUNWpQc5aMMWKl2mSH5v1U4Ocvjgl+Vgko95LZPlQqj0VOnVLOSmXl0hEPXjBkvk8EJYWToabC+K8vgAnUTH6jBJTRHr0XkaxRuKgI4C8fTZ0flg==",
+    "masterKeyHash": "a4b7ee4c27d1ae584f58ec9e104ece606d52a61cba8076513b2472e12483c728",
+    "salt": "GGv6HomkvrB9Gj3ci4pd6P01TwGNGoHL",
+    "isVisible": true
+  }
+]

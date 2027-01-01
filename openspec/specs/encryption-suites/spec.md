@@ -121,6 +121,7 @@ The strength meter MUST provide live feedback while the user types. The submit b
 Score meaning: 3 = strong (resists online attacks); 4 = very strong (resists offline attacks).
 
 #### Scenario: Weak password rejected
+@e2e tests/e2e/spec-coverage/keepiq-coverage.spec.ts
 - GIVEN a user is setting a master password
 - WHEN they submit a password with zxcvbn score below the configured floor
 - THEN the system MUST reject it with feedback explaining why
@@ -299,6 +300,7 @@ Owner and suite scoping MUST be enforced server-side on every re-encryption writ
 - **AND** the user MUST be told that older version history was dropped
 
 #### Scenario: Secret requests are locked and re-pointed, not stranded
+@e2e exclude Migration bookkeeping with no visual surface; covered by SecretRequestServiceTest::testLockByEncryptionSuiteIdDelegates, ::testUnlockAndUpdateSuiteDelegates and ::testGetByTokenThrows423OnLocked (phpunit).
 
 - **GIVEN** a user has pending SecretRequests when they declare their master password compromised
 - **WHEN** the migration starts
@@ -450,12 +452,14 @@ The system MUST NOT report success in terms that imply the vault is secure again
 
 #### Scenario: Warning shown before the user confirms
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a user has opened the compromise-recovery form
 - **WHEN** the form is displayed
 - **THEN** it MUST state that every secret value should be rotated, and that key rotation restores access so the user can change those values — not that the secrets are safe
 
 #### Scenario: Terminal message is not an all-clear
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a compromise-recovery migration that has terminated
 - **WHEN** the outcome is presented in the recovery dialog
 - **THEN** it MUST report how many records were migrated and how many failed
@@ -464,6 +468,7 @@ The system MUST NOT report success in terms that imply the vault is secure again
 
 #### Scenario: Progress is visible inside the recovery dialog
 
+@e2e tests/e2e/workflows/compromise-recovery.spec.ts
 - **GIVEN** a compromise-recovery migration is running
 - **WHEN** the user watches the recovery dialog
 - **THEN** it MUST show live progress and MUST NOT report completion until the migration has actually terminated
@@ -515,7 +520,7 @@ The system MUST allow a user or administrator to revoke an EncryptionSuite. Revo
 The system MUST allow an administrator to reinstate a revoked EncryptionSuite. Because revocation does not assume key compromise, reinstatement re-signs the existing public key with the active CA intermediate — no new key pair is generated and no migration is required. The user's secrets become accessible again immediately after reinstatement, requiring only their master password.
 
 #### Scenario: Reinstate revoked suite
-@e2e exclude No suite-reinstatement UI is built in v0.1; reinstatement is an API-only action (POST /api/v1/suites/{id}/reinstate) verified by PHPUnit, not a Playwright flow.
+@e2e exclude Server-side reinstatement; covered by EncryptionSuiteServiceTest::testReinstateSuiteSuccess (phpunit).
 - GIVEN an EncryptionSuite has status `revoked`
 - WHEN an administrator reinstates it
 - THEN the system MUST sign a new certificate for the existing public key using the active CA intermediate
@@ -550,12 +555,16 @@ All certificates issued by Keepiq MUST include a complete X.509 Distinguished Na
 
 When a certificate is re-signed during CA renewal, the original `commonName` MUST be preserved.
 
+The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's openssl configuration. A cloud id holds an `@`, which a PrintableString can't hold, and a host mask such as `default` or `pkix` would make it a T61String or a BMPString, which clients that read it as UTF-8 refuse or misread. A T61String or BMPString `commonName` of a certificate issued before gets re-encoded as a UTF8String with the same text when re-signed during CA renewal. A UTF8String or PrintableString name is kept byte for byte.
+
 #### Scenario: Issued certificate carries the full DN
 @e2e exclude Server-side certificate-issuance contract — DN fields and commonName are set by the signing service; covered by PHPUnit, not browser-observable.
 - GIVEN the system issues a certificate for a user, application, or CA
 - WHEN the certificate is signed
 - THEN it MUST include the complete X.509 Distinguished Name with the default organizational fields
 - AND the `commonName` MUST identify the certificate owner, and MUST be preserved when re-signed during CA renewal
+- AND the `commonName` MUST be a UTF8String, also when the host's openssl configuration sets `string_mask` to `default` or `pkix`
+- AND when a certificate whose `commonName` is a T61String or a BMPString is re-signed during CA renewal, the re-signed `commonName` MUST be a UTF8String with the same text
 
 ### Requirement: CA Bootstrap
 The system MUST generate a private CA (root + intermediate) on first setup if no CA has been configured. If bootstrap fails, the app MUST boot in a degraded state rather than failing installation.
@@ -602,7 +611,7 @@ The system MUST manage CA certificate expiry and renewal to ensure uninterrupted
 - THEN the system MUST generate a new intermediate, re-sign all active EncryptionSuites, and notify the admin
 
 #### Scenario: Forced intermediate renewal
-@e2e exclude The "Force renew intermediate" button and its result are tested within admin-settings::force-intermediate-renewal where the admin settings page is the UI entry point.
+@e2e exclude An admin CA operation with no browser check; covered by CertificateAuthorityServiceTest::testRenewIntermediateForced (phpunit).
 - GIVEN an admin triggers forced intermediate renewal
 - WHEN the operation completes
 - THEN the old intermediate MUST be immediately revoked
@@ -620,7 +629,9 @@ The admin panel MUST display the current CA status at all times.
 | Action required | Root within 90 days of expiry, or intermediate revoked |
 
 #### Scenario: Admin panel reflects current CA status
-@e2e exclude CA health status is rendered inside the admin settings page; the admin-facing display is covered by the admin-settings spec scenarios.
+
+
+@e2e exclude Covered by tests/components/CaHealthSection.actions.spec.js 'shows %s as a %s indicator labelled %s' (healthy, expiring_soon, action_required and not_configured from GET /api/v1/ca/status render as Healthy, Expiring soon, Action required and Not configured) and the status evaluation in tests/Unit/Service/CertificateAuthorityServiceTest.php testGetStatus* (vitest, phpunit).
 - GIVEN an administrator opens the Keepiq admin panel
 - WHEN the CA health status is evaluated
 - THEN the panel MUST display the current status (Not configured, Healthy, Expiring soon, or Action required)
@@ -655,6 +666,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** the user MUST be able to re-onboard with a fresh suite through the existing onboarding flow
 
 #### Scenario: Administrator de-authorises a departing user without marking compromise
+@e2e exclude Admin API with no visual check of its own; covered by EncryptionSuiteControllerTest::testAPlainForceRevokeTellsTheOwnerButRunsNoContainment (phpunit).
 
 - **GIVEN** a departing user whose secrets are long, generated, non-memorable passwords
 - **WHEN** the administrator force-revokes the user's suite with `markCompromised=false`
@@ -662,6 +674,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** the response MUST surface a warning that the revoked user may still know these secrets and that rotation may be warranted, leaving the rotation decision to the administrator
 
 #### Scenario: Administrator marks the revocation as a compromise
+@e2e exclude Covered by tests/Unit/Controller/EncryptionSuiteControllerTest.php::testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt (force-revoke with markCompromised), tests/Unit/Service/AdminRevokeAsCompromiseTest.php::testTheRevokedSuiteIsCollectedAndContained (the suite's sealed secrets are collected before the revoke and contained after it) and tests/Unit/Service/CompromiseContainmentServiceTest.php::testEverySealedSecretIsStampedFlaggedAndItsOwnerTold (each is stamped possibly_compromised_at, gets a suite_compromise rotation flag, and its owner gets secret_compromised) (phpunit).
 
 - **GIVEN** a suite whose private key or master password is believed to be in an attacker's hands
 - **WHEN** the administrator force-revokes the suite with `markCompromised=true`
@@ -671,6 +684,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** the cascade MUST run on the revoke path itself (scoped to the revoked suite), not via a `SuiteMigrationCompletedEvent`
 
 #### Scenario: A non-administrator is refused
+@e2e exclude Framework guard; covered by EncryptionSuiteControllerTest::testForceRevokeCarriesAdminAndSudoGuardsButNoVaultProof (phpunit).
 
 - **GIVEN** an authenticated non-administrator user
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` on any suite id
@@ -687,7 +701,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** on a single sign-on backend, where Nextcloud skips this guard, the typed confirmation below is the guard that holds
 
 #### Scenario: A missing or wrong typed confirmation is refused
-@e2e exclude Admin API refusal; covered by PHPUnit on EncryptionSuiteController and vitest on AdminSuiteSection.
+@e2e exclude API-only refusal; covered by EncryptionSuiteControllerTest::testForceRevokeRefusesAMissingOrWrongTypedConfirmation (phpunit).
 
 - **GIVEN** an administrator who has passed the admin guard (and sudo, where the backend applies it)
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` without `confirmSuiteId`, or with a `confirmSuiteId` that is not exactly `{id}`
@@ -696,12 +710,14 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** the admin UI MUST keep the Force-revoke button disabled until the typed suite id matches
 
 #### Scenario: A missing reason is rejected
+@e2e exclude API-only refusal; covered by EncryptionSuiteControllerTest::testForceRevokeRejectsAnEmptyReason (phpunit).
 
 - **GIVEN** an administrator who has passed the admin and sudo guards
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` with an empty or missing `reason`
 - **THEN** the request MUST be rejected and the suite MUST NOT be revoked
 
 #### Scenario: An application-owned suite is force-revoked
+@e2e exclude Admin API with no visual check of its own; covered by EncryptionSuiteControllerTest::testForceRevokeRevokesAnApplicationSuiteAsAdmin (phpunit).
 
 - **GIVEN** an application-owned EncryptionSuite (id `00000000-0000-0000-0000-000000000000`) that has no human owner able to produce a vault-key proof
 - **WHEN** an administrator force-revokes it with a non-empty `reason`
@@ -709,6 +725,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** no owner-side vault-key proof MUST be required
 
 #### Scenario: Emergency access is cleared unconditionally and its count audited, not gated
+@e2e exclude Admin API with no visual check of its own; covered by EncryptionSuiteControllerTest::testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt (phpunit).
 
 - **GIVEN** a suite with one or more usable emergency contacts
 - **WHEN** an administrator force-revokes it
@@ -733,6 +750,7 @@ Once the named suite is revoked, its containment MUST run even when revoking the
 Every force-revoke, compromise or not, that deletes usable emergency contacts MUST notify the suite's owner with the number deleted (both ends of a terminated migration counted together), because revocation leaves the owner nothing to look at afterwards (keepiq#876). The response MUST report the other end's count as `alsoRevokedEmergencyContactsDestroyed` (keepiq#877).
 
 #### Scenario: A copy on the second suite of a migration warns its source owner
+@e2e exclude Notification cascade with no screen of its own; covered by CompromiseContainmentServiceTest::testACopyOnTheSecondSuiteWarnsItsSourceOwner (phpunit).
 - **GIVEN** user A holds a copy of C's secret, sealed under B, the new end of A's in-progress migration
 - **WHEN** an administrator force-revokes A's old suite with `markCompromised: true`
 - **THEN** C MUST be warned about the source secret
@@ -781,6 +799,7 @@ Every force-revoke, compromise or not, that deletes usable emergency contacts MU
 - **THEN** A MUST get one notification naming the first secret and counting the two others
 
 #### Scenario: Grantors and share recipients are warned
+@e2e exclude Notification cascade with no screen of its own; covered by CompromiseContainmentServiceTest::testTheGrantorOfAnApprovedEmergencyGrantIsWarned and ::testRecipientsOfOutboundSharesAreWarned (phpunit).
 - **GIVEN** D designated A as emergency contact and approved A's request, and B holds a copy of A's secret
 - **WHEN** an administrator force-revokes A's suite with `markCompromised: true`
 - **THEN** D MUST be warned that their vault may be exposed
@@ -820,6 +839,7 @@ The admin UI MUST NOT offer Reinstate for a suite it has just revoked as comprom
 - **THEN** the system MUST refuse with `409` and `error: owner_has_active_suite`
 
 #### Scenario: No Reinstate button after a compromise revoke
+@e2e exclude Covered by tests/components/AdminSuiteSection.spec.js 'shows no Reinstate button after a compromise force-revoke' (reinstate button absent, no-reinstate note shown) (vitest).
 - **GIVEN** an administrator just force-revoked a suite with `markCompromised: true`
 - **WHEN** the result is shown
 - **THEN** the Reinstate button MUST NOT be shown
@@ -837,6 +857,7 @@ Accounts that cannot confirm a password (single sign-on) pass the sudo guard. Fo
 - **AND** MUST NOT create a suite
 
 #### Scenario: Re-enrolment after a password confirmation
+@e2e exclude API-only enrolment; covered by EncryptionSuiteControllerTest::testReenrolRequiresSudoAndEnrols (phpunit).
 - **GIVEN** user A's only suite was revoked
 - **WHEN** A confirms their Nextcloud password and posts the new suite to `/api/v1/suites/reenrol`
 - **THEN** the system MUST create the suite

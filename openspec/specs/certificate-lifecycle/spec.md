@@ -15,6 +15,7 @@ Keepiq already runs a private Certificate Authority (`lib/Service/CertificateAut
 The system MUST provide an inventory of certificate-type secrets, CA-issued suite/application certificates, and (for admins) the CA's own certificates, tagging each entry's metadata provenance and never exposing a private key or ciphertext.
 
 #### Scenario: Owner lists their certificates
+@e2e tests/e2e/workflows/page-surfaces.spec.ts
 - GIVEN a user owns certificate-type secrets and an active EncryptionSuite
 - WHEN they request the inventory
 - THEN the system MUST return the entries tagged `client_parsed` (stored secrets) or `server_parsed` (CA-issued), with no private key or ciphertext
@@ -23,6 +24,7 @@ The system MUST provide an inventory of certificate-type secrets, CA-issued suit
 The system MUST parse stored certificate-secret metadata client-side (the server holds only ciphertext) and CA-issued certificate metadata server-side, rejecting client submissions for CA-issued certificates.
 
 #### Scenario: Client submits parsed metadata for a stored certificate
+@e2e exclude Server-side persistence of client-parsed metadata (the service receives only subject, issuer and notAfter, never ciphertext); covered by CertificateLifecycleServiceTest::testSubmitMetadataSetsExpiryViaExpiryPath and CertificateMetadataSubmitGoldenTest::testTheOwnerInsertsAndMirrorsTheExpiry (phpunit).
 - GIVEN an owner has decrypted and parsed a certificate-type secret they own
 - WHEN their browser submits subject, issuer, and notAfter
 - THEN the system MUST persist the metadata without decrypting anything server-side
@@ -31,6 +33,7 @@ The system MUST parse stored certificate-secret metadata client-side (the server
 The system MUST set a stored certificate secret's `expires_at` to its `notAfter` (no ciphertext change) so the existing reminder job covers it, and MUST additionally remind owners of approaching CA-issued suite/application certificate expiry on the same cadence.
 
 #### Scenario: Suite certificate approaching expiry reminds its owner
+@e2e exclude Background job with no UI surface; covered by ScanCertificateExpiryJobTest::testOneReminderPerThresholdOverDailyRuns (daily runs from 32 days to 0 send the owner certificate_expiring once at 30, 7 and 1 days, no duplicate) and ::testNotifiesAtThreshold; the subject follows the owner's notify_security toggle (NotificationServiceInterface::SUBJECT_SETTING_MAP, NotificationServiceTest::testNotifyOptedOutReturnsFalse for the opt-out path) (phpunit).
 - GIVEN a CA-issued suite certificate within an approaching-expiry threshold and its owner's security notifications enabled
 - WHEN the certificate-expiry scan job runs
 - THEN the owner MUST receive a `certificate_expiring` notification with no duplicate per certificate and threshold
@@ -39,6 +42,7 @@ The system MUST set a stored certificate secret's `expires_at` to its `notAfter`
 The system MUST re-issue CA-issued suite/application certificates by re-signing the existing public key (never a new key pair), and MUST give externally-issued stored certificates a renewal checklist plus a replace-value flow instead of automation.
 
 #### Scenario: Suite certificate re-issued preserving its public key
+@e2e exclude Server-side re-issue; covered by CertificateReissueGuardsTest::testAResignOverTheSameKeyIsStored, CertificateReissueGuardsTest::testAResignThatLosesThePublicKeyIsRejected and CertificateLifecycleServiceTest::testReissueSuiteRejectsKeyChangingResult (phpunit).
 - GIVEN an owner requests re-issue of their CA-issued suite certificate
 - WHEN it completes
 - THEN the new certificate MUST carry the suite's original public key, and any key-changing result MUST be rejected
@@ -47,6 +51,7 @@ The system MUST re-issue CA-issued suite/application certificates by re-signing 
 The system MUST surface root/intermediate expiry and issued-certificate counts to administrators on the dashboard, hidden from non-admins.
 
 #### Scenario: Admin sees CA health with issued-cert counts
+@e2e exclude Server-side dashboard summary the card renders; covered by DashboardSummaryCaHealthTest::testAdminCardMirrorsTheCaStatus and DashboardSummaryCaHealthTest::testNonAdminDoesNotSeeTheCard (phpunit).
 - GIVEN an administrator opens the dashboard
 - WHEN the CA-health card is assembled
 - THEN it MUST show root expiry, intermediate expiry/status, and issued-certificate counts
@@ -55,6 +60,7 @@ The system MUST surface root/intermediate expiry and issued-certificate counts t
 When a certificate secret is minted through the credential broker with a `notAfter`, keepiq SHALL store that date as the secret's `expires_at` without decrypting or changing the ciphertext, so the existing expiry scan reminds its owners. Replacing the certificate's value through the renewal flow SHALL update `expires_at` from the new certificate, and integriq SHALL see the new date on its next request.
 
 #### Scenario: A renewed connection certificate shows its new expiry in integriq
+@e2e exclude Cross-app: the renew and the monitor are integriq's screens. Keepiq's half, the replaced certificate's metadata moving the secret's `expires_at` to the new notAfter, is covered by CertificateMetadataSubmitGoldenTest::testAReplacedCertificateMovesTheExpiryToItsNewDate (phpunit); integriq's connection monitor showing the new date belongs to integriq's own tests.
 - **GIVEN** a connection certificate in keepiq expiring in 54 days, referenced by an integriq source
 - **WHEN** an administrator follows integriq's renew link and replaces the certificate with one valid for a year
 - **THEN** the secret's `expires_at` SHALL hold the new date

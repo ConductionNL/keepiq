@@ -1,0 +1,26 @@
+{
+  "id": "6c0000000000000000000003",
+  "vaultId": "6a0000000000000000000001",
+  "folderId": "6b0000000000000000000001",
+  "passwordEncrypted": "amt4cwv48xb6pp1h75bmywtbcru6waua9h27cw1ha1bn4hjecwnpjvj3d9d3jp2h9trk8f8",
+  "keyEncrypted": "amt4cwv48xb6pp1h5dpk4cv58n5n2e299d64ejhf9124ycj5d5p7mhjuankpyau8dmwnmma6drtmex3ff9um4durd8wqjt9m6drpye3pe0rmgxja5cu72durenv4wtb9a11qmyjfa57pyhv1ahp7ecvm618m2xbc8d23gm2dd1c72dtr71mqgrbr98vm8gu89134cgje5x254rbna1652tau65j6ugu1f9cnjthbdtu4eruha944yp2k99x64buuamu4jjj9610keebk6gyg",
+  "customs": [],
+  "attachments": [
+    {
+      "id": "6d0000000000000000000003",
+      "encryptedKey": "amt4cwv48xb6pp1h71kqgxht88um8cj8dtcq2xtra9t4yt2n5wr2pav5959nmbupedkqme3ce0wk0ghq8nj6yttf8tj6au9p9hp6gna76x6pwrvfexpjpnhqb8vmpyb9f9gm6wj28rvkac32ah8pcwkad9apjkuq95qmrrjndn3mwyj38gnm8vkpcdup2jv975n4ejb28dhq6hhfadn3crhfcn5mmguqenvpru3gf16jpnv4f8tp4t2tddnmcn2cdn752ujm89h62mhp70yg",
+      "name": "tampered.txt"
+    }
+  ],
+  "name": "Broken attachment",
+  "login": "broken@example.test",
+  "url": "",
+  "urls": [],
+  "description": "Its attachment hash does not match.",
+  "tags": [],
+  "fieldsOrder": null,
+  "isDeleted": false,
+  "color": 0,
+  "isFavorite": false,
+  "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+}

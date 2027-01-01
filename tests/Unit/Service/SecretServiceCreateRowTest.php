@@ -43,6 +43,7 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests the rows the three create paths insert.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceCreateRowTest extends TestCase {
 
 	/**
@@ -102,7 +104,7 @@ class SecretServiceCreateRowTest extends TestCase {
 				return $secret;
 			}
 		);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturnCallback(
 			static function (string $ownerType, string $ownerId): EncryptionSuite {
 				if ($ownerId === 'no-suite') {
@@ -116,16 +118,16 @@ class SecretServiceCreateRowTest extends TestCase {
 			}
 		);
 
-		$typeService = $this->createMock(SecretTypeService::class);
+		$typeService = $this->createStub(SecretTypeService::class);
 		$typeService->method('resolveTypeForSecret')->willReturnCallback(
 			static fn ($typeId, string $namespace): string => 'type-'.($typeId ?? 'default').'-'.$namespace
 		);
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
 		$this->folders = $this->createMock(FolderOwnershipGuard::class);
 		$this->orgOwnership = $this->createMock(OrgOwnershipGuard::class);
 
-		$auditService = $this->createMock(AuditService::class);
+		$auditService = $this->createStub(AuditService::class);
 		$auditService->method('record')->willReturnCallback(
 			function (AuditEvent $event) {
 				$this->audited[] = $event;
@@ -138,9 +140,9 @@ class SecretServiceCreateRowTest extends TestCase {
 			typeService: $typeService,
 			suiteMapper: $suiteMapper,
 			migrationService: $migrationService,
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditService: $auditService,
@@ -274,6 +276,8 @@ class SecretServiceCreateRowTest extends TestCase {
 	 * typed under the writing user, and unaudited here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-write-secret-for-application
 	 */
 	public function testCreateForApplicationStoresAnApplicationRow(): void {
 		$secret = $this->service->createForApplication(
@@ -298,6 +302,31 @@ class SecretServiceCreateRowTest extends TestCase {
 		);
 		$this->assertSame([], $this->audited);
 	}//end testCreateForApplicationStoresAnApplicationRow()
+
+	/**
+	 * Write-without-read: the user who wrote a secret for an application cannot
+	 * open or edit it afterwards, because the row belongs to the application.
+	 *
+	 * @return void
+	 */
+	public function testWritingUserCannotReadBackASecretWrittenForAnApplication(): void {
+		$secret = $this->service->createForApplication(
+			data: ['name' => 'Token', 'key' => 'KEY', 'url' => '', 'login' => '', 'additionalFields' => '', 'totp' => '', 'folderId' => ''],
+			applicationId: 'app-1',
+			writingUserId: 'alice'
+		);
+		$this->mapper->method('findById')->willReturn($secret);
+
+		try {
+			$this->service->get(id: $secret->getId(), userId: 'alice');
+			$this->fail('The writing user must not read the secret back');
+		} catch (ForbiddenException) {
+			$this->addToAssertionCount(1);
+		}
+
+		$this->expectException(ForbiddenException::class);
+		$this->service->loadForUpdate(id: $secret->getId(), fields: ['name'], userId: 'alice');
+	}//end testWritingUserCannotReadBackASecretWrittenForAnApplication()
 
 	/**
 	 * A machine create is typed under the application, audited for it, and may

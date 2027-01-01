@@ -30,22 +30,30 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PolicyViolationException;
 use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Exception\ViewOnlyCopyException;
+use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\SecretVersionController
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PolicyViolationException
- * @uses   \OCA\Keepiq\Exception\StaleWriteException
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(SecretVersionController::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PolicyViolationException::class)]
+#[UsesClass(StaleWriteException::class)]
+#[UsesClass(ViewOnlyCopyException::class)]
+#[UsesClass(OcsRefusalMiddleware::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionControllerOutcomesTest extends TestCase {
 
 	/**
@@ -80,7 +88,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	private function controller(): SecretVersionController {
 		return new SecretVersionController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			versionService: $this->service,
 			userSession: $this->session,
 		);
@@ -94,7 +102,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -103,7 +111,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 * A version with the given name and ciphertext key.
 	 *
 	 * @param string $name The version name
-	 * @param string $key  The ciphertext key blob
+	 * @param string $key The ciphertext key blob
 	 *
 	 * @return SecretVersion
 	 */
@@ -202,7 +210,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	public function testRestorePassesTheBaseAndAnswersTheSecret(): void {
 		$this->signIn('alice');
-		$secret = $this->createMock(Secret::class);
+		$secret = $this->createStub(Secret::class);
 		$secret->method('jsonSerialize')->willReturn(['id' => 7, 'name' => 'restored']);
 		$this->service->expects($this->once())->method('restore')
 			->with('v-1', 'alice', '2026-01-01T00:00:00+00:00')
@@ -221,7 +229,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 */
 	public function testAStaleRestoreAnswers409WithTheCurrentSecret(): void {
 		$this->signIn('alice');
-		$current = $this->createMock(Secret::class);
+		$current = $this->createStub(Secret::class);
 		$current->method('jsonSerialize')->willReturn(['id' => 7, 'name' => 'newer']);
 		$this->service->method('restore')->willThrowException(new StaleWriteException(current: $current));
 
@@ -254,6 +262,48 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $plain->getStatus());
 		$this->assertSame(['message' => 'Not allowed'], $plain->getData());
 	}//end testAForbiddenRestoreCarriesThePolicyCodeOnlyWhenThereIsOne()
+
+	/**
+	 * Restoring a version of a view-only copy reaches the browser as 428 with
+	 * `error` `view_only`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-a-view-only-holder-cannot-restore
+	 */
+	public function testARestoreOfAViewOnlyCopyAnswers428ViewOnly(): void {
+		$this->signIn('bob');
+		$this->service->method('restore')->willThrowException(new ViewOnlyCopyException());
+		$controller = $this->controller();
+
+		$response = (new OcsRefusalMiddleware())->afterController($controller, 'restore', $controller->restore(id: 'v-1'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(428, $response->getStatus());
+		$this->assertSame('view_only', $response->getData()['error']);
+		$this->assertSame(Secret::VIEW_ONLY_REFUSAL, $response->getData()['message']);
+	}//end testARestoreOfAViewOnlyCopyAnswers428ViewOnly()
+
+	/**
+	 * Restoring a version of a read-only copy from another organisation
+	 * reaches the browser as 428 with `error` `forbidden`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-a-read-only-copys-version-cannot-be-restored
+	 */
+	public function testARestoreOfAReadOnlyCopyAnswers428Forbidden(): void {
+		$this->signIn('bob');
+		$this->service->method('restore')->willThrowException(new ForbiddenException(Secret::READ_ONLY_REFUSAL));
+		$controller = $this->controller();
+
+		$response = (new OcsRefusalMiddleware())->afterController($controller, 'restore', $controller->restore(id: 'v-1'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(428, $response->getStatus());
+		$this->assertSame('forbidden', $response->getData()['error']);
+		$this->assertSame(Secret::READ_ONLY_REFUSAL, $response->getData()['message']);
+	}//end testARestoreOfAReadOnlyCopyAnswers428Forbidden()
 
 	/**
 	 * A missing version answers 404 and an invalid restore 400.

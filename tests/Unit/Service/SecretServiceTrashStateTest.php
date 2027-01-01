@@ -28,11 +28,14 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,6 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * SecretService with the trash and archive state.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceTrashStateTest extends TestCase {
 	/** @var SecretMapper&MockObject */
 	private SecretMapper $mapper;
@@ -56,7 +60,7 @@ class SecretServiceTrashStateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				$this->events[] = $event;
@@ -65,12 +69,12 @@ class SecretServiceTrashStateTest extends TestCase {
 
 		$this->service = new SecretService(
 			mapper: $this->mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			eventDispatcher: $dispatcher,
@@ -124,14 +128,14 @@ class SecretServiceTrashStateTest extends TestCase {
 		$states = [];
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use (&$states): array {
-				$states[] = $args[8];
+				$states[] = $args[0]->state;
 				return [];
 			}
 		);
 		$this->mapper->method('countByOwner')->willReturn(0);
 
-		$this->service->list('alice', null, null, 'asc', 1, 50);
-		$this->service->list('alice', null, null, 'asc', 1, 50, null, SecretMapper::STATE_TRASHED);
+		$this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 50)));
+		$this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 50), state: SecretMapper::STATE_TRASHED));
 
 		$this->assertSame([SecretMapper::STATE_LIVE, SecretMapper::STATE_TRASHED], $states);
 	}//end testListReadsOneState()

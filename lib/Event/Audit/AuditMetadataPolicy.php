@@ -50,6 +50,24 @@ final class AuditMetadataPolicy {
 	];
 
 	/**
+	 * The keys every handover-item entry carries: the item, its handover, the
+	 * client and environment it went to, who acted and the item's label.
+	 *
+	 * @var string[]
+	 */
+	private const HANDOVER_ITEM_KEYS = [
+		'itemId', 'handoverId', 'clientOrganisationId', 'clientOrganisationName',
+		'environmentLabel', 'actorName', 'label',
+	];
+
+	/**
+	 * The handover-item keys plus the rotation request and its reference.
+	 *
+	 * @var string[]
+	 */
+	private const ROTATION_REQUEST_KEYS = [...self::HANDOVER_ITEM_KEYS, 'requestId', 'reference'];
+
+	/**
 	 * Per-event-type whitelist of permitted metadata keys. Unknown keys are
 	 * dropped by AuditService::record; only the listed keys survive.
 	 *
@@ -79,11 +97,17 @@ final class AuditMetadataPolicy {
 		AuditEventTypes::SHARE_QUARANTINED => ['sourceSecretId', 'recipientId', 'copyId', 'reason', 'copyUseOnly', 'copyAccessEndsAt'],
 		AuditEventTypes::SHARE_QUARANTINE_RELEASED => ['sourceSecretId', 'recipientId', 'copyId', 'reason', 'forced'],
 		AuditEventTypes::SHARE_QUARANTINE_DROPPED => ['sourceSecretId', 'recipientId', 'copyId', 'reason', 'restrictionsCleared'],
-		AuditEventTypes::LINK_SHARE_CREATED => ['hasPassword', 'expiresAt'],
+		AuditEventTypes::LINK_SHARE_CREATED => ['hasPassword', 'expiresAt', 'secretId'],
 		AuditEventTypes::LINK_SHARE_ACCESSED => [],
 		AuditEventTypes::LINK_SHARE_ACCESS_FAILED => ['reason'],
 		AuditEventTypes::LINK_SHARE_REVOKED => [],
 		AuditEventTypes::LINK_SHARE_AUTO_DELETED => ['reason'],
+		AuditEventTypes::LINK_SHARE_OPENED => [],
+		AuditEventTypes::LINK_SHARE_CONFIRMED => [],
+		AuditEventTypes::LINK_SHARE_RESENT => ['mailSent'],
+		AuditEventTypes::LINK_SHARE_REMINDED => ['mailSent', 'automatic'],
+		// Never the passphrase: the entry says only that it was read out, by whom and when.
+		AuditEventTypes::LINK_SHARE_PASSPHRASE_READ_OUT => [],
 		AuditEventTypes::REQUEST_CREATED => ['recipientType', 'recipientId'],
 		AuditEventTypes::REQUEST_FULFILLED => [],
 		AuditEventTypes::REQUEST_RE_REQUESTED => [],
@@ -130,6 +154,34 @@ final class AuditMetadataPolicy {
 		AuditEventTypes::SECRET_ROTATION_FLAGGED => ['reason'],
 		AuditEventTypes::SECRET_ROTATED => ['reason'],
 		AuditEventTypes::SECRET_ROTATION_DISMISSED => ['reason'],
+		// Handover entries: names and labels, never a value, key or assertion.
+		AuditEventTypes::HANDOVER_CREATED => [
+			'handoverId',
+			'clientOrganisationId',
+			'clientOrganisationName',
+			'environmentLabel',
+			'recipientNames',
+			'labels',
+			'itemIds',
+			'actorName',
+			'expiresAt'
+		],
+		AuditEventTypes::HANDOVER_ITEM_REVEALED => self::HANDOVER_ITEM_KEYS,
+		AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED => [...self::HANDOVER_ITEM_KEYS, 'check'],
+		AuditEventTypes::HANDOVER_ITEM_REVEAL_THROTTLED => [...self::HANDOVER_ITEM_KEYS, 'attempts'],
+		AuditEventTypes::HANDOVER_ITEM_CONFIRMED => [...self::HANDOVER_ITEM_KEYS, 'statement'],
+		AuditEventTypes::HANDOVER_ITEM_REVOKED => [...self::HANDOVER_ITEM_KEYS, 'reason'],
+		AuditEventTypes::HANDOVER_ITEM_EXPIRED => [...self::HANDOVER_ITEM_KEYS, 'reason'],
+		AuditEventTypes::HANDOVER_ITEM_REMINDED => self::HANDOVER_ITEM_KEYS,
+		AuditEventTypes::HANDOVER_ITEM_RESENT => [...self::HANDOVER_ITEM_KEYS, 'newHandoverId'],
+		AuditEventTypes::HANDOVER_ITEM_REPLACED => [...self::HANDOVER_ITEM_KEYS, 'reference'],
+		AuditEventTypes::ROTATION_REQUEST_CREATED => [...self::ROTATION_REQUEST_KEYS, 'reason', 'urgency', 'incident', 'notifyNames'],
+		AuditEventTypes::ROTATION_REQUEST_ADDED => [...self::ROTATION_REQUEST_KEYS, 'reason'],
+		AuditEventTypes::ROTATION_REQUEST_STEP => [...self::ROTATION_REQUEST_KEYS, 'step'],
+		AuditEventTypes::ROTATION_REQUEST_HANDED_OVER => [...self::ROTATION_REQUEST_KEYS, 'newHandoverId'],
+		AuditEventTypes::ROTATION_REQUEST_DECLINED => [...self::ROTATION_REQUEST_KEYS, 'reason'],
+		AuditEventTypes::ROTATION_REQUEST_CLOSED => self::ROTATION_REQUEST_KEYS,
+		AuditEventTypes::HANDOVER_GATE_CHANGED => ['change', 'gateItem', 'enabled'],
 		AuditEventTypes::POLICY_EXPIRY_CHANGED => ['scope', 'scopeId'],
 		// Org password policy — before/after config values (§3.1).
 		AuditEventTypes::PASSWORD_POLICY_UPDATED => ['before', 'after'],

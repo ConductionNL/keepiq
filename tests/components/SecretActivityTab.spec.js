@@ -27,6 +27,25 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 const ISO = '2026-03-01T10:00:00Z'
 
+/**
+ * Mount the tab with one `secret.used` entry by bob and return its row.
+ *
+ * @return {Promise<object>} The activity row wrapper.
+ */
+async function usedRow() {
+	const entry = {
+		id: 9,
+		eventType: 'secret.used',
+		actorType: 'user',
+		actorId: 'bob',
+		occurredAt: ISO,
+	}
+	vi.spyOn(axios, 'get').mockResolvedValue({ data: { entries: [entry] } })
+	const wrapper = mount(SecretActivityTab, { props: { secretId: 's1' } })
+	await flush()
+	return wrapper.find('[data-testid="secret-activity-item"]')
+}
+
 describe('SecretActivityTab', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia())
@@ -73,6 +92,16 @@ describe('SecretActivityTab', () => {
 		const empty = wrapper.findComponent({ name: 'NcEmptyContent' })
 		expect(empty.exists()).toBe(true)
 		expect(empty.props('name')).toBe('No activity recorded yet')
+	})
+
+	it('lists the use of a use-only login under its own label, with who and when', async () => {
+		const row = await usedRow()
+
+		expect(row.find('.secret-activity__event').text()).toBe('Secret used')
+		expect(row.find('.secret-activity__actor').text()).toBe('bob')
+		expect(row.find('.secret-activity__time').text()).toBe(
+			new Date(ISO).toLocaleString(),
+		)
 	})
 
 	it('renders one row per entry with event, actor and time labels', async () => {

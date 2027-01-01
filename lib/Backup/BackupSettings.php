@@ -43,6 +43,12 @@ class BackupSettings {
 	public const RETENTION_DEFAULT = 7;
 	public const RETENTION_MAX = 365;
 
+	// The largest value each whole-number key accepts.
+	private const COUNT_LIMITS = [
+		self::INTERVAL  => self::INTERVAL_MAX,
+		self::RETENTION => self::RETENTION_MAX,
+	];
+
 	/**
 	 * Constructor.
 	 *
@@ -89,30 +95,73 @@ class BackupSettings {
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-administrator-schedules-vault-backups
 	 */
 	public function update(array $data): void {
-		$appId = AppIdentity::APP_ID;
-		$writes = [];
-
-		if (array_key_exists(self::ENABLED, $data) === true) {
-			$enabled = $this->validBool(key: self::ENABLED, value: $data[self::ENABLED]);
-			$writes[] = fn () => $this->appConfig->setValueBool($appId, self::ENABLED, $enabled);
-		}
-
-		foreach ([self::INTERVAL => self::INTERVAL_MAX, self::RETENTION => self::RETENTION_MAX] as $key => $max) {
-			if (array_key_exists($key, $data) === true) {
-				$value = $this->validCount(key: $key, value: $data[$key], max: $max);
-				$writes[] = fn () => $this->appConfig->setValueInt($appId, $key, $value);
-			}
-		}
-
-		if (array_key_exists(self::PUBLIC_KEY, $data) === true) {
-			$pem = $this->validKey(value: $data[self::PUBLIC_KEY]);
-			$writes[] = fn () => $this->appConfig->setValueString($appId, self::PUBLIC_KEY, $pem);
-		}
+		$writes = array_merge(
+			$this->enabledWrites(data: $data),
+			$this->countWrites(data: $data),
+			$this->publicKeyWrites(data: $data)
+		);
 
 		foreach ($writes as $write) {
 			$write();
 		}
 	}//end update()
+
+	/**
+	 * The validated write for the enabled flag, when the save carries it.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return list<callable> Zero or one write
+	 *
+	 * @throws InvalidArgumentException When it is not a boolean
+	 */
+	private function enabledWrites(array $data): array {
+		if (array_key_exists(self::ENABLED, $data) === false) {
+			return [];
+		}
+
+		$enabled = $this->validBool(key: self::ENABLED, value: $data[self::ENABLED]);
+		return [fn () => $this->appConfig->setValueBool(AppIdentity::APP_ID, self::ENABLED, $enabled)];
+	}//end enabledWrites()
+
+	/**
+	 * The validated writes for the interval and the retention the save carries.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return list<callable> Zero, one or two writes
+	 *
+	 * @throws InvalidArgumentException On an out-of-range value
+	 */
+	private function countWrites(array $data): array {
+		$writes = [];
+		foreach (array_keys(self::COUNT_LIMITS) as $key) {
+			if (array_key_exists($key, $data) === true) {
+				$value = $this->validCount(key: $key, value: $data[$key]);
+				$writes[] = fn () => $this->appConfig->setValueInt(AppIdentity::APP_ID, $key, $value);
+			}
+		}
+
+		return $writes;
+	}//end countWrites()
+
+	/**
+	 * The validated write for the public key, when the save carries it.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return list<callable> Zero or one write
+	 *
+	 * @throws InvalidArgumentException When the key is unusable
+	 */
+	private function publicKeyWrites(array $data): array {
+		if (array_key_exists(self::PUBLIC_KEY, $data) === false) {
+			return [];
+		}
+
+		$pem = $this->validKey(value: $data[self::PUBLIC_KEY]);
+		return [fn () => $this->appConfig->setValueString(AppIdentity::APP_ID, self::PUBLIC_KEY, $pem)];
+	}//end publicKeyWrites()
 
 	/**
 	 * A boolean setting.
@@ -134,17 +183,17 @@ class BackupSettings {
 	}//end validBool()
 
 	/**
-	 * A whole number from 1 to a maximum.
+	 * A whole number from 1 to the maximum its key allows (COUNT_LIMITS).
 	 *
 	 * @param string $key The key
 	 * @param mixed $value The submitted value
-	 * @param int $max The maximum
 	 *
 	 * @return int
 	 *
 	 * @throws InvalidArgumentException When out of range
 	 */
-	private function validCount(string $key, mixed $value, int $max): int {
+	private function validCount(string $key, mixed $value): int {
+		$max   = self::COUNT_LIMITS[$key];
 		$count = filter_var($value, FILTER_VALIDATE_INT);
 		if ($count === false || $count < 1 || $count > $max) {
 			throw new InvalidArgumentException($key . ' must be between 1 and ' . $max);

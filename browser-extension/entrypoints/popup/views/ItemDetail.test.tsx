@@ -139,6 +139,17 @@ describe('TOTP', () => {
 })
 
 describe('additional fields and notes', () => {
+	it('shows a login in Work with its pin masked until Show, and its notes', async () => {
+		renderDetail(itemMeta({ folderId: 'w' }), { key: 'pw', additionalFields: JSON.stringify({ pin: '4321', Notes: 'Call the desk first' }) })
+		expect(screen.getByText('Login · Work')).toBeTruthy()
+		const fields = await screen.findByRole('heading', { name: 'Additional fields' }).then((h) => h.closest('section')!)
+		expect(within(fields).getByText('pin')).toBeTruthy()
+		expect(within(fields).queryByText('4321')).toBeNull()
+		await userEvent.click(within(fields).getByRole('button', { name: /^Show pin$/i }))
+		expect(within(fields).getByText('4321')).toBeTruthy()
+		expect(within(section('Notes')).getByText('Call the desk first')).toBeTruthy()
+	})
+
 	it('masks every field and routes notes to Notes', async () => {
 		renderDetail(itemMeta(), { key: 'pw', additionalFields: JSON.stringify({ 'Recovery code': 'r-1', PIN: '1234', Notes: 'line one\nline two' }) })
 		const fields = await screen.findByRole('heading', { name: 'Additional fields' }).then((h) => h.closest('section')!)

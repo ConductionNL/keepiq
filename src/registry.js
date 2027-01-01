@@ -29,34 +29,110 @@
  * @type {Record<string, { kind: string, component: object, defaultSize?: object, minSize?: object, maxSize?: object, allowedSlots?: string[], propsSchema?: object }>}
  */
 
-import SecretRequestForm from './components/secretRequest/SecretRequestForm.vue'
+import { lazyComponent } from '@conduction/nextcloud-vue'
 import SecretRequestList from './components/secretRequest/SecretRequestList.vue'
 import GroupShareForm from './components/share/GroupShareForm.vue'
-import ShareDialog from './components/share/ShareDialog.vue'
 import ShareList from './components/share/ShareList.vue'
 import ApplicationRegisterDialog from './dialogs/ApplicationRegisterDialog.vue'
 import FolderCreateDialog from './dialogs/FolderCreateDialog.vue'
 import MoveDialog from './dialogs/MoveDialog.vue'
-import SecretCreateDialog from './dialogs/SecretCreateDialog.vue'
-import SecretDeleteConfirmDialog from './dialogs/SecretDeleteConfirmDialog.vue'
 import SecretEditDialog from './dialogs/SecretEditDialog.vue'
-import SecretShareDialog from './dialogs/SecretShareDialog.vue'
-import SecretPrintModal from './modals/SecretPrintModal.vue'
-import SecretQrModal from './modals/SecretQrModal.vue'
-import ApplicationDetail from './views/ApplicationDetail.vue'
-import ApplicationRegisterView from './views/ApplicationRegisterView.vue'
-import CertificateInventoryView from './views/CertificateInventoryView.vue'
-import EmergencyAccessView from './views/EmergencyAccessView.vue'
-import EphemeralSendAccess from './views/EphemeralSendAccess.vue'
-import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
-import HealthReportView from './views/HealthReportView.vue'
-import IncomingSharesView from './views/IncomingSharesView.vue'
-import LinkShareAccess from './views/LinkShareAccess.vue'
 import LockScreen from './views/LockScreen.vue'
-import PersonalActivityView from './views/PersonalActivityView.vue'
 import SecretList from './views/SecretList.vue'
-import SecretRequestFill from './views/SecretRequestFill.vue'
-import ShareApprovalView from './views/ShareApprovalView.vue'
+
+// Views, dialogs and modals load when first shown, not with the entry bundle
+// (the pipelinq#4543 lever). Eager: the landing list, the lock screen, the
+// components another eagerly loaded component imports as well, and the edit
+// dialog, because an offline edit (offline-edit-queue) cannot fetch a chunk
+// the service worker never precached.
+const SecretRequestForm = lazyComponent(
+	() => import('./components/secretRequest/SecretRequestForm.vue'),
+	'SecretRequestForm',
+)
+const ShareDialog = lazyComponent(
+	() => import('./components/share/ShareDialog.vue'),
+	'ShareDialog',
+)
+const SecretCreateDialog = lazyComponent(
+	() => import('./dialogs/SecretCreateDialog.vue'),
+	'SecretCreateDialog',
+)
+const SecretDeleteConfirmDialog = lazyComponent(
+	() => import('./dialogs/SecretDeleteConfirmDialog.vue'),
+	'SecretDeleteConfirmDialog',
+)
+const SecretShareDialog = lazyComponent(
+	() => import('./dialogs/SecretShareDialog.vue'),
+	'SecretShareDialog',
+)
+const ShareLinkDialog = lazyComponent(
+	() => import('./dialogs/ShareLinkDialog.vue'),
+	'ShareLinkDialog',
+)
+const SecretPrintModal = lazyComponent(
+	() => import('./modals/SecretPrintModal.vue'),
+	'SecretPrintModal',
+)
+const SecretQrModal = lazyComponent(
+	() => import('./modals/SecretQrModal.vue'),
+	'SecretQrModal',
+)
+const ApplicationDetail = lazyComponent(
+	() => import('./views/ApplicationDetail.vue'),
+	'ApplicationDetail',
+)
+const ApplicationRegisterView = lazyComponent(
+	() => import('./views/ApplicationRegisterView.vue'),
+	'ApplicationRegisterView',
+)
+const CertificateInventoryView = lazyComponent(
+	() => import('./views/CertificateInventoryView.vue'),
+	'CertificateInventoryView',
+)
+const EmergencyAccessView = lazyComponent(
+	() => import('./views/EmergencyAccessView.vue'),
+	'EmergencyAccessView',
+)
+const EphemeralSendAccess = lazyComponent(
+	() => import('./views/EphemeralSendAccess.vue'),
+	'EphemeralSendAccess',
+)
+const FlowDetailSidebar = lazyComponent(
+	() => import('./views/flows/FlowDetailSidebar.vue'),
+	'FlowDetailSidebar',
+)
+const HandoverFormView = lazyComponent(
+	() => import('./views/handover/HandoverFormView.vue'),
+	'HandoverFormView',
+)
+const HandoversView = lazyComponent(
+	() => import('./views/handover/HandoversView.vue'),
+	'HandoversView',
+)
+const RotationRequestView = lazyComponent(
+	() => import('./views/handover/RotationRequestView.vue'),
+	'RotationRequestView',
+)
+const HealthReportView = lazyComponent(
+	() => import('./views/HealthReportView.vue'),
+	'HealthReportView',
+)
+const IncomingSharesView = lazyComponent(
+	() => import('./views/IncomingSharesView.vue'),
+	'IncomingSharesView',
+)
+const LinkShareAccess = lazyComponent(
+	() => import('./views/LinkShareAccess.vue'),
+	'LinkShareAccess',
+)
+const SecretRequestFill = lazyComponent(
+	() => import('./views/SecretRequestFill.vue'),
+	'SecretRequestFill',
+)
+const ShareApprovalView = lazyComponent(
+	() => import('./views/ShareApprovalView.vue'),
+	'ShareApprovalView',
+)
 
 export default {
 	// --- Flows (ADR-110 Decision 4). Only the SIDEBAR is an app component;
@@ -73,11 +149,14 @@ export default {
 	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
 	ApplicationDetail: { kind: 'page', component: ApplicationDetail },
 	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
-	PersonalActivityView: { kind: 'page', component: PersonalActivityView },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
 	EmergencyAccessView: { kind: 'page', component: EmergencyAccessView },
 	CertificateInventoryView: { kind: 'page', component: CertificateInventoryView },
+	// Client credential handovers (portal-handover, ADR-008).
+	HandoversView: { kind: 'page', component: HandoversView },
+	HandoverFormView: { kind: 'page', component: HandoverFormView },
+	RotationRequestView: { kind: 'page', component: RotationRequestView },
 	'secret-create': {
 		kind: 'modal',
 		component: SecretCreateDialog,
@@ -99,6 +178,7 @@ export default {
 	'secret-print': { kind: 'modal', component: SecretPrintModal, propsSchema: {} },
 	'secret-qr': { kind: 'modal', component: SecretQrModal, propsSchema: {} },
 	'secret-share': { kind: 'modal', component: SecretShareDialog, propsSchema: {} },
+	'share-link': { kind: 'modal', component: ShareLinkDialog, propsSchema: {} },
 	'application-register': {
 		kind: 'modal',
 		component: ApplicationRegisterDialog,

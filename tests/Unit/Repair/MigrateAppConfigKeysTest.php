@@ -43,6 +43,7 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 use OCA\Keepiq\Repair\MigrateAppConfigKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -50,6 +51,7 @@ use RuntimeException;
 /**
  * Tests for MigrateAppConfigKeys.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrateAppConfigKeysTest extends TestCase {
 	/**
 	 * An install with nothing stored under the old app id writes nothing.
@@ -58,7 +60,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 */
 	public function testNoOpWhenNoOldKeys(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getKeys')->with('doriath')->willReturn([]);
+		$appConfig->method('getKeys')->willReturnMap([['doriath', []]]);
 		$appConfig->expects($this->never())->method('setValueString');
 
 		$output = $this->createMock(IOutput::class);
@@ -85,7 +87,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			->method('setValueString')
 			->with('keepiq', 'master_password_min_length', '16');
 
-		$this->step($appConfig)->run($this->createMock(IOutput::class));
+		$this->step($appConfig)->run($this->createStub(IOutput::class));
 	}//end testCopiesStoredValue()
 
 	/**
@@ -111,7 +113,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		);
 		$appConfig->expects($this->never())->method('setValueString');
 
-		$this->step($appConfig)->run($this->createMock(IOutput::class));
+		$this->step($appConfig)->run($this->createStub(IOutput::class));
 	}//end testSkipsReservedKeys()
 
 	/**
@@ -125,7 +127,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->never())->method('setValueString');
 
-		$this->step($appConfig)->run($this->createMock(IOutput::class));
+		$this->step($appConfig)->run($this->createStub(IOutput::class));
 	}//end testSkipsEmptyOldValue()
 
 	/**
@@ -145,7 +147,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		);
 		$appConfig->expects($this->never())->method('setValueString');
 
-		$this->step($appConfig)->run($this->createMock(IOutput::class));
+		$this->step($appConfig)->run($this->createStub(IOutput::class));
 	}//end testNeverClobbersExistingNewValue()
 
 	/**
@@ -154,7 +156,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogsAndContinuesOnWriteFailure(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['ca_status']);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
@@ -187,7 +189,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		(new MigrateAppConfigKeys(appConfig: $appConfig, logger: $logger))
-			->run($this->createMock(IOutput::class));
+			->run($this->createStub(IOutput::class));
 	}//end testUnreadableOldNamespaceIsANoOp()
 
 	/**
@@ -198,7 +200,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	public function testGetName(): void {
 		$this->assertStringContainsString(
 			'doriath',
-			$this->step($this->createMock(IAppConfig::class))->getName()
+			$this->step($this->createStub(IAppConfig::class))->getName()
 		);
 	}//end testGetName()
 
@@ -248,7 +250,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 */
 	public function testAFailedKeyIsLoggedAndCountedNowhere(): void {
 		$calls = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['types', 'boom', 'kept', 'copied', 'blank']);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key) use (&$calls): string {
@@ -268,7 +270,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 			}
 		);
 		$warnings = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = [$message, $context];
@@ -330,7 +332,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		];
 		$writes = 0;
 
-		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createMock(IOutput::class));
+		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createStub(IOutput::class));
 
 		$this->assertSame(
 			[
@@ -355,7 +357,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$store = ['doriath' => ['block_on_hibp_hit' => '0'], 'keepiq' => []];
 		$writes = 0;
 
-		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createMock(IOutput::class));
+		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createStub(IOutput::class));
 
 		$this->assertSame('0', $store['keepiq']['block_on_hibp_hit']);
 		$this->assertSame(1, $writes);
@@ -377,7 +379,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$store = ['doriath' => $stored, 'keepiq' => []];
 		$writes = 0;
 
-		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createMock(IOutput::class));
+		$this->step($this->inMemoryAppConfig($store, $writes))->run($this->createStub(IOutput::class));
 
 		$this->assertSame($stored, $store['keepiq']);
 	}//end testCopiesKeysThisReleaseDoesNotKnowAbout()
@@ -408,7 +410,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$appConfig->expects($this->never())->method('deleteKey');
 		$appConfig->expects($this->never())->method('deleteApp');
 
-		$this->step($appConfig)->run($this->createMock(IOutput::class));
+		$this->step($appConfig)->run($this->createStub(IOutput::class));
 
 		$this->assertSame($policy, $store['keepiq']);
 		$this->assertSame($policy, $store['doriath']);
@@ -454,7 +456,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 */
 	public function testContinuesToTheNextKeyAfterAWriteFailure(): void {
 		$written = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['ca_status', 'audit_retention_days']);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key): string {
@@ -630,13 +632,13 @@ class MigrateAppConfigKeysTest extends TestCase {
 		$step = new MigrateAppConfigKeys(appConfig: $appConfig, logger: $logger);
 
 		// The assertion that matters: run() RETURNS rather than throwing.
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testAThrowingReadIsLoggedAndTheNextKeyStillMigrates()
 
 	private function step(IAppConfig $appConfig): MigrateAppConfigKeys {
 		return new MigrateAppConfigKeys(
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end step()
 }//end class

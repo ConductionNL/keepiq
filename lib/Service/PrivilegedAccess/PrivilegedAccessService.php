@@ -180,14 +180,7 @@ class PrivilegedAccessService {
 	 */
 	public function request(string $copyId, string $requesterId, AccessAsk $ask): AccessRequest {
 		$copy     = $this->loadHeld(secretId: $copyId, userId: $requesterId);
-		$sourceId = $this->sourceOfCopy(copy: $copy);
-		if ($sourceId === null) {
-			throw new InvalidArgumentException(message: 'The owner of a login does not need to ask for access');
-		}
-
-		if ($this->isPrivileged(secretId: $sourceId) === false) {
-			throw new InvalidArgumentException(message: 'This login does not need approval');
-		}
+		$sourceId = $this->askableSourceId(copy: $copy);
 
 		$window = new AccessWindow(startsAt: $ask->startsAt, endsAt: $ask->endsAt);
 		if ($window->endsAt <= $this->nowImmutable()) {
@@ -213,33 +206,90 @@ class PrivilegedAccessService {
 		$request->setCreatedAt($this->now());
 		$request = $this->requests->insert($request);
 
+		$this->announceRequest(request: $request, source: $source);
+
+		return $request;
+	}//end request()
+
+	/**
+	 * The source login a copy may ask access to.
+	 *
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return string The source secret's id
+	 *
+	 * @throws InvalidArgumentException When the holder owns the login, or it needs no approval
+	 */
+	private function askableSourceId(Secret $copy): string {
+		$sourceId = $this->sourceOfCopy(copy: $copy);
+		if ($sourceId === null) {
+			throw new InvalidArgumentException(message: 'The owner of a login does not need to ask for access');
+		}
+
+		if ($this->isPrivileged(secretId: $sourceId) === false) {
+			throw new InvalidArgumentException(message: 'This login does not need approval');
+		}
+
+		return $sourceId;
+	}//end askableSourceId()
+
+	/**
+	 * Audit a new access request and tell the owner.
+	 *
+	 * @param AccessRequest $request The stored request
+	 * @param Secret        $source  The login asked for
+	 *
+	 * @return void
+	 */
+	private function announceRequest(AccessRequest $request, Secret $source): void {
 		$this->record(
-			actorId: $requesterId,
+			actorId: $request->getRequesterId(),
 			eventType: AuditEventTypes::PRIVILEGED_ACCESS_REQUESTED,
 			secret: $source,
-			metadata: [
-				'requestId' => $request->getId(),
-				'startsAt' => $window->startsAt->format(DATE_ATOM),
-				'endsAt' => $window->endsAt->format(DATE_ATOM),
-			]
+			metadata: self::requestMetadata(request: $request)
 		);
 		$this->notifications->notify(
 			subject: 'privileged_access_requested',
 			recipientId: $source->getOwnerId(),
-			params: [
-				'secret_id' => $sourceId,
-				'secret_name' => $source->getName(),
-				'requester' => $requesterId,
-				'starts_at' => $window->startsAt->format(DATE_ATOM),
-				'ends_at' => $window->endsAt->format(DATE_ATOM),
-				'reason' => $reason,
-			],
+			params: $this->requestParams(request: $request, source: $source),
 			objectType: 'secret',
-			objectId: $sourceId,
+			objectId: $source->getId(),
 		);
+	}//end announceRequest()
 
-		return $request;
-	}//end request()
+	/**
+	 * The audit metadata of a new access request: which request, and the window asked for.
+	 *
+	 * @param AccessRequest $request The stored request
+	 *
+	 * @return array<string, string|null> The metadata
+	 */
+	private static function requestMetadata(AccessRequest $request): array {
+		return [
+			'requestId' => $request->getId(),
+			'startsAt' => $request->getRequestedStart()?->format(DATE_ATOM),
+			'endsAt' => $request->getRequestedEnd()?->format(DATE_ATOM),
+		];
+	}//end requestMetadata()
+
+	/**
+	 * The parameters of the owner's notification about a new access request.
+	 *
+	 * @param AccessRequest $request The stored request
+	 * @param Secret        $source  The login asked for
+	 *
+	 * @return array<string, string|null> The notification parameters
+	 */
+	private function requestParams(AccessRequest $request, Secret $source): array {
+		return [
+			'secret_id' => $source->getId(),
+			'secret_name' => $source->getName(),
+			'requester' => $request->getRequesterId(),
+			'starts_at' => $request->getRequestedStart()?->format(DATE_ATOM),
+			'ends_at' => $request->getRequestedEnd()?->format(DATE_ATOM),
+			'reason' => $request->getReason(),
+		];
+	}//end requestParams()
 
 	/**
 	 * The owner approves a pending request, optionally narrowed.
@@ -261,17 +311,7 @@ class PrivilegedAccessService {
 	 */
 	public function approve(string $requestId, string $ownerId, ?AccessNarrowing $narrowing = null): AccessRequest {
 		[$request, $source] = $this->loadPending(requestId: $requestId, ownerId: $ownerId);
-		$narrowing ??= new AccessNarrowing();
-
-		$window = AccessWindow::approve(
-			requested: new AccessWindow(
-				startsAt: DateTimeImmutable::createFromMutable($request->getRequestedStart()),
-				endsAt: DateTimeImmutable::createFromMutable($request->getRequestedEnd())
-			),
-			startsAt: $narrowing->startsAt,
-			endsAt: $narrowing->endsAt,
-			ranges: array_values(array_map('strval', $narrowing->ranges))
-		);
+		$window = $this->narrowedWindow(request: $request, narrowing: ($narrowing ?? new AccessNarrowing()));
 		$cidrs = array_map(static fn (AddressRange $range): string => $range->toString(), $window->ranges);
 
 		$request->setStatus(AccessRequest::STATUS_APPROVED);
@@ -297,6 +337,31 @@ class PrivilegedAccessService {
 
 		return $request;
 	}//end approve()
+
+	/**
+	 * The requested window, narrowed as the owner asked.
+	 *
+	 * @param AccessRequest   $request   The pending request
+	 * @param AccessNarrowing $narrowing A later start, an earlier end and address ranges
+	 *
+	 * @return AccessWindow
+	 *
+	 * @throws InvalidArgumentException When the approval widens the request or a range does not parse
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AccessWindow::approve() and
+	 *   DateTimeImmutable::createFromMutable() are named constructors of value objects.
+	 */
+	private function narrowedWindow(AccessRequest $request, AccessNarrowing $narrowing): AccessWindow {
+		return AccessWindow::approve(
+			requested: new AccessWindow(
+				startsAt: DateTimeImmutable::createFromMutable($request->getRequestedStart()),
+				endsAt: DateTimeImmutable::createFromMutable($request->getRequestedEnd())
+			),
+			startsAt: $narrowing->startsAt,
+			endsAt: $narrowing->endsAt,
+			ranges: array_values(array_map('strval', $narrowing->ranges))
+		);
+	}//end narrowedWindow()
 
 	/**
 	 * The owner denies a pending request.

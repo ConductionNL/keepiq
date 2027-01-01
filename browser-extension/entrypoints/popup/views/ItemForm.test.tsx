@@ -62,7 +62,7 @@ describe('adding one fixed type', () => {
 		const { sent, onSaved, user } = renderForm({ fixedType, tabUrl: 'https://example.test/login', snapshot: snapshotReply({ folders, defaultSecretType: 'note' }) })
 		expect(screen.queryByLabelText('Type')).toBeNull()
 		for (const label of labels) expect(screen.getByLabelText(label)).toBeTruthy()
-		expect(field('Website URL').value).toBe('https://example.test/login')
+		expect(field('Website URL').value).toBe('https://example.test')
 		await user.type(field('Name'), 'Mine')
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new', undefined))
@@ -77,12 +77,23 @@ describe('adding one fixed type', () => {
 })
 
 describe('adding', () => {
-	it('opens on a tab with its URL, No folder and the login type', () => {
+	it('opens on a tab with its origin, No folder and the login type', () => {
 		renderForm({ tabUrl: 'https://example.com/login' })
-		expect(field('Website URL').value).toBe('https://example.com/login')
+		expect(field('Website URL').value).toBe('https://example.com')
 		expect(screen.getByRole('button', { name: 'Choose a folder, now No folder' })).toBeTruthy()
 		expect((screen.getByLabelText('Type') as HTMLSelectElement).value).toBe('t-login')
 		for (const label of ['Name', 'Username', 'Password', 'Notes']) expect(field(label).value).toBe('')
+	})
+
+	it('starts on the site\'s origin without its path or query, and cancelling it untouched asks nothing', async () => {
+		const { shell, onCancel, user } = renderForm({ tabUrl: 'https://example.com/login?next=/home' })
+		expect(field('Website URL').value).toBe('https://example.com')
+		const isDirty = shell.setLeaveGuard.mock.calls[0]![0] as () => boolean
+		expect(isDirty()).toBe(false)
+		await user.click(within(footer).getByRole('button', { name: 'Cancel' }))
+		expect(onCancel).toHaveBeenCalledOnce()
+		expect(screen.queryByRole('alertdialog')).toBeNull()
+		expect(screen.queryByRole('dialog')).toBeNull()
 	})
 
 	it('preselects the user\'s default type and leaves passkeys out', () => {
@@ -119,6 +130,16 @@ describe('adding', () => {
 		expect(created(sent)).toEqual([])
 	})
 
+	// @spec openspec/specs/item-name-limit/spec.md#scenario-type-a-name-that-is-too-long-in-the-extension
+	it('refuses a name of 256 characters, saying at most 255, without a request', async () => {
+		const { sent, user } = renderForm()
+		await user.click(field('Name'))
+		await user.paste('x'.repeat(256))
+		await user.click(save())
+		expect(screen.getByText('At most 255 characters')).toBeTruthy()
+		expect(created(sent)).toEqual([])
+	})
+
 	it('creates a login with its notes and fields, then hands over the new id', async () => {
 		const { sent, onSaved, user } = renderForm({ tabUrl: 'https://github.com/login' })
 		await user.type(field('Name'), 'GitHub')
@@ -131,7 +152,7 @@ describe('adding', () => {
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new', undefined))
 		expect(created(sent)).toEqual([{
-			typeId: 't-login', name: 'GitHub', url: 'https://github.com/login', folderId: null, key: 'hunter2', login: 'alice',
+			typeId: 't-login', name: 'GitHub', url: 'https://github.com', folderId: null, key: 'hunter2', login: 'alice',
 			additionalFields: { pin: '1234', notes: 'Recovery codes in the safe' },
 		}])
 	})
@@ -283,6 +304,17 @@ describe('generate buttons', () => {
 		act(() => shell.generate.mock.calls[1]![1]('brave-otter'))
 		expect(field('Username').value).toBe('brave-otter')
 		expect(field('Password').value).toBe('Gen3rated!')
+	})
+
+	it('puts a picked password in its field and leaves the typed name and username as they were', async () => {
+		const { shell, user } = renderForm()
+		await user.type(field('Name'), 'GitHub')
+		await user.type(field('Username'), 'alice')
+		await user.click(screen.getByRole('button', { name: 'Generate password' }))
+		act(() => shell.generate.mock.calls[0]![1]('Gen3rated!'))
+		expect(field('Password').value).toBe('Gen3rated!')
+		expect(field('Name').value).toBe('GitHub')
+		expect(field('Username').value).toBe('alice')
 	})
 
 	it.each(['database', 'api_key', 'custom_thing'])('offers the password button on the credential type %s', async (name) => {

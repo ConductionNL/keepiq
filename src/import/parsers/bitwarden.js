@@ -18,6 +18,7 @@
 
 import { serializeCard, serializeIdentity } from '../../cardIdentity/cardIdentity.js'
 import { buildPasskeyCredential } from '../../passkey/passkey.js'
+import { SCHEMA_MEMBER } from '../../utils/fieldSchema.js'
 import {
 	attachPasskeys,
 	attachTotp,
@@ -95,7 +96,29 @@ function addCustomFields(additional, fields) {
 	}
 	for (const field of fields) {
 		if (field && field.name != null && field.value != null) {
-			additional[String(field.name)] = field.value
+			addCustomField(additional, field)
+		}
+	}
+}
+
+/** Bitwarden's custom-field type for a hidden field. */
+const HIDDEN_FIELD_TYPE = 1
+
+/**
+ * Copy one custom field; a hidden field (type 1) starts masked.
+ *
+ * @param {object} additional The additional fields to add to.
+ * @param {object} field The custom field.
+ * @return {void}
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-any-custom-field-can-be-hidden
+ */
+function addCustomField(additional, field) {
+	const name = String(field.name)
+	additional[name] = field.value
+	if (Number(field.type) === HIDDEN_FIELD_TYPE) {
+		additional[SCHEMA_MEMBER] = {
+			...(additional[SCHEMA_MEMBER] ?? {}),
+			[name]: { type: 'string', hidden: true },
 		}
 	}
 }

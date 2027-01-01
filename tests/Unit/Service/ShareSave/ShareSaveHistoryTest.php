@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSyncService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareSaveRefusal::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretVersion::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveHistoryTest extends TestCase {
 	private SecretVersionService&MockObject $versions;
 	private ShareAuditTrail&MockObject $auditTrail;
@@ -151,9 +153,7 @@ class ShareSaveHistoryTest extends TestCase {
 	public function testACopyEditorWriteRecordsTheSkippedHoldersOnce(): void {
 		$path = new ShareSavePath(row: self::secret('copy'), source: self::secret('src', 'alice', 'Router'));
 		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with(
-			'bob',
-			'src',
-			'Router',
+			'bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']),
 			ShareSyncService::DELEGATE_WRITE,
 			['carol', 'alice'],
 		);
@@ -172,7 +172,7 @@ class ShareSaveHistoryTest extends TestCase {
 
 	public function testACopyEditorWriteUsesTheFieldsItWritesOn(): void {
 		$path = new ShareSavePath(row: self::secret('copy'), source: self::secret('src'), writesOn: 'login');
-		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'login', []);
+		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'login', []);
 
 		$this->history->recordTeamWrite($path, 'bob');
 	}

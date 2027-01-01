@@ -34,11 +34,13 @@ final class BackupTableRegistry {
 
 	/**
 	 * Tables a backup leaves out and a restore leaves alone: short-lived
-	 * working state that is worthless once restored.
+	 * working state that is worthless once restored. Client handovers are
+	 * among them: a sealed item must not outlive its reveal, revoke or
+	 * expiry in an archive, and a restore must not bring one back (ADR-008).
 	 *
 	 * @var string[]
 	 */
-	public const NOT_BACKED_UP = ['share_save_stages'];
+	public const NOT_BACKED_UP = ['share_save_stages', 'handovers', 'handover_items', 'rotation_requests'];
 
 	/**
 	 * Every other Keepiq table, unprefixed, in a stable order.
@@ -73,6 +75,8 @@ final class BackupTableRegistry {
 		'machine_leases',
 		'migration_failures',
 		'passkey_credentials',
+		'passwork_item_map',
+		'passwork_vault_map',
 		'privileged_logins',
 		'recovery_approvals',
 		'recovery_enrolments',

@@ -17,30 +17,47 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCA\Keepiq\Controller\ExtensionController;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\ExtensionSettings;
+use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\PasswordPolicyService;
+use OCA\Keepiq\Service\AppLinkSettings;
+use OCA\Keepiq\Service\SiteImageSettings;
+use OCA\Keepiq\Service\StorageLimitSettings;
+use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
-use OCP\IAppConfig;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Keepiq\Controller\ExtensionController
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Service\AdminSettingsService
- * @uses   \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
- * @uses   \OCA\Keepiq\Service\PasswordPolicyService
- * @uses   \OCA\Keepiq\Service\SiteImageSettings
- * @uses   \OCA\Keepiq\Service\TrustedExtensionOrigins
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
- */
+#[CoversClass(ExtensionController::class)]
+#[UsesClass(MachineLeaseSettings::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(AdminSettingsService::class)]
+#[UsesClass(VaultFlowTriggerCatalog::class)]
+#[UsesClass(PasswordPolicyService::class)]
+#[UsesClass(AppLinkSettings::class)]
+#[UsesClass(SiteImageSettings::class)]
+#[UsesClass(TrustedExtensionOrigins::class)]
+#[UsesClass(PendingAdditionalFields::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(ExtensionSettings::class)]
+#[UsesClass(StorageLimitSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExtensionControllerTest extends TestCase {
 	/**
 	 * Build the controller + collaborators.
@@ -56,7 +73,7 @@ class ExtensionControllerTest extends TestCase {
 		$mapper = $this->createMock(SecretMapper::class);
 
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$session->method('getUser')->willReturn($user);
 		} else {
@@ -65,19 +82,19 @@ class ExtensionControllerTest extends TestCase {
 
 		// The REAL settings service over a mocked app config, so the test
 		// covers the default and the stored-value path the endpoint reads.
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default) => ($key === 'extension_max_idle_minutes' && $storedMaxIdle !== null) ? $storedMaxIdle : $default
 		);
 		$settings = new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
 			userSession: $session,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('keepiq')->willReturn('0.3.4-unstable.20261002180000');
+		$appManager->method('getAppVersion')->willReturnMap([['keepiq', '0.3.4-unstable.20261002180000']]);
 
 		return [new ExtensionController($request, $mapper, $session, $settings, $appManager), $mapper];
 	}//end build()
@@ -143,7 +160,7 @@ class ExtensionControllerTest extends TestCase {
 	public function testMatchReturnsBlobRowsForRegistrableDomain(): void {
 		[$controller, $mapper] = $this->build('alice');
 
-		$secret = $this->createMock(Secret::class);
+		$secret = $this->createStub(Secret::class);
 		$secret->method('jsonSerialize')->willReturn(
 			[
 				'id' => 's1',
@@ -282,9 +299,9 @@ class ExtensionControllerTest extends TestCase {
 		$appConfig->expects($this->once())->method('setValueInt')->with('keepiq', 'extension_max_idle_minutes', 30);
 		$settings = new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(ContainerInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			container: $this->createStub(ContainerInterface::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 		$settings->updateAdminSettings(['extension_max_idle_minutes' => 30]);
 

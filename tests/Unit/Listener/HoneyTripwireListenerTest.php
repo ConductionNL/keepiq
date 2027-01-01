@@ -35,24 +35,27 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tests for the central tripwire listener.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HoneyTripwireListenerTest extends TestCase {
 	private HoneyTripwireListener $listener;
 
 	private HoneyTripwireService&MockObject $honeyService;
 
-	private LinkShareMapper&MockObject $linkShareMapper;
+	private LinkShareMapper&Stub $linkShareMapper;
 
 	private ShareTargetMapper&MockObject $shareTargetMapper;
 
-	private ShareQuarantineScanner&MockObject $scanner;
+	private ShareQuarantineScanner&Stub $scanner;
 
 	/**
 	 * Build the listener over mocked collaborators.
@@ -61,20 +64,20 @@ class HoneyTripwireListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->honeyService = $this->createMock(originalClassName: HoneyTripwireService::class);
-		$this->linkShareMapper = $this->createMock(originalClassName: LinkShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
+		$this->honeyService = $this->createMock(HoneyTripwireService::class);
+		$this->linkShareMapper = $this->createStub(LinkShareMapper::class);
+		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->scanner = $this->createStub(ShareQuarantineScanner::class);
 		$copy = new Secret();
 		$copy->setId('copy-1');
 		$copy->setOwnerType('user');
 		$copy->setOwnerId('bob');
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			static fn (string $id): Secret => ($id === 'copy-1' ? $copy : throw new DoesNotExistException('none'))
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('192.0.2.7');
 		$request->method('getHeader')->willReturn('TestAgent/1.0');
 
@@ -183,7 +186,7 @@ class HoneyTripwireListenerTest extends TestCase {
 		$shareTarget->setSourceSecretId('source-1');
 		$shareTarget->setTargetUserId('bob');
 		$shareTarget->setSecretId('copy-1');
-		$this->shareTargetMapper->method('findByRecipientSecret')->with('copy-1')->willReturn($shareTarget);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willReturnMap([['copy-1', $shareTarget]]);
 	}//end copyOneIsBobsCopyOfSourceOne()
 
 	/**
@@ -215,7 +218,7 @@ class HoneyTripwireListenerTest extends TestCase {
 	public function testLinkAccessResolvesSecretAndTripsLinkChannel(): void {
 		$linkShare = new LinkShare();
 		$linkShare->setSecretId('secret-1');
-		$this->linkShareMapper->method('findById')->with('link-1')->willReturn($linkShare);
+		$this->linkShareMapper->method('findById')->willReturnMap([['link-1', $linkShare]]);
 
 		$this->honeyService->expects($this->once())->method('raiseAlert')
 			->with($this->callback(static fn (HoneyAccess $access): bool => [$access->secretId, $access->accessorType, $access->accessorId, $access->channel] === ['secret-1', 'link_visitor', null, 'link']))
@@ -241,6 +244,19 @@ class HoneyTripwireListenerTest extends TestCase {
 			AuditEvent::forSystem(eventType: AuditEventTypes::HONEY_ACCESSED, objectType: 'secret', objectId: 'secret-1')
 		);
 	}//end testNonReadEventsAreIgnored()
+
+	/**
+	 * A watched event type on an object of another type trips nothing.
+	 *
+	 * @return void
+	 */
+	public function testAWatchedEventOnAnotherObjectTypeIsIgnored(): void {
+		$this->honeyService->expects($this->never())->method('raiseAlert');
+
+		$this->listener->handle(
+			AuditEvent::forUser(actorId: 'bob', eventType: AuditEventTypes::SECRET_READ, objectType: 'folder', objectId: 'secret-1')
+		);
+	}//end testAWatchedEventOnAnotherObjectTypeIsIgnored()
 
 	/**
 	 * The listener is fail-soft: a resolver failure is swallowed (§6.2).

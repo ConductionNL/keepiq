@@ -50,4 +50,22 @@ interface ShareRowVerdictInterface {
 	 * @var string
 	 */
 	public const UNJUDGED = 'unjudged';
+
+	/**
+	 * The judged state of the share row lookup.
+	 *
+	 * @return string One of the verdict's state constants
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function state(): string;
+
+	/**
+	 * The row, only when it is trusted; null for any other state.
+	 *
+	 * @return object|null The trusted share row
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function trustedRow(): ?object;
 }//end interface

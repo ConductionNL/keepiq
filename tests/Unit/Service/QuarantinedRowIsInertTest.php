@@ -46,30 +46,31 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
-use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Listener\HoneyTripwireListener;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\DelegationService;
 use OCA\Keepiq\Service\DirectShareRegistrar;
 use OCA\Keepiq\Service\HoneyAccess;
 use OCA\Keepiq\Service\HoneyTripwireService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
-use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -198,7 +199,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	#[DataProvider('rowStates')]
 	public function testTheAttackerCannotDelegateHisSourceToTheVictim(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('insert')->willReturnArgument(0);
 		$service = new DelegationService(
 			mapper: $delegations,
@@ -232,7 +233,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	#[DataProvider('rowStates')]
 	public function testTheVictimsWriteContextOfVIsNotRoutedToTheAttacker(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturnCallback(
 			static function (string $ownerType, string $ownerId): EncryptionSuite {
 				$suite = new EncryptionSuite();
@@ -268,7 +269,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 	public function testAReadOfVTripsNoAlertOnTheAttackersSource(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
 		$alerted = [];
-		$honey   = $this->createMock(HoneyTripwireService::class);
+		$honey   = $this->createStub(HoneyTripwireService::class);
 		$honey->method('raiseAlert')->willReturnCallback(
 			function (HoneyAccess $access) use (&$alerted): bool {
 				$alerted[] = $access->secretId;
@@ -277,13 +278,13 @@ class QuarantinedRowIsInertTest extends TestCase {
 		);
 		$listener = new HoneyTripwireListener(
 			honeyService: $honey,
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
-			request: $this->createMock(IRequest::class),
-			logger: $this->createMock(LoggerInterface::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
+			request: $this->createStub(IRequest::class),
+			logger: $this->createStub(LoggerInterface::class),
 			rowJudge: new ShareRowJudge(
 				targets: new ShareTargetMapper(db: $this->db),
 				secrets: new SecretMapper(db: $this->db),
-				scanner: $this->createMock(ShareQuarantineScanner::class)
+				scanner: $this->createStub(ShareQuarantineScanner::class)
 			),
 		);
 
@@ -311,15 +312,15 @@ class QuarantinedRowIsInertTest extends TestCase {
 	public function testTheVictimMayShareV(bool $quarantined): void {
 		$this->plant(quarantined: $quarantined);
 		$friend  = $this->user('friend');
-		$factory = $this->createMock(RecipientSecretCopyFactory::class);
-		$factory->method('create')->willReturnCallback(
+		$factory = $this->createStub(RecipientSecretCopyFactory::class);
+		$factory->method('createCopy')->willReturnCallback(
 			fn (): Secret => $this->insertSecret(ownerId: $friend, createdAt: new DateTime())
 		);
 		$registrar = new DirectShareRegistrar(
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: new SecretMapper(db: $this->db),
 			copyFactory: $factory,
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			authorization: $this->authorization(),
 			rowJudge: $this->shareRowJudge(targets: new ShareTargetMapper(db: $this->db), secrets: new SecretMapper(db: $this->db)),
 		);
@@ -348,17 +349,16 @@ class QuarantinedRowIsInertTest extends TestCase {
 			secretMapper: $secrets,
 			db: $this->db,
 			auth: $this->authorization(),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 		);
 
 		$sync->writeCopyBlobs(
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(($quarantined === true ? 'CIPHERTEXT' : 'EVIL'), $secrets->findById($this->secretV->getId())->getKey());
@@ -381,7 +381,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->authorization(),
 			quarantined: new QuarantinedShareTargetMapper(db: $this->db),
 			quarantineScan: $this->clearedQuarantineScan(),
@@ -424,7 +424,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->authorization(),
 			quarantineScan: $this->clearedQuarantineScan(),
 		))->deleteAllForSecret(sourceSecretId: $this->sourceA->getId());

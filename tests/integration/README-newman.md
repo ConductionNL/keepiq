@@ -62,7 +62,7 @@ fixed:
 
 ## Seeded success paths: `keepiq-api-flows`
 
-`keepiq-api-flows.postman_collection.json` (115 requests, 219 assertions) creates its own objects, reads each back
+`keepiq-api-flows.postman_collection.json` (117 requests, 223 assertions) creates its own objects, reads each back
 after every write, changes it and removes it again, so it reruns on the same instance and leaves it as it found it:
 
 | Folder | What it proves |
@@ -85,7 +85,9 @@ Not here: anything that writes vault content (secrets, shares, sends, attachment
 
 Found while writing it (7 Dec 2026, NC 34.0.6 + PostgreSQL 16):
 - Updating or deleting an unknown secret-type id answered **428 "forbidden"**; it now answers 404 (`NotFoundException`).
-- `PUT /api/v1/applications/{id}/lease-policy` accepts a default TTL above the maximum TTL (900 over 600); a grant
-  without a requested TTL then gets the default, above the per-application maximum. Not changed here.
+- `PUT /api/v1/applications/{id}/lease-policy` accepted a default TTL above the maximum TTL (900 over 600), and an
+  override with only a maximum left the inherited instance default above it; a grant without a requested TTL then
+  outlived the per-application maximum. Fixed 13 Dec 2026: a default above the maximum answers 400, and the effective
+  default is bounded by the effective maximum (both asserted in `50 applications`).
 - `GET /api/v1/offline/manifest` as admin answers 404 "No active encryption suite" on a clean instance, so
   `keepiq-api-read` asserts a 200 it only gets when an earlier collection created a suite.

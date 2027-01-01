@@ -34,9 +34,12 @@ use OCA\Keepiq\Service\FederatedShareResume;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareResumeTest extends TestCase {
 	private const SHARE_ID = '6d1f6c1e-0000-4000-8000-000000000001';
 	private const VERSION = '2026-11-25T10:00:00+00:00';
@@ -98,7 +101,7 @@ class FederatedShareResumeTest extends TestCase {
 		$this->row->setStatus(FederatedShare::STATUS_SUSPENDED);
 		$this->version = new DateTime(self::VERSION, new DateTimeZone('UTC'));
 
-		$this->mapper = $this->createMock(originalClassName: FederatedShareMapper::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
 		$this->mapper->method('findById')->willReturnCallback(callback: function (string $id): FederatedShare {
 			if ($id !== self::SHARE_ID) {
 				throw new DoesNotExistException(msg: 'none');
@@ -106,8 +109,8 @@ class FederatedShareResumeTest extends TestCase {
 
 			return $this->row;
 		});
-		$this->shares = $this->createMock(originalClassName: FederatedShareService::class);
-		$this->delivery = $this->createMock(originalClassName: FederatedNotificationDelivery::class);
+		$this->shares = $this->createMock(FederatedShareService::class);
+		$this->delivery = $this->createMock(FederatedNotificationDelivery::class);
 		$this->delivery->method('deliver')->willReturnCallback(callback: function (FederatedShare $row, string $type): bool {
 			$this->steps[] = 'deliver ' . $type;
 			return true;
@@ -120,7 +123,7 @@ class FederatedShareResumeTest extends TestCase {
 	 * @return FederatedShareResume
 	 */
 	private function resumes(): FederatedShareResume {
-		$locks = $this->createMock(originalClassName: SecretVersionLock::class);
+		$locks = $this->createMock(SecretVersionLock::class);
 		$locks->method('whileLocked')->willReturnCallback(callback: function (string $id, Closure $work): mixed {
 			$this->steps[] = 'lock ' . $id;
 			try {
@@ -160,6 +163,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * source's lock, and Bob is told after the commit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(
@@ -187,6 +192,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * and the answer names the current version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-save-that-lands-during-the-resume-wins
 	 */
 	public function testAValueFromAnOlderVersionIsRefused(): void {
 		$this->shares->expects($this->never())->method('resumeSuspended');
@@ -255,10 +262,10 @@ class FederatedShareResumeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider notSuspended
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
 	 */
+	#[DataProvider('notSuspended')]
 	public function testOnlyASuspendedShareResumes(string $status): void {
 		$this->row->setStatus($status);
 
@@ -305,9 +312,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * @param mixed $version What the browser sent
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badVersions
 	 */
+	#[DataProvider('badVersions')]
 	public function testAResumeWithoutAVersionIsInvalid(mixed $version): void {
 		try {
 			$this->resumes()->resume(row: $this->row, body: ['sourceUpdatedAt' => $version, 'key' => 'k']);

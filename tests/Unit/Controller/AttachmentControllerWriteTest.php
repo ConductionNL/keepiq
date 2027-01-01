@@ -39,9 +39,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentControllerWriteTest extends TestCase {
 
 	/**
@@ -72,10 +75,10 @@ class AttachmentControllerWriteTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: AttachmentService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(AttachmentService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new AttachmentController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			attachmentService: $this->service,
 			userSession: $this->session,
 		);
@@ -87,7 +90,7 @@ class AttachmentControllerWriteTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -112,10 +115,10 @@ class AttachmentControllerWriteTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'create'   => [static fn (AttachmentController $c) => $c->create(secretId: 's-1', blob: 'AAAA')],
-			'index'    => [static fn (AttachmentController $c) => $c->index(secretId: 's-1')],
+			'create' => [static fn (AttachmentController $c) => $c->create(secretId: 's-1', blob: 'AAAA')],
+			'index' => [static fn (AttachmentController $c) => $c->index(secretId: 's-1')],
 			'addGrant' => [static fn (AttachmentController $c) => $c->addGrant(id: 'att-1')],
-			'destroy'  => [static fn (AttachmentController $c) => $c->destroy(id: 'att-1')],
+			'destroy' => [static fn (AttachmentController $c) => $c->destroy(id: 'att-1')],
 		];
 	}//end endpoints()
 
@@ -124,10 +127,10 @@ class AttachmentControllerWriteTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['upload', 'listForSecret', 'addGrant', 'delete'] as $method) {

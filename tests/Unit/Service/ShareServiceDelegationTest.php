@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,6 +43,7 @@ use RuntimeException;
  * Pass-throughs reach the right collaborator with the caller's arguments and
  * return its answer; a failed restriction write is rolled back and rethrown.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareServiceDelegationTest extends TestCase {
 
 	/** @var ShareTargetMapper&MockObject */
@@ -73,7 +75,7 @@ class ShareServiceDelegationTest extends TestCase {
 		$this->sync = $this->createMock(ShareSyncService::class);
 		$this->revocation = $this->createMock(ShareRevocationService::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$auth = $this->createMock(ShareAuthorizationService::class);
+		$auth = $this->createStub(ShareAuthorizationService::class);
 		$auth->method('loadSecret')->willReturn(new Secret());
 
 		$this->service = new ShareService(
@@ -82,13 +84,13 @@ class ShareServiceDelegationTest extends TestCase {
 			directRegistrar: $this->registrar,
 			syncService: $this->sync,
 			revocationService: $this->revocation,
-			quarantineScan: $this->createMock(ShareQuarantineScanner::class),
+			quarantineScan: $this->createStub(ShareQuarantineScanner::class),
 			db: $this->db,
 		);
 	}//end setUp()
 
 	/**
-	 * Recipient certificates, the write context and revoke-all are delegated.
+	 * Recipient certificates, the write context, judge-all and revoke-all are delegated.
 	 *
 	 * @return void
 	 */
@@ -97,10 +99,12 @@ class ShareServiceDelegationTest extends TestCase {
 			->with(['bob', 'carol'])->willReturn(['bob' => 'PEM']);
 		$context = ['sourceSecretId' => 's1', 'effectiveGrade' => 'edit', 'ownerCertificate' => null, 'sourceUpdatedAt' => null];
 		$this->sync->expects($this->once())->method('writeContext')->with('s1', 'alice')->willReturn($context);
+		$this->revocation->expects($this->once())->method('judgeAllForSecret')->with('s1');
 		$this->revocation->expects($this->once())->method('revokeAllForSecret')->with('s1');
 
 		$this->assertSame(['bob' => 'PEM'], $this->service->recipientCertificates(targetUserIds: ['bob', 'carol']));
 		$this->assertSame($context, $this->service->writeContext(secretId: 's1', userId: 'alice'));
+		$this->service->judgeAllForSecret(sourceSecretId: 's1');
 		$this->service->revokeAllForSecret(sourceSecretId: 's1');
 	}//end testPassThroughs()
 
@@ -114,7 +118,7 @@ class ShareServiceDelegationTest extends TestCase {
 		$row->setId('row-bob');
 		$row->setSourceSecretId('s1');
 		$row->setTargetUserId('bob');
-		$this->mapper->method('findById')->with('row-bob')->willReturn($row);
+		$this->mapper->method('findById')->willReturnMap([['row-bob', $row]]);
 		$failure = new RuntimeException('write failed');
 		$this->mapper->method('update')->willThrowException($failure);
 		$this->db->expects($this->once())->method('beginTransaction');

@@ -64,7 +64,7 @@ The dashboard MUST display a prominent banner when a suite migration is in progr
 The dashboard MUST display a pending application counter to vault administrators. Non-administrators MUST NOT see this counter.
 
 #### Scenario: Pending applications exist
-@e2e exclude Pending application counter requires seeding an Application row with status=pending via an unbuilt registration UI; the application-mgmt UI is not built in v0.1 and there is no public seed API.
+@e2e exclude covered by tests/vitest/dashboardPendingApplications.scenarios.spec.js (vitest: the queue widget's endpoint, row and footer route, and the pending_apps_count > 0 gate) and tests/Unit/Service/DashboardSummaryServiceTest.php::testFetchSummaryOmitsPendingAppsForNonAdmin (admin-only counter) (vitest, phpunit)
 - GIVEN one or more applications are in `pending` status
 - WHEN a vault administrator views the dashboard
 - THEN the counter MUST show the number of pending registrations
@@ -74,17 +74,21 @@ The dashboard MUST display a pending application counter to vault administrators
 The admin dashboard MUST display a card showing the Certificate Authority health status.
 
 #### Scenario: CA healthy
-@e2e exclude CA health card on the dashboard is a V1 feature (not yet built) per the spec; the CA health display is tested in admin-settings::ca-healthy where the admin settings page is the built UI entry point.
+
 - GIVEN the CA is configured and no renewal is needed soon
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Healthy" with the intermediate expiry date
 
+@e2e exclude The dashboard sits behind the vault lock and the CA state cannot be seeded per run; covered by tests/vitest/dashboardCaHealth.scenarios.spec.js (the card's endpoint, value, caption and admin-only gate) and tests/Unit/Service/DashboardSummaryCaHealthTest.php (the status label and the admin-only block) (vitest, phpunit)
+
 #### Scenario: CA action required
-@e2e exclude V1 dashboard CA card is not yet built; the admin-settings spec covers the observable CA-expiring-soon state in the admin settings page.
+
 - GIVEN the intermediate certificate is within 30 days of expiry
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Expiring soon" in warning state
 - AND link to the CA management admin settings
+
+@e2e exclude The dashboard sits behind the vault lock and an expiring intermediate cannot be seeded per run; covered by tests/vitest/dashboardCaHealth.scenarios.spec.js (the 29-day warning and the admin settings link) and tests/Unit/Service/DashboardSummaryCaHealthTest.php (the Expiring soon label) (vitest, phpunit)
 
 ### Requirement: Recently Accessed Secrets [V1]
 The dashboard MUST be able to display a widget showing the user's most recently accessed secrets for quick navigation, where recent-access data is available.
@@ -99,6 +103,7 @@ The dashboard MUST be able to display a widget showing the user's most recently 
 The dashboard MUST only render after the user has unlocked the vault in this browser. The lock screen is the route in front of it.
 
 #### Scenario: Dashboard route gated by lock
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the dashboard route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address

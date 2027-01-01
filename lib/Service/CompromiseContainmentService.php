@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use Generator;
 use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Db\EmergencyContactMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
@@ -55,6 +56,13 @@ class CompromiseContainmentService {
 	use MarksCompromisedSecrets;
 
 	/**
+	 * Sends the warnings a containment run raises.
+	 *
+	 * @var CompromiseNoticeSender
+	 */
+	private CompromiseNoticeSender $notices;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SecretMapper           $secretMapper           Blast-radius lookup and stamp
@@ -76,8 +84,11 @@ class CompromiseContainmentService {
 		private MigrationService $migrationService,
 		private IProvider $tokenProvider,
 		private LoggerInterface $logger,
+		// Read in MarksCompromisedSecrets::stampAndFlag(); phpstan does not follow the trait read into this class.
+		// @phpstan-ignore property.onlyWritten
 		private ?RotationPolicyService $rotationService = null,
 	) {
+		$this->notices = new CompromiseNoticeSender(notificationService: $notificationService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -121,23 +132,37 @@ class CompromiseContainmentService {
 		$tally = ['stamped' => 0, 'notified' => 0, 'failed' => $radius->getFailures()];
 
 		$this->stampSealed(radius: $radius, tally: $tally);
-		$this->warnOwners(radius: $radius, suite: $suite, revokedBy: $revokedBy, tally: $tally);
-		$this->warnRecipients(radius: $radius, tally: $tally);
-		$this->warnGrantors(radius: $radius, tally: $tally);
+		$owners = $this->notices->warnOwners(radius: $radius, revocation: ['suiteId' => (string)$suite->getId(), 'revokedBy' => $revokedBy]);
+		$tally['notified'] += $owners['notified'];
+		$tally['failed']   += $owners['failed'];
+		$this->notices->warnRecipients(radius: $radius, tally: $tally);
+		$this->notices->warnGrantors(radius: $radius, tally: $tally);
 
 		if ($suite->getOwnerType() === 'user') {
 			$this->containAccount(ownerId: (string)$suite->getOwnerId(), tally: $tally);
 		}
 
+		$this->logIncomplete(suite: $suite, tally: $tally);
+
+		return $tally;
+	}//end contain()
+
+	/**
+	 * Log a containment that left secrets or notifications unprocessed.
+	 *
+	 * @param EncryptionSuite                                 $suite The revoked suite
+	 * @param array{stamped: int, notified: int, failed: int} $tally The final counts
+	 *
+	 * @return void
+	 */
+	private function logIncomplete(EncryptionSuite $suite, array $tally): void {
 		if ($tally['failed'] > 0) {
 			$this->logger->error(
 				'Keepiq: compromise containment for suite ' . $suite->getId() . ' is incomplete',
 				['app' => 'keepiq', 'stamped' => $tally['stamped'], 'failed' => $tally['failed']]
 			);
 		}
-
-		return $tally;
-	}//end contain()
+	}//end logIncomplete()
 
 	/**
 	 * Tell a user that an administrator's revoke deleted their emergency contacts.
@@ -185,35 +210,62 @@ class CompromiseContainmentService {
 	 * @return void
 	 */
 	private function collectSealed(CompromiseBlastRadius $radius, string $suiteId): void {
+		$secrets = $this->sealedUnder(radius: $radius, suiteId: $suiteId);
+		if ($secrets === null) {
+			return;
+		}
+
+		foreach ($secrets as $secret) {
+			$this->collectOneSealed(radius: $radius, secret: $secret);
+		}
+	}//end collectSealed()
+
+	/**
+	 * List the secrets sealed under one suite, or count a failure and return null.
+	 *
+	 * @param CompromiseBlastRadius $radius  The radius being collected
+	 * @param string                $suiteId The suite
+	 *
+	 * @return Secret[]|null The secrets, or null when they could not be listed
+	 */
+	private function sealedUnder(CompromiseBlastRadius $radius, string $suiteId): ?array {
 		try {
-			$secrets = $this->secretMapper->findByEncryptionSuiteId($suiteId);
+			return $this->secretMapper->findByEncryptionSuiteId($suiteId);
 		} catch (Throwable $exception) {
 			$radius->addFailure();
 			$this->logger->error(
 				'Keepiq: could not list the secrets sealed under suite ' . $suiteId . ': ' . $exception->getMessage(),
 				['app' => 'keepiq']
 			);
-			return;
+			return null;
+		}
+	}//end sealedUnder()
+
+	/**
+	 * Add one sealed secret to the radius, and the copies shared out of it.
+	 *
+	 * @param CompromiseBlastRadius $radius The radius being collected
+	 * @param Secret                $secret A secret sealed under the suite
+	 *
+	 * @return void
+	 */
+	private function collectOneSealed(CompromiseBlastRadius $radius, Secret $secret): void {
+		$failed   = false;
+		$unjudged = false;
+		$target   = $this->resolveTarget(secret: $secret, failed: $failed, unjudged: $unjudged);
+		if ($failed === true) {
+			$radius->addFailure();
 		}
 
-		foreach ($secrets as $secret) {
-			$failed   = false;
-			$unjudged = false;
-			$target   = $this->resolveTarget(secret: $secret, failed: $failed, unjudged: $unjudged);
-			if ($failed === true) {
-				$radius->addFailure();
-			}
-
-			$radius->addSealed(secret: $secret, target: $target);
-			// After a failed lookup $secret may be a copy, and its outbound
-			// lookup would fail on the same cause: one failure, counted once.
-			// A row the pending scan cannot judge is no such cause: the people
-			// $secret was shared with are still warned.
-			if ($target === $secret && ($failed === false || $unjudged === true)) {
-				$this->collectOutbound(radius: $radius, secret: $secret);
-			}
+		$radius->addSealed(secret: $secret, target: $target);
+		// After a failed lookup $secret may be a copy, and its outbound
+		// lookup would fail on the same cause: one failure, counted once.
+		// A row the pending scan cannot judge is no such cause: the people
+		// $secret was shared with are still warned.
+		if ($target === $secret && ($failed === false || $unjudged === true)) {
+			$this->collectOutbound(radius: $radius, secret: $secret);
 		}
-	}//end collectSealed()
+	}//end collectOneSealed()
 
 	/**
 	 * Collect the copies other users hold of one of the revoked user's secrets.
@@ -230,16 +282,8 @@ class CompromiseContainmentService {
 	 */
 	private function collectOutbound(CompromiseBlastRadius $radius, Secret $secret): void {
 		try {
-			foreach ($this->rowJudge->rowsOfSource(sourceId: $secret->getId())->notHeldBack() as $shareTarget) {
-				$recipientId = $shareTarget->getTargetUserId();
-				if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
-					continue;
-				}
-
-				$copy = $this->secretMapper->findById($shareTarget->getSecretId());
-				if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
-					$radius->addOutbound(recipientId: $recipientId, copy: $copy);
-				}
+			foreach ($this->heldCopies(secret: $secret) as $recipientId => $copy) {
+				$radius->addOutbound(recipientId: $recipientId, copy: $copy);
 			}
 		} catch (Throwable $exception) {
 			$radius->addFailure();
@@ -249,6 +293,30 @@ class CompromiseContainmentService {
 			);
 		}
 	}//end collectOutbound()
+
+	/**
+	 * The copies of the revoked user's secret its recipients hold, keyed by recipient.
+	 *
+	 * A row without a recipient, or one back to the owner, is skipped, and so is
+	 * a row whose target does not hold its copy.
+	 *
+	 * @param Secret $secret The revoked user's own secret
+	 *
+	 * @return Generator<string, Secret>
+	 */
+	private function heldCopies(Secret $secret): Generator {
+		foreach ($this->rowJudge->rowsOfSource(sourceId: $secret->getId())->notHeldBack() as $shareTarget) {
+			$recipientId = $shareTarget->getTargetUserId();
+			if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
+				continue;
+			}
+
+			$copy = $this->secretMapper->findById($shareTarget->getSecretId());
+			if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
+				yield $recipientId => $copy;
+			}
+		}
+	}//end heldCopies()
 
 	/**
 	 * Collect the grantors whose approved emergency envelope the suite can open.
@@ -306,142 +374,6 @@ class CompromiseContainmentService {
 			}
 		}
 	}//end stampSealed()
-
-	/**
-	 * Warn each owner once, naming the first secret and counting the others.
-	 *
-	 * One notification per owner keeps a large vault from flooding the inbox,
-	 * but it must say how many secrets are affected, or one name reads as
-	 * "only this one" (keepiq#875).
-	 *
-	 * @param CompromiseBlastRadius                         $radius    The collected radius
-	 * @param EncryptionSuite                               $suite     The revoked suite
-	 * @param string                                        $revokedBy The acting administrator
-	 * @param array{stamped: int, notified: int, failed: int} $tally     Running counts
-	 *
-	 * @return void
-	 */
-	private function warnOwners(CompromiseBlastRadius $radius, EncryptionSuite $suite, string $revokedBy, array &$tally): void {
-		$byOwner = [];
-		foreach ($radius->getSealed() as $entry) {
-			$target = $entry['target'];
-			$ownerId = (string)$target->getOwnerId();
-			if ($ownerId === '') {
-				continue;
-			}
-
-			$byOwner[$ownerId]['first'] ??= $target;
-			$byOwner[$ownerId]['ids'][$target->getId()] = true;
-		}
-
-		foreach ($byOwner as $ownerId => $group) {
-			$this->send(
-				subject: 'secret_compromised',
-				recipientId: (string)$ownerId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy],
-				tally: $tally
-			);
-		}
-	}//end warnOwners()
-
-	/**
-	 * Warn each holder of a copy of the revoked user's secrets, once.
-	 *
-	 * @param CompromiseBlastRadius                         $radius The collected radius
-	 * @param array{stamped: int, notified: int, failed: int} $tally  Running counts
-	 *
-	 * @return void
-	 */
-	private function warnRecipients(CompromiseBlastRadius $radius, array &$tally): void {
-		$byRecipient = [];
-		foreach ($radius->getOutbound() as $entry) {
-			$byRecipient[$entry['recipientId']]['first'] ??= $entry['copy'];
-			$byRecipient[$entry['recipientId']]['ids'][$entry['copy']->getId()] = true;
-		}
-
-		foreach ($byRecipient as $recipientId => $group) {
-			$this->send(
-				subject: 'shared_secret_compromised',
-				recipientId: (string)$recipientId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: [],
-				tally: $tally
-			);
-		}
-	}//end warnRecipients()
-
-	/**
-	 * Warn each grantor whose vault the compromised grantee could open.
-	 *
-	 * @param CompromiseBlastRadius                         $radius The collected radius
-	 * @param array{stamped: int, notified: int, failed: int} $tally  Running counts
-	 *
-	 * @return void
-	 */
-	private function warnGrantors(CompromiseBlastRadius $radius, array &$tally): void {
-		$warned = [];
-		foreach ($radius->getGrantors() as $grant) {
-			if (isset($warned[$grant['grantorId']]) === true) {
-				continue;
-			}
-
-			$warned[$grant['grantorId']] = true;
-			try {
-				$sent = $this->notificationService->notify(
-					subject: 'emergency_grantee_compromised',
-					recipientId: $grant['grantorId'],
-					params: ['granteeUserId' => $grant['granteeId']],
-					objectType: 'emergency_contact',
-					objectId: $grant['granteeId'],
-				);
-				$tally['notified'] += (int)$sent;
-			} catch (Throwable $exception) {
-				$tally['failed']++;
-				$this->logger->warning(
-					'Keepiq: could not warn grantor ' . $grant['grantorId'] . ': ' . $exception->getMessage(),
-					['app' => 'keepiq']
-				);
-			}
-		}//end foreach
-	}//end warnGrantors()
-
-	/**
-	 * Send one aggregated secret warning, containing its own failure.
-	 *
-	 * @param string                                        $subject     The notification subject
-	 * @param string                                        $recipientId Who is warned
-	 * @param Secret                                        $first       The secret the notice names and links
-	 * @param int                                           $count       How many secrets the notice covers
-	 * @param array<string,string>                          $extra       Extra subject parameters
-	 * @param array{stamped: int, notified: int, failed: int} $tally       Running counts
-	 *
-	 * @return void
-	 */
-	private function send(string $subject, string $recipientId, Secret $first, int $count, array $extra, array &$tally): void {
-		try {
-			$sent = $this->notificationService->notify(
-				subject: $subject,
-				recipientId: $recipientId,
-				params: $extra + [
-					'secret_id' => $first->getId(),
-					'secret_name' => $first->getName(),
-					'other_count' => $count - 1,
-				],
-				objectType: 'secret',
-				objectId: $first->getId(),
-			);
-			$tally['notified'] += (int)$sent;
-		} catch (Throwable $exception) {
-			$tally['failed']++;
-			$this->logger->warning(
-				'Keepiq: could not send ' . $subject . ' to ' . $recipientId . ': ' . $exception->getMessage(),
-				['app' => 'keepiq']
-			);
-		}
-	}//end send()
 
 	/**
 	 * Contain the account itself: link shares, passkeys, sessions.

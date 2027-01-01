@@ -27,12 +27,14 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\AuditForbiddenMetadataException;
 use OCA\Keepiq\Service\AuditService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AuditService — the single write path + query API.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuditServiceTest extends TestCase {
 
 	/**
@@ -55,7 +57,7 @@ class AuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: AuditEntryMapper::class);
+		$this->mapper = $this->createMock(AuditEntryMapper::class);
 		$this->service = new AuditService(mapper: $this->mapper);
 	}//end setUp()
 
@@ -143,13 +145,15 @@ class AuditServiceTest extends TestCase {
 				return $entry;
 			}
 		);
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(fn (AuditEvent $event) => $this->service->record($event));
 
+		$routerSecret = new \OCA\Keepiq\Db\Secret();
+		$routerSecret->setId('src');
+		$routerSecret->setName('Router');
 		(new \OCA\Keepiq\Service\ShareAuditTrail(eventDispatcher: $dispatcher))->recordTeamWriteSync(
 			userId: 'bob',
-			secretId: 'src',
-			secretName: 'Router',
+			source: $routerSecret,
 			changedFields: 'delegate sync',
 			skippedUserIds: ['carol'],
 		);
@@ -280,7 +284,7 @@ class AuditServiceTest extends TestCase {
 		$referencing->setEventType(AuditEventTypes::SHARE_GRANTED);
 		$referencing->setMetadata((string)json_encode(['recipientType' => 'user', 'recipientId' => 'bob']));
 
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$referencing]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$referencing]]]);
 
 		$rewritten = null;
 		$this->mapper->expects($this->once())
@@ -311,7 +315,7 @@ class AuditServiceTest extends TestCase {
 		$referencing->setId(8);
 		$referencing->setEventType(AuditEventTypes::SECRET_UPDATED);
 		$referencing->setMetadata((string)json_encode(['changedFields' => 'team-write sync', 'skippedUserIds' => ['carol', 'bob']]));
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$referencing]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$referencing]]]);
 
 		$rewritten = null;
 		$this->mapper->expects($this->once())
@@ -327,6 +331,50 @@ class AuditServiceTest extends TestCase {
 		$this->assertSame(['carol', 'deleted-account'], $rewritten['skippedUserIds']);
 		$this->assertSame('team-write sync', $rewritten['changedFields']);
 	}//end testAnonymizeUserScrubsTheUserOutOfAList()
+
+	/**
+	 * anonymizeUser() rewrites nothing for an entry whose user-referencing fields name someone else,
+	 * and leaves a field outside the whitelist alone even when it holds the user id.
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeUserLeavesAnEntryThatDoesNotNameTheUser(): void {
+		$other = new AuditEntry();
+		$other->setId(9);
+		$other->setEventType(AuditEventTypes::SHARE_GRANTED);
+		$other->setMetadata((string)json_encode(['recipientId' => 'carol', 'note' => 'bob']));
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$other]]]);
+		$this->mapper->expects($this->never())->method('rewriteMetadata');
+
+		$this->service->anonymizeUser('bob');
+	}//end testAnonymizeUserLeavesAnEntryThatDoesNotNameTheUser()
+
+	/**
+	 * anonymizeUser() keeps the rest of the metadata when it scrubs one field, and a field outside the whitelist as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeUserKeepsTheOtherFieldsOfTheEntry(): void {
+		$entry = new AuditEntry();
+		$entry->setId(10);
+		$entry->setEventType(AuditEventTypes::SHARE_GRANTED);
+		$entry->setMetadata((string)json_encode(['recipientId' => 'bob', 'note' => 'bob', 'level' => 3]));
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$entry]]]);
+
+		$rewritten = null;
+		$this->mapper->expects($this->once())
+			->method('rewriteMetadata')
+			->with(10)
+			->willReturnCallback(
+				function (int $id, ?string $json) use (&$rewritten): void {
+					$rewritten = json_decode((string)$json, true);
+				}
+			);
+
+		$this->service->anonymizeUser('bob');
+
+		$this->assertSame(['recipientId' => 'deleted-account', 'note' => 'bob', 'level' => 3], $rewritten);
+	}//end testAnonymizeUserKeepsTheOtherFieldsOfTheEntry()
 
 	/**
 	 * adminQuery() returns entries + total + clamps page/limit.

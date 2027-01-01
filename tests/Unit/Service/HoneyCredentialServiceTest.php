@@ -29,15 +29,16 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Service\HoneyAccess;
 use OCA\Keepiq\Service\HoneyAlertRecorder;
 use OCA\Keepiq\Service\HoneyCredentialService;
-use OCA\Keepiq\Service\HoneyAccess;
 use OCA\Keepiq\Service\HoneyTripwireService;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
 /**
  * Tests for the honey tripwire service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HoneyCredentialServiceTest extends TestCase {
 	private HoneyCredentialService $service;
 
@@ -67,18 +69,18 @@ class HoneyCredentialServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flagMapper = $this->createMock(originalClassName: HoneyFlagMapper::class);
-		$this->alertMapper = $this->createMock(originalClassName: HoneyAlertMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
-		$this->eventDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->flagMapper = $this->createMock(HoneyFlagMapper::class);
+		$this->alertMapper = $this->createMock(HoneyAlertMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('get')->willReturn(null);
 
 		$this->service = new HoneyCredentialService(
@@ -202,6 +204,8 @@ class HoneyCredentialServiceTest extends TestCase {
 		);
 
 		$this->assertTrue($hit);
+		$this->assertSame('application', $inserted->getAccessorType());
+		$this->assertSame('app-9', $inserted->getAccessorId());
 		$this->assertSame('machine_api', $inserted->getChannel());
 		$this->assertSame('10.0.0.9', $inserted->getIp());
 		// The alert shape carries access metadata ONLY — never secret fields.

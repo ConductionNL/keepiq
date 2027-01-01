@@ -192,6 +192,9 @@ class RecoveryOfficerController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404
+	 * @openapi-status-unreachable 400
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-recovery-needs-a-threshold-of-proven-officer-approvals
 	 */
 	#[NoAdminRequired]
@@ -206,6 +209,9 @@ class RecoveryOfficerController extends Controller {
 	 * @param string $id The request
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-recovery-needs-a-threshold-of-proven-officer-approvals
 	 */
@@ -226,6 +232,9 @@ class RecoveryOfficerController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 400 403
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-recovered-key-reaches-only-the-requesting-browser
 	 */
 	#[NoAdminRequired]
@@ -240,6 +249,9 @@ class RecoveryOfficerController extends Controller {
 	 * @param string $sealedResult The sealed private key
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 404
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-recovered-key-reaches-only-the-requesting-browser
 	 */

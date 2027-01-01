@@ -121,6 +121,7 @@ class KeepiqNotifier implements INotifier {
 			fn (): bool => $this->renderDeviceApprovalSubject(r: $rendering),
 			fn (): bool => $this->renderRecoverySubject(r: $rendering),
 			fn (): bool => $this->renderAccessEndSubject(r: $rendering),
+			fn (): bool => (new HandoverSubjects(url: $this->url))->render(r: $rendering),
 		];
 		foreach ($renderers as $render) {
 			if ($render() === true) {
@@ -139,36 +140,54 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool True when this renderer recognised the subject.
 	 */
 	private function renderSharingSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'secret_shared':
-				$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-				$sharedBy = (string)($r->params['shared_by'] ?? $r->l->t('a user'));
-				$r->notification->setParsedSubject((string)$r->l->t('Secret shared with you'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('%1$s shared the secret "%2$s" with you.', [$sharedBy, $secretName])
-				);
-				$this->withSecretLink(notification: $r->notification, params: $r->params);
-				return true;
-			case 'federated_share_received':
-				$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-				$sharedBy = (string)($r->params['shared_by'] ?? $r->l->t('a user'));
-				$r->notification->setParsedSubject((string)$r->l->t('A secret from another organisation'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('%1$s shared "%2$s" with you. Accept it under Incoming from other organisations.', [$sharedBy, $secretName])
-				);
-				$this->withAppLink(notification: $r->notification, path: 'incoming');
-				return true;
-			case 'share_request':
-				return $this->renderShareRequest(r: $r);
-			case 'share_request_result':
-				return $this->renderShareRequestResult(r: $r);
-			case 'privileged_access_requested':
-			case 'privileged_access_result':
-				return $this->renderPrivilegedAccess(r: $r);
-		}//end switch
+		$render = match ($r->subject) {
+			'secret_shared' => $this->renderSecretShared(...),
+			'federated_share_received' => $this->renderFederatedShareReceived(...),
+			'share_request' => $this->renderShareRequest(...),
+			'share_request_result' => $this->renderShareRequestResult(...),
+			'privileged_access_requested' => $this->renderPrivilegedAccessRequested(...),
+			'privileged_access_result' => $this->renderPrivilegedAccessResult(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render($r);
 	}//end renderSharingSubject()
+
+	/**
+	 * Render a secret shared with the user, deep-linked to it.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderSecretShared(SubjectRendering $r): bool {
+		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
+		$sharedBy = (string)($r->params['shared_by'] ?? $r->l->t('a user'));
+		$r->notification->setParsedSubject((string)$r->l->t('Secret shared with you'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('%1$s shared the secret "%2$s" with you.', [$sharedBy, $secretName])
+		);
+		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		return true;
+	}//end renderSecretShared()
+
+	/**
+	 * Render a secret shared from another organisation, linked to the incoming list.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderFederatedShareReceived(SubjectRendering $r): bool {
+		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
+		$sharedBy = (string)($r->params['shared_by'] ?? $r->l->t('a user'));
+		$r->notification->setParsedSubject((string)$r->l->t('A secret from another organisation'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('%1$s shared "%2$s" with you. Accept it under Incoming from other organisations.', [$sharedBy, $secretName])
+		);
+		$this->withAppLink(notification: $r->notification, path: 'incoming');
+		return true;
+	}//end renderFederatedShareReceived()
 
 	/**
 	 * Render the subjects sent to the owner when someone joins a group their
@@ -181,38 +200,59 @@ class KeepiqNotifier implements INotifier {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-new-group-member-owner-notification
 	 */
 	private function renderGroupMemberSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'group_member_added':
-				// Sent to the owner, so secretId is the owner's own secret.
-				$params = self::normaliseParams(params: $r->params, aliases: []);
-				$groupId = (string)($params['group_id'] ?? '');
-				$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
-				$r->notification->setParsedSubject((string)$r->l->t('Group member added'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('A new member joined the group "%1$s" — approve to share "%2$s".', [$groupId, $secretName])
-				);
-				$this->withSecretLink(notification: $r->notification, params: $params);
-				$this->withGroupMemberActions(r: $r, params: $params);
-				return true;
-			case 'group_member_gained_write':
-				// The member's copy already saves for everyone, so there is nothing to approve.
-				$params = self::normaliseParams(params: $r->params, aliases: []);
-				$newMemberId = (string)($params['new_member_id'] ?? $r->l->t('a user'));
-				$groupId = (string)($params['group_id'] ?? '');
-				$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
-				$r->notification->setParsedSubject((string)$r->l->t('A group member can now change your secret'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t(
-						'%1$s joined the group "%2$s" and can now change "%3$s" for everyone it is shared with. Revoke their share to stop this.',
-						[$newMemberId, $groupId, $secretName]
-					)
-				);
-				$this->withSecretLink(notification: $r->notification, params: $params);
-				return true;
-		}//end switch
+		$render = match ($r->subject) {
+			'group_member_added' => $this->renderGroupMemberAdded(...),
+			'group_member_gained_write' => $this->renderGroupMemberGainedWrite(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render($r);
 	}//end renderGroupMemberSubject()
+
+	/**
+	 * Render a new member of a group the owner's secret is shared with, with Approve and Deny.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderGroupMemberAdded(SubjectRendering $r): bool {
+		// Sent to the owner, so secretId is the owner's own secret.
+		$params = self::normaliseParams(params: $r->params, aliases: []);
+		$groupId = (string)($params['group_id'] ?? '');
+		$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
+		$r->notification->setParsedSubject((string)$r->l->t('Group member added'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('A new member joined the group "%1$s" — approve to share "%2$s".', [$groupId, $secretName])
+		);
+		$this->withSecretLink(notification: $r->notification, params: $params);
+		$this->withGroupMemberActions(r: $r, params: $params);
+		return true;
+	}//end renderGroupMemberAdded()
+
+	/**
+	 * Render a new group member who can now change the owner's secret for everyone.
+	 * The member's copy already saves for everyone, so there is nothing to approve.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderGroupMemberGainedWrite(SubjectRendering $r): bool {
+		$params = self::normaliseParams(params: $r->params, aliases: []);
+		$newMemberId = (string)($params['new_member_id'] ?? $r->l->t('a user'));
+		$groupId = (string)($params['group_id'] ?? '');
+		$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
+		$r->notification->setParsedSubject((string)$r->l->t('A group member can now change your secret'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t(
+				'%1$s joined the group "%2$s" and can now change "%3$s" for everyone it is shared with. Revoke their share to stop this.',
+				[$newMemberId, $groupId, $secretName]
+			)
+		);
+		$this->withSecretLink(notification: $r->notification, params: $params);
+		return true;
+	}//end renderGroupMemberGainedWrite()
 
 	/**
 	 * Render the organisation account recovery subjects
@@ -332,27 +372,34 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool True when this renderer recognised the subject.
 	 */
 	private function renderSecretLifecycleSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'secret_compromised':
-				return $this->renderSecretCompromised(r: $r);
-			case 'shared_secret_compromised':
-				return $this->renderSharedSecretCompromised(r: $r);
-			case 'request_fulfilled':
-				$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-				$r->notification->setParsedSubject((string)$r->l->t('Secret request fulfilled'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('Your request for "%s" has been filled in.', [$secretName])
-				);
-				$this->withSecretLink(notification: $r->notification, params: $r->params);
-				return true;
-			case 'secret_expiring':
-				return $this->renderSecretExpiring(r: $r);
-			case 'secret_rotation_due':
-				return $this->renderSecretRotationDue(r: $r);
-		}//end switch
+		$render = match ($r->subject) {
+			'secret_compromised' => $this->renderSecretCompromised(...),
+			'shared_secret_compromised' => $this->renderSharedSecretCompromised(...),
+			'request_fulfilled' => $this->renderRequestFulfilled(...),
+			'secret_expiring' => $this->renderSecretExpiring(...),
+			'secret_rotation_due' => $this->renderSecretRotationDue(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render(r: $r);
 	}//end renderSecretLifecycleSubject()
+
+	/**
+	 * Render the notice that a secret request has been filled in.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject was rendered.
+	 */
+	private function renderRequestFulfilled(SubjectRendering $r): bool {
+		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
+		$r->notification->setParsedSubject((string)$r->l->t('Secret request fulfilled'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('Your request for "%s" has been filled in.', [$secretName])
+		);
+		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		return true;
+	}//end renderRequestFulfilled()
 
 	/**
 	 * Render the administrator-facing subjects. All of them link to the admin section.
@@ -362,36 +409,54 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool True when this renderer recognised the subject.
 	 */
 	private function renderAdminSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'app_pending':
-				$appName = (string)($r->params['app_name'] ?? $r->l->t('an application'));
-				$registeredBy = (string)($r->params['registered_by'] ?? $r->l->t('an external party'));
-				$r->notification->setParsedSubject((string)$r->l->t('New application pending approval'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('Application "%1$s" was registered by %2$s and is awaiting approval.', [$appName, $registeredBy])
-				);
-				$this->withAdminSectionLink(notification: $r->notification);
-				return true;
-			case 'siem_dead_letter':
-				$sinkName = (string)($r->params['sink_name'] ?? $r->l->t('a SIEM sink'));
-				$r->notification->setParsedSubject((string)$r->l->t('SIEM delivery failing'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t(
-						'Audit events for SIEM sink "%1$s" could not be delivered and were dead-lettered. Check the sink configuration.',
-						[$sinkName]
-					)
-				);
-				$this->withAdminSectionLink(notification: $r->notification);
-				return true;
-			case 'ca_root_expiring':
-				return $this->renderRootExpiring(r: $r);
-			case 'partner_root_renewal':
-			case 'partner_root_renewal_reminder':
-				return $this->renderPartnerRootRenewal(r: $r);
-		}//end switch
+		$render = match ($r->subject) {
+			'app_pending' => $this->renderAppPending(...),
+			'siem_dead_letter' => $this->renderSiemDeadLetter(...),
+			'ca_root_expiring' => $this->renderRootExpiring(...),
+			'partner_root_renewal', 'partner_root_renewal_reminder' => $this->renderPartnerRootRenewal(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render($r);
 	}//end renderAdminSubject()
+
+	/**
+	 * Render a newly registered application awaiting approval, to the administrator.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderAppPending(SubjectRendering $r): bool {
+		$appName = (string)($r->params['app_name'] ?? $r->l->t('an application'));
+		$registeredBy = (string)($r->params['registered_by'] ?? $r->l->t('an external party'));
+		$r->notification->setParsedSubject((string)$r->l->t('New application pending approval'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('Application "%1$s" was registered by %2$s and is awaiting approval.', [$appName, $registeredBy])
+		);
+		$this->withAdminSectionLink(notification: $r->notification);
+		return true;
+	}//end renderAppPending()
+
+	/**
+	 * Render a SIEM sink whose audit events were dead-lettered, to the administrator.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 */
+	private function renderSiemDeadLetter(SubjectRendering $r): bool {
+		$sinkName = (string)($r->params['sink_name'] ?? $r->l->t('a SIEM sink'));
+		$r->notification->setParsedSubject((string)$r->l->t('SIEM delivery failing'));
+		$r->notification->setParsedMessage(
+			(string)$r->l->t(
+				'Audit events for SIEM sink "%1$s" could not be delivered and were dead-lettered. Check the sink configuration.',
+				[$sinkName]
+			)
+		);
+		$this->withAdminSectionLink(notification: $r->notification);
+		return true;
+	}//end renderSiemDeadLetter()
 
 	/**
 	 * Render the vault-access subjects — team folders, decoys, certificates and
@@ -402,31 +467,15 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool True when this renderer recognised the subject.
 	 */
 	private function renderVaultAccessSubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'team_folder_shared':
-				$sharedBy = (string)($r->params['sharedBy'] ?? $r->l->t('a user'));
-				$r->notification->setParsedSubject((string)$r->l->t('Team folder shared with you'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('%s shared a team folder with you. Its secrets are now in your vault.', [$sharedBy])
-				);
-				return true;
-			case 'team_folder_member_confirmed':
-				return $this->renderTeamFolderMembersConfirmed(r: $r);
-			case 'team_folder_join_request':
-				$newMemberId = (string)($r->params['newMemberId'] ?? $r->l->t('a user'));
-				$joinGroupId = (string)($r->params['groupId'] ?? '');
-				$r->notification->setParsedSubject((string)$r->l->t('Team folder join request'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('%1$s joined the group "%2$s" — approve to share your team folder with them.', [$newMemberId, $joinGroupId])
-				);
-				return true;
-			case 'honey_access':
-				return $this->renderHoneyAccess(r: $r);
-			case 'certificate_expiring':
-				return $this->renderCertificateExpiring(r: $r);
-		}//end switch
+		$render = match ($r->subject) {
+			'team_folder_shared', 'team_folder_join_request' => (new UnlinkedSubjects())->render(...),
+			'team_folder_member_confirmed' => $this->renderTeamFolderMembersConfirmed(...),
+			'honey_access' => $this->renderHoneyAccess(...),
+			'certificate_expiring' => $this->renderCertificateExpiring(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render($r);
 	}//end renderVaultAccessSubject()
 
 	/**
@@ -440,31 +489,14 @@ class KeepiqNotifier implements INotifier {
 	 * @spec openspec/specs/emergency-access/spec.md
 	 */
 	private function renderEmergencySubject(SubjectRendering $r): bool {
-		switch ($r->subject) {
-			case 'emergency_access_requested':
-				return $this->renderEmergencyAccessRequested(r: $r);
-			case 'emergency_grantee_compromised':
-				$granteeName = (string)($r->params['grantee_name'] ?? $r->params['granteeUserId'] ?? $r->l->t('a trusted contact'));
-				$r->notification->setParsedSubject((string)$r->l->t('Emergency contact compromised'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t(
-						'%s had approved emergency access to your vault. Their encryption key was revoked as compromised, so start a key rotation.',
-						[$granteeName]
-					)
-				);
-				return true;
-			case 'emergency_access_cleared':
-				return $this->renderEmergencyAccessCleared(r: $r);
-			case 'emergency_access_accessed':
-				$granteeName = (string)($r->params['grantee_name'] ?? $r->params['granteeUserId'] ?? $r->l->t('a trusted contact'));
-				$r->notification->setParsedSubject((string)$r->l->t('Emergency access used'));
-				$r->notification->setParsedMessage(
-					(string)$r->l->t('%s accessed your vault through emergency access.', [$granteeName])
-				);
-				return true;
-		}//end switch
+		$render = match ($r->subject) {
+			'emergency_access_requested' => $this->renderEmergencyAccessRequested(...),
+			'emergency_grantee_compromised', 'emergency_access_accessed' => (new UnlinkedSubjects())->render(...),
+			'emergency_access_cleared' => $this->renderEmergencyAccessCleared(...),
+			default => null,
+		};
 
-		return false;
+		return $render !== null && $render($r);
 	}//end renderEmergencySubject()
 
 	/**
@@ -500,8 +532,13 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool Always true: the subject is recognised.
 	 */
 	private function renderShareRequestResult(SubjectRendering $r): bool {
-		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-		$result = (string)($r->params['result'] ?? 'denied');
+		// The service sends camelCase keys (secretName); read them through the
+		// same normalisation the owner's request uses, or the requester reads
+		// "a secret" instead of the secret's name. sourceSecretId stays out of
+		// the link: it is the owner's secret, not the requester's copy.
+		$params = self::normaliseParams(params: $r->params, aliases: []);
+		$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
+		$result = (string)($params['result'] ?? 'denied');
 		$r->notification->setParsedSubject((string)$r->l->t('Share request result'));
 		$resultMessage = (string)$r->l->t('Your share request for "%s" was denied.', [$secretName]);
 		if ($result === 'approved') {
@@ -509,13 +546,13 @@ class KeepiqNotifier implements INotifier {
 		}
 
 		$r->notification->setParsedMessage($resultMessage);
-		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		$this->withSecretLink(notification: $r->notification, params: $params);
 		return true;
 	}//end renderShareRequestResult()
 
 	/**
-	 * Render a request for a time window on a privileged login, to its owner,
-	 * and the owner's answer, to the requester. Both link to the secret.
+	 * Render a request for a time window on a privileged login, to its owner.
+	 * It links to the secret.
 	 *
 	 * @param SubjectRendering $r The notification, its subject, parameters and translator
 	 *
@@ -523,31 +560,42 @@ class KeepiqNotifier implements INotifier {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
-	private function renderPrivilegedAccess(SubjectRendering $r): bool {
-		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-		$startsAt   = (string)($r->params['starts_at'] ?? '');
-		$endsAt     = (string)($r->params['ends_at'] ?? '');
-		if ($r->subject === 'privileged_access_requested') {
-			$requester = (string)($r->params['requester'] ?? $r->l->t('a user'));
-			$r->notification->setParsedSubject(
-				(string)$r->l->t('%1$s asks for access to "%2$s"', [$requester, $secretName])
-			);
-			$r->notification->setParsedMessage(
-				(string)$r->l->t('From %1$s to %2$s. Reason: %3$s', [$startsAt, $endsAt, (string)($r->params['reason'] ?? '')])
-			);
-			$this->withSecretLink(notification: $r->notification, params: $r->params);
-			return true;
-		}
+	private function renderPrivilegedAccessRequested(SubjectRendering $r): bool {
+		$secretName = $r->text(key: 'secret_name', fallback: 'a secret');
+		$requester  = $r->text(key: 'requester', fallback: 'a user');
+		$window     = [$r->text(key: 'starts_at'), $r->text(key: 'ends_at'), $r->text(key: 'reason')];
+		$r->notification->setParsedSubject(
+			(string)$r->l->t('%1$s asks for access to "%2$s"', [$requester, $secretName])
+		);
+		$r->notification->setParsedMessage(
+			(string)$r->l->t('From %1$s to %2$s. Reason: %3$s', $window)
+		);
+		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		return true;
+	}//end renderPrivilegedAccessRequested()
 
+	/**
+	 * Render the owner's answer to a request for a time window on a privileged
+	 * login, to the requester. It links to the secret.
+	 *
+	 * @param SubjectRendering $r The notification, its subject, parameters and translator
+	 *
+	 * @return bool Always true: the subject is recognised.
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
+	 */
+	private function renderPrivilegedAccessResult(SubjectRendering $r): bool {
+		$secretName = $r->text(key: 'secret_name', fallback: 'a secret');
 		$r->notification->setParsedSubject((string)$r->l->t('Your access request for "%s" was denied', [$secretName]));
-		if (($r->params['result'] ?? '') === 'approved') {
+		if ($r->text(key: 'result') === 'approved') {
+			$window = [$r->text(key: 'starts_at'), $r->text(key: 'ends_at')];
 			$r->notification->setParsedSubject((string)$r->l->t('Your access request for "%s" was approved', [$secretName]));
-			$r->notification->setParsedMessage((string)$r->l->t('You may use it from %1$s to %2$s.', [$startsAt, $endsAt]));
+			$r->notification->setParsedMessage((string)$r->l->t('You may use it from %1$s to %2$s.', $window));
 		}
 
 		$this->withSecretLink(notification: $r->notification, params: $r->params);
 		return true;
-	}//end renderPrivilegedAccess()
+	}//end renderPrivilegedAccessResult()
 
 	/**
 	 * Render a possibly compromised secret, to its owner.

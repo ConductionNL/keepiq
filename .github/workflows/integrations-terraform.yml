@@ -13,6 +13,7 @@ on:
     paths: ["integrations/terraform-provider-keepiq/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-terraform.yml"]
     tags: ["tf-v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths: ["integrations/terraform-provider-keepiq/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-terraform.yml"]
   workflow_dispatch:
@@ -22,6 +23,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -43,7 +45,7 @@ jobs:
         run: bash scripts/docs.sh "$(command -v terraform)" --check
 
   mirror:
-    if: startsWith(github.ref, 'refs/tags/tf-v')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (startsWith(github.ref, 'refs/tags/tf-v'))
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15

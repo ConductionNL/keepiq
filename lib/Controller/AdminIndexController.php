@@ -58,6 +58,18 @@ class AdminIndexController extends Controller {
 		['method' => 'GET', 'path' => '/api/v1/admin/members', 'area' => 'people'],
 		['method' => 'GET', 'path' => '/api/v1/admin/suites', 'area' => 'people'],
 		['method' => 'POST', 'path' => '/api/v1/admin/offboarding', 'area' => 'people'],
+		['method' => 'GET', 'path' => '/api/v1/admin/handover-deposit-folders', 'area' => 'people'],
+		['method' => 'PUT', 'path' => '/api/v1/admin/handover-deposit-folders/{clientId}', 'area' => 'people'],
+		['method' => 'GET', 'path' => '/api/v1/admin/handover-gate', 'area' => 'people'],
+		['method' => 'PUT', 'path' => '/api/v1/admin/handover-gate', 'area' => 'people'],
+		['method' => 'POST', 'path' => '/api/v1/admin/handover-gate/evidence', 'area' => 'people'],
+		['method' => 'DELETE', 'path' => '/api/v1/admin/handover-gate/evidence/{item}', 'area' => 'people'],
+		['method' => 'POST', 'path' => '/api/v1/admin/handover-gate/acceptance', 'area' => 'people'],
+		['method' => 'POST', 'path' => '/api/v1/admin/handover-gate/enable', 'area' => 'people'],
+		['method' => 'POST', 'path' => '/api/v1/admin/handover-gate/disable', 'area' => 'people'],
+		['method' => 'GET', 'path' => '/api/v1/admin/passwork-sync', 'area' => 'people'],
+		['method' => 'PUT', 'path' => '/api/v1/admin/passwork-sync', 'area' => 'people'],
+		['method' => 'POST', 'path' => '/api/v1/admin/passwork-sync/stop', 'area' => 'people'],
 		['method' => 'GET', 'path' => '/api/v1/admin/applications', 'area' => 'applications'],
 		['method' => 'POST', 'path' => '/api/v1/admin/applications', 'area' => 'applications'],
 		['method' => 'GET', 'path' => '/api/v1/admin/applications/{id}', 'area' => 'applications'],
@@ -107,26 +119,44 @@ class AdminIndexController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		$userId = $this->userSession->getUser()?->getUID();
-		$held = [];
-		if ($userId !== null) {
-			$held = $this->areas->areasOf(userId: $userId);
-		}
-
+		$held = $this->heldAreas();
 		if ($held === []) {
 			return new JSONResponse(data: ['message' => 'The admin API needs a Keepiq admin area'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse(
-			data: [
-				'apiVersion' => self::API_VERSION,
-				'versions' => ['v1'],
-				'areas' => $held,
-				'paths' => self::PATHS,
-				'notOffered' => [
-					'suite force revocation and reinstatement: both need a fresh password confirmation, which an app password cannot give',
-				],
-			]
-		);
+		return new JSONResponse(data: $this->indexBody(held: $held));
 	}//end index()
+
+	/**
+	 * The admin areas the signed-in user holds; none without a session.
+	 *
+	 * @return array<int, string>
+	 */
+	private function heldAreas(): array {
+		$userId = $this->userSession->getUser()?->getUID();
+		if ($userId === null) {
+			return [];
+		}
+
+		return $this->areas->areasOf(userId: $userId);
+	}//end heldAreas()
+
+	/**
+	 * The index document: version, held areas, paths and what is not offered.
+	 *
+	 * @param array<int, string> $held The areas the caller holds
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function indexBody(array $held): array {
+		return [
+			'apiVersion' => self::API_VERSION,
+			'versions' => ['v1'],
+			'areas' => $held,
+			'paths' => self::PATHS,
+			'notOffered' => [
+				'suite force revocation and reinstatement: both need a fresh password confirmation, which an app password cannot give',
+			],
+		];
+	}//end indexBody()
 }//end class

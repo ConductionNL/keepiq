@@ -41,6 +41,10 @@ use OCA\Keepiq\Kernel\Contracts\FolderServiceInterface;
 
 /**
  * Business logic for the folder tree.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The folder tree, ownership,
+ *   deletion and team-folder rules meet here; the create input travels as a
+ *   NewFolder value object, which adds a coupling but no dependency.
  */
 class FolderService implements FolderServiceInterface {
 	/**
@@ -96,11 +100,8 @@ class FolderService implements FolderServiceInterface {
 	/**
 	 * Create a folder.
 	 *
-	 * @param string $name The folder name (no slashes)
-	 * @param string|null $parentId The parent folder ID (null = root)
+	 * @param NewFolder $folder The name (no slashes), the parent (null = root) and the optional icon and color keys
 	 * @param string $userId The owning Nextcloud user ID
-	 * @param string|null $customIcon Optional custom icon key
-	 * @param string|null $customColor Optional custom color key
 	 *
 	 * @return Folder
 	 *
@@ -111,23 +112,11 @@ class FolderService implements FolderServiceInterface {
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
-	public function create(
-		string $name,
-		?string $parentId,
-		string $userId,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): Folder {
-		$this->assertAttributeFormat(attribute: 'customIcon', value: $customIcon);
-		$this->assertAttributeFormat(attribute: 'customColor', value: $customColor);
+	public function create(NewFolder $folder, string $userId): Folder {
+		$this->assertAttributeFormat(attribute: 'customIcon', value: $folder->customIcon);
+		$this->assertAttributeFormat(attribute: 'customColor', value: $folder->customColor);
 
-		return $this->tree->create(
-			name: $name,
-			parentId: $parentId,
-			userId: $userId,
-			customIcon: $customIcon,
-			customColor: $customColor
-		);
+		return $this->tree->create(folder: $folder, userId: $userId);
 	}//end create()
 
 	/**

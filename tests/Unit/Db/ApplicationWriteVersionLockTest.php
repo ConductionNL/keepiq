@@ -111,6 +111,14 @@ class ApplicationWriteVersionLockTest extends TestCase {
 		}
 
 		$type = \OC::$server->get(\OCP\IConfig::class)->getSystemValueString('dbtype', 'sqlite');
+		if ($type === 'sqlite' || $type === 'sqlite3') {
+			// SQLite has one writer per database: a second process waits for the first
+			// write transaction to commit, so the interleaving this test builds cannot
+			// happen there (in one process it ends in 'database is locked'). MySQL,
+			// MariaDB and PostgreSQL legs run it.
+			$this->markTestSkipped(message: 'SQLite serialises writers, so a second writer cannot interleave with an open write transaction');
+		}
+
 		$this->second = new \OC\DB\ConnectionAdapter(
 			\OC::$server->get(\OC\DB\ConnectionFactory::class)->getConnection($type, [])
 		);
@@ -185,8 +193,8 @@ class ApplicationWriteVersionLockTest extends TestCase {
 		$versions = new SecretVersionService(
 			mapper: new SecretVersionMapper(db: $db),
 			secretMapper: $mapper,
-			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
-			logger: $this->createMock(LoggerInterface::class),
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
@@ -194,11 +202,11 @@ class ApplicationWriteVersionLockTest extends TestCase {
 
 		return new SecretService(
 			mapper: $mapper,
-			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			typeService: $this->createStub(SecretTypeService::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),

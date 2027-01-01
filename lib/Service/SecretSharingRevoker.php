@@ -72,4 +72,20 @@ class SecretSharingRevoker {
 		$this->groupShareMapper->deleteBySecret($secretId);
 		$this->delegationMapper->deleteBySecret($secretId);
 	}//end revokeAll()
+
+	/**
+	 * Have the pending share quarantine scan judge the secret's user shares
+	 * before a transaction that revokes them opens (revokeAll()).
+	 *
+	 * @param string $secretId The secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\Keepiq\Exception\ShareScanPendingException When the scan cannot judge one of them
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAll(string $secretId): void {
+		$this->shareService->judgeAllForSecret($secretId);
+	}//end judgeAll()
 }//end class

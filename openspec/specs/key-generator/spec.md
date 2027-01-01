@@ -22,6 +22,7 @@ The key generator MUST accept the following configuration:
 | `regex` | string | `""` | When valid (see below), overrides all other fields |
 
 #### Scenario: Configuration accepted
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a key-generation request providing `length`, `include_special_characters`, `excluded_characters`, or `regex`
 - WHEN the generator parses the configuration
 - THEN the system MUST accept the recognized fields and apply their documented defaults for any omitted field
@@ -30,6 +31,7 @@ The key generator MUST accept the following configuration:
 The system MUST reject generation requests where the resolved length is less than 8 characters.
 
 #### Scenario: Length too short
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request with `length = 6` and no regex
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error
@@ -46,11 +48,13 @@ Valid examples: `^[a-zA-Z0-9!@#]{16}$`, `^[^\s<>]{16}$`
 Invalid example: `^[^\s<>]$` — no length quantifier, cannot determine output length
 
 #### Scenario: Valid regex
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request with a valid regex
 - WHEN the generator processes the request
 - THEN the system MUST generate a value matching the regex and return it
 
 #### Scenario: Invalid regex (no length)
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request with a regex that has no length quantifier
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error explaining the regex is invalid
@@ -70,6 +74,15 @@ When no regex is provided, the system MUST generate a key from the resolved char
 - WHEN the user opens the generator and generates a password
 - THEN the value MUST be generated without any request to `/api/v1/generate-key`
 
+### Requirement: API Values Hold Every Chosen Kind
+A value from `POST /api/v1/generate-key` without a `regex` MUST hold at least one character of every chosen kind (upper case, lower case and digits, plus special characters when `include_special_characters = true`) that `excluded_characters` leaves in the set, with or without an organisation policy, as the browser generator's values do.
+
+#### Scenario: Every chosen kind without a policy
+@e2e exclude Server-side output contract of the deprecated API route, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php.
+- GIVEN no organisation password policy
+- WHEN an API client requests a value of 8 characters with `include_special_characters = true` and no `regex`
+- THEN the value MUST contain at least one upper-case letter, one lower-case letter, one digit and one special character
+
 ### Requirement: Special Characters Definition
 The special characters set MUST be the OWASP recommended symbol set:
 
@@ -80,6 +93,7 @@ The special characters set MUST be the OWASP recommended symbol set:
 This is the authoritative set used when `include_special_characters = true`. Users requiring finer control may use `excluded_characters` or `regex`.
 
 #### Scenario: Special characters included
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request with `include_special_characters = true`
 - WHEN the generator resolves the character set
 - THEN the resolved set MUST include the OWASP recommended symbol set
@@ -88,6 +102,7 @@ This is the authoritative set used when `include_special_characters = true`. Use
 Characters listed in `excluded_characters` MUST be removed from the character set before generation.
 
 #### Scenario: Excluded characters removed
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request listing characters in `excluded_characters`
 - WHEN the generator resolves the character set
 - THEN those characters MUST be removed before generation
@@ -96,6 +111,7 @@ Characters listed in `excluded_characters` MUST be removed from the character se
 After applying `excluded_characters`, the resolved character set MUST contain at least 2 distinct characters. If the resolved set contains fewer than 2 characters, the system MUST return a validation error before attempting generation.
 
 #### Scenario: Character set exhausted
+@e2e tests/e2e/workflows/key-generator-options.spec.ts
 - GIVEN a request where `excluded_characters` removes all but 1 (or all) characters from the resolved set
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error indicating the character set is too small

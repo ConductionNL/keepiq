@@ -186,7 +186,7 @@ class ShareQuarantineScannerTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			auditService: ($auditService ?? new AuditService(mapper: new AuditEntryMapper(db: $this->db))),
-			siem: ($siem ?? $this->createMock(SiemService::class)),
+			siem: ($siem ?? $this->createStub(SiemService::class)),
 			pageSize: $pageSize,
 		);
 	}//end scanner()
@@ -478,11 +478,11 @@ class ShareQuarantineScannerTest extends TestCase {
 		$siem  = new SiemService(
 			sinkMapper: new SiemSinkMapper(db: $this->db),
 			queueMapper: $queue,
-			transport: $this->createMock(SiemTransport::class),
-			sinkService: $this->createMock(SiemSinkService::class),
-			groupManager: $this->createMock(IGroupManager::class),
+			transport: $this->createStub(SiemTransport::class),
+			sinkService: $this->createStub(SiemSinkService::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			notificationService: null,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 		$planted = $this->plant(
 			copy: $this->insertSecret(ownerId: $this->user('victim'), createdAt: $this->at(0)),
@@ -535,6 +535,43 @@ class ShareQuarantineScannerTest extends TestCase {
 			$this->stored(row: $sameSecond)
 		);
 	}//end testQuarantinesARowWhoseCopyWasCreatedAsASecret()
+
+	/**
+	 * Member A contributed T to B's team folder, and a row naming T aimed at
+	 * B is planted in the same second. When a member's copy was also minted
+	 * from T in that second, both signals hold and the first one names the
+	 * quarantine: T was shared before the row. Without that copy, T's
+	 * `secret.created` entry still quarantines it, as the second signal.
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#scenario-a-same-second-plant-on-a-secret-of-its-own-is-quarantined
+	 *
+	 * @return void
+	 */
+	public function testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds(): void {
+		$folderOwner = $this->user('folder-owner');
+		$member      = $this->user('member');
+
+		$secretT = $this->insertSecret(ownerId: $folderOwner, createdAt: $this->at(0));
+		$this->auditEntry(eventType: AuditEventTypes::SECRET_CREATED, objectType: 'secret', objectId: $secretT->getId(), at: $this->at(0));
+		$minted   = $this->shareOf(secret: $secretT, recipient: $this->user('colleague'), at: $this->at(0));
+		$withCopy = $this->plant(copy: $secretT, attacker: $member, at: $this->at(0));
+
+		$secretU = $this->insertSecret(ownerId: $folderOwner, createdAt: $this->at(0));
+		$this->auditEntry(eventType: AuditEventTypes::SECRET_CREATED, objectType: 'secret', objectId: $secretU->getId(), at: $this->at(0));
+		$withoutCopy = $this->plant(copy: $secretU, attacker: $member, at: $this->at(0));
+
+		$this->scanner()->run();
+
+		$this->assertSame(
+			['quarantined' => true, 'reason' => ShareQuarantineScanner::REASON_COPY_SHARED_BEFORE_ROW],
+			$this->stored(row: $withCopy)
+		);
+		$this->assertSame(
+			['quarantined' => true, 'reason' => ShareQuarantineScanner::REASON_COPY_CREATED_AS_SECRET],
+			$this->stored(row: $withoutCopy)
+		);
+		$this->assertSame(['quarantined' => false, 'reason' => null], $this->stored(row: $minted));
+	}//end testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds()
 
 	/**
 	 * A server-minted row is kept: its source has a `secret.created` entry,
@@ -763,9 +800,9 @@ class ShareQuarantineScannerTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: new SecretMapper(db: $this->db),
 			groupShareMapper: new GroupShareMapper(db: $this->db),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 			teamFolders: new \OCA\Keepiq\Db\TeamFolderMapper(db: $this->db),
-			memberships: $this->createMock(\OCA\Keepiq\Service\TeamFolderMembershipResolver::class),
+			memberships: $this->createStub(\OCA\Keepiq\Service\TeamFolderMembershipResolver::class),
 		))->release(id: $planted->getId(), force: true);
 
 		$this->scanner()->run();
@@ -793,7 +830,7 @@ class ShareQuarantineScannerTest extends TestCase {
 
 		$failing = true;
 		$real    = $this->db;
-		$db      = $this->createMock(IDBConnection::class);
+		$db      = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			static function () use (&$failing, $real): IQueryBuilder {
 				if ($failing === true) {
@@ -804,10 +841,10 @@ class ShareQuarantineScannerTest extends TestCase {
 			}
 		);
 		$job = new ShareQuarantineScanJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			scanner: $this->scanner(db: $db),
-			restrictions: $this->createMock(ShareRestrictionResolver::class),
-			logger: $this->createMock(LoggerInterface::class),
+			restrictions: $this->createStub(ShareRestrictionResolver::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 		$run = new ReflectionMethod($job, 'run');
 
@@ -848,7 +885,7 @@ class ShareQuarantineScannerTest extends TestCase {
 
 		$failing = true;
 		$real    = $this->db;
-		$db      = $this->createMock(IDBConnection::class);
+		$db      = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			static function () use (&$failing, $real): IQueryBuilder {
 				if ($failing === true) {
@@ -867,10 +904,10 @@ class ShareQuarantineScannerTest extends TestCase {
 
 		$failing = false;
 		$job     = new ShareQuarantineScanJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			scanner: $scanner,
 			restrictions: $restrictions,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 
@@ -887,7 +924,7 @@ class ShareQuarantineScannerTest extends TestCase {
 	 */
 	public function testAHeldBackResolveStaysRecordedUntilItIsDone(): void {
 		$this->config[ShareQuarantineScanner::RESOLVE_PENDING_KEY] = '1';
-		$broken = $this->createMock(IDBConnection::class);
+		$broken = $this->createStub(IDBConnection::class);
 		$broken->method('getQueryBuilder')->willThrowException(new RuntimeException('database went away'));
 		$restrictions = $this->createMock(ShareRestrictionResolver::class);
 		$restrictions->expects($this->once())->method('resolveAll')->willThrowException(new RuntimeException('resolve failed'));
@@ -895,7 +932,7 @@ class ShareQuarantineScannerTest extends TestCase {
 		$logger->expects($this->atLeastOnce())->method('error');
 
 		$pending = new ShareQuarantineScanJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			scanner: $this->scanner(db: $broken),
 			restrictions: $restrictions,
 			logger: $logger,
@@ -927,10 +964,10 @@ class ShareQuarantineScannerTest extends TestCase {
 		);
 
 		$job = new ShareQuarantineScanJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			scanner: $scanner,
 			restrictions: $restrictions,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 
@@ -954,7 +991,7 @@ class ShareQuarantineScannerTest extends TestCase {
 			shareTargetMapper: new ShareTargetMapper(db: $this->db),
 			groupShareMapper: new GroupShareMapper(db: $this->db),
 			teamFolders: $teamFolders,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			quarantineScan: $scanner,
 		);
 	}//end restrictions()
@@ -1012,7 +1049,7 @@ class ShareQuarantineScannerTest extends TestCase {
 		$scanner  = null;
 		$reopened = false;
 		$real     = $this->db;
-		$db       = $this->createMock(IDBConnection::class);
+		$db       = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			static function () use (&$scanner, &$reopened, $real): IQueryBuilder {
 				if ($reopened === false) {
@@ -1068,7 +1105,7 @@ class ShareQuarantineScannerTest extends TestCase {
 
 		$owner     = $this->user('owner');
 		$recipient = $this->user('recipient');
-		$minted    = $this->shareOf(secret: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
+		$minted   = $this->shareOf(secret: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
 		$acrossASecond = $this->insertShareTarget(
 			sourceSecretId: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600))->getId(),
 			targetUserId: $recipient,
@@ -1115,7 +1152,7 @@ class ShareQuarantineScannerTest extends TestCase {
 			$planted = $this->plant(copy: $this->insertSecret(ownerId: $this->user('victim'), createdAt: $this->at(0)), attacker: $this->user('attacker'), at: $this->at(3600));
 			$calls   = 0;
 			$real    = $this->db;
-			$db      = $this->createMock(IDBConnection::class);
+			$db      = $this->createStub(IDBConnection::class);
 			$db->method('getQueryBuilder')->willReturnCallback(
 				static function () use (&$calls, $failFrom, $real): IQueryBuilder {
 					if (++$calls >= $failFrom) {
@@ -1145,7 +1182,7 @@ class ShareQuarantineScannerTest extends TestCase {
 		$secretV   = $this->insertSecret(ownerId: $victim, createdAt: $this->at(0));
 		$planted   = $this->plant(copy: $secretV, attacker: $this->user('attacker'), at: $this->at(3600));
 		$recipient = $this->user('recipient');
-		$minted    = $this->shareOf(secret: $this->insertSecret(ownerId: $this->user('owner'), createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
+		$minted   = $this->shareOf(secret: $this->insertSecret(ownerId: $this->user('owner'), createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
 		$secrets   = new SecretMapper(db: $this->db);
 		$scanner   = $this->scanner();
 
@@ -1166,7 +1203,7 @@ class ShareQuarantineScannerTest extends TestCase {
 			attacker: $this->user('attacker'),
 			at: $this->at(3600)
 		);
-		$auditService = $this->createMock(AuditService::class);
+		$auditService = $this->createStub(AuditService::class);
 		$auditService->method('record')->willThrowException(new RuntimeException('audit log is full'));
 
 		$this->assertTrue($this->scanner(auditService: $auditService)->run());
@@ -1239,7 +1276,7 @@ class ShareQuarantineScannerTest extends TestCase {
 		$ids     = array_map(static fn (ShareTarget $row): string => $row->getId(), $rows);
 		$failing = true;
 		$real    = $this->db;
-		$db      = $this->createMock(IDBConnection::class);
+		$db      = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			static function () use (&$failing, $real, $ids): IQueryBuilder {
 				$qb = $real->getQueryBuilder();

@@ -9,6 +9,8 @@
  * @spec openspec/specs/folder-permission-grades/spec.md#requirement-managers-keep-the-membership-current
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const user = vi.hoisted(() => ({ current: null }))
@@ -190,6 +192,42 @@ describe('KeepiqAppNav logic', () => {
 			expect(computed.footerItems.call(vm).map((i) => i.id)).toEqual(['c'])
 			expect(computed.settingsItems.call(vm).map((i) => i.id)).toEqual(['s'])
 		})
+
+		it.each([
+			[
+				'a non-admin with integriq',
+				false,
+				{ integriq: '/apps/integriq' },
+				false,
+			],
+			['an admin without integriq', true, { keepiq: '/apps/keepiq' }, false],
+			['an admin before the app list is known', true, undefined, false],
+			['an admin with integriq', true, { integriq: '/apps/integriq' }, true],
+		])(
+			'renders the shipped Integrations entry for %s: %s',
+			(who, isAdmin, appsWebRoots, shown) => {
+				const { menu } = JSON.parse(
+					readFileSync(
+						resolve(
+							__dirname,
+							'../../src/manifest.d/80-connection-registry.json',
+						),
+						'utf8',
+					),
+				)
+				window.OC = { appswebroots: appsWebRoots }
+				try {
+					const vm = { manifest: { menu }, isAdmin }
+					vm.sortedMenu = computed.sortedMenu.call(vm)
+
+					expect(computed.settingsItems.call(vm).map((i) => i.id)).toEqual(
+						shown ? ['IntegrationsMenu'] : [],
+					)
+				} finally {
+					delete window.OC
+				}
+			},
+		)
 
 		it('is empty without a manifest menu', () => {
 			expect(

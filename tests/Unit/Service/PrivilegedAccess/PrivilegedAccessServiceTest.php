@@ -45,6 +45,7 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -68,6 +69,7 @@ use RuntimeException;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(ShareRowVerdict::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedAccessServiceTest extends TestCase {
 
 	/**
@@ -157,8 +159,8 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$this->requests->method('insert')->willReturnArgument(0);
 		$this->requests->method('update')->willReturnArgument(0);
 		$this->notifications = $this->createMock(NotificationService::class);
-		$this->notifications->method('notify')->willReturnCallback(function (string $subject, string $recipientId, array $params = []): bool {
-			$this->sent[] = [$subject, $recipientId, $params];
+		$this->notifications->method('notify')->willReturnCallback(function (string $subject, string $recipientId, array $params = [], ?string $objectType = null, ?string $objectId = null): bool {
+			$this->sent[] = [$subject, $recipientId, $params, $objectType, $objectId];
 			return true;
 		});
 	}//end setUp()
@@ -250,7 +252,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request->setStatus(AccessRequest::STATUS_PENDING);
 		$request->setRequestedStart(DateTime::createFromImmutable(self::at(time: '14:00')));
 		$request->setRequestedEnd(DateTime::createFromImmutable(self::at(time: '16:00')));
-		$this->requests->method('findById')->with('r1')->willReturn($request);
+		$this->requests->method('findById')->willReturnMap([['r1', $request]]);
 		return $request;
 	}//end pending()
 
@@ -336,6 +338,10 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$this->assertSame('bob', $this->sent[0][2]['requester']);
 		$this->assertSame('incident 4711', $this->sent[0][2]['reason']);
 		$this->assertSame('s1', $this->sent[0][2]['secret_id']);
+		$this->assertSame('2026-11-16T14:00:00+00:00', $this->sent[0][2]['starts_at']);
+		$this->assertSame('2026-11-16T16:00:00+00:00', $this->sent[0][2]['ends_at']);
+		$this->assertSame('secret', $this->sent[0][3]);
+		$this->assertSame('s1', $this->sent[0][4]);
 	}//end testARecipientRequestsAWindow()
 
 	/**
@@ -393,6 +399,22 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$this->assertSame('approved', $this->sent[0][2]['result']);
 		$this->assertSame('c1', $this->sent[0][2]['secret_id']);
 	}//end testTheOwnerApprovesANarrowerWindowAndRange()
+
+	/**
+	 * Without a narrowing the owner approves the window and no range as asked.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerApprovesTheRequestAsAskedWithoutNarrowing(): void {
+		$request = $this->pending();
+
+		$approved = $this->service()->approve(requestId: 'r1', ownerId: 'alice');
+
+		$this->assertSame(AccessRequest::STATUS_APPROVED, $approved->getStatus());
+		$this->assertSame($request->getRequestedStart()->format(DATE_ATOM), $approved->getApprovedStart()->format(DATE_ATOM));
+		$this->assertSame($request->getRequestedEnd()->format(DATE_ATOM), $approved->getApprovedEnd()->format(DATE_ATOM));
+		$this->assertSame([], $approved->rangeList());
+	}//end testTheOwnerApprovesTheRequestAsAskedWithoutNarrowing()
 
 	/**
 	 * An approval may not widen the request, and an answered request stays answered.
@@ -482,7 +504,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request = new AccessRequest();
 		$request->setId('r1');
 		$request->setReason('incident 4711');
-		$this->requests->method('findPendingForOwner')->with('alice')->willReturn([$request]);
+		$this->requests->method('findPendingForOwner')->willReturnMap([['alice', [$request]]]);
 
 		$pending = $this->service()->pendingForOwner(ownerId: 'alice');
 
@@ -498,7 +520,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRequestIsNotFound(): void {
-		$this->requests->method('findById')->with('r404')->willThrowException(new DoesNotExistException('none'));
+		$this->requests->expects($this->once())->method('findById')->with('r404')->willThrowException(new DoesNotExistException('none'));
 		$this->requests->expects($this->never())->method('update');
 
 		$this->expectException(NotFoundException::class);
@@ -519,7 +541,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request->setOwnerId('bob');
 		$request->setRequesterId('carol');
 		$request->setStatus(AccessRequest::STATUS_PENDING);
-		$this->requests->method('findById')->with('r2')->willReturn($request);
+		$this->requests->method('findById')->willReturnMap([['r2', $request]]);
 		$this->requests->expects($this->never())->method('update');
 
 		try {

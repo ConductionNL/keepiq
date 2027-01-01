@@ -31,17 +31,21 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\MigrationWorkService;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests the work page and the outstanding counts.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationWorkPageTest extends TestCase {
 
 	/**
@@ -52,29 +56,29 @@ class MigrationWorkPageTest extends TestCase {
 	private MigrationWorkService $service;
 
 	/**
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper&MockObject $secretMapper;
 
 	/**
-	 * @var SecretVersionMapper&MockObject
+	 * @var SecretVersionMapper&Stub
 	 */
-	private SecretVersionMapper&MockObject $versionMapper;
+	private SecretVersionMapper&Stub $versionMapper;
 
 	/**
-	 * @var AttachmentGrantMapper&MockObject
+	 * @var AttachmentGrantMapper&Stub
 	 */
-	private AttachmentGrantMapper&MockObject $grantMapper;
+	private AttachmentGrantMapper&Stub $grantMapper;
 
 	/**
 	 * @var MigrationFailureMapper&MockObject
 	 */
-	private MigrationFailureMapper&MockObject $failureMapper;
+	private MigrationFailureMapper&Stub $failureMapper;
 
 	/**
 	 * @var IDBConnection&MockObject
 	 */
-	private IDBConnection&MockObject $db;
+	private IDBConnection&Stub $db;
 
 	/**
 	 * The reads made, in order.
@@ -90,11 +94,11 @@ class MigrationWorkPageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->versionMapper = $this->createMock(SecretVersionMapper::class);
-		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
-		$this->failureMapper = $this->createMock(MigrationFailureMapper::class);
-		$this->db = $this->createMock(IDBConnection::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$this->versionMapper = $this->createStub(SecretVersionMapper::class);
+		$this->grantMapper = $this->createStub(AttachmentGrantMapper::class);
+		$this->failureMapper = $this->createStub(MigrationFailureMapper::class);
+		$this->db = $this->createStub(IDBConnection::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -106,8 +110,8 @@ class MigrationWorkPageTest extends TestCase {
 			failureMapper: $this->failureMapper,
 			db: $this->db,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
-			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class)
+			logger: $this->createStub(LoggerInterface::class),
+			emergencyService: $this->createStub(EmergencyEnvelopeInvalidationService::class)
 		);
 	}//end setUp()
 
@@ -163,13 +167,13 @@ class MigrationWorkPageTest extends TestCase {
 		$version->setKey('VK');
 
 		$this->secretMapper->method('findBySuiteForOwner')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'secrets '.json_encode($args), answer: [$secret])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'secrets '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: [$secret])
 		);
 		$this->grantMapper->method('findBySuiteForRecipient')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'grants '.json_encode($args), answer: [$grant])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'grants '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: [$grant])
 		);
 		$this->versionMapper->method('findSecretIdsWithSuiteVersionsForOwner')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'versionSecrets '.json_encode($args), answer: ['s-1'])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'versionSecrets '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: ['s-1'])
 		);
 		$this->versionMapper->method('findBySecretAndSuite')->willReturnCallback(
 			fn (...$args) => $this->read(read: 'versions '.json_encode($args), answer: [$version])

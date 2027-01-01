@@ -16,6 +16,7 @@ Open the import wizard from the **Import** button in the vault toolbar.
 | **Bitwarden** | *Tools → Export vault* → `.json` or `.csv` | Login items are imported with their username, password, URL and notes; the one-time code (TOTP seed) and passkeys stay on the login, not as separate items. Folders and collections become Keepiq folders. From a JSON export, cards and identities import as Card and Identity items, without their folder; a card without a number, or an identity with no name, email, phone or SSN, appears in the rejected list. Secure notes and other item types in a JSON export appear in the rejected list; in a CSV export, rows of type `note` import as notes. |
 | **KeePass 2.x** | *File → Export → KeePass XML (2.x)* | Group nesting becomes the folder hierarchy; a one-time code (`otp` or `TimeOtp-Secret-Base32`) goes on the entry's login; other custom string fields become additional fields; the entry `History` is ignored. |
 | **Nextcloud Passwords** | *Settings → Backup → Export* (format "Predefined JSON") | Recommended path: it preserves folders, custom fields, and notes. CSV from the Passwords app also works via the generic CSV path. |
+| **Passwork** | A vault's or folder's *Export data* (or *Settings → Export*) → format **JSON** | The vault name becomes the top folder and the Passwork folder tree sits beneath it, each name kept as one folder (a `/` in a name, which a Keepiq folder name may not hold, becomes `-`), empty vaults and folders included. Name, login, password, URL and note import as usual; a custom field of type TOTP goes on the login's one-time code; a custom field of type password becomes an additional field that is masked until you reveal it; tags become Keepiq tags; all other custom fields become additional fields, and a field Keepiq does not recognise is kept as an additional field rather than dropped. Passwork leaves attachments out of every export: a password that had one gets the note "attachment not included in the Passwork export", so you know to move the file by hand. A Passwork CSV export works through the generic CSV path but loses the folder structure. |
 | **FIDO Credential Exchange (CXF)** | A `.cxf` or `.json` export from a manager that supports CXF 1.0 | Each CXF item becomes one secret. A TOTP or passkey in an item goes on that item's login (or on its note or key when it has no login; an item with only a TOTP or passkeys becomes a login with an empty password). A TOTP with an algorithm or digit count Keepiq cannot generate, a second different TOTP and an incomplete passkey appear in the rejected list. Keepiq's own CXF export writes a login's one-time code and passkeys in that login's item. |
 | **Keepiq backup** | A `.doriath-backup` file | Restore an encrypted Keepiq backup with its passphrase, including each login's one-time code and passkeys. |
 
@@ -38,6 +39,23 @@ guidance.
 3. **Folders** — source folders are created beneath your vault, preserving their
    hierarchy. Existing folders with the same name are reused. You can also import
    everything under one new folder.
+
+   For a Passwork export with **Import each Passwork vault as a team folder**
+   on, this step shows a table with one row per vault: its name, its number of
+   passwords, where it will land and its members. Keepiq proposes a destination
+   for each vault:
+
+   - **Existing**, for example "Existing: Algemeen", when you can write to a team folder with the vault's
+     name. Its current members are shown and cannot be changed here. The
+     vault's passwords are moved into that team folder after the import.
+   - **New**, for example "New: Backoffice", when no team folder has that name. You can change the name
+     and pick the members (users and groups). The export holds no member
+     information, so members are always picked by hand.
+
+   Open a row's destination to pick another existing team folder, to make a new
+   one with a name of your own, or to choose **Do not share**: the vault then
+   stays a folder in your own vault. Rows that point at the same place are
+   named above the table.
 4. **Duplicates** — rows that match an existing secret (same name + URL) are
    listed. The default is **skip**; you can choose **import as copy** (the copy
    gets an "(imported)" suffix) per row or in bulk. Keepiq never overwrites an
@@ -45,7 +63,9 @@ guidance.
 5. **Commit** — accepted rows are encrypted and uploaded in batches with a
    progress bar.
 6. **Summary** — how many were imported, skipped as duplicates, rejected (with
-   reasons), and how many folders were created. You can download the rejected
+   reasons), and how many folders were created. For a Passwork import with team
+   folders, it says per vault where it went, and which vaults could not be
+   shared or moved; their passwords stay in your own vault. You can download the rejected
    rows as a CSV (generated locally, never uploaded) to fix and re-import.
 
 ## Restoring a Keepiq backup

@@ -69,12 +69,15 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCopyRestoreTest extends TestCase {
 	use FederationFixtures;
 
@@ -145,7 +148,7 @@ class FederatedCopyRestoreTest extends TestCase {
 	}
 
 	private function auditTrail(): FederatedShareAuditTrail {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
@@ -163,7 +166,7 @@ class FederatedCopyRestoreTest extends TestCase {
 	}
 
 	private function partners(): FederationPartnerService {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$mapper = $this->partnerMapper([
 			$this->partner('cloud.city.example', true, true),
@@ -172,7 +175,7 @@ class FederatedCopyRestoreTest extends TestCase {
 		]);
 		$mapper->method('findById')->willReturnCallback(fn (string $id) => $this->partner(substr($id, 2), true, true));
 
-		return new FederationPartnerService($mapper, $this->createMock(IClientService::class), $config);
+		return new FederationPartnerService($mapper, $this->createStub(IClientService::class), $config);
 	}
 
 	/**
@@ -234,16 +237,16 @@ class FederatedCopyRestoreTest extends TestCase {
 	}
 
 	private function bobsDeclines(): FederatedCopyDeclineService {
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
 
-		$inbound = $this->createMock(FederatedInboundMapper::class);
+		$inbound = $this->createStub(FederatedInboundMapper::class);
 		$inbound->method('findBySecretId')->willReturnCallback(
 			fn (string $secretId): array => ($this->inbound->getSecretId() === $secretId) ? [$this->inbound] : []
 		);
 		$inbound->method('update')->willReturnArgument(0);
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => ($id === $this->copy->getId()) ? $this->copy : throw new DoesNotExistException('none')
 		);
@@ -263,8 +266,8 @@ class FederatedCopyRestoreTest extends TestCase {
 			copies: new FederatedCopyService(
 				puller: new FederatedSharePuller($partnerMapper, $this->pullFromAlice(), $crypto, $this->cloudIdManager()),
 				secretMapper: $secrets,
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				typeService: $this->createMock(SecretTypeService::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				typeService: $this->createStub(SecretTypeService::class),
 			),
 		);
 	}
@@ -273,15 +276,16 @@ class FederatedCopyRestoreTest extends TestCase {
 	 * Bob's trash, with the real decline service behind it.
 	 */
 	private function bobsTrash(Secret $secret): SecretTrashService {
-		$secrets = $this->createMock(SecretService::class);
+		$secrets = $this->createStub(SecretService::class);
 		$secrets->method('findOwned')->willReturn($secret);
+		$secrets->method('inTransaction')->willReturnCallback(static fn (\Closure $write) => $write());
 
 		return new SecretTrashService(
-			mapper: $this->createMock(SecretMapper::class),
+			mapper: $this->createStub(SecretMapper::class),
 			secretService: $secrets,
-			sharingRevoker: $this->createMock(SecretSharingRevoker::class),
-			auditService: $this->createMock(AuditService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			sharingRevoker: $this->createStub(SecretSharingRevoker::class),
+			auditService: $this->createStub(AuditService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			federatedDeclines: $this->bobsDeclines(),
 		);
 	}
@@ -311,7 +315,7 @@ class FederatedCopyRestoreTest extends TestCase {
 	 * Alice's OCM provider (the owner's side).
 	 */
 	private function alicesProvider(): KeepiqSecretFederationProvider {
-		$shares = $this->createMock(FederatedShareMapper::class);
+		$shares = $this->createStub(FederatedShareMapper::class);
 		$shares->method('findById')->willReturnCallback(
 			fn (string $id): FederatedShare => ($this->outbound !== null && $id === self::SHARE_ID) ? clone $this->outbound : throw new DoesNotExistException('none')
 		);
@@ -347,7 +351,7 @@ class FederatedCopyRestoreTest extends TestCase {
 		$changes->expects($this->never())->method('handle');
 
 		return new KeepiqSecretFederationProvider(
-			$this->createMock(FederatedShareReceiver::class),
+			$this->createStub(FederatedShareReceiver::class),
 			$changes,
 			new FederatedDeclineReceiver(
 				shareMapper: $shares,
@@ -596,9 +600,7 @@ class FederatedCopyRestoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedAccepts
-	 */
+	#[DataProvider('refusedAccepts')]
 	public function testARefusedAcceptChangesNothing(?string $signer, string $secret): void {
 		$this->signer = $signer;
 
@@ -610,6 +612,28 @@ class FederatedCopyRestoreTest extends TestCase {
 		}
 
 		$this->assertSame(FederatedShare::STATUS_DECLINED, $this->outbound->getStatus());
+		$this->assertSame([], $this->audit);
+	}
+
+	/**
+	 * Bob's server sends SHARE_ACCEPTED for a share Alice suspended: only
+	 * the owner ends a suspension, so the share stays suspended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bobs-server-cannot-end-a-suspension
+	 */
+	public function testAnAcceptForASuspendedShareKeepsItSuspended(): void {
+		$this->outbound->setStatus(FederatedShare::STATUS_SUSPENDED);
+
+		try {
+			$this->alicesProvider()->notificationReceived('SHARE_ACCEPTED', self::SHARE_ID, ['sharedSecret' => self::SHARED_SECRET, 'providerId' => self::SHARE_ID]);
+			$this->fail('the accept ended the suspension');
+		} catch (ShareNotFound) {
+			// The answer for a share the recipient cannot take back.
+		}
+
+		$this->assertSame(FederatedShare::STATUS_SUSPENDED, $this->outbound->getStatus());
 		$this->assertSame([], $this->audit);
 	}
 

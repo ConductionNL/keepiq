@@ -48,6 +48,7 @@ use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -55,6 +56,7 @@ use RuntimeException;
 /**
  * Tests for MigrateUserPreferences.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrateUserPreferencesTest extends TestCase {
 	/**
 	 * An explicit opt-out survives the rename.
@@ -67,7 +69,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 */
 	public function testCarriesAnExplicitOptOut(): void {
 		$config = $this->createMock(IConfig::class);
-		$config->method('getUserKeys')->with('alice', 'doriath')->willReturn(['notify_shares']);
+		$config->method('getUserKeys')->willReturnMap([['alice', 'doriath', ['notify_shares']]]);
 		$config->method('getUserValue')->willReturnMap(
 			[
 				['alice', 'doriath', 'notify_shares', '', '0'],
@@ -78,7 +80,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			->method('setUserValue')
 			->with('alice', 'keepiq', 'notify_shares', '0');
 
-		$this->step($config, ['alice'])->run($this->createMock(IOutput::class));
+		$this->step($config, ['alice'])->run($this->createStub(IOutput::class));
 	}//end testCarriesAnExplicitOptOut()
 
 	/**
@@ -102,7 +104,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			->method('setUserValue')
 			->with('bob', 'keepiq', 'session_timeout', '60000');
 
-		$this->step($config, ['bob'])->run($this->createMock(IOutput::class));
+		$this->step($config, ['bob'])->run($this->createStub(IOutput::class));
 	}//end testCarriesAnOpenValuedKey()
 
 	/**
@@ -121,7 +123,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		);
 		$config->expects($this->never())->method('setUserValue');
 
-		$this->step($config, ['alice'])->run($this->createMock(IOutput::class));
+		$this->step($config, ['alice'])->run($this->createStub(IOutput::class));
 	}//end testNeverClobbersExistingNewValue()
 
 	/**
@@ -163,7 +165,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogsAndContinuesOnWriteFailure(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserKeys')->willReturn(['notify_security']);
 		$config->method('getUserValue')->willReturnMap(
 			[
@@ -178,7 +180,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('warning');
 
-		$this->step($config, ['alice', 'bob'], $logger)->run($this->createMock(IOutput::class));
+		$this->step($config, ['alice', 'bob'], $logger)->run($this->createStub(IOutput::class));
 	}//end testLogsAndContinuesOnWriteFailure()
 
 	/**
@@ -190,7 +192,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->never())->method('setUserValue');
 
-		$userManager = $this->createMock(IUserManager::class);
+		$userManager = $this->createStub(IUserManager::class);
 		$userManager->method('callForSeenUsers')->willThrowException(new RuntimeException('ldap down'));
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -211,7 +213,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	public function testGetName(): void {
 		$this->assertStringContainsString(
 			'doriath',
-			$this->step($this->createMock(IConfig::class), [])->getName()
+			$this->step($this->createStub(IConfig::class), [])->getName()
 		);
 	}//end testGetName()
 
@@ -237,7 +239,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$userManager->expects($this->never())->method('callForAllUsers');
 		$userManager->expects($this->once())->method('callForSeenUsers')->willReturnCallback(
 			function (Closure $callback): void {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn('alice');
 				$callback($user);
 			}
@@ -246,8 +248,8 @@ class MigrateUserPreferencesTest extends TestCase {
 		(new MigrateUserPreferences(
 			config: $config,
 			userManager: $userManager,
-			logger: $this->createMock(LoggerInterface::class),
-		))->run($this->createMock(IOutput::class));
+			logger: $this->createStub(LoggerInterface::class),
+		))->run($this->createStub(IOutput::class));
 
 		$this->assertSame('300', $store['alice']['keepiq']['session_timeout']);
 	}//end testEnumeratesUsersRatherThanValues()
@@ -281,7 +283,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$writes = 0;
 
 		$this->step($this->inMemoryConfig($store, $writes), ['alice'])
-			->run($this->createMock(IOutput::class));
+			->run($this->createStub(IOutput::class));
 
 		$this->assertSame($prefs, $store['alice']['keepiq']);
 		$this->assertSame($prefs, $store['alice']['doriath']);
@@ -353,7 +355,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$writes = 0;
 
 		$this->step($this->inMemoryConfig($store, $writes), ['alice', 'bob', 'carol'])
-			->run($this->createMock(IOutput::class));
+			->run($this->createStub(IOutput::class));
 
 		$this->assertSame('0', $store['alice']['keepiq']['notify_shares']);
 		$this->assertSame('0', $store['carol']['keepiq']['offline_cache_optin']);
@@ -397,7 +399,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 */
 	public function testUnreadableKeyListSkipsThatUserAndContinues(): void {
 		$written = [];
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserKeys')->willReturnCallback(
 			static function (string $userId): array {
 				if ($userId === 'alice') {
@@ -448,7 +450,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 */
 	public function testUnreadablePreferenceIsLoggedAndTheNextKeyStillLands(): void {
 		$written = [];
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserKeys')->willReturn(['notify_shares', 'session_timeout']);
 		$config->method('getUserValue')->willReturnCallback(
 			static function (string $userId, string $appName, string $key) {
@@ -477,7 +479,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			}
 		);
 
-		$this->step($config, ['alice'], $logger)->run($this->createMock(IOutput::class));
+		$this->step($config, ['alice'], $logger)->run($this->createStub(IOutput::class));
 
 		$this->assertSame(['session_timeout' => '300'], $written);
 		$this->assertSame('notify_shares', $context['key']);
@@ -493,7 +495,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->never())->method('setUserValue');
 
-		$userManager = $this->createMock(IUserManager::class);
+		$userManager = $this->createStub(IUserManager::class);
 		$userManager->method('callForSeenUsers')->willThrowException(new RuntimeException('ldap down'));
 
 		$context = [];
@@ -589,7 +591,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$userManager->method('callForSeenUsers')->willReturnCallback(
 			function (Closure $callback) use ($userIds): void {
 				foreach ($userIds as $userId) {
-					$user = $this->createMock(IUser::class);
+					$user = $this->createStub(IUser::class);
 					$user->method('getUID')->willReturn($userId);
 					if ($callback($user) === false) {
 						return;
@@ -618,7 +620,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		return new MigrateUserPreferences(
 			config: $config,
 			userManager: $this->seenUsers($userIds),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			logger: ($logger ?? $this->createStub(LoggerInterface::class)),
 		);
 	}//end step()
 }//end class

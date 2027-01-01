@@ -25,16 +25,17 @@ use OCA\Keepiq\Listener\MembershipStep;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One membership step: what it is handed and what it logs.
- *
- * @covers \OCA\Keepiq\Listener\GroupMembershipRelay
- * @uses   \OCA\Keepiq\Listener\MembershipStep
  */
+#[CoversClass(GroupMembershipRelay::class)]
+#[UsesClass(MembershipStep::class)]
 class GroupMembershipRelayTest extends TestCase {
 
 	/**
@@ -50,15 +51,15 @@ class GroupMembershipRelayTest extends TestCase {
 	 * @return GroupMembershipRelay
 	 */
 	private function relay(): GroupMembershipRelay {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('ann');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getGID')->willReturn('finance');
-		$event = $this->createMock(UserAddedEvent::class);
+		$event = $this->createStub(UserAddedEvent::class);
 		$event->method('getUser')->willReturn($user);
 		$event->method('getGroup')->willReturn($group);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {

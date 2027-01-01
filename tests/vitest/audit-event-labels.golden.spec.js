@@ -58,6 +58,7 @@ describe('audit event labels', () => {
 			actors: [
 				{ actorType: 'link_visitor', actorId: 'x' },
 				{ actorType: 'system', actorId: 'x' },
+				{ actorType: 'portal_subject', actorId: 'x' },
 				{ actorType: 'user', actorId: 'deleted-account' },
 				{ actorType: 'user', actorId: null },
 				{ actorType: 'user', actorId: 'alice' },

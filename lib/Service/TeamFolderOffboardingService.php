@@ -82,14 +82,7 @@ class TeamFolderOffboardingService {
 	 */
 	public function offboard(string $leavingUserId, string $successorUserId, string $adminId): array {
 		$this->assertOffboardingAdmin(userId: $adminId);
-
-		if ($leavingUserId === '' || $successorUserId === '') {
-			throw new InvalidArgumentException(message: 'leavingUserId and successorUserId are required');
-		}
-
-		if ($leavingUserId === $successorUserId) {
-			throw new InvalidArgumentException(message: 'Successor must differ from the leaving user');
-		}
+		$this->assertDistinctUsers(leavingUserId: $leavingUserId, successorUserId: $successorUserId);
 
 		// Step 1 — revoke every team-folder-derived share held by the leaver.
 		$revoked = $this->shares->revokeTeamSharesForUser(targetUserId: $leavingUserId);
@@ -100,48 +93,116 @@ class TeamFolderOffboardingService {
 			successorUserId: $successorUserId,
 			adminId: $adminId
 		);
-		$transferred = $transfer['transferred'];
-		$skipped = $transfer['skipped'];
 
-		// Step 3 — remove the leaver's direct member rows. Revoking the shares
-		// alone left the leaver a member, so the owner's next "Share now" for
-		// pending members handed the secrets straight back (#747). It runs
-		// after the transfer, so a failed transfer leaves the rows in place for
-		// a re-run (admin-member-overview-and-offboarding D1). A membership
-		// through a group covers colleagues too: it stays, and is reported.
-		$membershipsRemoved = $this->removeDirectMemberships(userId: $leavingUserId);
-		$stillCoveredByGroups = $this->coveringGroups(userId: $leavingUserId);
+		// Step 3 — remove the leaver's direct member rows, after the transfer,
+		// so a failed transfer leaves them in place for a re-run.
+		$result = [
+			'revoked' => $revoked,
+			'transferred' => $transfer['transferred'],
+			'skipped' => $transfer['skipped'],
+		] + $this->leave(userId: $leavingUserId);
 
+		$this->report(
+			adminId: $adminId,
+			summary: $this->summary(
+				result: $result,
+				ids: [
+					'leavingUserId' => $leavingUserId,
+					'successorUserId' => $successorUserId,
+					'linkSharesTransferredCount' => $transfer['linksTransferred'],
+				]
+			)
+		);
+
+		return $result;
+	}//end offboard()
+
+	/**
+	 * Remove the leaver's direct team-folder memberships and name the groups
+	 * that still cover them.
+	 *
+	 * Revoking the shares alone left the leaver a member, so the owner's next
+	 * "Share now" for pending members handed the secrets straight back (#747).
+	 * A membership through a group covers colleagues too: it stays, and is
+	 * reported (admin-member-overview-and-offboarding D1).
+	 *
+	 * @param string $userId The user being offboarded
+	 *
+	 * @return array{membershipsRemoved:int,stillCoveredByGroups:array<int,array{teamFolderId:string,groupId:string}>}
+	 */
+	private function leave(string $userId): array {
+		return [
+			'membershipsRemoved' => $this->removeDirectMemberships(userId: $userId),
+			'stillCoveredByGroups' => $this->coveringGroups(userId: $userId),
+		];
+	}//end leave()
+
+	/**
+	 * Compose the audited outcome of an offboarding.
+	 *
+	 * @param array<string,mixed> $result The offboarding's answer
+	 * @param array<string,mixed> $ids    Who left, who took over, and how many link shares moved
+	 *
+	 * @return array{outcome: array<string,mixed>, stillCovered: int}
+	 */
+	private function summary(array $result, array $ids): array {
+		return [
+			'outcome' => [
+				'leavingUserId' => $ids['leavingUserId'],
+				'successorUserId' => $ids['successorUserId'],
+				'revokedCount' => $result['revoked'],
+				'transferredCount' => $result['transferred'],
+				'linkSharesTransferredCount' => $ids['linkSharesTransferredCount'],
+				'membershipsRemovedCount' => $result['membershipsRemoved'],
+				'coveringGroupIds' => array_values(array_unique(array_column($result['stillCoveredByGroups'], 'groupId'))),
+			],
+			'stillCovered' => count($result['stillCoveredByGroups']),
+		];
+	}//end summary()
+
+	/**
+	 * Refuse an offboarding that names no distinct users.
+	 *
+	 * @param string $leavingUserId   The user being offboarded
+	 * @param string $successorUserId The user taking over owned team secrets
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On invalid input
+	 */
+	private function assertDistinctUsers(string $leavingUserId, string $successorUserId): void {
+		if ($leavingUserId === '' || $successorUserId === '') {
+			throw new InvalidArgumentException(message: 'leavingUserId and successorUserId are required');
+		}
+
+		if ($leavingUserId === $successorUserId) {
+			throw new InvalidArgumentException(message: 'Successor must differ from the leaving user');
+		}
+	}//end assertDistinctUsers()
+
+	/**
+	 * Log the offboarding and write its audit entry.
+	 *
+	 * @param string                                             $adminId The caller
+	 * @param array{outcome: array<string,mixed>, stillCovered: int} $summary The audited outcome, and how many group memberships still
+	 *        cover the user
+	 *
+	 * @return void
+	 */
+	private function report(string $adminId, array $summary): void {
+		$outcome = $summary['outcome'];
+		$stillCovered = $summary['stillCovered'];
 		$this->logger->info(
-			'Offboarded ' . $leavingUserId . ': revoked ' . $revoked . ' team shares, transferred '
-			. $transferred . ' secrets and ' . $transfer['linksTransferred'] . ' link shares to '
-			. $successorUserId . ', removed '
-			. $membershipsRemoved . ' team-folder memberships, '
-			. count($stillCoveredByGroups) . ' group memberships still cover the user',
+			'Offboarded ' . $outcome['leavingUserId'] . ': revoked ' . $outcome['revokedCount'] . ' team shares, transferred '
+			. $outcome['transferredCount'] . ' secrets and ' . $outcome['linkSharesTransferredCount'] . ' link shares to '
+			. $outcome['successorUserId'] . ', removed '
+			. $outcome['membershipsRemovedCount'] . ' team-folder memberships, '
+			. $stillCovered . ' group memberships still cover the user',
 			['app' => 'keepiq']
 		);
 
-		$this->audit->offboarded(
-			adminId: $adminId,
-			leavingUserId: $leavingUserId,
-			successorUserId: $successorUserId,
-			revoked: $revoked,
-			transferred: $transferred,
-			linksTransferred: $transfer['linksTransferred'],
-			membershipsRemoved: $membershipsRemoved,
-			coveringGroupIds: array_values(
-				array_unique(array_column($stillCoveredByGroups, 'groupId'))
-			),
-		);
-
-		return [
-			'revoked' => $revoked,
-			'transferred' => $transferred,
-			'skipped' => $skipped,
-			'membershipsRemoved' => $membershipsRemoved,
-			'stillCoveredByGroups' => $stillCoveredByGroups,
-		];
-	}//end offboard()
+		$this->audit->offboarded(adminId: $adminId, outcome: $outcome);
+	}//end report()
 
 	/**
 	 * The group membership rows that still cover a user after offboarding.

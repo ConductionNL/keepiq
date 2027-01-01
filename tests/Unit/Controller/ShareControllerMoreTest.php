@@ -32,6 +32,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,10 +44,10 @@ use PHPUnit\Framework\TestCase;
  * ShareService unchanged, the service's rows are what the caller receives,
  * a revoke the caller may not make is a 403 carrying the reason, and an
  * anonymous caller is refused with a 401 before the service is touched.
- *
- * @covers \OCA\Keepiq\Controller\ShareController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(ShareController::class)]
+#[UsesClass(MessageResponse::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareControllerMoreTest extends TestCase {
 
 	/**
@@ -60,7 +64,7 @@ class ShareControllerMoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->shareService = $this->createMock(originalClassName: ShareService::class);
+		$this->shareService = $this->createMock(ShareService::class);
 	}//end setUp()
 
 	/**
@@ -73,15 +77,15 @@ class ShareControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'alice'): ShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			shareService: $this->shareService,
 			userSession: $session,
 		);
@@ -95,7 +99,7 @@ class ShareControllerMoreTest extends TestCase {
 	 * @return ShareTarget&MockObject
 	 */
 	private function shareTarget(array $row): ShareTarget&MockObject {
-		$entity = $this->createMock(originalClassName: ShareTarget::class);
+		$entity = $this->createMock(ShareTarget::class);
 		$entity->method('jsonSerialize')->willReturn($row);
 
 		return $entity;
@@ -120,9 +124,8 @@ class ShareControllerMoreTest extends TestCase {
 	 * @param callable $call The endpoint call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeTheService(callable $call): void {
 		$this->shareService->expects($this->never())->method($this->anything());
 

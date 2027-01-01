@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\ExpiryPolicy;
@@ -26,12 +27,18 @@ use OCA\Keepiq\Db\ExpiryPolicyMapper;
 use OCA\Keepiq\Db\RotationFlagMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Db\Folder;
+use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\FolderOwnershipGuard;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\Keepiq\Service\RotationFlagService;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,7 +49,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 	/**
 	 * The policy mapper.
 	 *
-	 * @var ExpiryPolicyMapper&MockObject
+	 * @var ExpiryPolicyMapper&Stub
 	 */
 	private ExpiryPolicyMapper $policyMapper;
 
@@ -61,27 +68,36 @@ class ExpiryPolicyUpsertTest extends TestCase {
 	private RotationPolicyService $service;
 
 	/**
+	 * The folder mapper behind the ownership guard.
+	 *
+	 * @var FolderMapper&MockObject
+	 */
+	private FolderMapper $folderMapper;
+
+	/**
 	 * Wire the service with a recording dispatcher.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->policyMapper = $this->createMock(ExpiryPolicyMapper::class);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->events[] = $event;
 			}
 		});
+		$this->folderMapper = $this->createStub(FolderMapper::class);
 		$this->service = new RotationPolicyService(
 			policyMapper: $this->policyMapper,
 			flagService: new RotationFlagService(
-				flagMapper: $this->createMock(RotationFlagMapper::class),
-				secretMapper: $this->createMock(SecretMapper::class),
+				flagMapper: $this->createStub(RotationFlagMapper::class),
+				secretMapper: $this->createStub(SecretMapper::class),
 				eventDispatcher: null,
 			),
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 			eventDispatcher: $dispatcher,
+			folderOwnership: new FolderOwnershipGuard(mapper: $this->folderMapper),
 		);
 	}//end setUp()
 
@@ -96,7 +112,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$this->policyMapper->expects($this->never())->method('update');
 		$this->policyMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$policy = $this->service->upsertPolicy(userId: 'alice', scope: 'type', scopeId: 't-1', maxAgeDays: 90, reminderDays: ['7', 0, -3, 30]);
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'type', scopeId: 't-1', maxAgeDays: 90, reminderDays: ['7', 0, -3, 30]));
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $policy->getId());
 		$this->assertSame(
@@ -131,11 +147,11 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$existing->setCreatedAt(new DateTime('2026-01-01T00:00:00+00:00'));
 		$existing->setMaxAgeDays(30);
 		$existing->setReminderDays('[1]');
-		$this->policyMapper->method('findByOwner')->with('alice')->willReturn([$other, $existing]);
+		$this->policyMapper->method('findByOwner')->willReturnMap([['alice', [$other, $existing]]]);
 		$this->policyMapper->expects($this->never())->method('insert');
 		$this->policyMapper->expects($this->once())->method('update')->with($existing)->willReturnArgument(0);
 
-		$policy = $this->service->upsertPolicy(userId: 'alice', scope: 'type', scopeId: 't-1', maxAgeDays: null);
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'type', scopeId: 't-1', maxAgeDays: null));
 
 		$this->assertSame($existing, $policy);
 		$this->assertSame(['p-1', null, null], [$policy->getId(), $policy->getMaxAgeDays(), $policy->getReminderDays()]);
@@ -158,7 +174,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		];
 		foreach ($cases as [$scope, $scopeId, $maxAge, $message]) {
 			try {
-				$this->service->upsertPolicy(userId: 'alice', scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAge);
+				$this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAge));
 				$this->fail('accepted ' . $scope);
 			} catch (InvalidArgumentException $exception) {
 				$this->assertSame($message, $exception->getMessage());
@@ -167,4 +183,57 @@ class ExpiryPolicyUpsertTest extends TestCase {
 
 		$this->assertSame([], $this->events);
 	}//end testInvalidInputIsRefusedBeforeAnyRead()
+
+	/**
+	 * A folder policy on a folder that does not exist, or on another user's
+	 * folder, is refused as not found and nothing is stored or audited
+	 * (keepiq: a non-admin could store a policy on any made-up folder id).
+	 *
+	 * @return void
+	 */
+	public function testAFolderPolicyOnAFolderTheCallerDoesNotOwnIsNotFound(): void {
+		$foreign = new Folder();
+		$foreign->setOwnerType('user');
+		$foreign->setOwnerId('bob');
+		$this->folderMapper->method('findById')->willReturnCallback(
+			static function (string $id) use ($foreign): Folder {
+				if ($id === 'f-bob') {
+					return $foreign;
+				}
+
+				throw new DoesNotExistException('none');
+			}
+		);
+		$this->policyMapper->expects($this->never())->method('insert');
+		$this->policyMapper->expects($this->never())->method('update');
+
+		foreach (['f-missing', 'f-bob'] as $folderId) {
+			try {
+				$this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'folder', scopeId: $folderId, maxAgeDays: 30));
+				$this->fail('stored a policy on ' . $folderId);
+			} catch (NotFoundException $exception) {
+				$this->assertSame('Folder not found', $exception->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->events);
+	}//end testAFolderPolicyOnAFolderTheCallerDoesNotOwnIsNotFound()
+
+	/**
+	 * A folder policy on the caller's own folder is stored.
+	 *
+	 * @return void
+	 */
+	public function testAFolderPolicyOnTheCallersOwnFolderIsStored(): void {
+		$own = new Folder();
+		$own->setOwnerType('user');
+		$own->setOwnerId('alice');
+		$this->folderMapper->method('findById')->willReturnMap([['f-alice', $own]]);
+		$this->policyMapper->method('findByOwner')->willReturn([]);
+		$this->policyMapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'folder', scopeId: 'f-alice', maxAgeDays: 30));
+
+		$this->assertSame(['folder', 'f-alice'], [$policy->getScope(), $policy->getScopeId()]);
+	}//end testAFolderPolicyOnTheCallersOwnFolderIsStored()
 }//end class

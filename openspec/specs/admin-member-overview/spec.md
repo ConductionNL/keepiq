@@ -17,12 +17,14 @@ The system MUST let an administrator list every Nextcloud user with their vault 
 - **AND** the response MUST NOT list `alice`
 
 #### Scenario: Administrator reads the active suite id
+@e2e exclude Server-side listing contract; covered by MemberOverviewServiceTest::testOnePageResolvesStatusesWithOneSuiteQuery (phpunit).
 
 - **GIVEN** user `alice` has an active encryption suite
 - **WHEN** an administrator calls `GET /api/v1/admin/members?search=alice`
 - **THEN** the row for `alice` MUST carry `vaultStatus` `active` and her active suite id
 
 #### Scenario: A non-administrator is refused
+@e2e exclude Refusal is the framework guard declared on the route; covered by MemberOverviewControllerTest::testRegularUserIsRefusedByTheAdminGuard (phpunit).
 
 - **GIVEN** an authenticated user who is not an administrator and holds no delegation for the keepiq admin settings
 - **WHEN** they call `GET /api/v1/admin/members`
@@ -33,6 +35,7 @@ The system MUST let an administrator list every Nextcloud user with their vault 
 The member overview MUST return identifiers, statuses, counts and dates only. It MUST NOT return a certificate, a private key blob, a secret name or any ciphertext.
 
 #### Scenario: No key material in the list
+@e2e exclude Server-side response shape; covered by MemberOverviewServiceTest::testRowsCarryNoKeyMaterial (phpunit).
 
 - **GIVEN** a page of users with active suites and secrets
 - **WHEN** an administrator calls `GET /api/v1/admin/members`
@@ -43,6 +46,7 @@ The member overview MUST return identifiers, statuses, counts and dates only. It
 The admin settings MUST show the member overview in a "Members" section with a status filter and a search field. Each row MUST offer "Offboard", which prefills the leaving user in the team offboarding section, and "Revoke suite", which prefills the suite id in the encryption suites section, when the user has an active suite.
 
 #### Scenario: Revoke a suite without typing its id
+@e2e exclude Covered by tests/components/MemberOverviewSection.spec.js 'hands the row to the offboarding and encryption suite sections' (Revoke suite on alice's row puts her suite id in the encryption suites section) (vitest).
 
 - **GIVEN** an administrator on the Keepiq admin settings page and user `alice` with an active suite
 - **WHEN** they choose "Revoke suite" on the `alice` row of the "Members" section

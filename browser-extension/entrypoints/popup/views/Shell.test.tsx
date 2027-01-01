@@ -319,8 +319,8 @@ describe('item writes', () => {
 		await user.click(await screen.findByRole('button', { name: 'New' }))
 		expect((await title()).textContent).toBe('New item')
 		expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
-		// Opened on github.com/login, so the form starts with that page.
-		expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://github.com/login')
+		// Opened on github.com/login, so the form starts with that site.
+		expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://github.com')
 		await user.type(screen.getByLabelText('Name'), 'Bank')
 		await user.click(within(footer()).getByRole('button', { name: 'Save' }))
 		expect((await screen.findByRole('heading', { name: 'Bank' })).textContent).toBe('Bank')
@@ -343,7 +343,7 @@ describe('item writes', () => {
 				expect(sentOf(sent, 'popup.intent')).toHaveLength(1)
 			})
 
-		it('opens on the form in the pop-out window too, with the page of the tab it came from', async () => {
+		it('opens on the form in the pop-out window too, with the site of the tab it came from', async () => {
 			window.history.replaceState({}, '', '/popup.html?popout=1&tabId=9')
 			vi.resetModules()
 			try {
@@ -352,7 +352,7 @@ describe('item writes', () => {
 				vi.spyOn(browser.tabs, 'get').mockResolvedValue({ id: 9, windowId: 5, url: 'https://example.test/signin' } as never)
 				render(<FreshApp />)
 				await waitFor(async () => expect((await title()).textContent).toBe('New login'))
-				await waitFor(() => expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://example.test/signin'))
+				await waitFor(() => expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://example.test'))
 				expect(sentOf(sent, 'popup.intent')).toHaveLength(1)
 			} finally {
 				window.history.replaceState({}, '', '/')
@@ -360,10 +360,10 @@ describe('item writes', () => {
 			}
 		})
 
-		it('takes the page for a new login', async () => {
+		it('takes the site for a new login', async () => {
 			intent('login', { tabUrl: 'https://example.test/login' })
 			render(<App />)
-			await waitFor(() => expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://example.test/login'))
+			await waitFor(() => expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://example.test'))
 		})
 
 		it('opens over the Vault tab whatever tab was left open, and Cancel goes to the vault list', async () => {
@@ -408,11 +408,11 @@ describe('item writes', () => {
 		})
 	})
 
-	it('prefills only the origin and path of the tab, never its query or fragment', async () => {
+	it('prefills only the origin of the tab, never its path, query or fragment', async () => {
 		fakeBackground({ tabUrl: 'https://user:pw@app.example.com/callback?token=abc#access_token=xyz' })
 		render(<App />)
 		await userEvent.setup().click(await screen.findByRole('button', { name: 'New' }))
-		expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://app.example.com/callback')
+		expect((screen.getByLabelText('Website URL') as HTMLInputElement).value).toBe('https://app.example.com')
 	})
 
 	it('offers New item in the header on the Vault list only', async () => {
@@ -448,6 +448,21 @@ describe('item writes', () => {
 		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Discard' }))
 		expect((await title()).textContent).toBe('Vault')
 		expect(screen.queryByLabelText('Name')).toBeNull()
+	})
+
+	it('keeps an edit form with its changed name when the user goes Back and does not confirm', async () => {
+		fakeBackground({ decrypted: { i1: { login: 'alice', key: 'pw' } }, items: { i1: editableItem() } })
+		render(<App />)
+		const user = userEvent.setup()
+		await user.click(await screen.findByRole('button', { name: /^GitHub/ }))
+		await user.click(within(footer()).getByRole('button', { name: 'Edit' }))
+		await user.type(await screen.findByLabelText('Name'), ' work')
+		const changed = (screen.getByLabelText('Name') as HTMLInputElement).value
+		await user.click(screen.getByRole('button', { name: 'Back' }))
+		const dialog = screen.getByRole('dialog', { name: 'Unsaved changes' })
+		await user.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+		expect((await title()).textContent).toBe('Edit item')
+		expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe(changed)
 	})
 
 	it('edits from detail and returns to it', async () => {

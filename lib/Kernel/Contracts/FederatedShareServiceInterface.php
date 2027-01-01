@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\PartnerRecipient;
 use RuntimeException;
 
 /**
@@ -72,8 +73,7 @@ interface FederatedShareServiceInterface {
 	 *
 	 * @param string $secretId The owner's secret, or the owner's own received copy of it, whose source is then shared
 	 * @param string $userId The owner
-	 * @param string $recipientCloudId The recipient, `bob@cloud.partner.example`
-	 * @param string $certFingerprint SHA-256 of the certificate the browser verified and encrypted for
+	 * @param PartnerRecipient $recipient The recipient's cloud ID and the fingerprint of the certificate the browser verified and encrypted for
 	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
 	 *
 	 * @return FederatedShare
@@ -91,8 +91,7 @@ interface FederatedShareServiceInterface {
 	public function create(
 		string $secretId,
 		string $userId,
-		string $recipientCloudId,
-		string $certFingerprint,
+		PartnerRecipient $recipient,
 		array $ciphertext,
 	): FederatedShare;
 

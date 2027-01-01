@@ -31,9 +31,11 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
@@ -44,6 +46,7 @@ use ZipArchive;
 #[CoversClass(RestoreService::class)]
 #[UsesClass(ArchiveCipher::class)]
 #[UsesClass(ArchiveReader::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RestoreServiceTest extends TestCase {
 
 	/**
@@ -54,7 +57,7 @@ class RestoreServiceTest extends TestCase {
 	private string $dir;
 
 	/**
-	 * @var TableStore&MockObject
+	 * @var TableStore&Stub
 	 */
 	private TableStore $tables;
 
@@ -94,7 +97,7 @@ class RestoreServiceTest extends TestCase {
 		$this->tables = $this->createMock(TableStore::class);
 		$this->store = $this->createMock(ArchiveStore::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->userManager = $this->createMock(IUserManager::class);
+		$this->userManager = $this->createStub(IUserManager::class);
 		$this->crypto = $this->createMock(ICrypto::class);
 		$this->audit = $this->createMock(AuditService::class);
 	}//end setUp()
@@ -122,13 +125,13 @@ class RestoreServiceTest extends TestCase {
 			reader: new ArchiveReader(),
 			cipher: new ArchiveCipher(),
 			tables: $this->tables,
-			fingerprint: $this->createMock(SchemaFingerprint::class),
+			fingerprint: $this->createStub(SchemaFingerprint::class),
 			store: $this->store,
 			config: $this->config,
 			userManager: $this->userManager,
 			crypto: $this->crypto,
 			audit: $this->audit,
-			quarantineScan: $this->createMock(ShareQuarantineScanner::class),
+			quarantineScan: $this->createStub(ShareQuarantineScanner::class),
 		);
 	}//end service()
 
@@ -189,14 +192,14 @@ class RestoreServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoreIsRefusedWhileMaintenanceIsOn(): void {
-		$this->config->method('getSystemValue')->with('maintenance', false)->willReturn(true);
+		$this->config->method('getSystemValue')->willReturnMap([['maintenance', false, true]]);
 		$this->config->expects($this->never())->method('setSystemValue');
 		$this->tables->expects($this->never())->method('replaceAll');
 		$this->audit->expects($this->never())->method('record');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage(RestoreService::MAINTENANCE_ALREADY_ON);
-		$this->service()->restore(zip: $this->zip(rows: []), manifest: [], archiveName: 'a.zip');
+		$this->service()->restore(opened: ['zip' => $this->zip(rows: []), 'manifest' => []], archiveName: 'a.zip');
 	}//end testRestoreIsRefusedWhileMaintenanceIsOn()
 
 	/**
@@ -209,7 +212,7 @@ class RestoreServiceTest extends TestCase {
 		$zip = $this->zip(rows: ['ca_certs' => [['id' => 'ca0', 'private_key' => ''], ['id' => 'ca1', 'private_key' => 'BLOB-1'], ['id' => 'ca2', 'private_key' => 'BLOB-2']]]);
 		$this->crypto->expects($this->once())->method('decrypt')->with('BLOB-1')->willReturn('pem');
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: ['createdAt' => '2026-01-01T00:00:00+00:00']);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => ['createdAt' => '2026-01-01T00:00:00+00:00']]);
 
 		$this->assertSame(
 			[
@@ -230,7 +233,7 @@ class RestoreServiceTest extends TestCase {
 		$zip = $this->zip(rows: ['ca_certs' => [['id' => 'ca0']]]);
 		$this->crypto->expects($this->never())->method('decrypt');
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: []);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => []]);
 
 		$this->assertCount(2, $warnings);
 		$this->assertSame('Every change made after the backup is lost, including key rotations.', $warnings[0]);
@@ -263,7 +266,7 @@ class RestoreServiceTest extends TestCase {
 			}
 		);
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: []);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => []]);
 
 		$this->assertCount(4, $warnings);
 		$this->assertStringStartsWith('The CA keys in this archive cannot be read', $warnings[2]);

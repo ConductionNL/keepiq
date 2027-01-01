@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEvent::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
 #[UsesClass(\OCA\Keepiq\Service\SecretPlacement::class)]
+#[AllowMockObjectsWithoutExpectations]
 class BrokerMintRecorderTest extends TestCase {
 
 	/**
@@ -209,9 +211,9 @@ class BrokerMintRecorderTest extends TestCase {
 	 */
 	public function testCreateByApplicationStoresTheExpiryAndTheMint(): void {
 		$mapper = $this->createMock(SecretMapper::class);
-		$types = $this->createMock(SecretTypeService::class);
+		$types = $this->createStub(SecretTypeService::class);
 		$types->method('resolveTypeForSecret')->willReturn('certificate');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suites->method('findActiveByOwner')->willReturn($suite);
@@ -229,10 +231,10 @@ class BrokerMintRecorderTest extends TestCase {
 			mapper: $mapper,
 			typeService: $types,
 			suiteMapper: $suites,
-			migrationService: $this->createMock(MigrationService::class),
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			migrationService: $this->createStub(MigrationService::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			brokerMints: $this->recorder,

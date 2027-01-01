@@ -100,6 +100,17 @@ interface NotificationServiceInterface {
 		// Honey credentials (honey-credentials §D3): a muted tripwire
 		// is worthless — always pages, like app_pending.
 		'honey_access' => null,
+		// Client handovers (portal-handover, handover-receipt-and-status,
+		// client-rotation-request, handover-hardening): staff hear at once when
+		// an item is shown or confirmed and when a client needs them.
+		'handover_shown' => null,
+		'handover_confirmed' => null,
+		'handover_unconfirmed' => null,
+		'handover_reveal_throttled' => null,
+		'handover_key_unavailable' => null,
+		'rotation_requested' => null,
+		'rotation_incident' => null,
+		'handover_audit_gap' => null,
 		// Shares that end by themselves (sharing-use-only-and-expiring-shares
 		// D6): the holder a day ahead and when it ended; the owner when it ended.
 		'share_access_ending' => 'notify_shares',

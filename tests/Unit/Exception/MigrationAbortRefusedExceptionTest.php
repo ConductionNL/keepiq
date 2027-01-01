@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\MigrationAbortRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MigrationAbortRefusedException.
- *
- * @covers \OCA\Keepiq\Exception\MigrationAbortRefusedException
  */
+#[CoversClass(MigrationAbortRefusedException::class)]
 class MigrationAbortRefusedExceptionTest extends TestCase {
 	/**
 	 * Without a committed count the exception reports zero.

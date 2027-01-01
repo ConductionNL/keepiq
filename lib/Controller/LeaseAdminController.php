@@ -76,6 +76,8 @@ class LeaseAdminController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/machine-secret-leases/spec.md#requirement-lease-revocation-by-admin-owner-or-application
 	 */
 	#[NoAdminRequired]
@@ -105,6 +107,8 @@ class LeaseAdminController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/machine-secret-leases/specs/machine-secret-leases/spec.md#requirement-lease-revocation
 	 */
@@ -143,6 +147,8 @@ class LeaseAdminController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/machine-secret-leases/spec.md#requirement-admin-lease-ttl-policy
 	 */
@@ -184,6 +190,8 @@ class LeaseAdminController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/machine-secret-leases/spec.md#requirement-admin-lease-ttl-policy
 	 */

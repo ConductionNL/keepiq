@@ -95,26 +95,26 @@ class ArchiveTest extends TestCase {
 	 * @return ArchiveWriter
 	 */
 	private function writer(array $rowsByTable): ArchiveWriter {
-		$tables = $this->createMock(TableStore::class);
+		$tables = $this->createStub(TableStore::class);
 		$tables->method('rows')->willReturnCallback(
 			static fn (string $table): array => ($rowsByTable['keepiq_' . $table] ?? [])
 		);
 
-		$blob = $this->createMock(ISimpleFile::class);
+		$blob = $this->createStub(ISimpleFile::class);
 		$blob->method('getName')->willReturn('blob-1');
 		$blob->method('getContent')->willReturn('AES-GCM-ATTACHMENT-CIPHERTEXT');
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn([$blob]);
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.3.4');
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc123');
-		$fingerprint = $this->createMock(SchemaFingerprint::class);
+		$fingerprint = $this->createStub(SchemaFingerprint::class);
 		$fingerprint->method('current')->willReturn('fp-1');
 
 		return new ArchiveWriter(tables: $tables, appDataFactory: $factory, appManager: $appManager, config: $config, fingerprint: $fingerprint);
@@ -150,6 +150,42 @@ class ArchiveTest extends TestCase {
 		$this->assertSame('RSA-CIPHERTEXT-BLOB', $rows[0]['key']);
 		$this->assertSame(['blob-1' => 'AES-GCM-ATTACHMENT-CIPHERTEXT'], iterator_to_array($reader->blobs(zipPath: $zip)));
 	}//end testWriteThenVerifyRoundTrip()
+
+	/**
+	 * vault-backups "Secret values stay ciphertext in the archive": alice's
+	 * secret row goes into the archive with its RSA ciphertext, and the value
+	 * itself occurs in no entry of the archive.
+	 *
+	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-hold-ciphertext-and-metadata-only
+	 *
+	 * @return void
+	 */
+	public function testASecretValueOccursOnlyAsCiphertextInTheArchive(): void {
+		$value = 'YOUR_TOKEN_HERE';
+		$pair = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$public = openssl_pkey_get_details($pair)['key'];
+		openssl_public_encrypt($value, $sealed, $public, OPENSSL_PKCS1_OAEP_PADDING);
+		$ciphertext = base64_encode($sealed);
+
+		$zip = $this->dir . '/backup.zip';
+		$this->writer([
+			'keepiq_secrets' => [['id' => 's1', 'owner_id' => 'alice', 'name' => 'API', 'key' => $ciphertext]],
+		])->write(zipPath: $zip, workDir: $this->dir . '/work');
+
+		$rows = iterator_to_array((new ArchiveReader())->rows(zipPath: $zip, table: 'secrets'), false);
+		$this->assertSame('alice', $rows[0]['owner_id']);
+		$this->assertSame($ciphertext, $rows[0]['key']);
+		openssl_private_decrypt(base64_decode($rows[0]['key']), $opened, $pair, OPENSSL_PKCS1_OAEP_PADDING);
+		$this->assertSame($value, $opened, 'the stored value is the RSA ciphertext of the secret');
+
+		$this->assertStringNotContainsString($value, (string)file_get_contents($zip));
+		$archive = new \ZipArchive();
+		$this->assertTrue($archive->open($zip));
+		for ($i = 0; $i < $archive->numFiles; $i++) {
+			$this->assertStringNotContainsString($value, (string)$archive->getFromIndex($i), (string)$archive->getNameIndex($i));
+		}
+		$archive->close();
+	}//end testASecretValueOccursOnlyAsCiphertextInTheArchive()
 
 	/**
 	 * A changed file fails the checksum check.
@@ -194,16 +230,16 @@ class ArchiveTest extends TestCase {
 		file_put_contents($plain, $data);
 		$cipher = new ArchiveCipher();
 
-		$cipher->encryptFile(plainPath: $plain, outPath: $this->dir . '/enc.bin', publicPem: $public);
+		$cipher->encryptFile(paths: ['plainPath' => $plain, 'outPath' => $this->dir . '/enc.bin'], publicPem: $public);
 		$this->assertTrue($cipher->isEncrypted(path: $this->dir . '/enc.bin'));
 		$this->assertFalse($cipher->isEncrypted(path: $plain));
 		$this->assertStringNotContainsString('PLAINTEXT-MARKER', (string)file_get_contents($this->dir . '/enc.bin'));
 
-		$cipher->decryptFile(encPath: $this->dir . '/enc.bin', outPath: $this->dir . '/out.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/enc.bin', 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 		$this->assertSame($data, file_get_contents($this->dir . '/out.zip'));
 
 		try {
-			$cipher->decryptFile(encPath: $this->dir . '/enc.bin', outPath: $this->dir . '/bad.zip', privatePem: $otherPrivate);
+			$cipher->decryptFile(paths: ['encPath' => $this->dir . '/enc.bin', 'outPath' => $this->dir . '/bad.zip'], privatePem: $otherPrivate);
 			$this->fail('A wrong key opened the backup');
 		} catch (InvalidArgumentException $e) {
 			$this->assertStringContainsString('does not open', $e->getMessage());
@@ -212,7 +248,7 @@ class ArchiveTest extends TestCase {
 		$encrypted = (string)file_get_contents($this->dir . '/enc.bin');
 		file_put_contents($this->dir . '/cut.bin', substr($encrypted, 0, (int)(strlen($encrypted) * 0.6)));
 		$this->expectException(InvalidArgumentException::class);
-		$cipher->decryptFile(encPath: $this->dir . '/cut.bin', outPath: $this->dir . '/cut.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/cut.bin', 'outPath' => $this->dir . '/cut.zip'], privatePem: $private);
 	}//end testEncryptionRoundTripAndRefusals()
 
 	/**
@@ -225,7 +261,7 @@ class ArchiveTest extends TestCase {
 		$plain = $this->dir . '/plain.zip';
 		file_put_contents($plain, str_repeat('A', 1048576 * 2 + 10));
 		$cipher = new ArchiveCipher();
-		$cipher->encryptFile(plainPath: $plain, outPath: $this->dir . '/enc.bin', publicPem: $public);
+		$cipher->encryptFile(paths: ['plainPath' => $plain, 'outPath' => $this->dir . '/enc.bin'], publicPem: $public);
 
 		// Drop the last (third) segment exactly: header + two full segments.
 		$encrypted = (string)file_get_contents($this->dir . '/enc.bin');
@@ -234,6 +270,6 @@ class ArchiveTest extends TestCase {
 		file_put_contents($this->dir . '/short.bin', substr($encrypted, 0, $headerLength + 2 * $segment));
 
 		$this->expectException(InvalidArgumentException::class);
-		$cipher->decryptFile(encPath: $this->dir . '/short.bin', outPath: $this->dir . '/short.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/short.bin', 'outPath' => $this->dir . '/short.zip'], privatePem: $private);
 	}//end testDroppedTrailingSegmentIsRefused()
 }//end class

@@ -52,6 +52,10 @@ use Throwable;
 /**
  * Marks an outbound share declined when its recipient removed their copy.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) 50 against a threshold of 50. Dropping the
+ *   ciphertext of a share declined while suspended moved into its own method to keep
+ *   markDeclined() small; the extraction added a point without adding a branch.
+ *
  * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-deletes-his-copy
  */
 class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
@@ -112,37 +116,19 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	 */
 	private function decline(FederatedShare $row, bool $again): void {
 		// A revocation on its way, also one whose retries gave up, finishes
-		// as a delivered unshare does: the row goes. Unlike that delivery it
-		// is the partner's doing, so the trail says why the row went.
+		// as a delivered unshare does.
 		if ($row->getPendingNotification() === FederatedNotificationDelivery::SHARE_UNSHARED) {
-			if ($this->shareMapper->deleteIfPending(share: $row, pending: FederatedNotificationDelivery::SHARE_UNSHARED) > 0) {
-				$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RECIPIENT_DECLINED, row: $row, actorId: null);
-			}
-
+			$this->finishPendingUnshare(row: $row);
 			return;
 		}
 
 		// A second decline changes nothing.
-		if ($row->getStatus() === FederatedShare::STATUS_REVOKED || $row->getStatus() === FederatedShare::STATUS_DECLINED) {
+		if (in_array($row->getStatus(), [FederatedShare::STATUS_REVOKED, FederatedShare::STATUS_DECLINED], true) === true) {
 			return;
 		}
 
 		$read = $row->getStatus();
-		$extra = [];
-		// A suspended share holds a value the owner stopped sending. The
-		// recipient's copy is gone, so the value goes too: a declined share
-		// without it is never accepted back, and only a suspended share can
-		// be resumed.
-		if ($read === FederatedShare::STATUS_SUSPENDED) {
-			$this->dropCiphertext(row: $row);
-			$extra = ['was' => FederatedShare::STATUS_SUSPENDED];
-		}
-
-		$row->setStatus(FederatedShare::STATUS_DECLINED);
-		$row->setPendingNotification(null);
-		$row->setNotifyAttempts(0);
-		$row->setNextNotifyAt(null);
-		$row->stamp(now: new DateTime());
+		$extra = $this->markDeclined(row: $row);
 		if ($this->write(row: $row, read: $read) === true) {
 			$this->audit->recordOutbound(
 				eventType: AuditEventTypes::FEDERATED_SHARE_RECIPIENT_DECLINED,
@@ -153,11 +139,63 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 			return;
 		}
 
+		$this->declineAgain(row: $row, again: $again);
+	}//end decline()
+
+	/**
+	 * Read a declined row once more and decide it again, when that is still allowed.
+	 *
+	 * @param FederatedShare $row The share as it was read
+	 * @param bool $again Whether a changed row may be read once more
+	 *
+	 * @return void
+	 */
+	private function declineAgain(FederatedShare $row, bool $again): void {
 		$current = $this->reread(row: $row);
 		if ($again === true && $current !== null) {
 			$this->decline(row: $current, again: false);
 		}
-	}//end decline()
+	}//end declineAgain()
+
+	/**
+	 * Finish a revocation that was on its way: the row goes. Unlike a delivered
+	 * unshare it is the partner's doing, so the trail says why the row went.
+	 *
+	 * @param FederatedShare $row The share with the pending unshare
+	 *
+	 * @return void
+	 */
+	private function finishPendingUnshare(FederatedShare $row): void {
+		if ($this->shareMapper->deleteIfPending(share: $row, pending: FederatedNotificationDelivery::SHARE_UNSHARED) > 0) {
+			$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RECIPIENT_DECLINED, row: $row, actorId: null);
+		}
+	}//end finishPendingUnshare()
+
+	/**
+	 * Set the row to declined and clear its notification state. A suspended
+	 * share holds a value the owner stopped sending and the recipient's copy
+	 * is gone, so the value goes too: a declined share without it is never
+	 * accepted back, and only a suspended share can be resumed.
+	 *
+	 * @param FederatedShare $row The share being declined
+	 *
+	 * @return array<string, string> Extra audit context, the status it was suspended from or nothing
+	 */
+	private function markDeclined(FederatedShare $row): array {
+		$extra = [];
+		if ($row->getStatus() === FederatedShare::STATUS_SUSPENDED) {
+			$this->dropCiphertext(row: $row);
+			$extra = ['was' => FederatedShare::STATUS_SUSPENDED];
+		}
+
+		$row->setStatus(FederatedShare::STATUS_DECLINED);
+		$row->setPendingNotification(null);
+		$row->setNotifyAttempts(0);
+		$row->setNextNotifyAt(null);
+		$row->stamp(now: new DateTime());
+
+		return $extra;
+	}//end markDeclined()
 
 	/**
 	 * Drop the ciphertext of a share the recipient declined while it was
@@ -213,25 +251,12 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	 * @throws ShareNotFound For a share that ended
 	 */
 	private function accept(?FederatedShare $row, bool $again): void {
-		if ($row !== null && $row->getStatus() === FederatedShare::STATUS_ACTIVE) {
+		if ($row?->getStatus() === FederatedShare::STATUS_ACTIVE) {
 			return;
 		}
 
-		// A share declined while suspended holds no ciphertext: nothing to
-		// serve, and the owner never ended that suspension.
-		if ($row === null
-			|| $row->getStatus() !== FederatedShare::STATUS_DECLINED
-			|| $row->getKey() === null
-			|| $this->sentAgain(row: $row) === true
-		) {
-			throw new ShareNotFound();
-		}
-
-		$row->setStatus(FederatedShare::STATUS_ACTIVE);
-		$row->setPendingNotification(null);
-		$row->setNotifyAttempts(0);
-		$row->setNextNotifyAt(null);
-		$row->stamp(now: new DateTime());
+		$row = $this->resumableOrFail(row: $row);
+		$this->reactivate(row: $row);
 		if ($this->write(row: $row, read: FederatedShare::STATUS_DECLINED) === true) {
 			$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RECIPIENT_RESUMED, row: $row, actorId: null);
 			return;
@@ -243,6 +268,55 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 
 		$this->accept(row: $this->reread(row: $row), again: false);
 	}//end accept()
+
+	/**
+	 * The share when a declined copy may be made live again.
+	 *
+	 * A share declined while suspended holds no ciphertext: nothing to
+	 * serve, and the owner never ended that suspension.
+	 *
+	 * @param FederatedShare|null $row The share as it was read, or null when it is gone
+	 *
+	 * @return FederatedShare
+	 *
+	 * @throws ShareNotFound When the share is gone or cannot be resumed
+	 */
+	private function resumableOrFail(?FederatedShare $row): FederatedShare {
+		if ($row === null || $this->resumable(row: $row) === false) {
+			throw new ShareNotFound();
+		}
+
+		return $row;
+	}//end resumableOrFail()
+
+	/**
+	 * Whether a declined share may be made live again: it holds ciphertext
+	 * and was not sent again since.
+	 *
+	 * @param FederatedShare $row The share as it was read
+	 *
+	 * @return bool
+	 */
+	private function resumable(FederatedShare $row): bool {
+		return $row->getStatus() === FederatedShare::STATUS_DECLINED
+			&& $row->getKey() !== null
+			&& $this->sentAgain(row: $row) === false;
+	}//end resumable()
+
+	/**
+	 * Put the share back to active with no pending notification (not saved).
+	 *
+	 * @param FederatedShare $row The declined share
+	 *
+	 * @return void
+	 */
+	private function reactivate(FederatedShare $row): void {
+		$row->setStatus(FederatedShare::STATUS_ACTIVE);
+		$row->setPendingNotification(null);
+		$row->setNotifyAttempts(0);
+		$row->setNextNotifyAt(null);
+		$row->stamp(now: new DateTime());
+	}//end reactivate()
 
 	/**
 	 * The share as the database holds it now, or null when it is gone.
@@ -310,11 +384,7 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	 */
 	public function recipientOf(string $presented, array $notification): string {
 		$row = $this->rowFor(providerId: (string)($notification['providerId'] ?? ''), presented: $presented);
-		if ($row === null) {
-			return '';
-		}
-
-		return $row->getRecipientCloudId();
+		return $row?->getRecipientCloudId() ?? '';
 	}//end recipientOf()
 
 	/**
@@ -338,10 +408,25 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 			throw new ShareNotFound();
 		}
 
+		if ($this->signedByPartnerOf(row: $row) === false) {
+			throw new ShareNotFound();
+		}
+
+		return $row;
+	}//end verifiedRow()
+
+	/**
+	 * Whether the request is signed by the partner the share was made with.
+	 *
+	 * @param FederatedShare $row The share the request names
+	 *
+	 * @return bool
+	 */
+	private function signedByPartnerOf(FederatedShare $row): bool {
 		try {
 			$signed = $this->ocmDiscovery->getIncomingSignedRequest($row->getRecipientCloudId());
 		} catch (Throwable) {
-			throw new ShareNotFound();
+			return false;
 		}
 
 		$partner = null;
@@ -349,12 +434,8 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 			$partner = $this->partners->outboundPartnerForRemote(remote: $signed->getOrigin());
 		}
 
-		if ($partner === null || $partner->getId() !== $row->getPartnerId()) {
-			throw new ShareNotFound();
-		}
-
-		return $row;
-	}//end verifiedRow()
+		return $partner !== null && $partner->getId() === $row->getPartnerId();
+	}//end signedByPartnerOf()
 
 	/**
 	 * The outbound share with that id whose stored hash is the SHA-256 of the
@@ -366,20 +447,31 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	 * @return FederatedShare|null
 	 */
 	private function rowFor(string $providerId, string $presented): ?FederatedShare {
-		if ($providerId === '' || $presented === '') {
-			return null;
-		}
-
-		try {
-			$row = $this->shareMapper->findById(id: $providerId);
-		} catch (DoesNotExistException) {
-			return null;
-		}
-
-		if (hash_equals($row->getSharedSecretHash(), hash('sha256', $presented)) === false) {
+		$row = $this->loadShare(providerId: $providerId, presented: $presented);
+		if ($row === null || hash_equals($row->getSharedSecretHash(), hash('sha256', $presented)) === false) {
 			return null;
 		}
 
 		return $row;
 	}//end rowFor()
+
+	/**
+	 * The outbound share with that id, or null when either value is empty or no row exists.
+	 *
+	 * @param string $providerId The share id
+	 * @param string $presented The presented secret
+	 *
+	 * @return FederatedShare|null
+	 */
+	private function loadShare(string $providerId, string $presented): ?FederatedShare {
+		if ($providerId === '' || $presented === '') {
+			return null;
+		}
+
+		try {
+			return $this->shareMapper->findById(id: $providerId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end loadShare()
 }//end class

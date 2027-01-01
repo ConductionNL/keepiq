@@ -43,6 +43,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Updates one secret.
@@ -98,6 +99,8 @@ class SecretUpdateController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409 423
+	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save
@@ -110,37 +113,106 @@ class SecretUpdateController extends OCSController {
 		}
 
 		try {
-			// The extra addresses are checked before anything is written (vault-website-addresses).
-			$extraUrls = $this->extraUrls(id: $id, userId: $user->getUID());
-			$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $user->getUID());
-			// A privileged copy outside its window is returned without its
-			// ciphertext (capability-requirements-from-the-matrix 3.1).
-			$data = $this->withExtraUrls(
-				data: $this->serialised(secret: $secret, userId: $user->getUID()),
-				secret: $secret,
-				userId: $user->getUID(),
-				extraUrls: $extraUrls
-			);
-		} catch (StaleWriteException $e) {
-			return new JSONResponse(
-				data: ['message' => $e->getMessage(), 'current' => $this->serialised(secret: $e->getCurrent(), userId: $user->getUID())],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (ShareSaveRequiredException $e) {
-			$code = ShareSaveRequiredException::CODE;
-			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return $this->forbidden(exception: $e);
-		} catch (WriteLockedException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: self::STATUS_LOCKED);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			$data = $this->updatedData(id: $id, userId: $user->getUID());
+		} catch (
+			StaleWriteException | ShareSaveRequiredException | NotFoundException
+			| ForbiddenException | WriteLockedException | InvalidArgumentException $e
+		) {
+			return $this->refusal(exception: $e, userId: $user->getUID());
 		}//end try
 
 		return new JSONResponse(data: $data);
 	}//end update()
+
+	/**
+	 * The response of an update that was refused, by the kind of refusal.
+	 *
+	 * @param Throwable $exception The refusal
+	 * @param string    $userId    The requesting user
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function refusal(Throwable $exception, string $userId): JSONResponse {
+		if ($exception instanceof StaleWriteException) {
+			return $this->staleWrite(exception: $exception, userId: $userId);
+		}
+
+		if ($exception instanceof ShareSaveRequiredException) {
+			$code = ShareSaveRequiredException::CODE;
+			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		if ($exception instanceof ForbiddenException) {
+			return $this->forbidden(exception: $exception);
+		}
+
+		return $this->plainRefusal(exception: $exception);
+	}//end refusal()
+
+	/**
+	 * The conflict response of a write against a newer server copy, with that copy.
+	 *
+	 * @param StaleWriteException $exception The refusal
+	 * @param string              $userId    The requesting user
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function staleWrite(StaleWriteException $exception, string $userId): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => $exception->getMessage(), 'current' => $this->serialised(secret: $exception->getCurrent(), userId: $userId)],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end staleWrite()
+
+	/**
+	 * The response of a refusal that carries only its message.
+	 *
+	 * @param Throwable $exception The refusal
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function plainRefusal(Throwable $exception): JSONResponse {
+		$status = Http::STATUS_BAD_REQUEST;
+		if ($exception instanceof NotFoundException) {
+			$status = Http::STATUS_NOT_FOUND;
+		}
+
+		if ($exception instanceof WriteLockedException) {
+			$status = self::STATUS_LOCKED;
+		}
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end plainRefusal()
+
+	/**
+	 * Apply the requested changes and return the serialised secret.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The requesting user
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function updatedData(string $id, string $userId): array {
+		// The extra addresses are checked before anything is written (vault-website-addresses).
+		$extraUrls = $this->extraUrls(id: $id, userId: $userId);
+		$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $userId);
+		// A privileged copy outside its window is returned without its
+		// ciphertext (capability-requirements-from-the-matrix 3.1).
+		return $this->withExtraUrls(
+			data: $this->serialised(secret: $secret, userId: $userId),
+			secret: $secret,
+			userId: $userId,
+			extraUrls: $extraUrls
+		);
+	}//end updatedData()
 
 	/**
 	 * The 403 of a refused update. A vault policy refusal carries its code
@@ -177,20 +249,35 @@ class SecretUpdateController extends OCSController {
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function extraUrls(string $id, string $userId): ?array {
+	private function extraUrls(string $id, string $userId): array|null {
 		$urls = $this->request->getParam('additionalUrls');
 		if ($urls === null || $this->urls === null) {
 			return null;
 		}
 
 		$list = $this->urls->normalise(urls: $urls);
+		$this->assertOwnLogin(id: $id, userId: $userId);
+
+		return $list;
+	}//end extraUrls()
+
+	/**
+	 * Refuse unless the secret is a login the caller owns as a user.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The requesting user
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When the login is not the caller's own
+	 * @throws NotFoundException When the secret does not exist
+	 */
+	private function assertOwnLogin(string $id, string $userId): void {
 		$secret = $this->secretService->get($id, $userId);
 		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
 			throw new ForbiddenException(message: 'Only the owner of a login changes its addresses');
 		}
-
-		return $list;
-	}//end extraUrls()
+	}//end assertOwnLogin()
 
 	/**
 	 * Store the extra addresses the request carries and add them to the
@@ -254,6 +341,25 @@ class SecretUpdateController extends OCSController {
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 */
 	private function requestedChanges(): array {
+		$data = array_merge($this->presentFields(), $this->mergeFlags());
+
+		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
+		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
+			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
+		}
+
+		return $data;
+	}//end requestedChanges()
+
+	/**
+	 * Each updatable field the request carries, as a string (an empty string
+	 * clears it; getParam() reads a JSON null as absent).
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function presentFields(): array {
 		$data = [];
 		foreach (SecretServiceInterface::UPDATABLE_FIELDS as $field) {
 			$value = $this->request->getParam($field, '__unset__');
@@ -262,6 +368,18 @@ class SecretUpdateController extends OCSController {
 			}
 		}
 
+		return $data;
+	}//end presentFields()
+
+	/**
+	 * The merge count and the re-prompt flag, when the request gives them.
+	 *
+	 * @return array<string,int|bool>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function mergeFlags(): array {
+		$data = [];
 		$mergedPending = $this->request->getParam('mergedPending');
 		if ($mergedPending !== null) {
 			$data['mergedPending'] = (int)$mergedPending;
@@ -273,13 +391,8 @@ class SecretUpdateController extends OCSController {
 			$data['reprompt'] = filter_var($reprompt, FILTER_VALIDATE_BOOLEAN);
 		}
 
-		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
-		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
-			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
-		}
-
 		return $data;
-	}//end requestedChanges()
+	}//end mergeFlags()
 
 	/**
 	 * A row as it is returned to the caller: without its ciphertext when it

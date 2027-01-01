@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\HoneyAlertMapper;
 use OCA\Keepiq\Db\RotationFlagMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
@@ -66,8 +67,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	 * @param ApplicationMapper|null $applicationMapper Pending-application counter
 	 * @param RotationFlagMapper|null $rotationFlagMapper Rotation-due counter (rotation-expiry-policies
 	 *                                                    §7.2)
-	 * @param CertificateAuthorityService|null $caService The CA service (admin CA-health card,
-	 *                                                    certificate-lifecycle §5.1)
+	 * @param DashboardCaHealth|null $caHealth The admin CA-health card (certificate-lifecycle §5.1)
 	 * @param HoneyAlertMapper|null $honeyAlertMapper Open honey-alert counter (honey-credentials)
 	 *
 	 * @return void
@@ -79,7 +79,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		private ?ShareTargetMapper $shareTargetMapper = null,
 		private ?ApplicationMapper $applicationMapper = null,
 		private ?RotationFlagMapper $rotationFlagMapper = null,
-		private ?CertificateAuthorityService $caService = null,
+		private ?DashboardCaHealth $caHealth = null,
 		private ?HoneyAlertMapper $honeyAlertMapper = null,
 	) {
 	}//end __construct()
@@ -136,7 +136,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	private function userCounts(string $userId): array {
 		return [
 			'total_secrets' => $this->safeCount(
-				counter: fn () => $this->secretMapper?->countByOwner('user', $userId, null, null, SecretMapper::STATE_LIVE) ?? 0,
+				counter: fn () => $this->secretMapper?->countByOwner($this->liveFilter(userId: $userId)) ?? 0,
 				metricId: 'total_secrets',
 			),
 			'shared_with_me_count' => $this->safeCount(
@@ -166,7 +166,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 				counter: fn () => $this->applicationMapper?->countPending() ?? 0,
 				metricId: 'pending_apps_count',
 			),
-			'ca_health' => $this->caHealthCard(),
+			'ca_health' => $this->caHealth?->card(),
 			'honey_alert_count' => $this->safeCount(
 				counter: fn () => $this->honeyAlertMapper?->countUnacknowledged() ?? 0,
 				metricId: 'honey_alert_count',
@@ -190,6 +190,17 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	}//end sharedWithMeCount()
 
 	/**
+	 * The filter for the user's live secrets.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 *
+	 * @return SecretListFilter
+	 */
+	private function liveFilter(string $userId): SecretListFilter {
+		return new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE);
+	}//end liveFilter()
+
+	/**
 	 * How many folders the user owns; none without a folder mapper.
 	 *
 	 * @param string $userId The Nextcloud user ID
@@ -203,38 +214,6 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 
 		return count($this->folderMapper->findByOwner('user', $userId));
 	}//end foldersCount()
-
-	/**
-	 * The admin-only CA-health card (certificate-lifecycle §5.1):
-	 * status + root/intermediate expiry + issued-certificate counts.
-	 * Fail-soft — a CA error yields null rather than breaking the
-	 * whole summary.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function caHealthCard(): ?array {
-		if ($this->caService === null) {
-			return null;
-		}
-
-		try {
-			$status = $this->caService->getStatus();
-
-			return [
-				'status' => $status['status'],
-				'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
-				'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
-				'issued' => ($status['issued'] ?? null),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'Keepiq: CA-health card unavailable: ' . $exception->getMessage(),
-				['app' => 'keepiq']
-			);
-
-			return null;
-		}
-	}//end caHealthCard()
 
 	/**
 	 * Run a counter callback, logging+degrading to zero on failure.

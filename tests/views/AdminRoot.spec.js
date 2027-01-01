@@ -37,12 +37,15 @@ const ShellStub = defineComponent({
 	name: 'CnAdminSettingsShell',
 	inheritAttrs: false,
 	setup(props, { slots }) {
-		return () => h('div', { class: 'shell' }, [
-			h('div', { class: 'first-tab' }, slots.default?.()),
-			...Object.keys(slots)
-				.filter((name) => name.startsWith('tab-'))
-				.map((name) => h('div', { class: 'tab', 'data-slot': name }, slots[name]())),
-		])
+		return () =>
+			h('div', { class: 'shell' }, [
+				h('div', { class: 'first-tab' }, slots.default?.()),
+				...Object.keys(slots)
+					.filter((name) => name.startsWith('tab-'))
+					.map((name) =>
+						h('div', { class: 'tab', 'data-slot': name }, slots[name]()),
+					),
+			])
 	},
 })
 
@@ -53,7 +56,8 @@ const ShellStub = defineComponent({
  * @return {Promise<object>} The wrapper, after the stores are ready
  */
 async function mountRoot(areas) {
-	const { default: AdminRoot } = await import('../../src/views/settings/AdminRoot.vue')
+	const { default: AdminRoot } =
+		await import('../../src/views/settings/AdminRoot.vue')
 	const wrapper = mount(AdminRoot, {
 		props: { areas },
 		global: {
@@ -71,7 +75,13 @@ describe('AdminRoot', () => {
 	})
 
 	it('gives the shell the fleet admin pattern and a tab per held area', async () => {
-		const wrapper = await mountRoot(['general', 'policies', 'applications', 'people', 'audit'])
+		const wrapper = await mountRoot([
+			'general',
+			'policies',
+			'applications',
+			'people',
+			'audit',
+		])
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.vm.$attrs.look).toBe('board')
@@ -92,11 +102,17 @@ describe('AdminRoot', () => {
 	it('renders the first area on the first tab and every other area on its own tab', async () => {
 		const wrapper = await mountRoot(['general', 'people', 'audit'])
 
-		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe('general')
-		expect(wrapper.findAll('.tab').map((tab) => [
-			tab.attributes('data-slot'),
-			tab.find('.area').attributes('data-area'),
-		])).toEqual([
+		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe(
+			'general',
+		)
+		expect(
+			wrapper
+				.findAll('.tab')
+				.map((tab) => [
+					tab.attributes('data-slot'),
+					tab.find('.area').attributes('data-area'),
+				]),
+		).toEqual([
 			['tab-people', 'people'],
 			['tab-audit', 'audit'],
 		])
@@ -107,8 +123,13 @@ describe('AdminRoot', () => {
 		const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
 
 		expect(shell.vm.$attrs.showVersionCard).toBe(false)
-		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe('policies')
-		expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['policies', 'audit'])
+		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe(
+			'policies',
+		)
+		expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual([
+			'policies',
+			'audit',
+		])
 	})
 
 	it('draws no tab strip for an admin who holds one area', async () => {
@@ -117,13 +138,23 @@ describe('AdminRoot', () => {
 
 		expect(shell.vm.$attrs.tabs).toEqual([])
 		expect(wrapper.findAll('.tab')).toHaveLength(0)
-		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe('audit')
+		expect(wrapper.find('.first-tab .area').attributes('data-area')).toBe(
+			'audit',
+		)
 	})
 
 	it('opens the tab of a linked section and scrolls to it', async () => {
-		window.history.replaceState(null, '', '/index.php/settings/admin/keepiq#section-siem')
+		window.history.replaceState(
+			null,
+			'',
+			'/index.php/settings/admin/keepiq#section-siem',
+		)
 		const scrollIntoView = vi.fn()
-		const spy = vi.spyOn(document, 'getElementById').mockImplementation((id) => (id === 'section-siem' ? { scrollIntoView } : null))
+		const spy = vi
+			.spyOn(document, 'getElementById')
+			.mockImplementation((id) =>
+				id === 'section-siem' ? { scrollIntoView } : null,
+			)
 
 		await mountRoot(['general', 'audit'])
 		await flushPromises()

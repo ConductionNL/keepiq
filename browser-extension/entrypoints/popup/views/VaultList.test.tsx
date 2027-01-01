@@ -68,6 +68,17 @@ describe('search', () => {
 		expect(listed()).toEqual(['Work mail'])
 	})
 
+	it('says nothing matches a search, and Clear filters brings the items back', async () => {
+		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Work mail' }), itemMeta({ id: '2', name: 'Bank' })] }))
+		const user = userEvent.setup()
+		await user.type(screen.getByRole('searchbox'), 'zzz')
+		expect(listed()).toEqual([])
+		expect(screen.getByText('No items match')).toBeTruthy()
+		await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+		expect(screen.queryByText('No items match')).toBeNull()
+		expect(listed()).toEqual(['Bank', 'Work mail'])
+	})
+
 	it('does not search usernames and says what it covers', async () => {
 		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Mail', url: 'mail.test' })] }), { decrypted: { 1: { login: 'alice' } } })
 		await userEvent.setup().type(screen.getByRole('searchbox'), 'alice')
@@ -617,6 +628,13 @@ describe('item cards', () => {
 		expect(await screen.findByText('alice@example.com')).toBeTruthy()
 		expect(within(screen.getByRole('region', { name: 'Items' })).getByText('Note')).toBeTruthy()
 		expect(sent).toHaveBeenCalledWith({ kind: 'item.decrypt', ids: ['1'], fields: ['login'], passive: true })
+	})
+
+	it("reads a login's username on the card's second line, never the type and site", async () => {
+		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Example', url: 'https://example.com' })] }), { decrypted: { 1: { login: 'alice' } } })
+		const card = within(screen.getByRole('region', { name: 'Items' }))
+		expect(await card.findByText('alice')).toBeTruthy()
+		expect(card.queryByText('login · example.com')).toBeNull()
 	})
 
 	it('launches with https added and hides Launch without a url', async () => {

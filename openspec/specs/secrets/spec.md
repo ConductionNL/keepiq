@@ -77,6 +77,7 @@ Folders are owned per user or application and form a tree via `parent_id`. Folde
 The system MUST allow an authenticated user to create a secret with at minimum a name and a key value.
 
 #### Scenario: Create with required fields
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a new secret with a name and key value
 - THEN the system MUST encrypt the key with their public certificate and store it
@@ -85,8 +86,10 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a secret with name, url, folder, key, login, additional fields, a TOTP seed, and passkeys
 - THEN all fields except name, url, and folder_id MUST be stored encrypted
+- @e2e exclude covered by tests/store/secret-additional-fields.spec.js::create with all fields: only name, url and folder stay plain (vitest)
 
 #### Scenario: Create in a folder
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has a folder in their vault
 - WHEN they create a secret with that folder's id as folder_id
 - THEN the secret MUST appear under that folder
@@ -95,6 +98,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 The system MUST decrypt and return secret fields when the user has their master password in session. The Keepiq app UI requires the master password to be in session before any secrets are accessible — the lock screen gates all app routes.
 
 #### Scenario: Read own secret
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has the master password in session
 - WHEN they request a secret they own
 - THEN the system MUST return all decrypted fields
@@ -109,16 +113,19 @@ The system MUST decrypt and return secret fields when the user has their master 
 - NOTE: the app UI prevents reaching this state — this is an API-level contract only
 
 #### Scenario: Vault route gated by lock
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the vault list route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
 
 #### Scenario: Secret detail route gated by lock
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a secret detail route, for any secret id
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
 
 #### Scenario: Folder route gated by lock
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a folder route, for any folder id
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
@@ -145,6 +152,7 @@ The system MUST allow a user to update any field of a secret they own, including
 The system MUST allow a user to delete a secret they own. Deletion MUST cascade to any SecretShares derived from this secret and any SecretRequests linked to it.
 
 #### Scenario: Owner deletes a secret
+@e2e tests/e2e/workflows/secret-delete-search-totp.spec.ts
 - GIVEN a user owns a secret that has derived shares or linked requests
 - WHEN they delete the secret
 - THEN the secret MUST be removed
@@ -167,12 +175,16 @@ Secrets associated with a revoked suite MUST still appear in list and search res
 Secrets associated with a revoked suite become accessible again automatically once the suite is reinstated — no user action or migration is required.
 
 #### Scenario: Read secret with revoked suite
+@e2e exclude API-only refusal; covered by SecretServiceTest::testGetRevokedSuiteBlocked and SecretControllerTest::testShowRevokedSuiteForbidden (phpunit).
 - GIVEN a secret's encryption_suite_id points to a suite with status `revoked`
 - WHEN the user requests the secret
 - THEN the system MUST return a 403 response indicating the suite is revoked
 - AND MUST NOT return any decrypted fields
 
 #### Scenario: Secret accessible after reinstatement
+
+
+@e2e exclude API-only; covered by tests/Unit/Service/SecretServiceTest.php::testASecretReadsAgainOnceItsSuiteIsReinstated (phpunit): blocked while the suite is revoked, then, after the reinstatement writes the suite active again, the same secret reads with key, login and additional fields exactly as stored for the browser to decrypt, with no migration in between.
 - GIVEN a secret's suite was revoked and has now been reinstated
 - WHEN the user requests the secret with their master password in session
 - THEN the system MUST decrypt and return all fields normally
@@ -212,6 +224,7 @@ Note for implementers: secret-request **fulfilment** is expected to be such a wr
 - **WHEN** the user views their vault and opens that secret
 - **THEN** a warning MUST be shown on the secret and reflected in the vault health surface, stating that the value should be considered exposed and replaced at its source
 - **AND** the warning MUST NOT be dismissible while the flag is still set
+- @e2e exclude covered by tests/components/SecretDetailSidebar.compromise.spec.js 'says the value is exposed and must be replaced at its source, with nothing to dismiss it' (error card on the secret, no dismiss control) and tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (the health surface) (vitest).
 
 #### Scenario: Metadata edits do not clear the flag
 
@@ -246,11 +259,13 @@ There are **seven** built-in system types: `login`, `api_key`, `ssh_key`, `certi
 System types are built-in and cannot be modified or deleted. Users may create their own types (visible only to them). Administrators may create global types visible to all users on the instance.
 
 #### Scenario: Create secret with type
+@e2e tests/e2e/workflows/secret-create-type.spec.ts
 - GIVEN a user creates a secret and specifies a type
 - WHEN the secret is stored
 - THEN the secret MUST reference the specified SecretType
 
 #### Scenario: Create secret without type
+@e2e tests/e2e/workflows/secret-create-type.spec.ts
 - GIVEN a user creates a secret without specifying a type
 - WHEN the secret is stored
 - THEN the secret MUST default to the `login` system type
@@ -275,19 +290,23 @@ System types are built-in and cannot be modified or deleted. Users may create th
 - AND the server MUST NOT be able to distinguish the `totp` secret's ciphertext from any other secret's `key`
 
 #### Scenario: User creates custom type
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a user creates a SecretType with scope `user`
 - THEN the type MUST be available only to that user when creating or filtering secrets
 
 #### Scenario: Admin creates global type
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN an admin creates a SecretType with scope `global`
 - THEN the type MUST be available to all users on the instance
 
 #### Scenario: Delete system type blocked
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a system SecretType (scope `system`)
 - WHEN a user or admin attempts to delete or modify it
 - THEN the system MUST return an error
 
 #### Scenario: Delete custom type with secrets assigned
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a user-scoped SecretType has secrets assigned to it
 - WHEN the user deletes the type
 - THEN all secrets of that type MUST fall back to the `login` system type
@@ -300,43 +319,53 @@ Folders use slash-separated path notation for display purposes (`personal/email/
 Each user's folder tree is independent. A received share is placed in the recipient's own folder structure — the owner's folder organisation is not visible to or imposed on the recipient.
 
 #### Scenario: Create folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a user is authenticated
 - WHEN they create a folder with a name and optional parent
 - THEN the folder MUST be created under the specified parent, or at root if no parent is given
 
 #### Scenario: Rename folder
+@e2e tests/e2e/workflows/vault-rename-and-delete.spec.ts
 - GIVEN a user owns a folder
 - WHEN they rename it
 - THEN the folder name MUST be updated and all contained secrets are unaffected
 
 #### Scenario: Move folder
+@e2e exclude Server-side parent update; covered by FolderTreeServiceTest::testAFolderMovesUnderAnotherOwnedFolder and ::testAnEmptyNewParentMovesToTheRoot (phpunit).
 - GIVEN a user owns a folder
 - WHEN they move it to a different parent (or to root)
 - THEN the folder's `parent_id` MUST be updated
 - AND all secrets and subfolders within it MUST move with it implicitly
 
 #### Scenario: Delete empty folder
+@e2e tests/e2e/workflows/vault-rename-and-delete.spec.ts
 - GIVEN a folder contains no secrets and no subfolders
 - WHEN the user deletes it
 - THEN the folder MUST be removed
 
 #### Scenario: Delete non-empty folder — default
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteNonEmptyWithoutCascadeConflict (phpunit).
 - GIVEN a folder contains secrets or subfolders
 - WHEN the user deletes it without a cascade parameter
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
 
 #### Scenario: Delete folder without subfolders — cascade=delete
+@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeDelete (the folder is deleted and its direct secrets are deleted by folder id) (phpunit)
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=delete`
 - THEN the folder and all its direct secrets MUST be deleted
+- @e2e exclude covered by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade delete` case: the direct secrets are deleted, then the folder, in one transaction, and the audit entry holds the secret count) (phpunit, run green locally)
 
 #### Scenario: Delete folder without subfolders — cascade=move
+@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (secrets move to the folder's parent and the folder is deleted) and ::testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot (a root folder's secrets move to the root) (phpunit)
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent
 - AND the folder MUST be deleted
+- @e2e exclude covered in part by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade move` case: the secrets are moved, then the folder is deleted, in one transaction). In that case the folder's parent id is `root`, an ordinary folder id, so the secrets move to the folder's parent; a folder with no parent (null), whose secrets go to root, is not asserted there (phpunit, run green locally)
 
 #### Scenario: Delete folder with subfolders — user-directed resolution
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder contains subfolders (with or without direct secrets)
 - WHEN the user requests deletion
 - THEN the frontend MUST first call `GET /folders/{id}/children` to retrieve the direct subfolders with their secret and subfolder counts
@@ -371,17 +400,20 @@ The three subfolder actions have recursive semantics:
 - AND each subfolder action applies recursively to that subfolder's entire subtree
 
 #### Scenario: Delete folder — all or nothing
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder delete with a cascade parameter or a resolution plan
 - WHEN any part of it is refused, such as an unknown action or a kept subfolder whose name a folder one level up already has (409)
 - THEN the system MUST refuse before it moves or deletes any secret or folder
 - AND the writes of an accepted delete MUST commit in one transaction, so a failed write leaves the folder, its secrets and its subfolders as they were, except attachment files already purged, which a rollback cannot restore
 
 #### Scenario: Keep a subfolder named like the deleted folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder "Work" with a subfolder also named "Work"
 - WHEN the user deletes the outer "Work" and keeps the subfolder
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted
 
 #### Scenario: Delete folder with subfolders — no body provided
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteWithSubfoldersRequiresResolution (phpunit).
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with only `?cascade=delete` or `?cascade=move` (no body)
 - THEN the system MUST return a 409 Conflict error: "Folder contains subfolders — resolution required"
@@ -399,11 +431,13 @@ The system MUST provide an endpoint to list a folder's direct children (subfolde
   - `subfolderCount` — number of direct child subfolders within this subfolder
 
 #### Scenario: List children of a folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a user owns a folder with 2 secrets and 1 subfolder (containing 3 secrets and 1 nested subfolder)
 - WHEN they call `GET /folders/{id}/children`
 - THEN the system MUST return `directSecretCount: 2` and a subfolders array with one entry showing `secretCount: 3, subfolderCount: 1`
 
 #### Scenario: List children of a leaf folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder has no subfolders and 5 secrets
 - WHEN the user calls `GET /folders/{id}/children`
 - THEN the system MUST return `directSecretCount: 5` and an empty subfolders array
@@ -420,11 +454,15 @@ The list MUST support sorting by:
 Each list response MUST include the total count of matching records to support pagination controls.
 
 #### Scenario: List own and received secrets
+
+
+@e2e exclude An API/DB scenario with no visual surface; covered by tests/Unit/Db/SecretListOwnAndReceivedTest.php::testTheListHoldsOwnAndReceivedSecrets (phpunit, database-backed): the owner query behind GET /api/v1/secrets returns Bob's own secret and the copy Alice shared with him in one list and count, never Alice's source.
 - GIVEN a user has their master password in session
 - WHEN they request their secrets list
 - THEN the system MUST return both owned secrets and received shares in the same list
 
 #### Scenario: List secrets in a folder
+@e2e tests/e2e/workflows/secret-folder-list-and-note.spec.ts
 - GIVEN a user has their master password in session
 - WHEN they request secrets filtered by a specific folder
 - THEN the system MUST return only secrets with that folder_id
@@ -444,6 +482,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return secrets whose name matches "GitHub" (typo tolerance)
 
 #### Scenario: Search by url
+@e2e tests/e2e/workflows/secret-search.spec.ts
 - GIVEN a user has their master password in session
 - WHEN they search for "github.com"
 - THEN the system MUST return secrets whose url contains or fuzzy-matches "github.com"
@@ -454,6 +493,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return an empty result set
 
 #### Scenario: Search scan is bounded regardless of vault size
+@e2e exclude A query-size guarantee with no visual surface; covered by SecretServiceTest::testFuzzyScanIsBoundedByCandidateCeiling (phpunit).
 - GIVEN a user's vault contains more secrets than the documented candidate ceiling
 - WHEN they perform a search
 - THEN the system MUST NOT issue a mapper query whose limit equals the user's total secret count
@@ -471,11 +511,13 @@ Clicking a search result MUST deep-link into Keepiq:
 The lock screen MUST support a return URL parameter so the post-unlock redirect works correctly.
 
 #### Scenario: Search result clicked with active session
+@e2e exclude covered by tests/Unit/Search/SecretSearchProviderTest.php::testEntriesCarryNameSublineAndDeepLink (the result links to /apps/keepiq/secrets/<id>; phpunit) and tests/router/guards.spec.js::when the vault is unlocked allows SecretList (vitest).
 - GIVEN a user has an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be taken directly to that secret in Keepiq
 
 #### Scenario: Search result clicked without active session
+@e2e exclude covered by tests/router/guards.spec.js::preserves the attempted path as returnUrl so unlock resumes it (lock screen with the secret's path) and tests/views/LockScreen.handleUnlock.spec.js::online: unlocks the session, enrols, and goes to the return URL (vitest).
 - GIVEN a user does NOT have an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be redirected to the Keepiq lock screen
@@ -491,7 +533,7 @@ A `totp` secret whose decrypted `key` is not a parseable `otpauth://totp` URI or
 TOTP seeds MUST be excluded from password-health strength, reuse, and breach analysis (high-entropy machine material, not a password).
 
 #### Scenario: Current code is generated in the browser
-@e2e exclude In-memory WebCrypto computation over the decrypted vault — asserting the RFC 6238 code value and that no HTTP request or browser-storage write carries the seed/HMAC-key/code is a wire-shape and cryptographic-vector assertion, not a DOM flow; covered by vitest (RFC 6238 published test vectors + no-leak request/storage guard).
+@e2e tests/e2e/workflows/secret-totp-code.spec.ts
 - **GIVEN** the vault is unlocked and a `totp` secret holds a known `otpauth://totp` seed
 - **WHEN** the TOTP generator computes the code for a fixed timestamp matching an RFC 6238 test vector
 - **THEN** it MUST produce the vector's expected code
@@ -504,6 +546,7 @@ TOTP seeds MUST be excluded from password-health strength, reuse, and breach ana
 - **THEN** all seeds, derived keys, generated codes, and countdown timers MUST be discarded from memory
 
 #### Scenario: Invalid seed shows an error, never a fabricated code
+@e2e tests/e2e/workflows/secret-delete-search-totp.spec.ts
 - **GIVEN** a `totp` secret whose decrypted `key` is not a valid `otpauth://totp` URI or base32 secret
 - **WHEN** the secret is viewed with the vault unlocked
 - **THEN** the UI MUST show an explicit "not a valid authenticator secret" state
@@ -528,20 +571,24 @@ Cleanup is the other half of the invariant and is already required by the secret
 Known limitation, stated rather than implied: an EXPIRED request remains `pending` — expiry stops submissions but does not revoke — so its placeholder persists as a permanently empty Secret until the request is revoked. Whether expiry should auto-revoke is a change to the Optional Expiry requirement and is out of scope here.
 
 #### Scenario: An ordinary secret still requires a value
+@e2e exclude Server-side refusal; covered by SecretServiceCreateRowTest::testCreateRefusalsInOrder (no key refused) and SecretServiceMachineWriteTest::testCreateByApplicationStillRefusesAnEmptyKeyByDefault (phpunit).
 - **WHEN** a Secret is created without a `key` and without asserting the placeholder exception
 - **THEN** the system MUST refuse it
 
 #### Scenario: A request placeholder may be created without a value
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a fresh secret request is being created
 - **WHEN** the system creates the Secret the request will write into, asserting the placeholder exception
 - **THEN** the Secret MUST be created with an empty `key`
 - **AND** it MUST be owned by the requester and linked to their active EncryptionSuite
 
 #### Scenario: A name is still required for a placeholder
+@e2e exclude Server-side refusal; covered by SecretServiceTest::testUnfilledPlaceholderStillRequiresAName (phpunit).
 - **WHEN** a placeholder is created with an empty `key` and no name
 - **THEN** the system MUST refuse it, because a nameless empty Secret cannot be identified in a vault
 
 #### Scenario: Revoking the request removes the placeholder
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a pending request that created its own unfilled Secret
 - **WHEN** the request is revoked
 - **THEN** the unfilled Secret MUST be deleted, so no keyless Secret outlives the request that justified it
@@ -552,6 +599,7 @@ A vault user MUST be able to store a secure note: a secret of the system type `n
 
 #### Scenario: A vault user keeps the alarm codes as a secure note
 
+@e2e tests/e2e/workflows/secret-folder-list-and-note.spec.ts
 - **GIVEN** a vault user in the new secret dialog on /secrets
 - **WHEN** the user picks the type Secure note, enters a name and the codes as text, and saves without a username or address
 - **THEN** the secret is stored with type `note` and its text encrypted

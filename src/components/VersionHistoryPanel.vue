@@ -139,7 +139,7 @@ export default {
 			required: true,
 		},
 
-		/** Whether the viewer may restore (the secret's owner). */
+		/** Whether the viewer may compare and restore versions. */
 		canManage: {
 			type: Boolean,
 			default: false,

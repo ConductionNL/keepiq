@@ -111,11 +111,11 @@ describe('certificate store', () => {
 			expect(payload).toEqual({
 				subject: 'C=NL, O=Keepiq, CN=bob@cloud.partner.example',
 				issuer: 'C=NL, O=Keepiq, CN=Keepiq Intermediate CA',
-				serial: '4DF919AEA64486AFCCADDCA174067B1DE2039DC2',
+				serial: '57B1431CE98F0FD0A6F7E3FF9F5729F82E38BF55',
 				fingerprintSha256:
-					'sha256:9e94ff76b37d6d2eac7edf7d68f047a5e28407cf300cec072331a5eafaa044da',
-				notBefore: '2026-10-15T09:31:51Z',
-				notAfter: '2126-09-21T09:31:51Z',
+					'sha256:9d767e7cd4c4baef12a6dc36ee67999a0cab3f5ab619e16670631b5104a28965',
+				notBefore: '2026-12-18T12:10:05Z',
+				notAfter: '2126-11-24T12:10:05Z',
 			})
 			expect(JSON.stringify(payload)).not.toContain('BEGIN CERTIFICATE')
 			expect(get).toHaveBeenCalledWith(INVENTORY_URL)

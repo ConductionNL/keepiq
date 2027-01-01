@@ -20,12 +20,15 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyUnlockCeremony;
 use OCA\Keepiq\Service\WebAuthnVerifier;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,6 +41,9 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(PasskeyUnlockCeremony::class)]
 #[UsesClass(PasskeyCredential::class)]
+#[UsesClass(EnrolledCredential::class)]
+#[UsesClass(PasskeyCeremony::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PasskeyUnlockCeremonyTest extends TestCase {
 	private PasskeyChallengeStore&MockObject $challenges;
 
@@ -61,10 +67,10 @@ class PasskeyUnlockCeremonyTest extends TestCase {
 		parent::setUp();
 		$this->challenges = $this->createMock(PasskeyChallengeStore::class);
 		$this->verifier = $this->createMock(WebAuthnVerifier::class);
-		$enrolment = $this->createMock(PasskeyEnrolmentCeremony::class);
+		$enrolment = $this->createStub(PasskeyEnrolmentCeremony::class);
 		$enrolment->method('webRpId')->willReturn('cloud.example');
 		$enrolment->method('b64url')->willReturnCallback(static fn (string $raw): string => 'b64:' . $raw);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
 			$this->refusals[] = $context['reason'];
 		});
@@ -145,9 +151,9 @@ class PasskeyUnlockCeremonyTest extends TestCase {
 	 */
 	public function testVerifiesAgainstTheCredentialsRelyingParty(): void {
 		$this->verifier->expects($this->exactly(2))->method('verifyUnlock')
-			->willReturnCallback(static fn (string $uid, string $rpId, string $challenge, array $assertion, string $credentialId, string $publicKey, int $counter): int => match ($rpId) {
-				'cloud.example' => 10 + $counter,
-				'ext.example' => 20 + $counter,
+			->willReturnCallback(static fn (PasskeyCeremony $ceremony, string $challenge, array $assertion, EnrolledCredential $enrolled): int => match ($ceremony->rpId) {
+				'cloud.example' => 10 + $enrolled->counter,
+				'ext.example' => 20 + $enrolled->counter,
 			});
 
 		$this->assertSame(13, $this->ceremony->verify(uid: 'alice', challenge: 'C', credential: self::credential(clientKind: 'web'), assertion: []));

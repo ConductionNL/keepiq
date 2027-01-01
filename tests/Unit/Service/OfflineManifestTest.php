@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTarget;
@@ -32,18 +33,21 @@ use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\TwoFactorGate;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Offline snapshot outcomes.
  */
+#[AllowMockObjectsWithoutExpectations]
 class OfflineManifestTest extends TestCase {
 
 	/**
 	 * The suite mapper.
 	 *
-	 * @var EncryptionSuiteMapper&MockObject
+	 * @var EncryptionSuiteMapper&Stub
 	 */
 	private EncryptionSuiteMapper $suites;
 
@@ -91,7 +95,7 @@ class OfflineManifestTest extends TestCase {
 		$suite = new EncryptionSuite();
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
-		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createStub(EncryptionSuiteMapper::class);
 		$this->suites->method('findActiveByOwner')->willReturnCallback(
 			static fn (string $type, string $owner): EncryptionSuite => $type === 'user' && $owner === 'alice'
 				? $suite
@@ -104,25 +108,25 @@ class OfflineManifestTest extends TestCase {
 		$source->setUpdatedAt(new DateTime('2026-03-04T05:06:07+00:00'));
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->secrets->method('findByOwner')->willReturnCallback(
-			fn (string $ownerType, string $ownerId, ...$rest): array => $ownerType === 'user' && $ownerId === 'alice'
-				&& ($rest[6] ?? null) === SecretMapper::STATE_LIVE ? [$this->copy, $this->own] : []
+			fn (SecretListFilter $filter): array => $filter->ownerType === 'user' && $filter->ownerId === 'alice'
+				&& $filter->state === SecretMapper::STATE_LIVE ? [$this->copy, $this->own] : []
 		);
 		$this->secrets->method('findByIds')->willReturnCallback(
 			static fn (array $ids): array => $ids === ['s-source'] ? ['s-source' => $source] : []
 		);
 
-		$folders = $this->createMock(FolderMapper::class);
+		$folders = $this->createStub(FolderMapper::class);
 		$folders->method('findByOwner')->willReturnCallback(
 			fn (string $type, string $owner): array => $type === 'user' && $owner === 'alice' ? [$this->serialises(data: ['id' => 'f-1'])] : []
 		);
-		$types = $this->createMock(SecretTypeMapper::class);
+		$types = $this->createStub(SecretTypeMapper::class);
 		$types->method('findAvailableForUser')->willReturnCallback(
 			fn (string $userId): array => $userId === 'alice' ? [$this->serialises(data: ['id' => 'type-login'])] : []
 		);
 		$target = new ShareTarget();
 		$target->setSecretId('s-copy');
 		$target->setSourceSecretId('s-source');
-		$shareTargets = $this->createMock(ShareTargetMapper::class);
+		$shareTargets = $this->createStub(ShareTargetMapper::class);
 		$shareTargets->method('findByTargetUser')->willReturnCallback(
 			static fn (string $userId): array => $userId === 'alice' ? [$target] : []
 		);

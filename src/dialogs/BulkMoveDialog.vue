@@ -101,9 +101,15 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.n('keepiq', 'Move {count} secret', 'Move {count} secrets', this.bulk.selectionCount, {
-				count: this.bulk.selectionCount,
-			})
+			return this.n(
+				'keepiq',
+				'Move {count} secret',
+				'Move {count} secrets',
+				this.bulk.selectionCount,
+				{
+					count: this.bulk.selectionCount,
+				},
+			)
 		},
 	},
 

@@ -96,8 +96,7 @@ class ArchiveCipher {
 	/**
 	 * Encrypt a plaintext archive file to a public key.
 	 *
-	 * @param string $plainPath The plaintext archive
-	 * @param string $outPath Where to write the encrypted archive
+	 * @param array{plainPath:string,outPath:string} $paths The plaintext archive and where to write the encrypted one
 	 * @param string $publicPem The recipient public key or certificate
 	 *
 	 * @return void
@@ -107,10 +106,52 @@ class ArchiveCipher {
 	 *
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-can-be-encrypted-to-an-administrator-held-key
 	 */
-	public function encryptFile(string $plainPath, string $outPath, string $publicPem): void {
+	public function encryptFile(array $paths, string $publicPem): void {
 		$contentKey = random_bytes(32);
+		$header = $this->encryptionHeader(contentKey: $contentKey, publicPem: $publicPem);
+
+		$source = $this->open(path: $paths['plainPath'], mode: 'rb');
+		$sink = $this->open(path: $paths['outPath'], mode: 'wb');
+		fwrite($sink, self::MAGIC . pack('N', strlen($header)) . $header);
+		$this->encryptSegments(streams: ['source' => $source, 'sink' => $sink], contentKey: $contentKey);
+
+		fclose($source);
+		fclose($sink);
+	}//end encryptFile()
+
+	/**
+	 * Write every segment of the source to the sink, the last one marked final.
+	 *
+	 * @param array{source:resource,sink:resource} $streams The open plaintext and encrypted files
+	 * @param string $contentKey The 32-byte content key
+	 *
+	 * @return void
+	 */
+	private function encryptSegments(array $streams, string $contentKey): void {
+		$index = 0;
+		$chunk = (string)fread($streams['source'], self::SEGMENT);
+		do {
+			$next = (string)fread($streams['source'], self::SEGMENT);
+			$final = ($next === '');
+			fwrite($streams['sink'], $this->encryptSegment(chunk: $chunk, seal: ['contentKey' => $contentKey, 'index' => $index, 'final' => $final]));
+			$chunk = $next;
+			$index++;
+		} while ($final === false);
+	}//end encryptSegments()
+
+	/**
+	 * Build the archive header that carries the wrapped content key.
+	 *
+	 * @param string $contentKey The 32-byte content key
+	 * @param string $publicPem The recipient public key or certificate
+	 *
+	 * @return string The JSON header
+	 *
+	 * @throws InvalidArgumentException When the key is unusable
+	 */
+	private function encryptionHeader(string $contentKey, string $publicPem): string {
 		$wrapped = $this->publicKey(pem: $publicPem)->encrypt($contentKey);
-		$header = (string)json_encode(
+		return (string)json_encode(
 			[
 				'format' => 'keepiq-vault-backup-enc-v1',
 				'cipher' => 'AES-256-GCM',
@@ -119,45 +160,35 @@ class ArchiveCipher {
 				'wrappedKey' => base64_encode((string)$wrapped),
 			]
 		);
+	}//end encryptionHeader()
 
-		$source = $this->open(path: $plainPath, mode: 'rb');
-		$sink = $this->open(path: $outPath, mode: 'wb');
-		fwrite($sink, self::MAGIC . pack('N', strlen($header)) . $header);
+	/**
+	 * Encrypt one segment into its length, nonce, cipher text and tag.
+	 *
+	 * @param string $chunk The plaintext segment
+	 * @param array{contentKey: string, index: int, final: bool} $seal The 32-byte content key, the segment position and
+	 *                                                                 whether this is the last segment
+	 *
+	 * @return string The framed encrypted segment
+	 *
+	 * @throws RuntimeException When encryption fails
+	 */
+	private function encryptSegment(string $chunk, array $seal): string {
+		$nonce = random_bytes(12);
+		$tag = '';
+		$aad = $this->aad(index: $seal['index'], final: $seal['final']);
+		$cipher = openssl_encrypt($chunk, 'aes-256-gcm', $seal['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $aad);
+		if ($cipher === false) {
+			throw new RuntimeException('Archive encryption failed');
+		}
 
-		$index = 0;
-		$chunk = (string)fread($source, self::SEGMENT);
-		do {
-			$next = (string)fread($source, self::SEGMENT);
-			$final = ($next === '');
-			$nonce = random_bytes(12);
-			$tag = '';
-			$cipher = openssl_encrypt(
-				$chunk,
-				'aes-256-gcm',
-				$contentKey,
-				OPENSSL_RAW_DATA,
-				$nonce,
-				$tag,
-				$this->aad(index: $index, final: $final)
-			);
-			if ($cipher === false) {
-				throw new RuntimeException('Archive encryption failed');
-			}
-
-			fwrite($sink, pack('N', strlen($cipher)) . $nonce . $cipher . $tag);
-			$chunk = $next;
-			$index++;
-		} while ($final === false);
-
-		fclose($source);
-		fclose($sink);
-	}//end encryptFile()
+		return pack('N', strlen($cipher)) . $nonce . $cipher . $tag;
+	}//end encryptSegment()
 
 	/**
 	 * Decrypt an encrypted archive with the private key.
 	 *
-	 * @param string $encPath The encrypted archive
-	 * @param string $outPath Where to write the plaintext archive
+	 * @param array{encPath:string,outPath:string} $paths The encrypted archive and where to write the plaintext one
 	 * @param string $privatePem The recipient private key
 	 *
 	 * @return void
@@ -166,8 +197,8 @@ class ArchiveCipher {
 	 *
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-can-be-encrypted-to-an-administrator-held-key
 	 */
-	public function decryptFile(string $encPath, string $outPath, string $privatePem): void {
-		$source = $this->open(path: $encPath, mode: 'rb');
+	public function decryptFile(array $paths, string $privatePem): void {
+		$source = $this->open(path: $paths['encPath'], mode: 'rb');
 		try {
 			if ((string)fread($source, strlen(self::MAGIC)) !== self::MAGIC) {
 				throw new InvalidArgumentException('Not an encrypted Keepiq backup');
@@ -175,7 +206,7 @@ class ArchiveCipher {
 
 			$header = json_decode((string)fread($source, (int)(unpack('N', (string)fread($source, 4))[1] ?? 0)), true);
 			$contentKey = $this->unwrapKey(header: (array)$header, privatePem: $privatePem);
-			$this->decryptSegments(source: $source, outPath: $outPath, contentKey: $contentKey);
+			$this->decryptSegments(source: $source, target: ['outPath' => $paths['outPath'], 'contentKey' => $contentKey]);
 		} finally {
 			fclose($source);
 		}
@@ -192,18 +223,7 @@ class ArchiveCipher {
 	 * @throws InvalidArgumentException When the key does not open the archive
 	 */
 	private function unwrapKey(array $header, string $privatePem): string {
-		try {
-			$private = PublicKeyLoader::load($privatePem);
-			$wrapped = base64_decode((string)($header['wrappedKey'] ?? ''), true);
-			$contentKey = null;
-			if ($private instanceof RSA\PrivateKey && $wrapped !== false) {
-				$contentKey = $private->withPadding(RSA::ENCRYPTION_OAEP)->withHash('sha256')->withMGFHash('sha256')
-					->decrypt($wrapped);
-			}
-		} catch (Throwable) {
-			$contentKey = null;
-		}
-
+		$contentKey = $this->decryptWrappedKey(header: $header, privatePem: $privatePem);
 		if (is_string($contentKey) === false || strlen($contentKey) !== 32) {
 			throw new InvalidArgumentException('The key does not open this backup');
 		}
@@ -212,41 +232,46 @@ class ArchiveCipher {
 	}//end unwrapKey()
 
 	/**
+	 * Decrypt the wrapped content key, or null when the key or the header
+	 * cannot be used. The caller checks the type and length.
+	 *
+	 * @param array<string,mixed> $header The archive header
+	 * @param string $privatePem The private key
+	 *
+	 * @return mixed The decrypted key, of any length, or null
+	 */
+	private function decryptWrappedKey(array $header, string $privatePem): mixed {
+		try {
+			$private = PublicKeyLoader::load($privatePem);
+			$wrapped = base64_decode((string)($header['wrappedKey'] ?? ''), true);
+			if (($private instanceof RSA\PrivateKey) === false || $wrapped === false) {
+				return null;
+			}
+
+			$contentKey = $private->withPadding(RSA::ENCRYPTION_OAEP)->withHash('sha256')->withMGFHash('sha256')
+				->decrypt($wrapped);
+		} catch (Throwable) {
+			return null;
+		}
+
+		return $contentKey;
+	}//end decryptWrappedKey()
+
+	/**
 	 * Decrypt every segment into the output file, refusing any change,
 	 * reorder or cut.
 	 *
 	 * @param resource $source The archive, positioned after the header
-	 * @param string $outPath Where to write the plaintext
-	 * @param string $contentKey The content key
+	 * @param array{outPath:string,contentKey:string} $target Where to write the plaintext, and the content key
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a segment fails or the last one is missing
 	 */
-	private function decryptSegments($source, string $outPath, string $contentKey): void {
-		$sink = $this->open(path: $outPath, mode: 'wb');
-		$index = 0;
-		$sawFinal = false;
+	private function decryptSegments($source, array $target): void {
+		$sink = $this->open(path: $target['outPath'], mode: 'wb');
 		try {
-			while (($lengthBytes = (string)fread($source, 4)) !== '') {
-				$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
-				$nonce = (string)fread($source, 12);
-				$cipher = '';
-				if ($length > 0) {
-					$cipher = (string)fread($source, $length);
-				}
-
-				$tag = (string)fread($source, 16);
-				$final = $this->atEnd(handle: $source);
-				$plain = openssl_decrypt($cipher, 'aes-256-gcm', $contentKey, OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $index, final: $final));
-				if ($plain === false) {
-					throw new InvalidArgumentException('The backup was changed or cut off');
-				}
-
-				fwrite($sink, $plain);
-				$sawFinal = $final;
-				$index++;
-			}
+			$sawFinal = $this->writeSegments(streams: ['source' => $source, 'sink' => $sink], contentKey: $target['contentKey']);
 		} finally {
 			fclose($sink);
 		}
@@ -255,6 +280,72 @@ class ArchiveCipher {
 			throw new InvalidArgumentException('The backup was changed or cut off');
 		}
 	}//end decryptSegments()
+
+	/**
+	 * Decrypt each segment and write it to the sink.
+	 *
+	 * @param array{source:resource,sink:resource} $streams The open encrypted and plaintext files
+	 * @param string $contentKey The content key
+	 *
+	 * @return bool Whether the last segment read was marked final
+	 */
+	private function writeSegments(array $streams, string $contentKey): bool {
+		$index = 0;
+		$sawFinal = false;
+		while (($lengthBytes = (string)fread($streams['source'], 4)) !== '') {
+			$segment = $this->decryptSegment(
+				source: $streams['source'],
+				segment: ['lengthBytes' => $lengthBytes, 'contentKey' => $contentKey, 'index' => $index]
+			);
+			fwrite($streams['sink'], $segment['plain']);
+			$sawFinal = $segment['final'];
+			$index++;
+		}
+
+		return $sawFinal;
+	}//end writeSegments()
+
+	/**
+	 * Read and authenticate one segment.
+	 *
+	 * @param resource $source                                               The archive, positioned after the segment length
+	 * @param array{lengthBytes: string, contentKey: string, index: int} $segment The four length bytes already read, the
+	 *                                                                       content key and the segment index
+	 *
+	 * @return array{plain: string, final: bool} The plaintext and whether it was the last segment
+	 *
+	 * @throws InvalidArgumentException When the segment does not authenticate
+	 */
+	private function decryptSegment($source, array $segment): array {
+		$parts = $this->readSegmentParts(source: $source, lengthBytes: $segment['lengthBytes']);
+		$final = $this->atEnd(handle: $source);
+		$aad = $this->aad(index: $segment['index'], final: $final);
+		$plain = openssl_decrypt($parts['cipher'], 'aes-256-gcm', $segment['contentKey'], OPENSSL_RAW_DATA, $parts['nonce'], $parts['tag'], $aad);
+		if ($plain === false) {
+			throw new InvalidArgumentException('The backup was changed or cut off');
+		}
+
+		return ['plain' => $plain, 'final' => $final];
+	}//end decryptSegment()
+
+	/**
+	 * Read the nonce, ciphertext and tag of one segment.
+	 *
+	 * @param resource $source The archive, positioned after the segment length
+	 * @param string $lengthBytes The four length bytes already read
+	 *
+	 * @return array{nonce: string, cipher: string, tag: string}
+	 */
+	private function readSegmentParts($source, string $lengthBytes): array {
+		$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
+		$nonce = (string)fread($source, 12);
+		$cipher = '';
+		if ($length > 0) {
+			$cipher = (string)fread($source, $length);
+		}
+
+		return ['nonce' => $nonce, 'cipher' => $cipher, 'tag' => (string)fread($source, 16)];
+	}//end readSegmentParts()
 
 	/**
 	 * The additional data that binds a segment to its place.

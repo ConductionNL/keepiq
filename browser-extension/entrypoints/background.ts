@@ -3,12 +3,13 @@
  * every account, key and request; the popup only renders what it returns.
  * Listeners are registered synchronously so an MV3 wake re-registers them.
  */
-
 import type { Browser } from 'wxt/browser'
 import { setUnauthorizedHandler } from '@/src/api/client'
 import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
 import { clearIntent } from '@/src/add-intent'
 import { captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, showPending } from '@/src/autofill/capture-queue'
+import { onCodeFieldAppeared, onPageComplete } from '@/src/autofill/code-after-login'
+import { forgetCodeIntent } from '@/src/autofill/code-intent'
 import { registerDefaultManager } from '@/src/autofill/default-manager'
 import { handleFillRequest } from '@/src/autofill/fill'
 import { forgetTab, recordFrame } from '@/src/autofill/frames'
@@ -30,7 +31,6 @@ import { refreshToolbar, registerToolbarListeners } from '@/src/toolbar-icon'
 import { handleVaultPasskey } from '@/src/vault/passkey-api'
 import { SYNC_ALARM } from '@/src/vault/sync'
 import { enforce, onIdleStateChanged, onPopupClosed, onPopupOpened, syncAlarm, TIMEOUT_ALARM } from '@/src/vault/timeout'
-
 /** Popup kinds that change what the context menu shows; locks, logouts and syncs reach it by broadcast. */
 const MENU_CHANGES = new Set(['accounts.add', 'accounts.reauthenticate', 'accounts.switch', 'vault.unlock', 'passkey.verify', 'account.settings.set', 'fill.request'])
 /** Popup kinds that change the active account, which closes every inline list and drops every capture; locks and logouts do so by broadcast. */
@@ -50,6 +50,12 @@ function onPageReady(msg: Extract<ContentToBackground, { kind: 'page_ready' }>, 
 }
 
 type Sender = Browser.runtime.MessageSender
+
+/** A code field appeared in a tab's top frame without a page load; the URL is the sender's, never the message's. */
+function onCodeField(sender: Sender): void {
+	if (sender.frameId !== 0) return
+	void onCodeFieldAppeared(sender.tab!.id!, sender.url).catch((error: unknown) => console.error('[keepiq] code field', error))
+}
 type PopupMessage = PopupToBackground | HandledRequest | FillRequest | PasskeyPopupRequest | VaultPasskeyRequest
 
 /** The reply to a content script's question; `null` for the fire-and-forget kinds. */
@@ -59,8 +65,17 @@ function contentReply(m: ContentToBackground, sender: Sender): Promise<unknown> 
 	return null
 }
 
-function onContentEvent(m: ContentToBackground, sender: Sender): void {
+/** The page-level kinds: a page announced itself, or a code field appeared on it. */
+type PageEvent = Extract<ContentToBackground, { kind: 'page_ready' | 'code_field' }>
+const PAGE_KINDS: ReadonlySet<string> = new Set(['page_ready', 'code_field'])
+
+function onPageEvent(m: PageEvent, sender: Sender): void {
 	if (m.kind === 'page_ready') onPageReady(m, sender)
+	else onCodeField(sender)
+}
+
+function onContentEvent(m: ContentToBackground, sender: Sender): void {
+	if (PAGE_KINDS.has(m.kind)) onPageEvent(m as PageEvent, sender)
 	else if (m.kind === 'inline.closed') void closedByHost(m, sender).catch(() => {})
 	else if (m.kind === 'capture.submitted') void captureSubmitted(m, sender).catch((error: unknown) => console.error('[keepiq] capture', error))
 	else if (m.kind === 'capture.reshow') void reshow(sender).catch(() => {})
@@ -145,17 +160,12 @@ export default defineBackground(() => {
 		if (page === 'popup') return onPopupMessage(msg as PopupMessage, sender, sendResponse)
 	})
 
-	browser.tabs.onUpdated.addListener((tabId, change) => {
-		if (change.status === 'loading') forgetTab(tabId)
-	})
-	browser.tabs.onRemoved.addListener((tabId) => forgetTab(tabId))
+	// A tab's frames are forgotten when it starts loading; a pending one-time code is filled when it finishes.
+	browser.tabs.onUpdated.addListener((tabId, change) => onTabUpdated(tabId, change.status))
+	// Closing a tab drops its frames and any pending one-time code.
+	browser.tabs.onRemoved.addListener(onTabRemoved)
 
-	registerMenus()
-	registerInlineSessions()
-	registerCaptureQueue()
-	registerDefaultManager()
-	registerPasskeyCeremonies()
-	registerToolbarListeners()
+	registerFeatureListeners()
 	onBroadcast((message) => {
 		if (message.kind !== 'vault.locked') return
 		const isUnlocked = async (accountId: string) => {
@@ -187,3 +197,24 @@ export default defineBackground(() => {
 		port.onDisconnect.addListener(() => void onPopupClosed())
 	})
 })
+
+/** A tab starts loading (its frames are forgotten) or finishes (a pending one-time code may follow the login). */
+function onTabUpdated(tabId: number, status: string | undefined): void {
+	if (status === 'loading') forgetTab(tabId)
+	if (status === 'complete') void onPageComplete(tabId).catch((error: unknown) => console.error('[keepiq] code after login', error))
+}
+
+function onTabRemoved(tabId: number): void {
+	forgetTab(tabId)
+	void forgetCodeIntent(tabId)
+}
+
+/** Every feature registers its listeners synchronously, so an MV3 wake registers them again. */
+function registerFeatureListeners(): void {
+	registerMenus()
+	registerInlineSessions()
+	registerCaptureQueue()
+	registerDefaultManager()
+	registerPasskeyCeremonies()
+	registerToolbarListeners()
+}

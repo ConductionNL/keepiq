@@ -201,6 +201,36 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 		// Never fail setup over an optional convenience.
 	}
 
+	/*
+	 * Settle the first-run setup wizard for the same reason as the support
+	 * note: CnAppRoot auto-opens it while optional steps are pending, and its
+	 * welcome step is a modal overlay that intercepts every click, so specs
+	 * time out on buttons that are visible the whole time. A spec that tests
+	 * the wizard opens it with `?setup=open`, which ignores this marker.
+	 *
+	 * CnAppRoot keys the close by the manifest's `setup.version`, so it is read
+	 * from the manifest rather than hard-coded: a version bump must not
+	 * silently re-open the wizard under every spec.
+	 */
+	try {
+		const manifest = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
+		)
+		const setupVersion = (manifest.setup && manifest.setup.version) || 0
+		await page.evaluate((key) => {
+			try {
+				window.localStorage.setItem(key, '1')
+			} catch {
+				// Site data blocked: specs then hit the wizard and say so.
+			}
+		}, `cn-setup-wizard-dismissed:keepiq:${setupVersion}`)
+	} catch {
+		// Never fail setup over an optional convenience.
+	}
+
 	await context.storageState({ path: STORAGE_STATE })
 	await browser.close()
 }

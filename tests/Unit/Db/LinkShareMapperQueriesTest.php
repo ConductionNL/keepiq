@@ -22,9 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +42,12 @@ use PHPUnit\Framework\TestCase;
  * deletes that never reach a link someone else now holds; the creator
  * reassignment that remembers the original creator once; and the two
  * conditional usage counters that brake link guessing.
- *
- * @covers \OCA\Keepiq\Db\LinkShareMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\LinkShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(LinkShareMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(LinkShare::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -203,4 +211,25 @@ class LinkShareMapperQueriesTest extends TestCase {
 		$this->assertSame(IQueryBuilder::PARAM_INT, $this->queries[0]['types'][':p1']);
 		$this->assertSame(['update(keepiq_link_shares)', 'set(failed_attempts, :p2)', 'where(eq(token, :p3))'], $this->opsOf(1));
 	}//end testGuardedServeAndReset()
+
+	/**
+	 * The burnt-share purge deletes only rows without a snapshot whose window has passed.
+	 *
+	 * @return void
+	 */
+	public function testBurntPurgeDeletesOnlyWipedRowsPastTheirWindow(): void {
+		$this->affected = [4];
+
+		$this->assertSame(4, $this->mapper()->deleteBurntExpiredBefore(now: new \DateTime('2026-12-24T09:00:00Z')));
+		$this->assertSame(
+			[
+				'delete(keepiq_link_shares)',
+				'where(emptyString(encrypted_secret_snapshot))',
+				'andWhere(isNotNull(expires_at))',
+				'andWhere(lte(expires_at, :p0))',
+			],
+			$this->opsOf(0)
+		);
+		$this->assertSame('statement', $this->ranOf(0));
+	}//end testBurntPurgeDeletesOnlyWipedRowsPastTheirWindow()
 }//end class

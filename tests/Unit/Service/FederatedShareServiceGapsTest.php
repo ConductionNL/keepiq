@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
@@ -33,20 +34,26 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerRecipient;
+use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Service\FederatedShareService
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\PartnerShareRevoker
- */
+#[CoversClass(FederatedShareService::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(PartnerShareRevoker::class)]
+#[UsesClass(PartnerRecipient::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareServiceGapsTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 
@@ -91,21 +98,21 @@ class FederatedShareServiceGapsTest extends TestCase {
 	 * @return FederatedShareService
 	 */
 	private function service(): FederatedShareService {
-		$this->mapper   = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->sources  = $this->createMock(originalClassName: FederatedShareSources::class);
-		$this->root     = $this->createMock(originalClassName: FederationRootService::class);
-		$this->cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
-		$this->audit    = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
+		$this->sources = $this->createMock(FederatedShareSources::class);
+		$this->root = $this->createMock(FederationRootService::class);
+		$this->cloudIds = $this->createMock(ICloudIdManager::class);
+		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
 
 		return new FederatedShareService(
 			shareMapper: $this->mapper,
 			sources: $this->sources,
-			partners: $this->createMock(originalClassName: FederationPartnerService::class),
+			partners: $this->createStub(FederationPartnerService::class),
 			root: $this->root,
 			cloudIdManager: $this->cloudIds,
-			messenger: $this->createMock(originalClassName: FederatedShareMessenger::class),
-			random: $this->createMock(originalClassName: ISecureRandom::class),
-			delivery: $this->createMock(originalClassName: FederatedNotificationDelivery::class),
+			messenger: $this->createStub(FederatedShareMessenger::class),
+			random: $this->createStub(ISecureRandom::class),
+			delivery: $this->createStub(FederatedNotificationDelivery::class),
 			audit: $this->audit,
 		);
 	}//end service()
@@ -136,7 +143,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('federation_unavailable');
-		$service->create(secretId: 's-1', userId: 'alice', recipientCloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-1', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateRefusesWhenFederationIsUnavailable()
 
 	/**
@@ -147,11 +154,11 @@ class FederatedShareServiceGapsTest extends TestCase {
 	public function testCreateReportsAMissingSecretAsNotFound(): void {
 		$service = $this->service();
 		$this->root->method('isSupported')->willReturn(true);
-		$this->sources->method('find')->with('s-404')->willThrowException(new DoesNotExistException('gone'));
+		$this->sources->expects($this->once())->method('find')->with('s-404')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('Secret not found');
-		$service->create(secretId: 's-404', userId: 'alice', recipientCloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-404', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateReportsAMissingSecretAsNotFound()
 
 	/**
@@ -168,7 +175,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('unknown_recipient');
-		$service->create(secretId: 's-1', userId: 'alice', recipientCloudId: 'not a cloud id', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-1', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'not a cloud id', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateReportsAnUnresolvableRecipient()
 
 	/**
@@ -178,7 +185,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 	 */
 	public function testSuspendFallsBackToUnverifiedForAnEmptyReason(): void {
 		$service = $this->service();
-		$row     = new FederatedShare();
+		$row = new FederatedShare();
 		$row->setId('fs-1');
 		$row->setOwnerId('alice');
 		$row->setStatus(FederatedShare::STATUS_ACTIVE);
@@ -203,11 +210,11 @@ class FederatedShareServiceGapsTest extends TestCase {
 	 */
 	public function testSuspendForPartnerSkipsSharesNoLongerActive(): void {
 		$service = $this->service();
-		$live    = new FederatedShare();
+		$live = new FederatedShare();
 		$live->setId('fs-live');
 		$gone = new FederatedShare();
 		$gone->setId('fs-gone');
-		$this->mapper->method('findByPartner')->with(partnerId: 'p-1')->willReturn([$gone, $live]);
+		$this->mapper->method('findByPartner')->willReturnMap([['p-1', [$gone, $live]]]);
 		$this->mapper->method('updateIfActive')->willReturnCallback(
 			callback: static fn (FederatedShare $share): int => ($share->getId() === 'fs-live' ? 1 : 0)
 		);

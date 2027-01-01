@@ -34,12 +34,14 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\SecretRequestController;
 use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the user-facing secret-request controller.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestControllerTest extends TestCase {
 	/**
 	 * The service mock.
@@ -70,13 +73,13 @@ class SecretRequestControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->service = $this->createMock(SecretRequestService::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new SecretRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $session,
 		);
@@ -95,7 +98,7 @@ class SecretRequestControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key) => $body[$key] ?? null
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -279,11 +282,11 @@ class SecretRequestControllerTest extends TestCase {
 		$schemas = ['PIN' => ['type' => 'string', 'hidden' => true]];
 		$this->service->expects($this->once())
 			->method('create')
-			->with('sec-1', 'suite-1', new RequestedFields(names: ['PIN'], schemas: $schemas), false, null, 'alice')
+			->with(new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['PIN'], schemas: $schemas)), 'alice')
 			->willReturn($this->made());
 		$this->service->expects($this->once())
 			->method('createForApplication')
-			->with('sec-1', 'app-1', new RequestedFields(names: ['PIN'], schemas: $schemas), null, 'alice')
+			->with('app-1', new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['PIN'], schemas: $schemas)), 'alice')
 			->willReturn($this->made());
 
 		$controller = $this->controllerWithBody(body: ['fieldSchemas' => $schemas]);
@@ -301,7 +304,7 @@ class SecretRequestControllerTest extends TestCase {
 	public function testABodySchemaThatIsNoObjectIsReadAsNone(): void {
 		$this->service->expects($this->once())
 			->method('create')
-			->with('sec-1', 'suite-1', new RequestedFields(names: ['PIN']), false, null, 'alice')
+			->with(new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['PIN'])), 'alice')
 			->willReturn($this->made());
 
 		$this->controllerWithBody(body: ['fieldSchemas' => 'PIN'])
@@ -316,10 +319,10 @@ class SecretRequestControllerTest extends TestCase {
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 	 */
 	public function testUnauthenticatedCreateIsRefused(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new SecretRequestController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $session,
 		);

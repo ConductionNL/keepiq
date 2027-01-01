@@ -35,6 +35,7 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,7 +46,7 @@ use Psr\Log\LoggerInterface;
 class SettingsServiceMasterPasswordTest extends TestCase {
 	private SettingsService $service;
 
-	private IAppConfig&MockObject $appConfig;
+	private IAppConfig&Stub $appConfig;
 
 	/**
 	 * The mutable fake app-config store, keyed by config key.
@@ -63,7 +64,7 @@ class SettingsServiceMasterPasswordTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = [];
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -80,17 +81,17 @@ class SettingsServiceMasterPasswordTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			config: $this->createStub(IConfig::class),
+			container: $this->createStub(ContainerInterface::class),
+			groupManager: $this->createStub(IGroupManager::class),
+			userSession: $this->createStub(IUserSession::class),
+			logger: $this->createStub(LoggerInterface::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 		);
 	}//end setUp()
 

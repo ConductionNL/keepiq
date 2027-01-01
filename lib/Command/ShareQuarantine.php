@@ -104,28 +104,78 @@ class ShareQuarantine extends Command {
 			return 1;
 		}
 
+		return $this->applyAction(input: $input, output: $output);
+	}//end execute()
+
+	/**
+	 * Release or drop the row the input names; a refusal prints its message
+	 * and exits 1.
+	 *
+	 * @param InputInterface  $input  The input, with a valid action and row id
+	 * @param OutputInterface $output The output
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	private function applyAction(InputInterface $input, OutputInterface $output): int {
 		try {
-			if ($action === 'release') {
-				$this->quarantine->release(id: $id, force: (bool)$input->getOption('force'));
-				$output->writeln('Released share row '.$id.': it is a live share again.');
+			if ((string)$input->getArgument('action') === 'release') {
+				$this->release(input: $input, output: $output);
 				return 0;
 			}
 
-			$clearRestrictions = (bool)$input->getOption('clear-restrictions');
-			$cleared = $this->quarantine->drop(id: $id, clearRestrictions: $clearRestrictions);
-			$output->writeln('Dropped share row '.$id.'; its copy was kept.');
-			if ($cleared === true) {
-				$output->writeln('The copy\'s use-only flag and access end date were cleared.');
-			} elseif ($clearRestrictions === true) {
-				$output->writeln('The copy\'s restrictions were left as they are: the row\'s recipient does not hold it.');
-			}
+			$this->drop(input: $input, output: $output);
 		} catch (InvalidArgumentException $exception) {
 			$output->writeln('<error>'.$exception->getMessage().'</error>');
 			return 1;
 		}
 
 		return 0;
-	}//end execute()
+	}//end applyAction()
+
+	/**
+	 * Release one quarantined row and report it.
+	 *
+	 * @param InputInterface  $input  The input, with the row id
+	 * @param OutputInterface $output The output
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the quarantine refuses the release
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	private function release(InputInterface $input, OutputInterface $output): void {
+		$id = (string)$input->getArgument('id');
+		$this->quarantine->release(id: $id, force: (bool)$input->getOption('force'));
+		$output->writeln('Released share row '.$id.': it is a live share again.');
+	}//end release()
+
+	/**
+	 * Drop one quarantined row, keep its copy and report what happened to the
+	 * copy's restrictions.
+	 *
+	 * @param InputInterface  $input  The input, with the row id
+	 * @param OutputInterface $output The output
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the quarantine refuses the drop
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	private function drop(InputInterface $input, OutputInterface $output): void {
+		$id = (string)$input->getArgument('id');
+		$clearRestrictions = (bool)$input->getOption('clear-restrictions');
+		$cleared = $this->quarantine->drop(id: $id, clearRestrictions: $clearRestrictions);
+		$output->writeln('Dropped share row '.$id.'; its copy was kept.');
+		if ($cleared === true) {
+			$output->writeln('The copy\'s use-only flag and access end date were cleared.');
+		} elseif ($clearRestrictions === true) {
+			$output->writeln('The copy\'s restrictions were left as they are: the row\'s recipient does not hold it.');
+		}
+	}//end drop()
 
 	/**
 	 * Print the quarantined rows.
@@ -188,11 +238,27 @@ class ShareQuarantine extends Command {
 	 *
 	 * @return string
 	 */
-	private function restrictions(ShareTarget $row, ?Secret $copy): string {
+	private function restrictions(ShareTarget $row, Secret|null $copy): string {
 		if ($copy === null) {
 			return 'copy gone';
 		}
 
+		$notes = $this->copyNotes(copy: $copy);
+		if ($row->getExpiresAt() !== null) {
+			$notes[] = 'share ends '.$row->getExpiresAt()->format('Y-m-d H:i:s');
+		}
+
+		return implode(', ', $notes);
+	}//end restrictions()
+
+	/**
+	 * The restrictions written onto the copy itself.
+	 *
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return string[]
+	 */
+	private function copyNotes(Secret $copy): array {
 		$notes = [];
 		if ($copy->getUseOnly() === true) {
 			$notes[] = 'copy use-only';
@@ -202,10 +268,6 @@ class ShareQuarantine extends Command {
 			$notes[] = 'copy access ends '.$copy->getAccessExpiresAt()->format('Y-m-d H:i:s');
 		}
 
-		if ($row->getExpiresAt() !== null) {
-			$notes[] = 'share ends '.$row->getExpiresAt()->format('Y-m-d H:i:s');
-		}
-
-		return implode(', ', $notes);
-	}//end restrictions()
+		return $notes;
+	}//end copyNotes()
 }//end class

@@ -12,17 +12,17 @@ No Keepiq MCP tool SHALL return, embed, reference by value, or provide a path to
 - **WHEN** an agent asks a Keepiq tool for the password of an entry
 - **THEN** no tool exists that returns a value, and `listEntries` returns the entry's metadata only
 - **AND** the response contains none of `key`, `login`, `additionalFields`, `totp`, `passkeys`, `encryptionSuiteId`
-@e2e exclude allow-list contract with no UI surface; covered by PHPUnit (tests/unit/Mcp/MetadataAllowListTest.php asserting every result key ∈ allow-list, positive control with a poisoned fixture).
+@e2e exclude allow-list contract with no UI surface; covered by tests/Unit/Mcp/MetadataAllowListTest.php::testEachTypeProjectsOntoItsOwnKeys and tests/Unit/Mcp/McpSurfaceTest.php::testAllowListStripsSecretMaterial (phpunit).
 
 #### Scenario: New entity fields do not leak by default
 - **WHEN** a new plaintext column is added to `Secret` in a later change
 - **THEN** it MUST NOT appear in any tool result until this capability's allow-list is explicitly extended
-@e2e exclude static allow-list contract; covered by PHPUnit.
+@e2e exclude static allow-list contract; covered by tests/Unit/Mcp/MetadataAllowListTest.php::testEachTypeProjectsOntoItsOwnKeys (a full row projects onto exactly its own keys, so a new column stays out) and ::testNullKeptNonScalarsDroppedAbsentKeysOmitted (phpunit).
 
 #### Scenario: No side-effecting method carries the attribute
 - **WHEN** the codebase is scanned for `#[McpTool]`
 - **THEN** it appears only on the read methods named in this capability, and on no method that decrypts, exports, shares, links, leases, rotates, imports, or deletes
-@e2e exclude static reflection assertion; covered by PHPUnit (tests/unit/Mcp/ScannableSurfaceTest.php).
+@e2e exclude static reflection assertion; covered by tests/Unit/Mcp/McpSurfaceTest.php::testScannableSurfaceIsExactlyThreeReadTools (every #[McpTool] in lib/ found by reflection: exactly listEntries, expiryReport and rotationStatus, each read-only, not destructive, scope read; phpunit, run green locally).
 
 ### Requirement: Metadata-Only Entry Listing Tool
 The system MUST expose `keepiq.listEntries` (`#[McpTool(name: 'listEntries', scope: 'read', readOnlyHint: true)]`) returning, for the invoking user's accessible entries (owned and shared copies, via the same access resolution as `SecretService::list()`), exactly: `id`, `name`, `url`, `typeId`, `folderId`, `expiresAt`, `keyUpdatedAt`, `possiblyCompromisedAt`, `tombstonedAt`. It MAY accept `folderId`, `typeId`, and a name `query` filter. It MUST be scoped to the session user; it MUST NOT accept a user parameter, and MUST return an empty list (not an error) when the user's vault is locked or has no active suite — the vault's metadata is readable server-side regardless, so no unlock is required, but nothing beyond metadata is ever computed.
@@ -31,13 +31,13 @@ The system MUST expose `keepiq.listEntries` (`#[McpTool(name: 'listEntries', sco
 - **WHEN** an agent invokes `listEntries` with `query: "staging"`
 - **THEN** matching entries are returned with name/url/type/folder/expiry metadata
 - **AND** no value, ciphertext, or suite identifier is present
-@e2e exclude agent-runtime invocation, no DOM surface; covered by PHPUnit + the MCP surface probe.
+@e2e exclude agent-runtime invocation, no DOM surface; covered by tests/Unit/Mcp/EntryMetadataToolsTest.php::testSearchPathFiltersByTypeAndReindexes and tests/Unit/Mcp/McpSurfaceTest.php::testListEntriesIsMetadataOfTheSessionUserOnly (phpunit).
 
 #### Scenario: Another user's vault is invisible
 - **WHEN** the tool is invoked by user A
 - **THEN** results contain only entries A can access through Keepiq's own authorization (owned, shared-to-A, team folders A belongs to)
 - **AND** no parameter allows naming another principal
-@e2e exclude access-scope contract; covered by PHPUnit mirroring the SecretService list authorization tests.
+@e2e exclude access-scope contract; covered by tests/Unit/Mcp/McpSurfaceTest.php::testListEntriesIsMetadataOfTheSessionUserOnly (phpunit).
 
 ### Requirement: Expiry Report Tool
 The system MUST expose `keepiq.expiryReport` (`#[McpTool(name: 'expiryReport', scope: 'read', readOnlyHint: true)]`, parameter `withinDays` default 30, max 365) returning the invoking user's certificates (from `CertificateLifecycleService::inventory()` rows: entry `id`/`name`, `subject`, `issuer`, `serial`, `notAfter`, days remaining) and secrets with `expiresAt` inside the window, plus already-expired ones flagged `expired: true`. It MUST NOT include CA/suite private material, PEM bodies, fingerprints of private keys, or the certificate secret's value; `fingerprintSha256` of the public certificate MAY be included. Admin callers see their own principal's view only.
@@ -46,11 +46,12 @@ The system MUST expose `keepiq.expiryReport` (`#[McpTool(name: 'expiryReport', s
 - **WHEN** an agent invokes `expiryReport` with `withinDays: 30`
 - **THEN** every certificate entry of the caller whose `notAfter` falls within 30 days is listed with subject, issuer, serial, `notAfter`, and days remaining
 - **AND** the response contains no PEM, no private key, no secret value
-@e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Mcp/ExpiryReportToolTest.php) with fixtures at the 90/30/7 thresholds.
+@e2e exclude agent-runtime invocation; covered by tests/Unit/Mcp/McpSurfaceTest.php::testExpiryReportThresholds (fixtures at the 90/30/7 thresholds, entry fields, no PEM or ciphertext) and tests/Unit/Mcp/ExpiryReportToolsTest.php::testDaysRemainingRoundsDown (phpunit, run green locally).
 
 #### Scenario: Window bounds are enforced
 - **WHEN** `withinDays` is above 365 or below 0
 - **THEN** the tool returns a validation error and no report
+@e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testExpiryWindowBounds (phpunit)
 
 ### Requirement: Rotation Status Tool
 The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus', scope: 'read', readOnlyHint: true)]`) returning the invoking user's open rotation flags from `RotationFlagService::openFlags()` — entry `id`/`name`, `reason`, `status`, `flaggedAt`, `keyUpdatedAtAtFlag` (the rotation proof time frozen at flag time: the password's `key_updated_at`, or for a `suite_compromise` flag the latest change of the password, TOTP seed or passkeys) — and aggregate counts (open, overdue by policy, compromised). It MUST NOT resolve, dismiss, or create flags; rotation remains a client-side re-encryption plus a human `markRotated` in the app.
@@ -59,11 +60,12 @@ The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus
 - **WHEN** an agent invokes `rotationStatus`
 - **THEN** the caller's open flags are listed with reason and timing metadata, plus counts
 - **AND** no flag's state changes
-@e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Mcp/RotationStatusToolTest.php).
+@e2e exclude agent-runtime invocation; covered by tests/Unit/Mcp/McpSurfaceTest.php::testRotationStatusChangesNothing (open flags with reason and timing, counts, no flag written) and tests/Unit/Mcp/RotationStatusToolsTest.php::testForeignRowsAreSkipped (phpunit, run green locally).
 
 #### Scenario: Marking rotated is not offered
 - **WHEN** an agent enumerates Keepiq's tool surface
 - **THEN** no tool marks a flag rotated, dismisses it, or flags a secret
+@e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testScannableSurfaceIsExactlyThreeReadTools (the only #[McpTool] methods are listEntries, expiryReport and rotationStatus, all read-only) and ::testRotationStatusChangesNothing (phpunit, run green locally)
 
 ### Requirement: Surface Is Exposed Only Through The Scannable-Services Opt-In
 `lib/Mcp/KeepiqScannableServices.php` MUST implement `OCA\OpenRegister\Mcp\IMcpScannableServices`, MUST be registered under the `IMcpScannableServices::keepiq` DI alias, and MUST list exactly the classes carrying the three read tools. Keepiq MUST NOT register an `IMcpToolProvider`, MUST NOT declare `x-openregister-mcp` on any register (nothing to derive; vault rows never enter OR per the `integration-boundary` capability), and MUST NOT expose any write tool. Tool visibility is governed by OpenRegister's default-deny grant whitelist; Keepiq MUST NOT implement a parallel grant system.
@@ -85,7 +87,7 @@ The surface MUST exist only when OpenRegister is installed and enabled, because 
 - **GIVEN** an instance where OpenRegister is not installed
 - **WHEN** Keepiq registers and boots, and a user works through the vault
 - **THEN** `Application::register()` MUST complete with the alias registered, and no `OCA\OpenRegister\Mcp\…` name and no `OCA\Keepiq\Mcp\…` class MUST be autoloaded during the request
-@e2e exclude bootstrap wiring — no UI surface; covered by a unit test that registers McpRegistrar against a recording context and autoloader.
+@e2e exclude bootstrap wiring, no UI surface; covered by tests/Unit/Mcp/McpSurfaceTest.php::testAliasIsRegisteredInertly (phpunit: registers against a recording context and autoloader).
 
 #### Scenario: With OpenRegister the tools appear without extra setup
 - **GIVEN** an instance where OpenRegister is installed and enabled, and an agent with a Keepiq read grant
@@ -100,4 +102,4 @@ Every tool invocation MUST be recorded through the existing `AuditService` with 
 - **WHEN** `expiryReport` is invoked by an agent acting for user A
 - **THEN** an audit entry exists attributed `mcp` / A with the tool name and result count
 - **AND** the entry contains no entry names, subjects, or values
-@e2e exclude audit-contract; covered by PHPUnit (AuditService tests extended).
+@e2e exclude audit contract; covered by tests/Unit/Mcp/McpSurfaceTest.php::testCallsAreAuditedAsAgentReads and tests/Unit/Mcp/McpToolContextTest.php::testAuditDispatchesOneMcpEvent (phpunit).

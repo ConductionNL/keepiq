@@ -22,6 +22,7 @@ The system MUST move a user-owned secret to the trash when its owner deletes it 
 - **THEN** the secret disappears from the owner's vault list and appears in the Trash view
 - **AND** the colleague can no longer open their shared copy
 - **AND** the audit trail records a `secret.trashed` event
+- @e2e exclude covered by tests/Unit/Service/SecretTrashServiceTest.php::testTrashRevokesSharingAndKeepsTheSecret and tests/Unit/Db/SecretStateFilterTest.php::testEachStateMeansItsConditions (phpunit)
 
 #### Scenario: The delete dialog tells the truth
 
@@ -30,6 +31,7 @@ The system MUST move a user-owned secret to the trash when its owner deletes it 
 - **WHEN** the dialog is shown
 - **THEN** it says the secret moves to the trash for the retention period and that its shares end now
 - **AND** it does not say that there is no trash
+- @e2e exclude covered by tests/dialogs/TrashDeleteCopy.spec.js::says one secret goes to the trash and its shares end now (vitest)
 
 ### Requirement: Restoring and purging trashed secrets
 
@@ -42,6 +44,7 @@ The system MUST let the owner restore a trashed secret through `POST /api/v1/sec
 - **WHEN** the owner opens the Trash view, selects that secret and chooses Restore
 - **THEN** the secret is back in the vault list with the same value, attachments and version history
 - **AND** it has no shares
+- @e2e exclude covered by tests/Unit/Service/SecretTrashServiceTest.php::testRestoreClearsTheTrashMark (phpunit)
 
 #### Scenario: The retention period ends
 
@@ -65,6 +68,7 @@ The system MUST let the owner restore a trashed secret through `POST /api/v1/sec
 The system MUST let the owner archive a live secret through `POST /api/v1/secrets/{id}/archive` and bring it back through `POST /api/v1/secrets/{id}/unarchive`. An archived secret MUST NOT appear in the default vault list, in-app search, Nextcloud unified search, the browser extension's match results or the password health report. Archiving MUST keep the secret's shares, and MUST NOT change what recipients see in their own vaults. An export carries archived secrets (`state=kept`) and never trashed ones. The Archive view at /archive lists archived secrets.
 
 #### Scenario: A vault owner archives a login for a retired system
+@e2e exclude Covered by tests/components/SecretDetailSidebar.more.spec.js 'archives the secret and closes the sidebar' (Archive in the sidebar calls changeSecretState(id, 'archive')), tests/store/secretTrashState.spec.js 'archives a login out of the vault list, and the Archive view asks for it' (vitest), and tests/Unit/Db/SecretStateFilterTest.php::testEachStateMeansItsConditions (the live list, which the extension syncs its suggestions from through GET /api/v1/secrets, excludes archived_at rows; the archived state lists them) (phpunit).
 
 
 - **GIVEN** a vault owner with a login for a system that was switched off
@@ -73,6 +77,7 @@ The system MUST let the owner archive a live secret through `POST /api/v1/secret
 - **AND** it is listed in the Archive view
 
 #### Scenario: A vault owner unarchives a login
+@e2e exclude Covered by tests/components/SecretDetailSidebar.more.spec.js 'unarchives an archived secret', tests/store/secretTrashState.spec.js 'unarchives from the Archive view, and the vault list asks for live secrets again' (vitest), tests/Unit/Db/SecretStateFilterTest.php::testEachStateMeansItsConditions (a row with archived_at cleared is live again, so the vault list and the extension's synced suggestions carry it) and tests/Unit/Db/SecretMapperQueriesTest.php::testSearchesMatchLiveRows (search matches live rows) (phpunit).
 
 
 - **GIVEN** an archived login

@@ -33,30 +33,31 @@ by the same path. The server MUST never receive the plaintext value.
 The dialog MUST be blocked (disabled) while the vault is locked.
 
 #### Scenario: Create a secret with required fields
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - **WHEN** the user opens the "New secret" dialog, enters a name and a secret value, and submits
 - **THEN** the browser MUST RSA-encrypt the value with the suite certificate
 - **THEN** the system MUST POST the ciphertext and create the secret (HTTP 201)
 - **THEN** the new secret MUST appear in the vault list and its value MUST round-trip: opening it and decrypting MUST return the exact value entered
 
 #### Scenario: Create a secret with additional fields
-@e2e exclude Proven without a browser, and more strongly than a browser could: SecretCreateDialog.additionalFields "sends the members the user added, as one object" pins that the members reach the store, secret-additional-fields "encrypts the members as ONE blob on create" pins the single-blob shape, and additional-fields-crypto "round-trips every member name and value exactly as entered" does it with REAL RSA-4096 keys, including unicode and punctuation a serializer could mangle.
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **WHEN** the user adds one or more named additional fields and submits
 - **THEN** they MUST be stored inside the encrypted `additional_fields` blob
 - **AND** opening the secret and decrypting MUST return every member name and value exactly as entered
 
 #### Scenario: A reserved name is refused as an additional field
-@e2e exclude Dialog-level validation with one shared implementation: additional-fields "refuses every reserved name, with a reason" and "refuses a reserved name whatever its casing" cover the rule, AdditionalFieldsEditor "refuses a reserved name WITH a reason, and emits nothing" and "flags a rename onto a reserved or duplicate name" cover both entry points. Removing the check fails exactly those four and nothing else — verified by injecting it.
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **WHEN** the user tries to add an additional field named `key`, `login` or `url`
 - **THEN** the dialog MUST refuse it and say why
 - **AND** MUST NOT write that value into the Secret's corresponding column
 
 #### Scenario: Create a secret inside the current folder
-@e2e exclude Had NO coverage of any kind until now — carried across PR #270, #282 and #286 as a known gap rather than waived with an exclude claiming coverage that did not exist. Two specs drive it, both real after this merge: SecretCreateDialog.requiredFields "defaults the folder to the one being viewed, and persists it" plus its null-folder-at-the-root counterpart, and SecretCreateDialog.additionalFields "defaults the folder to the one being viewed, and persists it".
+@e2e tests/e2e/workflows/secret-create-dialog-validation.spec.ts
 - **WHEN** the user is viewing a folder and creates a secret
 - **THEN** the dialog's folder field MUST default to that folder and the created secret MUST persist that `folderId`
 
 #### Scenario: Name and value are required
-@e2e exclude Also previously uncovered, from the same gap. Driven by SecretCreateDialog.requiredFields "requires a name AND a value before anything is sent" and "stays blocked while the vault is locked, however complete the form is", and by SecretCreateDialog.additionalFields "requires a name AND a value before anything is sent". Each walks every partial state including whitespace-only and asserts no request is made.
+@e2e tests/e2e/workflows/secret-create-dialog-validation.spec.ts
 - **WHEN** the user submits with an empty name or empty value
 - **THEN** the submit control MUST be disabled and no request MUST be sent
 
@@ -84,28 +85,30 @@ your own secret meant asking a stranger to submit it.
 On a copy shared with the user to view only (user-sharing, "View-Only Copies"), the detail view MUST NOT offer Edit and MUST say "Shared with you to view only. Ask its owner for edit rights to change it."; when the edit dialog learns from the write-context that the copy is view-only, it MUST show the same note and keep Save disabled. Offline the copy's grade is not known, so Edit stays available there and the replay refuses the change (offline-edit-queue).
 
 #### Scenario: A view-only copy offers no Edit
+@e2e exclude Covered by tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'with grade read shows the note and no edit, restore or new request' (the detail view of a copy without a write grade shows no Edit and says it is shared to view only) (vitest).
 - **GIVEN** a secret shared directly with the user
 - **WHEN** the user opens their copy online
 - **THEN** the detail view MUST NOT show Edit and MUST say that it is shared with them to view only
 
 #### Scenario: Edit a secret's value
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - **WHEN** the user edits a secret, changes the value, and saves
 - **THEN** the browser MUST RSA-encrypt the new value and PUT it
 - **THEN** re-opening the secret and decrypting MUST return the updated value
 
 #### Scenario: Edit metadata only
-@e2e exclude Previously uncovered. Driven by SecretEditDialog.metadataOnly — only the name is sent when only the name changed, nothing is sent when nothing changed, and the counterpart that the value IS re-encrypted when it really changes, since the rule is "only CHANGED sensitive fields" rather than "never" — and by SecretEditDialog.additionalFields "alters no ciphertext when only the name changes". Same diff logic: a rename that re-encrypted the blob would also be a rename that loses a concurrent session's members.
+@e2e tests/e2e/workflows/secret-edit-metadata-only.spec.ts
 - **WHEN** the user changes only the name and saves
 - **THEN** the system MUST persist the new name and MUST NOT alter the stored ciphertext
 #### Scenario: Edit an existing additional field
-@e2e exclude Driven by SecretEditDialog.additionalFields "pre-fills the existing members from the decrypted blob" and "sends the whole blob when one member is renamed" / "when a value changes or a member is added"; the decrypt round-trip itself is proven with real keys in additional-fields-crypto. Removing the diff block fails exactly the three write-path tests.
+@e2e tests/e2e/workflows/secret-additional-fields.spec.ts
 - **GIVEN** a secret whose encrypted blob holds a member
 - **WHEN** the user opens Edit
 - **THEN** that member MUST be shown with its decrypted name and value
 - **AND** changing either and saving MUST round-trip through decryption
 
 #### Scenario: Remove the last additional field
-@e2e exclude Driven at three layers, because the distinction is a JavaScript trap rather than a UI one. The write half: SecretEditDialog.additionalFields "sends an EMPTY object when the last member is removed", plus secret-additional-fields "sends an EMPTY blob, not null" and "leaves the stored blob alone when the caller sends nothing" — that pair is what makes empty-versus-absent meaningful. The read half ("re-opening MUST show no additional fields"): SecretDetail.additionalFields "shows NO additional-fields section for an empty blob", added after /opsx-verify found the view rendered the heading over an empty list, since `{}` is truthy AND an object. That state was unreachable before owners could remove a member.
+@e2e exclude Covered by vitest: tests/dialogs/SecretEditDialog.additionalFields.spec.js 'sends an EMPTY object when the last member is removed', tests/store/secret-additional-fields.spec.js 'sends an EMPTY blob, not null, when the last member is removed', tests/vitest/additional-fields-crypto.spec.js 'an empty blob is still ciphertext, and decrypts to no members' and tests/components/SecretDetailSidebar.additionalFields.spec.js 'shows NO additional-fields section for an empty blob' (vitest).
 - **WHEN** the user removes the only remaining member and saves
 - **THEN** the stored blob MUST be empty rather than null
 - **AND** re-opening the secret MUST show no additional fields and no error
@@ -117,10 +120,12 @@ affordance on the secret detail view that moves the secret into a chosen folder
 (or to the vault root) via `secret.updateSecret({ folderId })`.
 
 #### Scenario: Create a folder
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens "New folder", enters a name, and submits
 - **THEN** the system MUST create the folder (HTTP 200) and it MUST appear in the folder tree
 
 #### Scenario: Move a secret into a folder
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens "Move" on a secret and selects a folder
 - **THEN** the system MUST persist the secret's new `folderId`
 - **THEN** the secret MUST appear under that folder's filter in the vault list
@@ -139,17 +144,19 @@ The dialog MUST list existing active link shares for the secret and let the owne
 revoke one.
 
 #### Scenario: Create a public link share
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the owner opens "Share", chooses a usage limit, and creates the link
 - **THEN** the browser MUST encrypt the snapshot with an Argon2id-derived key and POST only the blob
 - **THEN** the dialog MUST show the link URL and the one-time password with copy buttons
 - **THEN** the share token MUST resolve via the public endpoint `GET /api/v1/public/link-shares/{token}`
 
 #### Scenario: Revoke a link share
-@e2e exclude Coverage existed and was simply never annotated: tests/store/share.spec.js "DELETEs and removes the share from the list" asserts both halves of this scenario — the DELETE is issued and the share leaves the list. Found while clearing the gate-19 debt on this spec, not written for it.
+@e2e exclude Covered by tests/components/SecretShareDialog.revoke.spec.js 'deletes the share and drops its row, keeping the other one' (the dialog's revoke button deletes that share and its row leaves the list) (vitest).
 - **WHEN** the owner revokes an existing link share from the dialog
 - **THEN** the system MUST delete it and it MUST disappear from the list
 
 #### Scenario: User-to-user sharing is deferred
+@e2e tests/e2e/workflows/folder-sharing.spec.ts
 - **WHEN** the user opens the share dialog
 - **THEN** a user-to-user share affordance MAY be shown as disabled / "coming soon"
 - **THEN** it MUST NOT issue any request until the `implement-user-sharing` backend exists
@@ -162,6 +169,7 @@ entry (ADR-036). Affordances MUST open dialogs through the injected
 target secret / folder context as props.
 
 #### Scenario: Modal opened via registry dispatcher
+@e2e tests/e2e/workflows/secret-edit-modal.spec.ts
 - **WHEN** the user clicks a write affordance
 - **THEN** the corresponding registry-registered modal MUST mount via `cnOpenModal`
 - **THEN** closing the dialog MUST emit `close` and unmount it
@@ -176,24 +184,28 @@ The inner copy-password control MUST remain independently focusable, and activat
 
 #### Scenario: Opening a secret row via keyboard only
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** the user is tabbing through the vault list with no mouse input
 - **WHEN** the user presses `Tab` until a secret row receives focus and then presses `Enter`
 - **THEN** the system MUST emit the row's `open` event and navigate to that secret's detail view
 
 #### Scenario: Space also activates a focused row
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row has keyboard focus
 - **WHEN** the user presses `Space`
 - **THEN** the system MUST emit the row's `open` event exactly once, matching the click behaviour
 
 #### Scenario: Focused row shows a visible focus indicator
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row receives keyboard focus
 - **WHEN** the row is rendered in that focused state
 - **THEN** the system MUST render a `:focus-visible` outline using an NC CSS custom property, with no hardcoded color value
 
 #### Scenario: Copy control does not trigger row navigation
 
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts
 - **GIVEN** a secret row's inner copy-password control has keyboard focus
 - **WHEN** the user activates it via `Enter` or `Space`
 - **THEN** the system MUST copy the password and MUST NOT also emit the row's `open` event
@@ -202,21 +214,25 @@ The inner copy-password control MUST remain independently focusable, and activat
 The edit dialog MUST send the `updatedAt` of the version it opened on as `baseUpdatedAt` and, on a copy, the source version it opened on as `sourceBaseUpdatedAt`; offline that is the source version the cached row carries. When a merge write-back of the secret saved, the dialog MUST send the versions that write-back wrote instead; one that failed MUST leave them as opened, and one still running when the dialog saves MUST be waited for. Opening the secret while its write-back runs MUST wait for that one instead of starting a second. When no source version is known, the share-save MUST take the source version of its own moment. When the share-save fails, the dialog MUST stay open and show a translated reason: the secret changed meanwhile (`stale`, `stale_source`), a recipient changed during the save (`incomplete` after three attempts), a partner can't be reached, or not being allowed to save for everyone it is shared with. A refusal that is not the share-save's own, such as a vault policy, MUST show the server's own message. After a copy editor's successful save, the dialog MUST say when partner shares receive the change only with the owner's next save.
 
 #### Scenario: The secret changed while the dialog was open
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'shows a stale refusal as translated text and stays open' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a shared secret open in the edit dialog, and another browser saved it in the meantime
 - WHEN the user saves a new password
 - THEN the dialog MUST stay open with a message that the secret changed meanwhile, and nothing MUST be saved
 
 #### Scenario: The owner's change makes a write-back fail
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'refuses a copy held behind a merge write-back that a source change made fail, keeping the versions it opened on' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a copy open in the edit dialog whose merge write-back is still running, and the owner changes the source through a route that leaves the copy as it is (a plain update or the old restore) before it lands
 - WHEN the write-back is refused and the user saves a new password
 - THEN the dialog MUST send the source version it opened on, stay open with a message that the original changed, and nothing MUST be saved
 
 #### Scenario: Opened while the sidebar's write-back runs
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'saves a copy opened while the sidebar's merge write-back runs on the versions that write-back saved, without starting a second' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a copy whose merge write-back the sidebar started, and the user opens it in the edit dialog before that write-back lands
 - WHEN the write-back saves and the user saves a new password
 - THEN no second write-back MUST be sent, and the dialog MUST save on the versions the sidebar's write-back wrote
 
 #### Scenario: A vault policy keeps its own message
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'shows a vault policy refusal with the server's own message' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a work login in a team folder that a vault policy keeps there
 - WHEN the user moves it out and saves
 - THEN the dialog MUST show the policy's own refusal, not the sharing refusal

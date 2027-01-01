@@ -23,7 +23,7 @@ No new entities. User settings use Nextcloud's `OCP\IConfig` for per-user storag
 | `notify_group_shares` | bool | true | V1 | Notification for group share additions |
 | `notify_security` | bool | true | V1 | Notification for compromise/security alerts, and when a group member can now change my secret |
 | `default_secret_type` | string | `login` | V1 | Default type when creating a new secret |
-| `default_view` | string | `list` | V1 | Default vault view (list or folders) |
+| `default_view` | string | `list` | V1 | Default vault view (list, cards or table) |
 
 See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the notification event mapping.
 
@@ -33,6 +33,7 @@ See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the notification event map
 The app MUST provide user settings via `NcAppSettingsDialog` (NOT `NcDialog`), accessible from the app navigation gear icon.
 
 #### Scenario: User opens settings
+@e2e tests/e2e/spec-coverage/keepiq-coverage.spec.ts
 - GIVEN a user clicks the gear icon in the Keepiq navigation
 - WHEN the dialog opens
 - THEN the system MUST display `NcAppSettingsDialog` with user preference sections
@@ -57,13 +58,13 @@ The user MUST be able to configure how long their master password session stays 
 The user MUST be able to toggle notification categories on or off.
 
 #### Scenario: User disables share notifications
-@e2e exclude Verifying that the NC notification is suppressed after toggling off requires triggering a share (unbuilt sharing UI) and asserting no bell notification was sent — not a DOM-only Playwright flow; covered by PHPUnit (NotificationService tests).
 - GIVEN a user sets `notify_shares` to false
 - WHEN another user shares a secret with them
 - THEN the system MUST NOT send a notification for this event
+- @e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testNotifyOptedOutReturnsFalse (phpunit)
 
 #### Scenario: Notification toggle respects categories
-@e2e exclude Category-level notification suppression (V1 feature, `notify_group_shares` unbuilt) requires triggering both share types and asserting delivery differences — covered by PHPUnit, not a single-browser Playwright flow.
+@e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testADirectShareNotifiesWhileGroupShareAdditionsAreOff (notify_shares on, notify_group_shares off: secret_shared is delivered, group_member_added is not) (phpunit)
 - GIVEN a user has `notify_shares` enabled but `notify_group_shares` disabled (V1)
 - WHEN a direct share is created → notification sent
 - AND when a group share addition occurs → notification NOT sent
@@ -72,19 +73,19 @@ The user MUST be able to toggle notification categories on or off.
 The user MUST be able to set a default secret type for new secrets.
 
 #### Scenario: User sets default to api_key
-@e2e exclude V1 feature — default_secret_type preference depends on the secret-creation UI (unbuilt in v0.1); verified via PHPUnit settings persistence test.
 - GIVEN a user sets `default_secret_type` to `api_key`
 - WHEN they create a new secret without specifying a type
 - THEN the type SHOULD default to `api_key` instead of `login`
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.defaultType.spec.js 'opens a new secret as an API key instead of a login when api_key is the saved default' (the create dialog preselects the saved api_key type) and tests/components/DefaultsSection.spec.js 'saves the picked default type' (vitest, run green locally, mutation caught)
 
 ### Requirement: Default View Preference [V1]
 The user MUST be able to choose between list view and folder tree view as their default vault display.
 
-#### Scenario: User prefers folder view
-@e2e exclude V1 feature — folder-view preference depends on the secrets-list/folder-tree UI (unbuilt in v0.1); verified via PHPUnit settings persistence test.
-- GIVEN a user sets `default_view` to `folders`
+#### Scenario: User prefers cards view
+- GIVEN a user sets `default_view` to `cards`
 - WHEN they navigate to the vault
-- THEN the system SHOULD display the folder tree view by default
+- THEN the system SHOULD display the card view by default
+- @e2e exclude covered by tests/views/SecretList.defaultView.spec.js 'opens in the saved view' and 'opens in the list view when nothing usable was saved' (vitest)
 
 ## User Stories
 

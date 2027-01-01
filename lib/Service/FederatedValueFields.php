@@ -155,8 +155,8 @@ class FederatedValueFields {
 	 * @param FederatedShare $row The share
 	 * @param array<string,mixed> $ciphertext The ciphertext
 	 * @param FederationPartnerService $partners The partner allowlist
-	 * @param array<string,mixed>|null $patch The share-save's patch of the owner's row, null outside a share-save
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param PartnerWrite $write The share-save's patch of the owner's row (null outside a share-save) and the head's
+	 *                            value of each field a restore leaves out of the patch
 	 *
 	 * @return void
 	 *
@@ -166,15 +166,9 @@ class FederatedValueFields {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 */
-	public function assertShareStores(
-		FederatedShare $row,
-		array $ciphertext,
-		FederationPartnerService $partners,
-		?array $patch = null,
-		array $kept = [],
-	): void {
-		$mirrors = array_intersect(self::VALUE_FIELDS, array_keys($patch ?? [])) !== [];
-		$needed = $mirrors === true || $this->carriesAny(ciphertext: $ciphertext) === true;
+	public function assertShareStores(FederatedShare $row, array $ciphertext, FederationPartnerService $partners, PartnerWrite $write): void {
+		[$patch, $kept] = [$write->patch, $write->kept];
+		$needed = $this->patchMirrors(patch: $patch) === true || $this->carriesAny(ciphertext: $ciphertext) === true;
 		// A kept field matters only when the entry carries it.
 		$kept = array_intersect_key($kept, $ciphertext);
 		if ($needed === false && $kept === []) {
@@ -183,19 +177,45 @@ class FederatedValueFields {
 
 		$partner = $partners->find(id: (string)$row->getPartnerId());
 		if ($needed === true) {
-			if ($partner === null) {
-				throw new NotFoundException(message: 'Partner not found');
-			}
-
-			$this->assertPartnerStores(partner: $partner, ciphertext: $ciphertext);
-			if ($mirrors === true) {
-				$this->assertMirrorsPatch(partner: $partner, shareId: (string)$row->getId(), ciphertext: $ciphertext, patch: (array)$patch);
-			}
+			$found = $this->storingPartner(partner: $partner, ciphertext: $ciphertext);
+			$this->assertMirrorsPatch(partner: $found, shareId: (string)$row->getId(), ciphertext: $ciphertext, patch: $patch ?? []);
 		}
 
 		// A partner that is gone stores no field, so its kept fields pass, as a plain save would not look it up.
 		$this->assertMirrorsKept(partner: $partner, shareId: (string)$row->getId(), ciphertext: $ciphertext, kept: $kept);
 	}//end assertShareStores()
+
+	/**
+	 * The share's partner, refusing a write whose partner is gone or does not store a value field the write carries.
+	 *
+	 * @param FederationPartner|null $partner The share's partner, null when it is gone
+	 * @param array<string,mixed> $ciphertext The ciphertext
+	 *
+	 * @return FederationPartner
+	 *
+	 * @throws PartnerUpgradeRequiredException
+	 * @throws NotFoundException When the share's partner is gone
+	 */
+	private function storingPartner(?FederationPartner $partner, array $ciphertext): FederationPartner {
+		if ($partner === null) {
+			throw new NotFoundException(message: 'Partner not found');
+		}
+
+		$this->assertPartnerStores(partner: $partner, ciphertext: $ciphertext);
+
+		return $partner;
+	}//end storingPartner()
+
+	/**
+	 * Whether a patch of the owner's row carries a value field.
+	 *
+	 * @param array<string,mixed>|null $patch The patch, null outside a share-save
+	 *
+	 * @return bool
+	 */
+	private function patchMirrors(?array $patch): bool {
+		return array_intersect(self::VALUE_FIELDS, array_keys($patch ?? [])) !== [];
+	}//end patchMirrors()
 
 	/**
 	 * Refuse a restore's entry for a partner that stores `totp` or `passkeys` when it carries a field the restore
@@ -212,13 +232,10 @@ class FederatedValueFields {
 	 * @throws ShareSaveRefusal `copy_fields_mismatch`
 	 */
 	private function assertMirrorsKept(?FederationPartner $partner, string $shareId, array $ciphertext, array $kept): void {
-		$stores = $this->stores(partner: $partner);
+		// Only the fields the entry carries and the partner stores.
+		$kept = array_intersect_key($kept, $ciphertext, array_flip($this->stores(partner: $partner)));
 		foreach ($kept as $field => $headValue) {
-			if (array_key_exists($field, $ciphertext) === false || in_array($field, $stores, true) === false) {
-				continue;
-			}
-
-			if (($this->blob(value: $ciphertext[$field]) === null) !== ($this->blob(value: $headValue) === null)) {
+			if ($this->sameNullness(first: $ciphertext[$field], second: $headValue) === false) {
 				throw new ShareSaveRefusal(
 					error: 'copy_fields_mismatch',
 					message: 'Partner share '.$shareId.' does not carry the '.$field.' the secret keeps'
@@ -242,14 +259,11 @@ class FederatedValueFields {
 	 * @throws ShareSaveRefusal `copy_fields_mismatch`
 	 */
 	private function assertMirrorsPatch(FederationPartner $partner, string $shareId, array $ciphertext, array $patch): void {
-		$stores = $this->stores(partner: $partner);
-		foreach (self::VALUE_FIELDS as $field) {
-			if (array_key_exists($field, $patch) === false || in_array($field, $stores, true) === false) {
-				continue;
-			}
-
+		// Only the fields the patch carries and the partner stores.
+		$fields = array_intersect(self::VALUE_FIELDS, array_keys($patch), $this->stores(partner: $partner));
+		foreach ($fields as $field) {
 			if (array_key_exists($field, $ciphertext) === false
-				|| ($this->blob(value: $ciphertext[$field]) === null) !== ($this->blob(value: $patch[$field]) === null)
+				|| $this->sameNullness(first: $ciphertext[$field], second: $patch[$field]) === false
 			) {
 				throw new ShareSaveRefusal(
 					error: 'copy_fields_mismatch',
@@ -258,6 +272,18 @@ class FederatedValueFields {
 			}
 		}
 	}//end assertMirrorsPatch()
+
+	/**
+	 * Whether two values are both null or both set once read as blobs.
+	 *
+	 * @param mixed $first The first value
+	 * @param mixed $second The second value
+	 *
+	 * @return bool
+	 */
+	private function sameNullness(mixed $first, mixed $second): bool {
+		return ($this->blob(value: $first) === null) === ($this->blob(value: $second) === null);
+	}//end sameNullness()
 
 	/**
 	 * The value fields a partner advertised it stores; none when it advertised nothing or is gone.

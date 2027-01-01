@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -38,6 +39,10 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * Creates, renames and moves folders in the per-owner tree.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create input and the
+ *   sibling-name check travel as NewFolder and FolderPlace value objects,
+ *   which add couplings but no dependency.
  */
 class FolderTreeService {
 	/**
@@ -63,11 +68,8 @@ class FolderTreeService {
 	/**
 	 * Create a folder.
 	 *
-	 * @param string $name The folder name (no slashes)
-	 * @param string|null $parentId The parent folder ID (null = root)
+	 * @param NewFolder $folder The name (no slashes), the parent (null = root) and the optional icon and color keys
 	 * @param string $userId The owning Nextcloud user ID
-	 * @param string|null $customIcon Optional custom icon key (validated by FolderService)
-	 * @param string|null $customColor Optional custom color key (validated by FolderService)
 	 *
 	 * @return Folder
 	 *
@@ -78,13 +80,52 @@ class FolderTreeService {
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
-	public function create(
-		string $name,
-		?string $parentId,
-		string $userId,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): Folder {
+	public function create(NewFolder $folder, string $userId): Folder {
+		$name     = $this->validName(name: $folder->name);
+		$parentId = $this->ownedParentId(folder: $folder, userId: $userId);
+		$place    = new FolderPlace(ownerType: 'user', ownerId: $userId, parentId: $parentId);
+		$this->nameGuard->assertNameUnique(place: $place, name: $name);
+
+		$entity = $this->newFolder(place: $place, folder: $folder);
+		$this->mapper->insert($entity);
+		$this->logger->info("Keepiq: folder '{$name}' created by {$userId}");
+
+		return $entity;
+	}//end create()
+
+	/**
+	 * The new folder's parent id, null for the root (an empty id included),
+	 * after checking the user owns the parent.
+	 *
+	 * @param NewFolder $folder The new folder
+	 * @param string    $userId The owning Nextcloud user ID
+	 *
+	 * @return string|null
+	 *
+	 * @throws NotFoundException When the parent does not exist
+	 * @throws ForbiddenException When the parent is not owned
+	 */
+	private function ownedParentId(NewFolder $folder, string $userId): ?string {
+		if ($folder->parentId === null || $folder->parentId === '') {
+			return null;
+		}
+
+		// Verifies ownership; throws ForbiddenException if not owned.
+		$this->ownership->requireOwned(id: $folder->parentId, userId: $userId);
+
+		return $folder->parentId;
+	}//end ownedParentId()
+
+	/**
+	 * The trimmed folder name, refused when it is empty or holds a slash.
+	 *
+	 * @param string $name The name as given
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the name is invalid
+	 */
+	private function validName(string $name): string {
 		$name = trim($name);
 		if ($name === '') {
 			throw new InvalidArgumentException('Folder name is required');
@@ -94,39 +135,32 @@ class FolderTreeService {
 			throw new InvalidArgumentException('Folder names cannot contain slashes');
 		}
 
-		if ($parentId === '') {
-			$parentId = null;
-		}
+		return $name;
+	}//end validName()
 
-		if ($parentId !== null) {
-			// Verifies ownership; throws ForbiddenException if not owned.
-			$this->ownership->requireOwned(id: $parentId, userId: $userId);
-		}
+	/**
+	 * A new folder entity in its place, with a fresh id and both timestamps now.
+	 *
+	 * @param FolderPlace $place  The owner and parent of the folder
+	 * @param NewFolder   $folder The name and the optional icon and color keys
+	 *
+	 * @return Folder
+	 */
+	private function newFolder(FolderPlace $place, NewFolder $folder): Folder {
+		$now    = new DateTime();
+		$entity = new Folder();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setName(trim($folder->name));
+		$entity->setParentId($place->parentId);
+		$entity->setOwnerType($place->ownerType);
+		$entity->setOwnerId($place->ownerId);
+		$entity->setCustomIcon($folder->customIcon);
+		$entity->setCustomColor($folder->customColor);
+		$entity->setCreatedAt($now);
+		$entity->setUpdatedAt($now);
 
-		$this->nameGuard->assertNameUnique(
-			ownerType: 'user',
-			ownerId: $userId,
-			parentId: $parentId,
-			name: $name
-		);
-
-		$now = new DateTime();
-		$folder = new Folder();
-		$folder->setId(Uuid::uuid4()->toString());
-		$folder->setName($name);
-		$folder->setParentId($parentId);
-		$folder->setOwnerType('user');
-		$folder->setOwnerId($userId);
-		$folder->setCustomIcon($customIcon);
-		$folder->setCustomColor($customColor);
-		$folder->setCreatedAt($now);
-		$folder->setUpdatedAt($now);
-
-		$this->mapper->insert($folder);
-		$this->logger->info("Keepiq: folder '{$name}' created by {$userId}");
-
-		return $folder;
-	}//end create()
+		return $entity;
+	}//end newFolder()
 
 	/**
 	 * Rename a folder.
@@ -145,21 +179,11 @@ class FolderTreeService {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	public function rename(string $id, string $name, string $userId): Folder {
-		$name = trim($name);
-		if ($name === '') {
-			throw new InvalidArgumentException('Folder name is required');
-		}
-
-		if (str_contains($name, '/') === true) {
-			throw new InvalidArgumentException('Folder names cannot contain slashes');
-		}
-
+		$name   = $this->validName(name: $name);
 		$folder = $this->ownership->requireOwned(id: $id, userId: $userId);
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $folder->getParentId(),
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $folder->getParentId()),
 			name: $name,
 			excludeId: $id
 		);
@@ -196,16 +220,11 @@ class FolderTreeService {
 
 		if ($newParentId !== null) {
 			$this->ownership->requireOwned(id: $newParentId, userId: $userId);
-
-			if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
-				throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
-			}
+			$this->assertNotIntoOwnSubtree(id: $id, newParentId: $newParentId);
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $newParentId,
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $newParentId),
 			name: $folder->getName(),
 			excludeId: $id
 		);
@@ -216,4 +235,20 @@ class FolderTreeService {
 
 		return $folder;
 	}//end move()
+
+	/**
+	 * Refuse a move into the folder itself or its own subtree.
+	 *
+	 * @param string $id The folder being moved
+	 * @param string $newParentId The target parent ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the move would create a cycle
+	 */
+	private function assertNotIntoOwnSubtree(string $id, string $newParentId): void {
+		if ($newParentId === $id || in_array($newParentId, $this->mapper->getSubtreeIds($id), true) === true) {
+			throw new InvalidArgumentException('Cannot move a folder into itself or its own subtree');
+		}
+	}//end assertNotIntoOwnSubtree()
 }//end class

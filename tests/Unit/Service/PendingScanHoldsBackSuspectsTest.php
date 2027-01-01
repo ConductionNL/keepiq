@@ -49,25 +49,27 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AccountShareCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\AuditService;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\DeletionReport;
 use OCA\Keepiq\Service\DirectShareRegistrar;
 use OCA\Keepiq\Service\GroupShareService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\PartnerShareRevoker;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\RecipientSecretCopyService;
-use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
-use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareGrantReader;
+use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
-use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareService;
@@ -77,6 +79,7 @@ use OCA\Keepiq\Service\ShareSyncService;
 use OCA\Keepiq\Service\SiemService;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderShareService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -85,7 +88,6 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
 use PHPUnit\Framework\Attributes\DataProvider;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
@@ -222,10 +224,10 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->db,
-					$this->createMock(IAppConfig::class),
-					$this->createMock(LoggerInterface::class),
+					$this->createStub(IAppConfig::class),
+					$this->createStub(LoggerInterface::class),
 					new AuditService(mapper: new AuditEntryMapper(db: $this->db)),
-					$this->createMock(SiemService::class),
+					$this->createStub(SiemService::class),
 				]
 			)
 			->onlyMethods(['heldBack'])
@@ -280,9 +282,9 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 		return new ShareQuarantineScanner(
 			db: ($db ?? $this->db),
 			appConfig: $this->appConfig(pending: $pending),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auditService: new AuditService(mapper: new AuditEntryMapper(db: $this->db)),
-			siem: $this->createMock(SiemService::class),
+			siem: $this->createStub(SiemService::class),
 		);
 	}//end scanner()
 
@@ -319,9 +321,9 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 		return new class(
 			$this->db,
 			$this->appConfig(pending: true),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			new AuditService(mapper: new AuditEntryMapper(db: $this->db)),
-			$this->createMock(SiemService::class),
+			$this->createStub(SiemService::class),
 			(string)$failing->getId(),
 		) extends ShareQuarantineScanner {
 			/**
@@ -410,7 +412,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 	 * @return GroupShareService
 	 */
 	private function groupShares(ShareQuarantineScanner $scanner, ?ShareRevocationService $revocation = null): GroupShareService {
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturn($group);
@@ -422,13 +424,13 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			shareTargetMapper: new ShareTargetMapper(db: $this->db),
 			bulkGrantMapper: new BulkGrantShareTargetMapper(db: $this->db),
 			secretMapper: new SecretMapper(db: $this->db),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			groupManager: $groupManager,
-			notificationService: $this->createMock(NotificationService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			notificationService: $this->createStub(NotificationService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			shareManager: $shareManager,
-			revocationService: ($revocation ?? $this->createMock(ShareRevocationService::class)),
+			revocationService: ($revocation ?? $this->createStub(ShareRevocationService::class)),
 			restrictions: $this->restrictions(scanner: $scanner),
 			quarantineScan: $scanner,
 			db: $this->db,
@@ -447,9 +449,9 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 		return new ShareService(
 			mapper: new ShareTargetMapper(db: $this->db),
 			auth: $this->authorization(),
-			directRegistrar: $this->createMock(DirectShareRegistrar::class),
-			syncService: $this->createMock(ShareSyncService::class),
-			revocationService: $this->createMock(ShareRevocationService::class),
+			directRegistrar: $this->createStub(DirectShareRegistrar::class),
+			syncService: $this->createStub(ShareSyncService::class),
+			revocationService: $this->createStub(ShareRevocationService::class),
 			restrictions: $this->restrictions(scanner: $scanner),
 			quarantineScan: $scanner,
 			db: $this->db,
@@ -504,7 +506,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: new SecretMapper(db: $this->db),
 			db: $this->db,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->authorization(),
 			quarantined: new QuarantinedShareTargetMapper(db: $this->db),
 			quarantineScan: $scanner,
@@ -528,7 +530,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			shareTargetMapper: new ShareTargetMapper(db: $this->db),
 			groupShareMapper: new GroupShareMapper(db: $this->db),
 			teamFolders: $teamFolders,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			quarantineScan: $scanner,
 		);
 	}//end restrictions()
@@ -642,9 +644,9 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			secretMapper: new SecretMapper(db: $this->db),
 			db: $this->db,
 			auth: $this->authorization(),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 			rowJudge: new ShareRowJudge(
 				targets: new ShareTargetMapper(db: $this->db),
 				secrets: new SecretMapper(db: $this->db),
@@ -656,8 +658,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(($pending === true ? 'CIPHERTEXT' : 'EVIL'), $this->storedV()?->getKey());
@@ -736,10 +737,10 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			secretMapper: new SecretMapper(db: $this->db),
 			shareMapper: new ShareTargetMapper(db: $this->db),
 			groupShareMapper: new GroupShareMapper(db: $this->db),
-			stageMapper: $this->createMock(ShareSaveStageMapper::class),
+			stageMapper: $this->createStub(ShareSaveStageMapper::class),
 			delegatedTransfer: new DelegatedSecretTransfer(
-				delegationMapper: $this->createMock(SecretDelegationMapper::class),
-				ownerTransfer: $this->createMock(SecretOwnerTransferService::class),
+				delegationMapper: $this->createStub(SecretDelegationMapper::class),
+				ownerTransfer: $this->createStub(SecretOwnerTransferService::class),
 			),
 			quarantineScan: $this->scanner(pending: $pending),
 			delegateCopies: new DelegateCopyKeeper(
@@ -748,10 +749,11 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 					secrets: new SecretMapper(db: $this->db),
 					scanner: $this->scanner(pending: $pending)
 				),
-				grants: $this->createMock(ShareGrantReader::class),
+				grants: $this->createStub(ShareGrantReader::class),
 				secretMapper: new SecretMapper(db: $this->db),
 				shareMapper: new ShareTargetMapper(db: $this->db),
 			),
+			teamFolders: $this->createStub(AccountTeamFolderCleanup::class),
 		);
 
 		$service->detachGrantedShares(
@@ -807,7 +809,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 	 */
 	public function testARowThePendingScanCannotJudgeWaitsForIt(): void {
 		$row    = $this->plant();
-		$broken = $this->createMock(IDBConnection::class);
+		$broken = $this->createStub(IDBConnection::class);
 		$broken->method('getQueryBuilder')->willThrowException(new RuntimeException('database went away'));
 
 		try {
@@ -835,9 +837,9 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			secretMapper: new SecretMapper(db: $this->db),
 			db: $this->db,
 			auth: $this->authorization(),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 			rowJudge: new ShareRowJudge(
 				targets: new ShareTargetMapper(db: $this->db),
 				secrets: new SecretMapper(db: $this->db),
@@ -849,8 +851,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'x'], ['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(0, $updated);
@@ -1274,7 +1275,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 				suiteMapper: $suites,
 				typeService: $types
 			),
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			restrictions: $this->restrictions(scanner: $this->brokenScanner()),
 			connection: $this->db,
 			rowJudge: $this->shareRowJudge(targets: new ShareTargetMapper(db: $this->db), secrets: new SecretMapper(db: $this->db)),
@@ -1300,7 +1301,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 		$membership = new TeamFolderMember();
 		$membership->setGrade('read');
 		$membership->setUseOnly(true);
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([$membership]);
 		[$suites, $types] = $this->mintingCollaborators();
 
@@ -1315,15 +1316,15 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 				copies: new RecipientSecretCopyFactory(secretMapper: new SecretMapper(db: $this->db), suiteMapper: $suites, typeService: $types),
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
-			notificationService: $this->createMock(NotificationService::class),
+			notificationService: $this->createStub(NotificationService::class),
 			db: $this->db,
-			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			logger: $this->createStub(\Psr\Log\LoggerInterface::class),
 			restrictions: new ShareRestrictionResolver(
 				secretMapper: new SecretMapper(db: $this->db),
 				shareTargetMapper: new ShareTargetMapper(db: $this->db),
 				groupShareMapper: new GroupShareMapper(db: $this->db),
 				teamFolders: $teamFolders,
-				groupManager: $this->createMock(IGroupManager::class),
+				groupManager: $this->createStub(IGroupManager::class),
 				quarantineScan: $this->brokenScanner(),
 			),
 			rowJudge: $this->shareRowJudge(targets: new ShareTargetMapper(db: $this->db)));
@@ -1368,7 +1369,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 	 */
 	public function testAJudgingQueryThatFailsDoesNotAbortTheCallersTransaction(): void {
 		$row = $this->plant();
-		$db  = $this->createMock(IDBConnection::class);
+		$db  = $this->createStub(IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(fn () => $this->db->beginTransaction());
 		$db->method('commit')->willReturnCallback(fn () => $this->db->commit());
 		$db->method('rollBack')->willReturnCallback(fn () => $this->db->rollBack());

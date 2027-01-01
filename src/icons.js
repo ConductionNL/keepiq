@@ -12,6 +12,7 @@
 // Generated from the app's own manifests; every name is verified to exist in
 // vue-material-design-icons.
 
+import AccountArrowRightOutline from 'vue-material-design-icons/AccountArrowRightOutline.vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import ApplicationOutline from 'vue-material-design-icons/ApplicationOutline.vue'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
@@ -41,6 +42,7 @@ import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 
 export default {
+	AccountArrowRightOutline,
 	AccountGroup,
 	ApplicationOutline,
 	ArchiveOutline,

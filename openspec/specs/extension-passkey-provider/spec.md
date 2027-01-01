@@ -16,6 +16,8 @@
 The extension MUST intercept `navigator.credentials.create()` and, on per-site opt-in and while unlocked, generate a WebAuthn key pair client-side, build the attestation, and save the credential as a `passkey`-typed secret through the existing secret-create path (canonical JSON in encrypted `key`, RP id in plaintext `url`).
 
 #### Scenario: Save a newly-created passkey into the vault
+
+@e2e exclude Covered in part by browser-extension/src/passkey/create.test.ts::saves as a new login, then gives the page an attestation whose key is the saved one (the key pair is generated in the extension, the saved login's url is the page origin and the attestation returned to the page carries the saved key); the test shows the credential JSON encrypted in the secret's `passkeys` field, where this scenario still says `key` (vitest).
 - GIVEN an unlocked extension and a page calling `navigator.credentials.create()` for `example.com`
 - WHEN the user opts in
 - THEN the extension MUST generate the key pair client-side, return a valid attestation to the page, and store a `passkey`-typed secret whose `url` is `example.com` and whose credential JSON is encrypted in `key`
@@ -28,6 +30,7 @@ The extension MUST intercept `navigator.credentials.get()`, match stored passkey
 - GIVEN an unlocked extension holding a passkey for `example.com` and a page calling `navigator.credentials.get()` for `example.com`
 - WHEN the user selects it and confirms
 - THEN the extension MUST decrypt the private key in the extension only, sign the assertion client-side, and return it to the page without any plaintext key, challenge, or assertion reaching the server
+- @e2e exclude covered by browser-extension/src/passkey/sign.test.ts::delivers an assertion the passkey’s public key verifies, for the frame’s origin, and records the login’s use and browser-extension/src/passkey/ceremony.test.ts::leaves no decrypted value, key or challenge in storage.local or storage.session after a sign-in (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Signature counter update
 
@@ -37,6 +40,7 @@ The extension MUST report a signature counter in the assertion; a synced (zero) 
 - GIVEN a stored passkey whose counter is `41`
 - WHEN a `get` assertion completes with it
 - THEN the assertion counter MUST be `42` and the extension MUST persist `42` via a secret update
+- @e2e exclude covered by browser-extension/src/passkey/sign.test.ts::the signature counter on Keepiq: saves an own login’s counter one up, then signs with the saved value, the other entry byte for byte (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Per-site opt-in and platform fall-through
 
@@ -46,6 +50,7 @@ The extension MUST show a per-site consent prompt before any ceremony and MUST f
 - GIVEN a page invoking `navigator.credentials.get()` and a consent prompt for the RP origin
 - WHEN the user declines
 - THEN the extension MUST NOT sign, and the ceremony MUST proceed with the platform authenticator
+- @e2e exclude covered by browser-extension/src/passkey/ceremony.test.ts::passkey.fallback ends the ceremony with {"type":"fallback"} and closes the window, also while locked (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Zero-knowledge and unlock gating
 
@@ -55,6 +60,7 @@ The extension MUST set the user-verification flag only while unlocked, MUST prom
 - GIVEN a locked extension and a page calling `navigator.credentials.get()`
 - WHEN the ceremony reaches signing
 - THEN the extension MUST require the master password before signing and MUST NOT set user verification until unlocked
+- @e2e exclude covered by browser-extension/src/passkey/ceremony.test.ts::refuses a pick while locked, before verification where required, and of a passkey not offered, ::counts unlocking in the window as verification, and lists the passkey only after it and browser-extension/src/passkey/sign.test.ts::sets the user-verified flag only when verified (extension vitest, run with npm test in browser-extension)
 
 ## User Stories
 

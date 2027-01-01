@@ -31,16 +31,21 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use OCA\Keepiq\Service\MigrationRecordRef;
 use OCA\Keepiq\Service\MigrationWorkService;
+use OCA\Keepiq\Service\ResealedFields;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests the commit transactions.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationWorkCommitTest extends TestCase {
 
 	/**
@@ -51,24 +56,24 @@ class MigrationWorkCommitTest extends TestCase {
 	private MigrationWorkService $service;
 
 	/**
-	 * @var SecretMapper&MockObject
+	 * @var SecretMapper&Stub
 	 */
 	private SecretMapper&MockObject $secretMapper;
 
 	/**
-	 * @var SecretVersionMapper&MockObject
+	 * @var SecretVersionMapper&Stub
 	 */
-	private SecretVersionMapper&MockObject $versionMapper;
+	private SecretVersionMapper&Stub $versionMapper;
 
 	/**
 	 * @var AttachmentGrantMapper&MockObject
 	 */
-	private AttachmentGrantMapper&MockObject $grantMapper;
+	private AttachmentGrantMapper&Stub $grantMapper;
 
 	/**
 	 * @var MigrationFailureMapper&MockObject
 	 */
-	private MigrationFailureMapper&MockObject $failureMapper;
+	private MigrationFailureMapper&Stub $failureMapper;
 
 	/**
 	 * @var IDBConnection&MockObject
@@ -82,11 +87,11 @@ class MigrationWorkCommitTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->versionMapper = $this->createMock(SecretVersionMapper::class);
-		$this->grantMapper = $this->createMock(AttachmentGrantMapper::class);
-		$this->failureMapper = $this->createMock(MigrationFailureMapper::class);
+		$this->versionMapper = $this->createStub(SecretVersionMapper::class);
+		$this->grantMapper = $this->createStub(AttachmentGrantMapper::class);
+		$this->failureMapper = $this->createStub(MigrationFailureMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -98,8 +103,8 @@ class MigrationWorkCommitTest extends TestCase {
 			failureMapper: $this->failureMapper,
 			db: $this->db,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
-			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class)
+			logger: $this->createStub(LoggerInterface::class),
+			emergencyService: $this->createStub(EmergencyEnvelopeInvalidationService::class)
 		);
 	}//end setUp()
 
@@ -143,14 +148,14 @@ class MigrationWorkCommitTest extends TestCase {
 		$this->db->expects($this->never())->method('commit');
 
 		try {
-			$this->service->commitSecret(migration: $this->migration(), ownerId: 'alice', secretId: 's-1', key: 'NEW', login: null, additionalFields: null);
+			$this->commitSecret(migration: $this->migration(), ownerId: 'alice', secretId: 's-1', key: 'NEW', login: null, additionalFields: null);
 			$this->fail('The failed write was swallowed');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('write failed', $e->getMessage());
 		}
 
 		try {
-			$this->service->commitVersion(migration: $this->migration(), ownerId: 'alice', versionId: 'v-1', key: 'NEW', login: null, additionalFields: null);
+			$this->commitVersion(migration: $this->migration(), ownerId: 'alice', versionId: 'v-1', key: 'NEW', login: null, additionalFields: null);
 			$this->fail('The failed version write was swallowed');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('version write failed', $e->getMessage());
@@ -184,11 +189,71 @@ class MigrationWorkCommitTest extends TestCase {
 		$this->db->expects($this->exactly(2))->method('commit');
 		$this->db->expects($this->never())->method('rollBack');
 
-		$written = $this->service->commitSecret(migration: $this->migration(), ownerId: 'alice', secretId: 's-1', key: 'NK', login: 'NL', additionalFields: 'NF', totp: 'NT');
+		$written = $this->commitSecret(migration: $this->migration(), ownerId: 'alice', secretId: 's-1', key: 'NK', login: 'NL', additionalFields: 'NF', totp: 'NT');
 		$this->assertSame(['NK', 'NL', 'NF', 'NT', null, 'new-suite'], [$written->getKey(), $written->getLogin(), $written->getAdditionalFields(), $written->getTotp(), $written->getPasskeys(), $written->getEncryptionSuiteId()]);
 
-		$writtenVersion = $this->service->commitVersion(migration: $this->migration(), ownerId: 'alice', versionId: 'v-1', key: 'VK', login: null, additionalFields: 'VF', passkeys: 'VP');
+		$writtenVersion = $this->commitVersion(migration: $this->migration(), ownerId: 'alice', versionId: 'v-1', key: 'VK', login: null, additionalFields: 'VF', passkeys: 'VP');
 		$this->assertSame(['VK', null, 'VF', 'VP', 'new-suite'], [$writtenVersion->getKey(), $writtenVersion->getLogin(), $writtenVersion->getAdditionalFields(), $writtenVersion->getPasskeys(), $writtenVersion->getEncryptionSuiteId()]);
 		$this->assertNull($writtenVersion->getTotp());
 	}//end testACommitWritesEveryResealedField()
+	/**
+	 * Commit a re-encrypted secret through the parameter-object API.
+	 *
+	 * @param SuiteMigration $migration The migration
+	 * @param string $ownerId The acting user
+	 * @param string $secretId The secret to re-point
+	 * @param string $key The new key ciphertext
+	 * @param string|null $login The new login ciphertext
+	 * @param string|null $additionalFields The new additional-fields ciphertext
+	 * @param string|null $totp The new TOTP ciphertext
+	 * @param string|null $passkeys The new passkeys ciphertext
+	 *
+	 * @return Secret
+	 */
+	private function commitSecret(
+		SuiteMigration $migration,
+		string $ownerId,
+		string $secretId,
+		string $key,
+		?string $login,
+		?string $additionalFields,
+		?string $totp = null,
+		?string $passkeys = null,
+	): Secret {
+		return $this->service->commitResealedSecret(
+			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $secretId),
+			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
+		);
+	}//end commitSecret()
+
+	/**
+	 * Commit a re-encrypted version through the parameter-object API.
+	 *
+	 * @param SuiteMigration $migration The migration
+	 * @param string $ownerId The acting user
+	 * @param string $versionId The version to re-point
+	 * @param string $key The new key ciphertext
+	 * @param string|null $login The new login ciphertext
+	 * @param string|null $additionalFields The new additional-fields ciphertext
+	 * @param string|null $totp The new TOTP ciphertext
+	 * @param string|null $passkeys The new passkeys ciphertext
+	 *
+	 * @return SecretVersion
+	 */
+	private function commitVersion(
+		SuiteMigration $migration,
+		string $ownerId,
+		string $versionId,
+		string $key,
+		?string $login,
+		?string $additionalFields,
+		?string $totp = null,
+		?string $passkeys = null,
+	): SecretVersion {
+		return $this->service->commitResealedVersion(
+			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $versionId),
+			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
+		);
+	}//end commitVersion()
+
 }//end class

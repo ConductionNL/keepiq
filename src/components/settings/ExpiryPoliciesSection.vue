@@ -295,9 +295,15 @@ export default {
 			const parts = []
 			if (rule.maxAgeDays) {
 				parts.push(
-					n('keepiq', 'Expires after {days} day', 'Expires after {days} days', rule.maxAgeDays, {
-						days: rule.maxAgeDays,
-					}),
+					n(
+						'keepiq',
+						'Expires after {days} day',
+						'Expires after {days} days',
+						rule.maxAgeDays,
+						{
+							days: rule.maxAgeDays,
+						},
+					),
 				)
 			}
 			if (Array.isArray(rule.reminderDays) && rule.reminderDays.length > 0) {

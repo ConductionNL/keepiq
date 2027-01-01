@@ -19,12 +19,14 @@ import { csvParser } from './csv.js'
 import { cxfParser } from './cxf.js'
 import { keepassXmlParser } from './keepassXml.js'
 import { ncPasswordsParser } from './ncPasswords.js'
+import { passworkJsonParser } from './passworkJson.js'
 
 registerParser(csvParser)
 registerParser(bitwardenParser)
 registerParser(keepassXmlParser)
 registerParser(ncPasswordsParser)
 registerParser(cxfParser)
+registerParser(passworkJsonParser)
 
 export {
 	backupParser,
@@ -33,4 +35,5 @@ export {
 	cxfParser,
 	keepassXmlParser,
 	ncPasswordsParser,
+	passworkJsonParser,
 }

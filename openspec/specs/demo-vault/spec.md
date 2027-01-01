@@ -15,8 +15,10 @@ The system MUST mint a vault with the demo master password only for an account n
 - **AND** pieter has no vault
 - **WHEN** the repair steps run
 - **THEN** pieter has one active suite that opens with the demo master password
+- @e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testANamedAccountGetsTheDemoVault (phpunit; the suite is minted with the configured demo master password)
 
 #### Scenario: An existing vault is left alone
+@e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testAnExistingVaultIsNeverTouched (pieter already has a suite: no suite is minted, inserted, updated or deleted and no secret is seeded) (phpunit)
 
 - **GIVEN** pieter already has a vault
 - **WHEN** the repair steps run
@@ -27,6 +29,7 @@ The system MUST mint a vault with the demo master password only for an account n
 - **GIVEN** `demo_vault_owners` names an administrator
 - **WHEN** the repair steps run
 - **THEN** no suite is minted for that account
+- @e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testAdministratorsAndUnknownAccountsAreRefused (phpunit)
 
 ### Requirement: A demo vault holds only demo secrets
 
@@ -37,3 +40,4 @@ A demo vault MUST hold only the folders and secrets of `lib/Settings/demo-vault.
 - **GIVEN** pieter's demo vault was just minted
 - **WHEN** pieter unlocks it with the demo master password
 - **THEN** the vault lists the demo secrets in the folders Gemeentebreed, Koppelingen and Webbeheer
+- @e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testTheDemoVaultHoldsOnlyDemoValues and ::testANamedAccountGetsTheDemoVault (phpunit; the seeded set is exactly the shipped demo-vault.json in those three folders)

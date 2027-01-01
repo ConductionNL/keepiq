@@ -26,8 +26,11 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -36,6 +39,7 @@ use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +51,7 @@ use WeakMap;
 /**
  * Golden traces of the secret and version mapper queries.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretMapperQueriesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/secret-mapper-queries.json';
@@ -152,10 +157,10 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 		$since = new DateTime('2026-01-02 03:04:05');
 
 		return match ($name) {
-			'findByOwner plain' => $secrets->findByOwner('user', 'alice'),
-			'findByOwner filtered' => $secrets->findByOwner('user', 'alice', 'folder-1', 'updated_at', 'DESC', 20, 40, 'type-1', SecretMapper::STATE_LIVE, true, 'work'),
-			'countByOwner plain' => $secrets->countByOwner('application', 'app-1'),
-			'countByOwner filtered' => $secrets->countByOwner('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_ARCHIVED, true, 'work'),
+			'findByOwner plain' => $secrets->findByOwner(new SecretListFilter('user', 'alice')),
+			'findByOwner filtered' => $secrets->findByOwner(new SecretListFilter('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_LIVE, true, 'work'), new SecretRowWindow('updated_at', 'DESC', 20, 40)),
+			'countByOwner plain' => $secrets->countByOwner(new SecretListFilter('application', 'app-1')),
+			'countByOwner filtered' => $secrets->countByOwner(new SecretListFilter('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_ARCHIVED, true, 'work')),
 			'findByName' => $secrets->findByName('application', 'app-1', 'db-password'),
 			'findByName in folder' => $secrets->findByName('application', 'app-1', 'db-password', 'folder-1'),
 			'findByOwnerUpdatedSince' => $secrets->findByOwnerUpdatedSince('application', 'app-1', $since, 10),
@@ -168,12 +173,12 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 			'countBySuiteForOwner' => $secrets->countBySuiteForOwner('suite-1', 'user', 'alice'),
 			'countUnaccountedBySuiteForOwner' => $secrets->countUnaccountedBySuiteForOwner('suite-1', 'user', 'alice'),
 			'findFailedBySuiteForOwner' => $secrets->findFailedBySuiteForOwner('suite-1', 'user', 'alice', 0),
-			'findBySuiteForOwner' => $secrets->findBySuiteForOwner('suite-1', 'user', 'alice', 10, -5),
+			'findBySuiteForOwner' => $secrets->findBySuiteForOwner(new SuiteOwnerRef('suite-1', 'user', 'alice'), 10, -5),
 			'deleteByOwnerUser' => $secrets->deleteByOwnerUser('alice'),
 			'deleteByOwnerApplication' => $secrets->deleteByOwnerApplication('app-1'),
 			'version countBySuiteForOwner' => $versions->countBySuiteForOwner('suite-1', 'user', 'alice'),
 			'version countUnaccountedBySuiteForOwner' => $versions->countUnaccountedBySuiteForOwner('suite-1', 'user', 'alice'),
-			'version findSecretIdsWithSuiteVersionsForOwner' => $versions->findSecretIdsWithSuiteVersionsForOwner('suite-1', 'user', 'alice', 10, 20),
+			'version findSecretIdsWithSuiteVersionsForOwner' => $versions->findSecretIdsWithSuiteVersionsForOwner(new SuiteOwnerRef('suite-1', 'user', 'alice'), 10, 20),
 		};
 	}//end callMapper()
 
@@ -197,7 +202,7 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 			$this->rows = [['secret_id' => 'secret-1']];
 		}
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$this->db = $db;
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 		$db->method('escapeLikeParameter')->willReturnCallback(static fn (string $term): string => 'escaped:' . $term);

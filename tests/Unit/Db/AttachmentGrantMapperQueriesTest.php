@@ -24,8 +24,16 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\AttachmentGrant;
 use OCA\Keepiq\Db\AttachmentGrantMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,12 +41,13 @@ use PHPUnit\Framework\TestCase;
  * secret and recipient; the counts the migration flow reads (including the one
  * that leaves out grants on secrets whose migration already failed); and the
  * stable, bounded page of a recipient's grants on a suite.
- *
- * @covers \OCA\Keepiq\Db\AttachmentGrantMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\AttachmentGrant
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(AttachmentGrantMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentGrantMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -198,9 +207,9 @@ class AttachmentGrantMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [['id' => 'g1'], ['id' => 'g2']]);
 		$mapper = $this->mapper();
 
-		$page = $mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob');
-		$mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob', limit: 0, offset: -5);
-		$mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob', limit: 20, offset: 40);
+		$page = $mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'));
+		$mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'), limit: 0, offset: -5);
+		$mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'), limit: 20, offset: 40);
 
 		$this->assertSame(expected: ['g1', 'g2'], actual: array_map(static fn (AttachmentGrant $g): string => $g->getId(), $page));
 		$this->assertSame(

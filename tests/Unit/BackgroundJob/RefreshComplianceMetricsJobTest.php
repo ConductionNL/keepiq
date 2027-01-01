@@ -22,6 +22,8 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\RefreshComplianceMetricsJob;
 use OCA\Keepiq\Service\ComplianceReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +32,9 @@ use RuntimeException;
 
 /**
  * Tests for RefreshComplianceMetricsJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\RefreshComplianceMetricsJob
  */
+#[CoversClass(RefreshComplianceMetricsJob::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RefreshComplianceMetricsJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.
@@ -62,10 +64,10 @@ class RefreshComplianceMetricsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = $this->createMock(originalClassName: ComplianceReportService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(ComplianceReportService::class);
 		$this->job = new RefreshComplianceMetricsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			service: $this->service,
 			logger: $this->logger,
 		);

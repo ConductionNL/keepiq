@@ -35,6 +35,10 @@
 				:open="importOpen"
 				@update:open="importOpen = $event"
 				@imported="onImported" />
+			<PassworkSyncDialog
+				v-if="passworkSyncOwner"
+				ref="passworkSync"
+				:secrets="secrets" />
 			<TeamFolderDialog
 				:open="teamFolderOpen"
 				:folderId="selectedFolderId"
@@ -532,6 +536,7 @@
 							row.name
 						}}</span>
 						<LoginExtrasMarkers :secret="row" />
+						<PassworkOriginMarker :secret="row" />
 						<VaultIndicator :vault="rowVault(row)" />
 					</span>
 				</template>
@@ -575,6 +580,7 @@
 
 <script>
 import { CnBreadcrumbs, CnIndexPage } from '@conduction/nextcloud-vue'
+import { loadState } from '@nextcloud/initial-state'
 import {
 	NcActionButton,
 	NcActionCaption,
@@ -604,6 +610,7 @@ import ShareVariantOutline from 'vue-material-design-icons/ShareVariantOutline.v
 import TagOutline from 'vue-material-design-icons/TagOutline.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
+import PassworkOriginMarker from '../components/PassworkOriginMarker.vue'
 import SecretListItem from '../components/SecretListItem.vue'
 import SecretRowCheck from '../components/SecretRowCheck.vue'
 import SecretTypeIcon from '../components/SecretTypeIcon.vue'
@@ -620,13 +627,14 @@ import CxpTransferDialog from '../dialogs/CxpTransferDialog.vue'
 import ExportDialog from '../dialogs/ExportDialog.vue'
 import GdprExportDialog from '../dialogs/GdprExportDialog.vue'
 import ImportWizardDialog from '../dialogs/ImportWizardDialog.vue'
+import PassworkSyncDialog from '../dialogs/PassworkSyncDialog.vue'
 import SecretRequestCreateDialog from '../dialogs/SecretRequestCreateDialog.vue'
 import MySendsDialog from '../modals/MySendsDialog.vue'
 import NewSendDialog from '../modals/NewSendDialog.vue'
 import TeamFolderDialog from '../modals/TeamFolderDialog.vue'
 import { useBulkStore } from '../store/modules/bulk.js'
 import { useFolderStore } from '../store/modules/folder.js'
-import { useHealthStore } from '../store/modules/health.js'
+import { useHealthStore, valueVersion } from '../store/modules/health.js'
 import { useOfflineStore } from '../store/modules/offline.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useSecretRequestStore } from '../store/modules/secretRequest.js'
@@ -670,6 +678,29 @@ function newFolderItem(vm) {
 		testid: 'open-create-folder',
 		run: () => vm.openCreateFolder(),
 	}
+}
+
+/**
+ * Sync Passwork in the toolbar, for a sync owner only (passwork-sync REQ-PWS-002).
+ *
+ * @param {object} vm The secret list.
+ * @return {object[]} The action, or none.
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+ */
+function passworkSyncItems(vm) {
+	if (!vm.passworkSyncOwner) {
+		return []
+	}
+	return [
+		{
+			id: 'passwork-sync',
+			label: t('keepiq', 'Sync Passwork'),
+			icon: TOOLBAR_ICONS.import,
+			disabled: vm.vaultLocked || vm.offlineReadOnly,
+			testid: 'open-passwork-sync',
+			run: () => vm.$refs.passworkSync?.show(),
+		},
+	]
 }
 
 /**
@@ -736,6 +767,7 @@ export default {
 		TagOutline,
 		KeyVariant,
 		LoginExtrasMarkers,
+		PassworkOriginMarker,
 		SecretListItem,
 		SecretRowCheck,
 		SecretTypeIcon,
@@ -746,6 +778,7 @@ export default {
 		GdprExportDialog,
 		AccountDeletionDialog,
 		ImportWizardDialog,
+		PassworkSyncDialog,
 		TeamFolderDialog,
 		BulkMoveDialog,
 		BulkDeleteDialog,
@@ -855,10 +888,31 @@ export default {
 		},
 
 		/**
+		 * Whether this user may run the Passwork sync (passwork-sync REQ-PWS-002).
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+		 */
+		passworkSyncOwner() {
+			return loadState('keepiq', 'passworkSyncOwner', false) === true
+		},
+
+		/**
 		 * @spec exclude Store-state passthrough: returns the loaded secrets array.
 		 */
 		secrets() {
 			return this.secretStore.secrets
+		},
+
+		/**
+		 * The shown rows' value versions, so an in-place edit is seen too.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+		 */
+		secretValueVersions() {
+			return (this.secrets || [])
+				.map((secret) => `${secret.id}:${valueVersion(secret)}`)
+				.join('|')
 		},
 
 		/**
@@ -1321,7 +1375,7 @@ export default {
 			if (this.selectedFolderId) {
 				items.push(teamSharingItem(this))
 			}
-			return items
+			return [...items, ...passworkSyncItems(this)]
 		},
 
 		/**
@@ -1349,6 +1403,15 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Re-score when an edit changed a value the badges were computed from.
+		 *
+		 * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+		 */
+		secretValueVersions() {
+			this.triggerHealthPass()
+		},
+
 		/**
 		 * Reload the list when the route's folder changes.
 		 *
@@ -1769,7 +1832,8 @@ export default {
 
 		/**
 		 * Lazily run the password-health analysis so the list shows strength
-		 * badges. Memory-only; aborts when the vault is locked.
+		 * badges, and again once a scored secret's value changed, so its badge
+		 * follows an edit. Memory-only; aborts when the vault is locked.
 		 *
 		 * @return {void}
 		 * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-strength-scoring-and-badges
@@ -1777,7 +1841,9 @@ export default {
 		triggerHealthPass() {
 			const health = useHealthStore()
 			health.registerLockReset()
-			if (health.status === 'idle') {
+			const stale =
+				health.status === 'ready' && health.valueChangedIn(this.secrets)
+			if (health.status === 'idle' || stale) {
 				health
 					.analyseVault({
 						stalenessThreshold: '365',

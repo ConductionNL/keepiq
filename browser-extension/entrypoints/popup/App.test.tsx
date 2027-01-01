@@ -118,6 +118,23 @@ describe('App', () => {
 		expect(screen.queryByRole('button', { name: 'Generator history' })).toBeNull()
 	})
 
+	it('leaves no value of an open item on screen when the vault locks', async () => {
+		const listeners: Array<(message: unknown) => void> = []
+		vi.spyOn(browser.runtime.onMessage, 'addListener').mockImplementation((listener) => void listeners.push(listener as never))
+		fakeBackground({ decrypted: { i1: { login: 'alice-the-user', key: 'hunter2-secret' } } })
+		render(<App />)
+		await userEvent.setup().click(await screen.findByRole('button', { name: /^GitHub/ }))
+		await screen.findByText('Login credentials')
+		await waitFor(() => expect(document.body.textContent).toContain('alice-the-user'))
+		background(popupState({ screen: 'unlock' }))
+		act(() => listeners.forEach((listener) => listener({ kind: 'vault.locked' })))
+		await waitFor(async () => expect((await heading()).textContent).toBe('Unlock'))
+		expect(document.body.textContent).not.toContain('alice-the-user')
+		expect(document.body.textContent).not.toContain('hunter2-secret')
+		expect(screen.queryByText('Login credentials')).toBeNull()
+		expect(screen.queryByRole('button', { name: /^GitHub/ })).toBeNull()
+	})
+
 	it('closes the lock screen generator when another window unlocks', async () => {
 		vi.mocked(generate).mockResolvedValue({ ok: true, value: 'Gen3rated' })
 		const listeners: Array<(message: unknown) => void> = []

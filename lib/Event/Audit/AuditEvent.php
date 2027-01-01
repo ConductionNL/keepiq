@@ -43,6 +43,11 @@ class AuditEvent extends Event {
 	public const ACTOR_MCP = 'mcp';
 
 	/**
+	 * A client contact acting through the client portal, by portal subject ref.
+	 */
+	public const ACTOR_PORTAL_SUBJECT = 'portal_subject';
+
+	/**
 	 * Constructor for AuditEvent.
 	 *
 	 * @param string $actorType The actor type (one of the ACTOR_* constants)
@@ -154,6 +159,31 @@ class AuditEvent extends Event {
 	): self {
 		return new self(self::ACTOR_LINK_VISITOR, null, $eventType, $objectType, $objectId, $objectName, $metadata);
 	}//end forLinkVisitor()
+
+	/**
+	 * Build an audit event acted by a client portal subject.
+	 *
+	 * @param string              $subjectRef The portal subject ref
+	 * @param string              $eventType  The event type
+	 * @param string              $objectType The object type
+	 * @param string|null         $objectId   The object id
+	 * @param string|null         $objectName The object name
+	 * @param array<string,mixed> $metadata   The metadata
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
+	 */
+	public static function forPortalSubject(
+		string $subjectRef,
+		string $eventType,
+		string $objectType,
+		?string $objectId = null,
+		?string $objectName = null,
+		array $metadata = [],
+	): self {
+		return new self(self::ACTOR_PORTAL_SUBJECT, $subjectRef, $eventType, $objectType, $objectId, $objectName, $metadata);
+	}//end forPortalSubject()
 
 	/**
 	 * Build an event actored by an AI agent through an MCP tool, for the

@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\SiemTransport;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ use RuntimeException;
  * The first dead letters of a sink notify every administrator once; a failing
  * notice is logged by class only and does not stop the others.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SiemServiceDeadLetterNoticeTest extends TestCase {
 	/** @var SiemQueueItemMapper&MockObject */
 	private SiemQueueItemMapper $queue;
@@ -77,8 +79,8 @@ class SiemServiceDeadLetterNoticeTest extends TestCase {
 		return new SiemService(
 			sinkMapper: $sinks,
 			queueMapper: $this->queue,
-			transport: $this->createMock(SiemTransport::class),
-			sinkService: $this->createMock(SiemSinkService::class),
+			transport: $this->createStub(SiemTransport::class),
+			sinkService: $this->createStub(SiemSinkService::class),
 			groupManager: $this->groups,
 			notificationService: $notifications,
 			logger: $this->logger,

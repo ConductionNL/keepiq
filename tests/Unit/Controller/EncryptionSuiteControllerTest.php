@@ -29,19 +29,22 @@ use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\SuiteMigrationInProgressException;
-use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\AdminSuiteRevocationService;
+use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\CompromiseContainmentService;
+use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\MigrationService;
-use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,6 +52,7 @@ use RuntimeException;
 /**
  * Tests for EncryptionSuiteController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EncryptionSuiteControllerTest extends TestCase {
 
 	/**
@@ -61,7 +65,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	/**
 	 * The mocked suite service.
 	 *
-	 * @var EncryptionSuiteService&MockObject
+	 * @var EncryptionSuiteService&Stub
 	 */
 	private EncryptionSuiteService&MockObject $suiteService;
 
@@ -96,12 +100,12 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 *
 	 * @var CompromiseContainmentService&MockObject
 	 */
-	private CompromiseContainmentService&MockObject $containment;
+	private CompromiseContainmentService&Stub $containment;
 
 	/**
 	 * The mocked user session.
 	 *
-	 * @var IUserSession&MockObject
+	 * @var IUserSession&Stub
 	 */
 	private IUserSession&MockObject $userSession;
 
@@ -113,18 +117,18 @@ class EncryptionSuiteControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->suiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
-		$this->migrationService = $this->createMock(originalClassName: MigrationService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->proofService = $this->createMock(originalClassName: VaultKeyProofService::class);
-		$this->emergencyService = $this->createMock(originalClassName: EmergencyEnvelopeInvalidationService::class);
-		$this->auditEntries = $this->createMock(originalClassName: AuditEntryMapper::class);
-		$this->containment = $this->createMock(originalClassName: CompromiseContainmentService::class);
+		$request = $this->createStub(IRequest::class);
+		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
+		$this->migrationService = $this->createMock(MigrationService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->proofService = $this->createMock(VaultKeyProofService::class);
+		$this->emergencyService = $this->createMock(EmergencyEnvelopeInvalidationService::class);
+		$this->auditEntries = $this->createMock(AuditEntryMapper::class);
+		$this->containment = $this->createStub(CompromiseContainmentService::class);
 		$this->containment->method('collect')->willReturn(new CompromiseBlastRadius());
 		$this->containment->method('contain')->willReturn(['stamped' => 0, 'notified' => 0, 'failed' => 0]);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -165,7 +169,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$registry = $this->createMock(\OCP\Authentication\TwoFactorAuth\IRegistry::class);
 		$registry->method('getProviderStates')->willReturnCallback(fn (): array => $this->providers);
 		$userManager = $this->createMock(\OCP\IUserManager::class);
-		$userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return new \OCA\Keepiq\Service\TwoFactorGate(
 			policies: $policies,
@@ -193,8 +197,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite2->setStatus('revoked');
 
 		$this->suiteService->method('getSuitesByOwner')
-			->with('user', 'testuser')
-			->willReturn([$suite1, $suite2]);
+			->willReturnMap([['user', 'testuser', [$suite1, $suite2]]]);
 
 		$response = $this->controller->index();
 
@@ -217,8 +220,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setOwnerId('testuser');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-1')
-			->willReturn($suite);
+			->willReturnMap([['suite-1', $suite]]);
 
 		$response = $this->controller->show('suite-1');
 
@@ -252,8 +254,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setOwnerId('otheruser');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-1')
-			->willReturn($suite);
+			->willReturnMap([['suite-1', $suite]]);
 
 		$response = $this->controller->show('suite-1');
 
@@ -276,8 +277,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setStatus('active');
 
 		$this->suiteService->method('createSuite')
-			->with('user', 'testuser', 'pub-key-pem', 'encrypted-pk')
-			->willReturn($suite);
+			->willReturnMap([['user', 'testuser', 'pub-key-pem', 'encrypted-pk', $suite]]);
 
 		$response = $this->controller->create('pub-key-pem', 'encrypted-pk');
 
@@ -410,8 +410,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setPrivateKey('old-pk');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-1')
-			->willReturn($suite);
+			->willReturnMap([['suite-1', $suite]]);
 
 		$response = $this->controller->updatePrivateKey('suite-1', 'new-encrypted-pk');
 
@@ -435,11 +434,9 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setStatus('revoked');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-1')
-			->willReturn($owned);
+			->willReturnMap([['suite-1', $owned]]);
 		$this->suiteService->method('revokeSuite')
-			->with('suite-1', 'security concern', 'testuser')
-			->willReturn($suite);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 2) == ['suite-1', new SuiteRevocation(reason: 'security concern', revokedBy: 'testuser')] ? $suite : null);
 
 		$response = $this->controller->revoke('suite-1', 'security concern');
 
@@ -486,8 +483,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$foreign->setStatus('active');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-1')
-			->willReturn($foreign);
+			->willReturnMap([['suite-1', $foreign]]);
 		$this->suiteService->expects($this->never())->method('revokeSuite');
 
 		$response = $this->controller->revoke('suite-1', 'security concern');
@@ -522,7 +518,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	public function testRevokeRefusedWhileUsableEmergencyContactExists(): void {
 		$this->suiteService->method('getSuite')->willReturn($this->ownedActiveSuite());
-		$this->emergencyService->method('countUsableForGrantorSuite')->with('suite-1')->willReturn(2);
+		$this->emergencyService->method('countUsableForGrantorSuite')->willReturnMap([['suite-1', 2]]);
 		$this->suiteService->expects($this->never())->method('revokeSuite');
 
 		$response = $this->controller->revoke('suite-1', 'lost password');
@@ -551,7 +547,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$this->emergencyService->method('countUsableForGrantorSuite')->willReturn(2);
 		$this->suiteService->expects($this->once())
 			->method('revokeSuite')
-			->with('suite-1', 'lost password', 'testuser')
+			->with('suite-1', new SuiteRevocation(reason: 'lost password', revokedBy: 'testuser'))
 			->willReturn($revoked);
 
 		$response = $this->controller->revoke('suite-1', 'lost password', acceptEmergencyLoss: true);
@@ -601,8 +597,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$appSuite->setStatus('active');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-app-1')
-			->willReturn($appSuite);
+			->willReturnMap([['suite-app-1', $appSuite]]);
 		$this->suiteService->expects($this->never())->method('revokeSuite');
 
 		$response = $this->controller->revoke('suite-app-1', 'attacker revokes an app they do not own');
@@ -630,8 +625,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$appSuite->setStatus('active');
 
 		$this->suiteService->method('getSuite')
-			->with('suite-app-2')
-			->willReturn($appSuite);
+			->willReturnMap([['suite-app-2', $appSuite]]);
 		$this->suiteService->expects($this->never())->method('updateSuite');
 
 		$response = $this->controller->updatePrivateKey('suite-app-2', 'AAAA');
@@ -655,7 +649,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$owned->setOwnerType('user');
 		$owned->setOwnerId('testuser');
 		$owned->setStatus('active');
-		$this->suiteService->method('getSuite')->with('suite-1')->willReturn($owned);
+		$this->suiteService->method('getSuite')->willReturnMap([['suite-1', $owned]]);
 		$this->migrationService->expects($this->once())
 			->method('assertNoMigrationInProgress')
 			->with('suite-1')
@@ -681,7 +675,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$revoked->setOwnerType('user');
 		$revoked->setOwnerId('testuser');
 		$revoked->setStatus('revoked');
-		$this->suiteService->method('getSuite')->with('suite-1')->willReturn($revoked);
+		$this->suiteService->method('getSuite')->willReturnMap([['suite-1', $revoked]]);
 		$this->suiteService->expects($this->never())->method('updateSuite');
 
 		$response = $this->controller->updatePrivateKey('suite-1', 'attacker-envelope');
@@ -701,8 +695,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setStatus('active');
 
 		$this->suiteService->method('reinstateSuite')
-			->with('suite-1', 'testuser')
-			->willReturn($suite);
+			->willReturnMap([['suite-1', 'testuser', $suite]]);
 
 		$response = $this->controller->reinstate('suite-1');
 
@@ -745,13 +738,11 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$migration->setStatus('in_progress');
 
 		$this->suiteService->method('getActiveSuite')
-			->with('user', 'testuser')
-			->willReturn($oldSuite);
+			->willReturnMap([['user', 'testuser', $oldSuite]]);
 		$this->suiteService->method('createSuccessorSuite')
 			->willReturn($newSuite);
 		$this->migrationService->method('initiateCompromiseRecovery')
-			->with('old-suite', 'new-suite')
-			->willReturn($migration);
+			->willReturnMap([['old-suite', 'new-suite', $migration]]);
 
 		$response = $this->controller->compromiseRecovery('pub-key', 'encrypted-pk');
 
@@ -775,8 +766,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	public function testCompromiseRecoveryRefusedWhileMigrationInProgress(): void {
 		$this->migrationService->method('isWriteLocked')
-			->with('user', 'testuser')
-			->willReturn(true);
+			->willReturnMap([['user', 'testuser', true]]);
 
 		// Nothing may be created and no migration started.
 		$this->suiteService->expects($this->never())->method('createSuite');
@@ -879,8 +869,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$migration->setStatus('in_progress');
 
 		$this->suiteService->method('getActiveSuite')
-			->with('user', 'testuser')
-			->willReturn($oldSuite);
+			->willReturnMap([['user', 'testuser', $oldSuite]]);
 		$this->suiteService->method('createSuccessorSuite')
 			->willReturn($newSuite);
 		$this->migrationService->method('initiateCompromiseRecovery')
@@ -909,11 +898,10 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$suite->setId('suite-1');
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('testuser');
-		$this->suiteService->method('getSuite')->with('suite-1')->willReturn($suite);
+		$this->suiteService->method('getSuite')->willReturnMap([['suite-1', $suite]]);
 
 		$this->proofService->method('issueChallenge')
-			->with('testuser', VaultKeyProofService::PURPOSE_COMPROMISE_RECOVERY)
-			->willReturn(['nonce' => 'n.mac', 'expiresAt' => 123]);
+			->willReturnMap([['testuser', VaultKeyProofService::PURPOSE_COMPROMISE_RECOVERY, ['nonce' => 'n.mac', 'expiresAt' => 123]]]);
 
 		$response = $this->controller->proofChallenge('suite-1', VaultKeyProofService::PURPOSE_COMPROMISE_RECOVERY);
 
@@ -945,7 +933,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$foreign->setId('suite-1');
 		$foreign->setOwnerType('user');
 		$foreign->setOwnerId('someoneelse');
-		$this->suiteService->method('getSuite')->with('suite-1')->willReturn($foreign);
+		$this->suiteService->method('getSuite')->willReturnMap([['suite-1', $foreign]]);
 		$this->proofService->expects($this->never())->method('issueChallenge');
 
 		$response = $this->controller->proofChallenge('suite-1', VaultKeyProofService::PURPOSE_UPDATE_PRIVATE_KEY);
@@ -1006,9 +994,9 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	public static function badConfirmationProvider(): array {
 		return [
-			'missing'        => [''],
-			'another suite'  => ['suite-2'],
-			'a prefix'       => ['suite-'],
+			'missing' => [''],
+			'another suite' => ['suite-2'],
+			'a prefix' => ['suite-'],
 			'different case' => ['SUITE-1'],
 		];
 	}//end badConfirmationProvider()
@@ -1089,10 +1077,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 			->method('revokeSuite')
 			->with(
 				'00000000-0000-0000-0000-000000000000',
-				'application retired',
-				'testuser',
-				false,
-				0
+				new SuiteRevocation(reason: 'application retired', revokedBy: 'testuser', contactsDestroyed: 0)
 			)
 			->willReturn($revoked);
 
@@ -1112,6 +1097,8 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 * never the contacts' identities, and never as a gate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt(): void {
 		$revoked = new EncryptionSuite();
@@ -1126,7 +1113,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		// the revoke is NOT gated on it (unlike the owner path).
 		$this->suiteService->expects($this->once())
 			->method('revokeSuite')
-			->with('suite-1', 'compromise', 'testuser', true, 3)
+			->with('suite-1', (new SuiteRevocation(reason: 'compromise', revokedBy: 'testuser', contactsDestroyed: 3))->asCompromise())
 			->willReturn($revoked);
 
 		$response = $this->controller->forceRevoke('suite-1', 'compromise', markCompromised: true, confirmSuiteId: 'suite-1');
@@ -1229,8 +1216,8 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 *
 	 * getSuite() answers `revoked` for a suite revoked so far, `active` otherwise.
 	 *
-	 * @param array<int,string> $log    Receives "revoke:<id>" and "terminate:<id>"
-	 * @param string|null       $fail   A suite id whose revoke throws, once
+	 * @param array<int,string> $log Receives "revoke:<id>" and "terminate:<id>"
+	 * @param string|null $fail A suite id whose revoke throws, once
 	 * @param array<string,int> $counts Usable emergency contacts per suite id (default 0)
 	 *
 	 * @return void
@@ -1313,7 +1300,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	public function testCompromiseForceRevokeEndsTheMigrationAndRevokesBothEnds(): void {
 		$this->migrationService->expects($this->never())->method('assertNoMigrationInProgress');
-		$this->migrationService->method('findInProgressForSuite')->with('suite-1')->willReturn($this->openMigration());
+		$this->migrationService->method('findInProgressForSuite')->willReturnMap([['suite-1', $this->openMigration()]]);
 		$log = [];
 		$this->recordCompromiseCalls($log);
 
@@ -1333,7 +1320,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompromiseForceRevokeOfTheNewEndAlsoRevokesTheOldEnd(): void {
-		$this->migrationService->method('findInProgressForSuite')->with('suite-2')->willReturn($this->openMigration());
+		$this->migrationService->method('findInProgressForSuite')->willReturnMap([['suite-2', $this->openMigration()]]);
 		$log = [];
 		$this->recordCompromiseCalls($log);
 
@@ -1688,7 +1675,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$this->migrationService->method('findInProgressForSuite')->willReturn(null);
 		$log = [];
 		$this->recordCompromiseCalls($log);
-		$containment = $this->createMock(CompromiseContainmentService::class);
+		$containment = $this->createStub(CompromiseContainmentService::class);
 		$containment->method('collect')->willReturn(new CompromiseBlastRadius());
 		$containment->method('contain')->willReturn(['stamped' => 4, 'notified' => 1, 'failed' => 2]);
 
@@ -1776,7 +1763,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$this->migrationService->method('findInProgressForSuite')->willReturn(null);
 		$log = [];
 		$this->recordCompromiseCalls($log);
-		$containment = $this->createMock(CompromiseContainmentService::class);
+		$containment = $this->createStub(CompromiseContainmentService::class);
 		$containment->method('collect')->willReturn(new CompromiseBlastRadius());
 		$containment->method('contain')->willReturn(['stamped' => 4, 'notified' => 1, 'failed' => 2]);
 		$this->suiteService->expects($this->once())
@@ -1869,7 +1856,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	private function controllerWith(CompromiseContainmentService $containment): EncryptionSuiteController {
 		return new EncryptionSuiteController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			suiteService: $this->suiteService,
 			migrationService: $this->migrationService,
 			userSession: $this->userSession,
@@ -1895,7 +1882,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 			emergencyService: $this->emergencyService,
 			containment: $containment,
 			auditEntries: $this->auditEntries,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end adminRevocation()
 

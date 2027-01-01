@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use DateTime;
 use OCA\Keepiq\Db\BulkGrantShareTargetMapper;
 use OCA\Keepiq\Db\DashboardSettingMapper;
 use OCA\Keepiq\Db\EmergencyContactMapper;
@@ -26,6 +27,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\GroupShare;
 use OCA\Keepiq\Db\GroupShareMapper;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\PasskeyCredential;
@@ -39,23 +41,25 @@ use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Db\SuiteMigrationMapper;
+use OCA\Keepiq\Db\TeamFolderMapper;
+use OCA\Keepiq\Db\TeamFolderMember;
+use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Event\AccountDataDeletedEvent;
 use OCA\Keepiq\Service\AccountDeletionService;
 use OCA\Keepiq\Service\AccountShareCleanupService;
 use OCA\Keepiq\Service\AccountSuiteCleanupService;
-use OCA\Keepiq\Service\FederatedNotificationDelivery;
-use OCA\Keepiq\Service\FederatedShareAuditTrail;
-use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\OwnedSecretCleanup;
-use OCA\Keepiq\Service\PartnerShareRevoker;
-use OCA\Keepiq\Service\SecretChildDataCleaner;
-use OCA\Keepiq\Db\GroupShare;
-use OCA\Keepiq\Db\TeamFolderMember;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\ExpiredGrantRemover;
+use OCA\Keepiq\Service\FederatedNotificationDelivery;
+use OCA\Keepiq\Service\FederatedShareAuditTrail;
+use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\OwnedSecretCleanup;
+use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\RecipientSecretCopyService;
+use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\ShareExpiryService;
 use OCA\Keepiq\Service\ShareGrantReader;
@@ -63,22 +67,23 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderShareService;
-use DateTime;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests per cascade step + idempotency + event emission.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AccountDeletionServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
-
 
 	/**
 	 * Collaborator mocks, keyed for per-test wiring.
@@ -102,13 +107,13 @@ class AccountDeletionServiceTest extends TestCase {
 	private function build(): AccountDeletionService {
 		$this->m = [
 			'secret' => $this->createMock(SecretMapper::class),
-			'folder' => $this->createMock(FolderMapper::class),
+			'folder' => $this->createStub(FolderMapper::class),
 			'share' => $this->createMock(ShareTargetMapper::class),
-			'group' => $this->createMock(GroupShareMapper::class),
+			'group' => $this->createStub(GroupShareMapper::class),
 			'delegation' => $this->createMock(SecretDelegationMapper::class),
 			'link' => $this->createMock(LinkShareMapper::class),
-			'request' => $this->createMock(SecretRequestMapper::class),
-			'suite' => $this->createMock(EncryptionSuiteMapper::class),
+			'request' => $this->createStub(SecretRequestMapper::class),
+			'suite' => $this->createStub(EncryptionSuiteMapper::class),
 			'migration' => $this->createMock(SuiteMigrationMapper::class),
 			'setting' => $this->createMock(DashboardSettingMapper::class),
 			'dispatcher' => $this->createMock(IEventDispatcher::class),
@@ -116,9 +121,9 @@ class AccountDeletionServiceTest extends TestCase {
 			'passkey' => $this->createMock(PasskeyMapper::class),
 			'stage' => $this->createMock(ShareSaveStageMapper::class),
 			'federated' => $this->createMock(FederatedShareMapper::class),
-			'scan' => $this->createMock(ShareQuarantineScanner::class),
-			'teamFolders' => $this->createMock(TeamFolderQueryService::class),
-			'groups' => $this->createMock(IGroupManager::class),
+			'scan' => $this->createStub(ShareQuarantineScanner::class),
+			'teamFolders' => $this->createStub(TeamFolderQueryService::class),
+			'groups' => $this->createStub(IGroupManager::class),
 		];
 		$this->grants = new ShareGrantReader(
 			secretMapper: $this->m['secret'],
@@ -142,7 +147,7 @@ class AccountDeletionServiceTest extends TestCase {
 				delegatedTransfer: new DelegatedSecretTransfer(
 					delegationMapper: $this->m['delegation'],
 					ownerTransfer: new SecretOwnerTransferService(
-						db: $this->createMock(IDBConnection::class),
+						db: $this->createStub(IDBConnection::class),
 						secretMapper: $this->m['secret'],
 						federatedShares: $this->m['federated'],
 						linkShares: $this->m['link'],
@@ -155,6 +160,10 @@ class AccountDeletionServiceTest extends TestCase {
 					secretMapper: $this->m['secret'],
 					shareMapper: $this->m['share'],
 				),
+				teamFolders: new AccountTeamFolderCleanup(
+					teamFolderMapper: $this->createStub(TeamFolderMapper::class),
+					memberMapper: $this->createStub(TeamFolderMemberMapper::class),
+				),
 			),
 			suiteCleanup: new AccountSuiteCleanupService(
 				suiteMapper: $this->m['suite'],
@@ -166,7 +175,7 @@ class AccountDeletionServiceTest extends TestCase {
 				childData: new SecretChildDataCleaner(secretMapper: $this->m['secret']),
 				partnerShares: new PartnerShareRevoker(
 					shareMapper: $this->m['federated'],
-					delivery: $this->createMock(FederatedNotificationDelivery::class),
+					delivery: $this->createStub(FederatedNotificationDelivery::class),
 					audit: new FederatedShareAuditTrail(),
 					partners: $this->createStub(FederationPartnerService::class),
 				),
@@ -196,7 +205,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function emptyBaseline(): void {
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 		$this->m['share']->method('findByTargetUser')->willReturn([]);
 		$this->m['link']->method('findByCreatedBy')->willReturn([]);
@@ -216,7 +225,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testDelegatedSecretTransfersOwnership(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 
 		$delegation = new SecretDelegation();
@@ -261,7 +270,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testLinkSharesOnADelegatedSecretAreDeletedNotHandedOver(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 
 		$delegation = new SecretDelegation();
@@ -324,7 +333,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testASecondDelegationLeavesTheFirstDelegatesLinksAlone(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 		$this->m['secret']->method('reassignOwner')->willReturnCallback(
 			static function (string $secretId, string $newOwnerId) use ($secret): void {
@@ -407,7 +416,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testGrantedShareDetachedWithNonPersonalTombstone(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 
 		$share = new ShareTarget();
@@ -418,8 +427,8 @@ class AccountDeletionServiceTest extends TestCase {
 		$this->m['group']->method('findBySecret')->willReturn([]);
 
 		// The recipient copy is genuinely held by its target, so it is tombstoned.
-		$this->m['secret']->method('findById')->with('recipient-copy-1')
-			->willReturn($this->secret('recipient-copy-1', 'bob'));
+		$this->m['secret']->method('findById')
+			->willReturnMap([['recipient-copy-1', $this->secret('recipient-copy-1', 'bob')]]);
 
 		// Tombstone the recipient copy with the non-personal reason.
 		$this->m['secret']->expects($this->once())
@@ -453,7 +462,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	public function testReceivedSharesRemoved(): void {
 		$service = $this->build();
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 
 		$received = new ShareTarget();
@@ -489,7 +498,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	public function testFullCascadeCountsAndSuiteRemoval(): void {
 		$service = $this->build();
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 		$this->m['share']->method('findByTargetUser')->willReturn([]);
 		$this->m['link']->method('findByCreatedBy')->willReturn(['a', 'b']);
@@ -575,8 +584,8 @@ class AccountDeletionServiceTest extends TestCase {
 			->method('deleteByUser')
 			->with('alice')
 			->willReturn(2);
-		$this->m['passkey']->method('findByOwner')->with('alice')
-			->willReturn([new PasskeyCredential(), new PasskeyCredential()]);
+		$this->m['passkey']->method('findByOwner')
+			->willReturnMap([['alice', [new PasskeyCredential(), new PasskeyCredential()]]]);
 		$this->m['passkey']->expects($this->once())
 			->method('deleteByOwner')
 			->with('alice');
@@ -725,7 +734,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	private function wireSecretTable(): void {
 		$secrets = $this->m['secret'];
-		$secrets->method('findByOwner')->willReturnCallback(fn (string $ownerType, string $ownerId): array => array_values(
+		$secrets->method('findAllByOwner')->willReturnCallback(fn (string $ownerType, string $ownerId): array => array_values(
 			array_filter($this->secrets, static fn (Secret $secret): bool => $secret->getOwnerId() === $ownerId)
 		));
 		$secrets->method('findById')->willReturnCallback(
@@ -861,10 +870,10 @@ class AccountDeletionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider untrustedDelegateRows
 	 *
 	 * @spec openspec/specs/gdpr-compliance/spec.md#requirement-shared-secret-semantics-on-account-deletion
 	 */
+	#[DataProvider('untrustedDelegateRows')]
 	public function testAnUntrustedDelegateRowIsDetached(string $how): void {
 		$service = $this->sharedWithTheDelegate();
 		$expectTombstoned = ['c-dave', 'c-carol'];
@@ -959,10 +968,10 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	private function limitedDelegateCopy(string $case): AccountDeletionService {
 		$fromGroup = in_array($case, ['group use-only', 'group expiring', 'group row use-only', 'group row expiring'], true);
-		$service   = $this->sharedWithTheDelegate(daveGroupShareId: ($fromGroup === true ? 'gs-1' : null));
-		$row  = $this->shareRows['st-dave'];
+		$service = $this->sharedWithTheDelegate(daveGroupShareId: ($fromGroup === true ? 'gs-1' : null));
+		$row = $this->shareRows['st-dave'];
 		$copy = $this->secrets['c-dave'];
-		$end  = new DateTime('+1 week');
+		$end = new DateTime('+1 week');
 		switch ($case) {
 			case 'use-only':
 				$row->setUseOnly(true);
@@ -1061,13 +1070,13 @@ class AccountDeletionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider limitedDelegateCopies
 	 *
 	 * @spec openspec/specs/gdpr-compliance/spec.md#requirement-shared-secret-semantics-on-account-deletion
 	 */
+	#[DataProvider('limitedDelegateCopies')]
 	public function testALimitedDelegateCopyIsDetached(string $case): void {
 		$service = $this->limitedDelegateCopy(case: $case);
-		$before  = $this->limitsOf(copy: $this->secrets['c-dave']);
+		$before = $this->limitsOf(copy: $this->secrets['c-dave']);
 
 		$report = $service->deleteAllFor('alice');
 		$this->resolver()->resolveSource(sourceSecretId: 'sec-1');
@@ -1102,10 +1111,10 @@ class AccountDeletionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider fullBesideLimitedGrants
 	 *
 	 * @spec openspec/specs/gdpr-compliance/spec.md#requirement-shared-secret-semantics-on-account-deletion
 	 */
+	#[DataProvider('fullBesideLimitedGrants')]
 	public function testAFullGrantBesideALimitedOneDetachesTheCopyAsItWas(bool $rowLimited): void {
 		$service = $this->sharedWithTheDelegate();
 		$this->shareRows['st-dave']->setUseOnly($rowLimited);
@@ -1173,10 +1182,10 @@ class AccountDeletionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider laterTeamFolderDepartures
 	 *
 	 * @spec openspec/specs/gdpr-compliance/spec.md#requirement-shared-secret-semantics-on-account-deletion
 	 */
+	#[DataProvider('laterTeamFolderDepartures')]
 	public function testALaterTeamFolderDepartureKeepsTheKeptCopy(string $how): void {
 		$service = $this->sharedWithTheDelegate();
 		$this->shareRows['st-dave']->setTeamFolderId('tf-1');
@@ -1185,7 +1194,7 @@ class AccountDeletionServiceTest extends TestCase {
 		$this->memberships['dave'] = [$membership];
 		$service->deleteAllFor('alice');
 
-		$bulk = $this->createMock(BulkGrantShareTargetMapper::class);
+		$bulk = $this->createStub(BulkGrantShareTargetMapper::class);
 		$bulk->method('findByTeamFolderAndTargetUser')->willReturnCallback(fn (string $teamFolderId, string $targetUserId): array => array_values(
 			array_filter(
 				$this->shareRows,
@@ -1200,9 +1209,9 @@ class AccountDeletionServiceTest extends TestCase {
 			rowJudge: $this->shareRowJudge(targets: $this->m['share'], secrets: $this->m['secret'], scanner: $this->m['scan']),
 			bulkGrantMapper: $bulk,
 			copies: $copies,
-			notificationService: $this->createMock(NotificationService::class),
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class),
+			notificationService: $this->createStub(NotificationService::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$revoked = match ($how) {
@@ -1268,13 +1277,13 @@ class AccountDeletionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider expiringOrFullGroupCopies
 	 *
 	 * @spec openspec/specs/gdpr-compliance/spec.md#requirement-shared-secret-semantics-on-account-deletion
 	 */
+	#[DataProvider('expiringOrFullGroupCopies')]
 	public function testAnExpiryRunAfterTheEndDateNeverLiftsTheDelegatesCopy(bool $expiring): void {
 		$service = $this->sharedWithTheDelegate(daveGroupShareId: 'gs-1');
-		$end     = new DateTime('+1 day');
+		$end = new DateTime('+1 day');
 		if ($expiring === true) {
 			$this->groupShares[0]->setExpiresAt($end);
 			$this->secrets['c-dave']->setAccessExpiresAt($end);
@@ -1286,8 +1295,8 @@ class AccountDeletionServiceTest extends TestCase {
 			targetMapper: $this->m['share'],
 			rowJudge: $this->shareRowJudge(targets: $this->m['share'], secrets: $this->m['secret'], scanner: $this->m['scan']),
 			restrictions: $this->resolver(),
-			remover: $this->createMock(ExpiredGrantRemover::class),
-			notifications: $this->createMock(NotificationService::class),
+			remover: $this->createStub(ExpiredGrantRemover::class),
+			notifications: $this->createStub(NotificationService::class),
 		);
 		$ended = $expiry->expire(now: new DateTime('+2 days'));
 

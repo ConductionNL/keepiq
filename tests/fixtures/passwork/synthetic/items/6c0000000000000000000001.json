@@ -1,0 +1,43 @@
+{
+  "id": "6c0000000000000000000001",
+  "vaultId": "6a0000000000000000000001",
+  "folderId": "6b0000000000000000000002",
+  "passwordEncrypted": "amt4cwv48xb6pp1h5xppgh35cdp64t38b9a4mdkee5d38nvj5x3magku9h0mgdufb8u7ef8",
+  "keyEncrypted": "amt4cwv48xb6pp1h7564jhbc9x84ry27d0qk2maeatappnup85366njn713q6ua9dgwqjc2m8cqppuu38nak6e9g8hkqacb19xh4jwj29tn7mhhjenqk8d2qetq7ekkqcn97gcbq91rqaw3fat8q0uauf5bk4xj99wr56p3r84u58t2cchwqmvauet6nghk2ahm4cy36ct1qmwbp9djmuy225d5pgv2qe59pmvv5anr7ce37f9ujyutpb4tppn9kax5ppxa3d1u6abtfewyg",
+  "customs": [
+    {
+      "name": "amt4cwv48xb6pp1h75tp8tkt89p64ykjd0wkaxjr5d262gu3exv36tum71r2ytbrahbk0f8",
+      "type": "amt4cwv48xb6pp1h70r66ga9e1n7mxunanpq6dkcdrt2pmau9hr7jxue75aqgbuu858m2f8",
+      "value": "amt4cwv48xb6pp1h5xd48d2d6crnjw2c91wnavkr8dpkax3hc5mm2w2j94qmyu2rdxnjphtk99cm6gukb8u68t2k6dp70tvadx3mgjr"
+    },
+    {
+      "name": "amt4cwv48xb6pp1h717kje3qewtnauancxx3cnac9hjqae3bedcppnjjah4mumhkehp52f8",
+      "type": "amt4cwv48xb6pp1h71nmemk2dtk50dueanuk0kv8c51kchv6dx250tb4b11p8wabd56mjf8",
+      "value": "amt4cwv48xb6pp1h5d34artqahqqagv891m6rpb4a0nncj31cnb6wj9h6136udv7dn9maf8"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "6d0000000000000000000001",
+      "encryptedKey": "amt4cwv48xb6pp1h71jkjxkgc5r6cyj4dn134daqe1d56tubb937ccaje9538h3dc5tnae396tu6mmv8ah238htk6ha64w2bd1tngvae8xv7ankde0rmem3e60v4ryhtb8uk6mk2b1d5mtbe7196erj7cd87ae9f90wjpc3r6xn5mkufegumjp9g5x6n2uu7ehqqceabc8v4gxvr6tuq6nbpc9k66pjk8xw7ghv99tq3akb86xm6cpagata6ywk899mnch1t8n53jrb560yg",
+      "name": "relay-cert.der"
+    }
+  ],
+  "name": "SMTP relay",
+  "login": "relay@example.test",
+  "url": "smtp://mail.example.test",
+  "urls": [
+    "smtp://mail.example.test",
+    "smtps://backup.example.test"
+  ],
+  "description": "Primary outbound relay.",
+  "tags": [
+    "mail",
+    "infra"
+  ],
+  "fieldsOrder": null,
+  "isDeleted": false,
+  "color": 0,
+  "isFavorite": false,
+  "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+}

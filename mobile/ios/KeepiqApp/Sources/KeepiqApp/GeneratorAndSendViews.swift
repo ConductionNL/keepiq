@@ -307,7 +307,7 @@ struct NewSendView: View {
     @State private var created: CreatedSend?
 
     /// Whether a password can protect the Send: the core answers (Argon2id, task 1.3.1).
-    /// @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+    /// @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
     private var passwordAvailable: Bool { model.session.sends.passwordAvailable }
 
     private let expiries: [(SendExpiry, String)] = [
@@ -364,7 +364,9 @@ struct NewSendView: View {
                     // Without a password option there is no field to fill in, only the reason.
                     if passwordAvailable {
                         LabeledField(L("send_password_label")) {
-                            SecureField(L("send_password_label"), text: $sendPassword).textContentType(.oneTimeCode)
+                            // The label above already says the password is optional. The longer
+                            // "Password (optional)" as a placeholder was cut off at large text sizes.
+                            SecureField(L("detail_password"), text: $sendPassword).textContentType(.oneTimeCode)
                         }
                     } else {
                         Text(L("send_password_unavailable")).font(.footnote)

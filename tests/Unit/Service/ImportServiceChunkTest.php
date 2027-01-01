@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\NewFolder;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Service\FolderService;
@@ -50,19 +51,19 @@ class ImportServiceChunkTest extends TestCase {
 		$work->setParentId(null);
 
 		$created = 0;
-		$folders = $this->createMock(FolderService::class);
+		$folders = $this->createStub(FolderService::class);
 		$folders->method('listForUser')->willReturnCallback(static function (string $userId) use (&$calls, $work): array {
 			$calls[] = ['listForUser', $userId];
 			return [$work];
 		});
-		$folders->method('create')->willReturnCallback(static function (string $name, ?string $parentId, string $userId) use (&$calls, &$created): Folder {
-			$calls[] = ['createFolder', $name, $parentId, $userId];
+		$folders->method('create')->willReturnCallback(static function (NewFolder $new, string $userId) use (&$calls, &$created): Folder {
+			$calls[] = ['createFolder', $new->name, $new->parentId, $userId];
 			$folder = new Folder();
 			$folder->setId('f-new-' . (++$created));
 			return $folder;
 		});
 
-		$secrets = $this->createMock(SecretService::class);
+		$secrets = $this->createStub(SecretService::class);
 		$secrets->method('assertActiveSuite')->willReturnCallback(static function (string $userId) use (&$calls): void {
 			$calls[] = ['assertActiveSuite', $userId];
 		});
@@ -77,7 +78,7 @@ class ImportServiceChunkTest extends TestCase {
 			return $secret;
 		});
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(static function (string $message) use (&$calls): void {
 			$calls[] = ['debug', $message];
 		});

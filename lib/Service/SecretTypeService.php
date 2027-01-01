@@ -38,6 +38,8 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * Business logic for SecretType lifecycle.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Creating a type joins the mappers, the refusals and the NewSecretType it is given.
  */
 class SecretTypeService implements SecretTypeServiceInterface {
 
@@ -114,16 +116,11 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 */
 	public function resolveTypeForSecret(?string $typeId, string $userId): string {
-		if ($typeId === null || $typeId === '') {
+		if (($typeId ?? '') === '') {
 			return $this->getSystemLoginType()->getId();
 		}
 
-		try {
-			$type = $this->mapper->findById($typeId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException('Unknown secret type');
-		}
-
+		$type = $this->requestedType(typeId: $typeId);
 		if ($type->getScope() === 'user' && $type->getOwnerId() !== $userId) {
 			throw new InvalidArgumentException('Secret type is not available to this user');
 		}
@@ -132,14 +129,28 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	}//end resolveTypeForSecret()
 
 	/**
+	 * The type asked for by its ID.
+	 *
+	 * @param string $typeId The requested type ID
+	 *
+	 * @return SecretType
+	 *
+	 * @throws InvalidArgumentException When no such type exists
+	 */
+	private function requestedType(string $typeId): SecretType {
+		try {
+			return $this->mapper->findById($typeId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException('Unknown secret type');
+		}
+	}//end requestedType()
+
+	/**
 	 * Create a custom SecretType.
 	 *
-	 * @param string $name The unique type name
-	 * @param string $label The human-readable label
-	 * @param string $scope The scope (user or global)
+	 * @param NewSecretType $definition The name, label, scope and fields asked for
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The fields an item of this type carries (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -150,15 +161,10 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function createType(
-		string $name,
-		string $label,
-		string $scope,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType {
-		$name = trim($name);
+	public function createType(NewSecretType $definition, string $userId, bool $isAdmin): SecretType {
+		$name = trim($definition->name);
+		$label = $definition->label;
+		$scope = $definition->scope;
 		if ($name === '' || $label === '') {
 			throw new InvalidArgumentException('Type name and label are required');
 		}
@@ -177,7 +183,7 @@ class SecretTypeService implements SecretTypeServiceInterface {
 		$type->setLabel($label);
 		$type->setScope($scope);
 		$type->setOwnerId($ownerScopeId);
-		$type->setFieldList($this->normaliseFields(fields: $fields ?? []));
+		$type->setFieldList($this->normaliseFields(fields: $definition->fields ?? []));
 		$type->setCreatedAt(new DateTime());
 
 		$this->mapper->insert($type);
@@ -230,10 +236,9 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * Rename (relabel) a custom SecretType the requester is allowed to manage.
 	 *
 	 * @param string $id The type ID
-	 * @param string $label The new label
+	 * @param TypeEdit $edit The new label and the new field list, or null fields to keep it (admin-18)
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The new field list, or null to keep it (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -244,14 +249,8 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function updateType(
-		string $id,
-		string $label,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType {
-		$label = trim($label);
+	public function updateType(string $id, TypeEdit $edit, string $userId, bool $isAdmin): SecretType {
+		[$label, $fields] = [trim($edit->label), $edit->fields];
 		if ($label === '') {
 			throw new InvalidArgumentException('Label is required');
 		}
@@ -322,32 +321,54 @@ class SecretTypeService implements SecretTypeServiceInterface {
 			throw new InvalidArgumentException('Each field must be an object');
 		}
 
-		$key   = trim((string) ($field['key'] ?? ''));
-		$label = trim((string) ($field['label'] ?? ''));
-		$kind  = (string) ($field['kind'] ?? '');
-		if (preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/', $key) !== 1) {
-			throw new InvalidArgumentException('A field key must be lowercase letters, digits, dashes or underscores');
+		$shape   = $this->fieldShape(field: $field);
+		$refusal = $this->fieldRefusal(field: $shape);
+		if ($refusal !== null) {
+			throw new InvalidArgumentException($refusal);
 		}
 
-		if ($label === '' || mb_strlen($label) > 128) {
-			throw new InvalidArgumentException('A field label is required and at most 128 characters');
-		}
+		return $shape;
+	}//end normaliseField()
 
-		if (in_array(mb_strtolower($label), self::RESERVED_LABELS, true) === true) {
-			throw new InvalidArgumentException("A field cannot be called '{$label}'");
-		}
-
-		if (in_array($kind, self::FIELD_KINDS, true) === false) {
-			throw new InvalidArgumentException("Unknown field kind '{$kind}'");
-		}
+	/**
+	 * A submitted field in its stored shape: key and label trimmed, a missing
+	 * or null value read as empty, and required only when it is true.
+	 *
+	 * @param array<mixed> $field The submitted field
+	 *
+	 * @return array{key: string, label: string, kind: string, required: bool}
+	 */
+	private function fieldShape(array $field): array {
+		$field += ['key' => '', 'label' => '', 'kind' => '', 'required' => false];
 
 		return [
-			'key'      => $key,
-			'label'    => $label,
-			'kind'     => $kind,
-			'required' => ($field['required'] ?? false) === true,
+			'key'      => trim((string) $field['key']),
+			'label'    => trim((string) $field['label']),
+			'kind'     => (string) $field['kind'],
+			'required' => $field['required'] === true,
 		];
-	}//end normaliseField()
+	}//end fieldShape()
+
+	/**
+	 * Why a field definition is refused, or null when it is valid. The checks
+	 * run in order: the key's form, the label's length, a label that names a
+	 * built-in member, and the kind.
+	 *
+	 * @param array{key: string, label: string, kind: string, required: bool} $field The field in its stored shape
+	 *
+	 * @return string|null The refusal message.
+	 *
+	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
+	 */
+	private function fieldRefusal(array $field): ?string {
+		return match (true) {
+			preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/', $field['key']) !== 1 => 'A field key must be lowercase letters, digits, dashes or underscores',
+			$field['label'] === '' || mb_strlen($field['label']) > 128 => 'A field label is required and at most 128 characters',
+			in_array(mb_strtolower($field['label']), self::RESERVED_LABELS, true) === true => "A field cannot be called '{$field['label']}'",
+			in_array($field['kind'], self::FIELD_KINDS, true) === false => "Unknown field kind '{$field['kind']}'",
+			default => null,
+		};
+	}//end fieldRefusal()
 
 	/**
 	 * Delete a custom SecretType, reassigning its secrets to the login type.
@@ -388,25 +409,63 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @throws ForbiddenException When the requester may not manage the type
 	 */
 	private function loadManageable(string $id, string $userId, bool $isAdmin): SecretType {
-		try {
-			$type = $this->mapper->findById($id);
-		} catch (DoesNotExistException) {
-			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
-			throw new NotFoundException('Secret type not found');
-		}
-
-		if ($type->getScope() === 'system') {
-			throw new ForbiddenException(message: 'System secret types cannot be modified or deleted');
-		}
-
-		if ($type->getScope() === 'user' && $type->getOwnerId() !== $userId) {
-			throw new ForbiddenException(message: 'This secret type belongs to another user');
-		}
-
-		if ($type->getScope() === 'global' && $isAdmin === false) {
-			throw new ForbiddenException(message: 'Only administrators can manage global types');
-		}
+		$type = $this->findType(id: $id);
+		match ($type->getScope()) {
+			'system' => throw new ForbiddenException(message: 'System secret types cannot be modified or deleted'),
+			'user' => $this->assertOwnedBy(type: $type, userId: $userId),
+			'global' => $this->assertAdmin(isAdmin: $isAdmin),
+			default => null,
+		};
 
 		return $type;
 	}//end loadManageable()
+
+	/**
+	 * Load a type by its id.
+	 *
+	 * @param string $id The type ID
+	 *
+	 * @return SecretType
+	 *
+	 * @throws NotFoundException When no type has this id
+	 */
+	private function findType(string $id): SecretType {
+		try {
+			return $this->mapper->findById($id);
+		} catch (DoesNotExistException) {
+			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
+			throw new NotFoundException(message: 'Secret type not found');
+		}
+	}//end findType()
+
+	/**
+	 * Refuse a user type that belongs to someone else.
+	 *
+	 * @param SecretType $type   The user type
+	 * @param string     $userId The requesting Nextcloud user ID
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When another user owns the type
+	 */
+	private function assertOwnedBy(SecretType $type, string $userId): void {
+		if ($type->getOwnerId() !== $userId) {
+			throw new ForbiddenException(message: 'This secret type belongs to another user');
+		}
+	}//end assertOwnedBy()
+
+	/**
+	 * Refuse a global type to a requester who is not an administrator.
+	 *
+	 * @param bool $isAdmin Whether the requester is an administrator
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When the requester is not an administrator
+	 */
+	private function assertAdmin(bool $isAdmin): void {
+		if ($isAdmin === false) {
+			throw new ForbiddenException(message: 'Only administrators can manage global types');
+		}
+	}//end assertAdmin()
 }//end class

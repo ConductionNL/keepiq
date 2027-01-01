@@ -44,6 +44,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) 14 against a threshold of 10.
  *   Each is one allowlist operation or lookup; find() lets a share write read its own partner
  *   instead of loading every partner, and announcedRenewal() reads the document preview() reads.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The add input travels as a NewPartner value
+ *   object, which adds a coupling but no dependency.
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
  */
@@ -54,6 +56,18 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * @var int
 	 */
 	private const DISCOVERY_TIMEOUT = 10;
+
+	/**
+	 * How the discovery document is fetched: a short timeout, JSON, and no
+	 * redirect, so the document is only ever read from the partner's own address.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private const DISCOVERY_OPTIONS = [
+		'timeout'         => self::DISCOVERY_TIMEOUT,
+		'headers'         => ['Accept' => 'application/json'],
+		'allow_redirects' => false,
+	];
 
 	/**
 	 * Constructor for FederationPartnerService.
@@ -91,23 +105,34 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 			return null;
 		}
 
-		if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) !== 1) {
-			$url = 'https://' . $url;
-		}
-
-		$host = parse_url($url, PHP_URL_HOST);
-		if (is_string($host) === false || $host === '') {
+		$url = $this->withScheme(url: $url);
+		$host = strtolower((string) parse_url($url, PHP_URL_HOST));
+		if ($host === '') {
 			return null;
 		}
 
 		$port = parse_url($url, PHP_URL_PORT);
-		$host = strtolower($host);
 		if (is_int($port) === true) {
 			$host .= ':' . $port;
 		}
 
 		return $host;
 	}//end hostOf()
+
+	/**
+	 * Give a bare host the https scheme so it parses as a URL.
+	 *
+	 * @param string $url A URL or a bare host
+	 *
+	 * @return string The URL with a scheme
+	 */
+	private function withScheme(string $url): string {
+		if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $url) !== 1) {
+			return 'https://' . $url;
+		}
+
+		return $url;
+	}//end withScheme()
 
 	/**
 	 * Normalise a partner base URL: https (http only where Nextcloud allows
@@ -122,24 +147,55 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
 	public function normaliseBaseUrl(string $url): string {
-		$parts = parse_url(trim($url));
+		$parts  = (array)parse_url(trim($url));
 		$scheme = strtolower((string)($parts['scheme'] ?? ''));
-		$allowHttp = $this->config->getSystemValueBool('allow_local_remote_servers', false);
-		if (isset($parts['host']) === false || ($scheme !== 'https' && ($scheme !== 'http' || $allowHttp === false))) {
+		if (isset($parts['host']) === false || $this->isAllowedScheme(scheme: $scheme) === false) {
 			throw new InvalidArgumentException('The partner address must be an https URL');
 		}
 
-		if (isset($parts['user']) === true || isset($parts['query']) === true || isset($parts['fragment']) === true) {
+		if ($this->carriesExtras(parts: $parts) === true) {
 			throw new InvalidArgumentException('The partner address must not carry credentials, a query or a fragment');
 		}
 
-		$base = $scheme . '://' . strtolower($parts['host']);
-		if (isset($parts['port']) === true) {
-			$base .= ':' . $parts['port'];
-		}
-
-		return $base . rtrim((string)($parts['path'] ?? ''), '/');
+		return $scheme . '://' . strtolower($parts['host']) . $this->portAndPath(parts: $parts);
 	}//end normaliseBaseUrl()
+
+	/**
+	 * Whether a partner address may use this scheme: https, or http where
+	 * Nextcloud allows local remote servers.
+	 *
+	 * @param string $scheme The lowercased scheme
+	 *
+	 * @return bool
+	 */
+	private function isAllowedScheme(string $scheme): bool {
+		$allowed = ['https' => true, 'http' => $this->config->getSystemValueBool('allow_local_remote_servers', false)];
+
+		return ($allowed[$scheme] ?? false) === true;
+	}//end isAllowedScheme()
+
+	/**
+	 * Whether a parsed address carries credentials, a query or a fragment.
+	 *
+	 * @param array<array-key,mixed> $parts The parsed address
+	 *
+	 * @return bool
+	 */
+	private function carriesExtras(array $parts): bool {
+		return array_intersect_key($parts, ['user' => true, 'query' => true, 'fragment' => true]) !== [];
+	}//end carriesExtras()
+
+	/**
+	 * The port (when given) and the path without a trailing slash of a parsed address.
+	 *
+	 * @param array<array-key,mixed> $parts The parsed address
+	 *
+	 * @return string
+	 */
+	private function portAndPath(array $parts): string {
+		// A port number never ends in ':', so trimming it drops only the separator of a missing port.
+		return rtrim(':' . ($parts['port'] ?? ''), ':') . rtrim((string)($parts['path'] ?? ''), '/');
+	}//end portAndPath()
 
 	/**
 	 * Read a partner's discovery document and its federation block.
@@ -169,54 +225,70 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#requirement-an-announced-renewal-is-offered-to-administrators-after-its-signature-checks-out
 	 */
 	public function announcedRenewal(string $url): array {
-		$baseUrl = $this->normaliseBaseUrl(url: $url);
-		try {
-			// A redirect is not followed, so the document is only ever read from the partner's own address.
-			$response = $this->clientService->newClient()->get(
-				$baseUrl . '/index.php/apps/keepiq' . DiscoveryController::CANONICAL_DISCOVERY_PATH,
-				[
-					'timeout' => self::DISCOVERY_TIMEOUT,
-					'headers' => ['Accept' => 'application/json'],
-					'allow_redirects' => false,
-				]
-			);
-			if ($response->getStatusCode() >= 300) {
-				throw new PartnerUnreachableException(message: PartnerUnreachableException::MESSAGE);
-			}
-
-			$document = json_decode((string)$response->getBody(), true);
-		} catch (Throwable) {
-			throw new PartnerUnreachableException(message: PartnerUnreachableException::MESSAGE);
-		}
-
-		$federation = (((array)$document)['federation'] ?? null);
-		$fingerprint = ((array)$federation + ['rootFingerprint' => null])['rootFingerprint'];
-
-		if (is_array($federation) === false || ($federation['enabled'] ?? false) !== true
-			|| is_string($fingerprint) === false || preg_match('/^[0-9a-f]{64}$/', $fingerprint) !== 1
-		) {
-			throw new InvalidArgumentException('The partner does not offer Keepiq federation');
-		}
+		$baseUrl    = $this->normaliseBaseUrl(url: $url);
+		$federation = $this->offeredFederation(document: $this->discoveryDocument(baseUrl: $baseUrl));
 
 		return [
 			'preview' => [
 				'baseUrl' => $baseUrl,
 				'host' => (string)$this->hostOf(url: $baseUrl),
-				'rootFingerprint' => $fingerprint,
+				'rootFingerprint' => $federation['rootFingerprint'],
 			],
-			'rootRenewal' => ($federation['rootRenewal'] ?? null),
+			'rootRenewal' => $federation['rootRenewal'],
 		];
 	}//end announcedRenewal()
+
+	/**
+	 * The partner's discovery document, decoded.
+	 *
+	 * @param string $baseUrl The normalised partner address
+	 *
+	 * @return mixed
+	 *
+	 * @throws PartnerUnreachableException When the document cannot be fetched or answers a redirect or an error
+	 */
+	private function discoveryDocument(string $baseUrl): mixed {
+		$url = $baseUrl . '/index.php/apps/keepiq' . DiscoveryController::CANONICAL_DISCOVERY_PATH;
+		try {
+			$response = $this->clientService->newClient()->get($url, self::DISCOVERY_OPTIONS);
+			if ($response->getStatusCode() >= 300) {
+				throw new PartnerUnreachableException(message: PartnerUnreachableException::MESSAGE);
+			}
+
+			return json_decode((string)$response->getBody(), true);
+		} catch (Throwable) {
+			throw new PartnerUnreachableException(message: PartnerUnreachableException::MESSAGE);
+		}
+	}//end discoveryDocument()
+
+	/**
+	 * The federation block of a discovery document, when it offers Keepiq
+	 * federation: enabled, with a root fingerprint of 64 lowercase hex digits.
+	 * A missing renewal reads as null.
+	 *
+	 * @param mixed $document The decoded discovery document
+	 *
+	 * @return array{enabled: true, rootFingerprint: string, rootRenewal: mixed}
+	 *
+	 * @throws InvalidArgumentException When the partner cannot federate
+	 */
+	private function offeredFederation(mixed $document): array {
+		$federation  = (array)(((array)$document)['federation'] ?? []);
+		$federation += ['enabled' => false, 'rootFingerprint' => null, 'rootRenewal' => null];
+		$fingerprint = $federation['rootFingerprint'];
+		if ($federation['enabled'] !== true || is_string($fingerprint) === false || preg_match('/^[0-9a-f]{64}$/', $fingerprint) !== 1) {
+			throw new InvalidArgumentException('The partner does not offer Keepiq federation');
+		}
+
+		return $federation;
+	}//end offeredFederation()
 
 	/**
 	 * Add a partner. The fingerprint the administrator confirmed must still be
 	 * the one the partner publishes, so a change between preview and save is
 	 * caught.
 	 *
-	 * @param string $url The partner address
-	 * @param string $confirmedFingerprint The fingerprint the administrator compared
-	 * @param bool $allowOutbound Whether users here may share to the partner
-	 * @param bool $allowInbound Whether the partner may look up and deliver here
+	 * @param NewPartner $approved The partner address, the fingerprint the administrator compared and the share directions
 	 * @param string $adminId The administrator
 	 *
 	 * @return FederationPartner
@@ -225,15 +297,9 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
-	public function add(
-		string $url,
-		string $confirmedFingerprint,
-		bool $allowOutbound,
-		bool $allowInbound,
-		string $adminId,
-	): FederationPartner {
-		$preview = $this->preview(url: $url);
-		if (hash_equals($preview['rootFingerprint'], strtolower(trim($confirmedFingerprint))) === false) {
+	public function add(NewPartner $approved, string $adminId): FederationPartner {
+		$preview = $this->preview(url: $approved->url);
+		if (hash_equals($preview['rootFingerprint'], strtolower(trim($approved->confirmedFingerprint))) === false) {
 			throw new InvalidArgumentException('The partner root fingerprint is not the one you confirmed');
 		}
 
@@ -246,8 +312,8 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 		$partner->setBaseUrl($preview['baseUrl']);
 		$partner->setHost($preview['host']);
 		$partner->setRootFingerprint($preview['rootFingerprint']);
-		$partner->setAllowOutbound($allowOutbound);
-		$partner->setAllowInbound($allowInbound);
+		$partner->setAllowOutbound($approved->allowOutbound);
+		$partner->setAllowInbound($approved->allowInbound);
 		$partner->setAddedBy($adminId);
 		$partner->setAddedAt(new DateTime());
 
@@ -382,16 +448,16 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
 	 */
 	public function inboundPartnerForSigner(?string $signer): ?FederationPartner {
-		if ($signer === null) {
-			return null;
+		$partner = null;
+		if ($signer !== null) {
+			$partner = $this->findByHost(host: (string)$this->hostOf(url: $signer));
 		}
 
-		$partner = $this->findByHost(host: (string)$this->hostOf(url: $signer));
-		if ($partner === null || $partner->getAllowInbound() !== true) {
-			return null;
+		if ($partner?->getAllowInbound() === true) {
+			return $partner;
 		}
 
-		return $partner;
+		return null;
 	}//end inboundPartnerForSigner()
 
 	/**

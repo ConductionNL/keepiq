@@ -40,9 +40,12 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class SiemSinkControllerCrudTest extends TestCase {
 
 	/**
@@ -87,11 +90,11 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($this->params[$key] ?? null));
-		$this->service = $this->createMock(originalClassName: SiemService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(SiemService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
 		$this->controller = new SiemSinkController(
 			request: $request,
 			service: $this->service,
@@ -108,10 +111,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);
+		$this->areas->method('holds')->willReturnMap([['alice', AuditAdminSettings::class, $isAdmin]]);
 	}//end signIn()
 
 	/**
@@ -133,9 +136,9 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'   => [static fn (SiemSinkController $c) => $c->index()],
-			'create'  => [static fn (SiemSinkController $c) => $c->create()],
-			'update'  => [static fn (SiemSinkController $c) => $c->update(id: 'sink-1')],
+			'index' => [static fn (SiemSinkController $c) => $c->index()],
+			'create' => [static fn (SiemSinkController $c) => $c->create()],
+			'update' => [static fn (SiemSinkController $c) => $c->update(id: 'sink-1')],
 			'destroy' => [static fn (SiemSinkController $c) => $c->destroy(id: 'sink-1')],
 		];
 	}//end endpoints()
@@ -145,10 +148,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testANonAdminIsRefused(callable $call): void {
 		$this->signIn(isAdmin: false);
 		foreach (['listSinks', 'createSink', 'updateSink', 'deleteSink'] as $method) {
@@ -166,10 +169,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->areas->expects($this->never())->method('holds');

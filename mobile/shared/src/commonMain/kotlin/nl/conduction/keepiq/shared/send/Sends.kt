@@ -100,7 +100,7 @@ class SendService(private val api: KeepiqApi) {
      * Argon2id, which every target has since task 1.3.1. The forms read this
      * instead of a flag of their own.
      *
-     * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
      */
     val passwordAvailable: Boolean get() = argon2idAvailable
 
@@ -108,7 +108,7 @@ class SendService(private val api: KeepiqApi) {
      * Creates a Send. A password needs Argon2id; [passwordAvailable] says
      * whether this device can wrap (pass [SendService.passwordAvailable]).
      *
-     * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#3.6
      */
     suspend fun create(
         payloadType: SendPayloadType,

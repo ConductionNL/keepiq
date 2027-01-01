@@ -1490,6 +1490,134 @@
 			"expected": "4oztpqhjecal2utcgrdxoi0u3"
 		},
 		{
+			"name": "regex gets the upper case and digit the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9]{8}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_digit": true
+			},
+			"seed": 1,
+			"expected": "sfb7Rz8p"
+		},
+		{
+			"name": "regex gets the upper case and digit the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9]{8}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_digit": true
+			},
+			"seed": 42,
+			"expected": "Al2ekC4t"
+		},
+		{
+			"name": "regex gets the upper case and digit the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9]{8}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_digit": true
+			},
+			"seed": 2026,
+			"expected": "7UfJKzyl"
+		},
+		{
+			"name": "regex gets the upper case and digit the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9]{8}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_digit": true
+			},
+			"seed": 2654435769,
+			"expected": "qgfJP0Xv"
+		},
+		{
+			"name": "regex gets every class the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9!@#]{8,12}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_lower": true,
+				"generator_require_digit": true,
+				"generator_require_symbol": true
+			},
+			"seed": 1,
+			"expected": "L#SGaQ1vsNTe"
+		},
+		{
+			"name": "regex gets every class the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9!@#]{8,12}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_lower": true,
+				"generator_require_digit": true,
+				"generator_require_symbol": true
+			},
+			"seed": 42,
+			"expected": "4jfj@2Het4"
+		},
+		{
+			"name": "regex gets every class the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9!@#]{8,12}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_lower": true,
+				"generator_require_digit": true,
+				"generator_require_symbol": true
+			},
+			"seed": 2026,
+			"expected": "J@6aYbvJhS"
+		},
+		{
+			"name": "regex gets every class the policy requires",
+			"kind": "password",
+			"options": {
+				"regex": "^[a-zA-Z0-9!@#]{8,12}$"
+			},
+			"policy": {
+				"policy_enabled": true,
+				"generator_min_length": 8,
+				"generator_require_upper": true,
+				"generator_require_lower": true,
+				"generator_require_digit": true,
+				"generator_require_symbol": true
+			},
+			"seed": 2654435769,
+			"expected": "lGjRI4@bUuF"
+		},
+		{
 			"name": "too short",
 			"kind": "password",
 			"options": {

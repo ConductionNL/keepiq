@@ -38,6 +38,9 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Search\SecretSearchProvider;
 use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\OfflineManifestService;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
@@ -162,7 +165,7 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListLeavesTheExpiredCopyOut(): void {
-		$result = \OC::$server->get(SecretService::class)->list($this->uid, null, null, 'asc', 1, 100, null, 'live', false, null);
+		$result = \OC::$server->get(SecretService::class)->list(userId: $this->uid, query: new SecretListQuery(filters: new SecretListFilters(favourite: false), window: new SecretListWindow(page: 1, limit: 100), state: 'live'));
 
 		$this->assertServedWithoutTheExpiredCopy(ids: array_column($result['items'], 'id'));
 		$this->assertSame(2, $result['total']);
@@ -174,7 +177,7 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVaultSearchLeavesTheExpiredCopyOut(): void {
-		$result = \OC::$server->get(SecretService::class)->search($this->uid, $this->marker, 1, 100);
+		$result = \OC::$server->get(SecretService::class)->search(userId: $this->uid, term: $this->marker, query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 100)));
 
 		$this->assertServedWithoutTheExpiredCopy(ids: array_column($result['items'], 'id'));
 	}//end testTheVaultSearchLeavesTheExpiredCopyOut()
@@ -198,17 +201,17 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExtensionMatchLeavesTheExpiredCopyOut(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($this->uid);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new ExtensionController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->mapper,
 			$session,
-			$this->createMock(AdminSettingsService::class),
-			$this->createMock(IAppManager::class),
+			$this->createStub(AdminSettingsService::class),
+			$this->createStub(IAppManager::class),
 		);
 		$data = $controller->match(host: 'https://' . $this->marker . '.example/login')->getData();
 
@@ -221,9 +224,9 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnifiedSearchLeavesTheExpiredCopyOut(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($this->uid);
-		$query = $this->createMock(ISearchQuery::class);
+		$query = $this->createStub(ISearchQuery::class);
 		$query->method('getTerm')->willReturn($this->marker);
 
 		$result = \OC::$server->get(SecretSearchProvider::class)->search($user, $query)->jsonSerialize();

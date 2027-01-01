@@ -25,7 +25,9 @@
  * `sealed` is the hybrid envelope (RSA-OAEP + AES-256-GCM, the one
  * emergencyEnvelope.js builds) of the JSON body: the same `key`, `login`,
  * `additionalFields`, `totp` and `passkeys` ciphertext an online save sends,
- * plus the index fields `name`, `url`, `typeId` and `folderId`. Recipient
+ * plus the index fields `name`, `url`, `typeId` and `folderId`, and the
+ * SHA-256 digests of the request-filled pending blobs an edit merged, as
+ * `mergedPendingIds`, which the replay never sends. Recipient
  * ciphertext is never queued; it is made at replay time. `sealedFailure` is the same envelope of
  * a failed entry's reason, which can name partners, and null otherwise.
  *
@@ -36,6 +38,7 @@ import {
 	openRecoveryEnvelope,
 } from '../crypto/emergencyEnvelope.js'
 import { isRefusal } from '../utils/refusal.js'
+import { coalescedBody } from './mergedPending.js'
 
 /** The fields an entry keeps in plain. Everything else is sealed. */
 export const PLAIN_FIELDS = Object.freeze([
@@ -126,7 +129,7 @@ export async function openEntry(stored, privateKey) {
 export function coalesce(existing, incoming) {
 	if (!existing) return incoming
 	if (existing.op === 'delete') return existing
-	const merged = { ...existing.body, ...incoming.body }
+	const merged = coalescedBody(existing.body, incoming.body)
 	if (existing.op === 'create') {
 		if (incoming.op === 'delete') return null
 		return { ...existing, body: merged, status: 'queued' }

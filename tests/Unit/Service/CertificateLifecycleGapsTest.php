@@ -30,17 +30,17 @@ use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The keyType and keyBits of parseCaCertificate for the less common keys.
- *
- * @covers \OCA\Keepiq\Service\CertificateLifecycleService
  */
 #[CoversClass(CertificateLifecycleService::class)]
 #[UsesClass(CertificateMetadataService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateLifecycleGapsTest extends TestCase {
 
 	/**
@@ -81,21 +81,21 @@ class CertificateLifecycleGapsTest extends TestCase {
 	 * @return CertificateLifecycleService
 	 */
 	private function service(): CertificateLifecycleService {
-		$metadataMapper = $this->createMock(originalClassName: CertificateMetadataMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$metadataMapper = $this->createMock(CertificateMetadataMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 
 		return new CertificateLifecycleService(
 			metadataMapper: $metadataMapper,
 			secretMapper: $secretMapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
-			caMapper: $this->createMock(originalClassName: CACertificateMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+			caMapper: $this->createStub(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $metadataMapper,
 				secretMapper: $secretMapper,
-				typeMapper: $this->createMock(originalClassName: SecretTypeMapper::class),
-				secretService: $this->createMock(originalClassName: SecretService::class),
+				typeMapper: $this->createStub(SecretTypeMapper::class),
+				secretService: $this->createStub(SecretService::class),
 			),
-			issuanceService: $this->createMock(originalClassName: CertificateIssuanceService::class),
+			issuanceService: $this->createStub(CertificateIssuanceService::class),
 			eventDispatcher: null,
 		);
 	}//end service()
@@ -155,6 +155,25 @@ class CertificateLifecycleGapsTest extends TestCase {
 		$this->assertNull(actual: $parsed['keyType']);
 		$this->assertSame(expected: 256, actual: $parsed['keyBits']);
 	}//end testUnnamedKeyTypeHasNoKeyType()
+
+	/**
+	 * A parsed certificate carries its serial, SHA-256 fingerprint and validity window.
+	 *
+	 * @return void
+	 */
+	public function testParsedCertificateCarriesSerialFingerprintAndValidity(): void {
+		$key = openssl_pkey_new(options: ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$csr = openssl_csr_new(distinguished_names: ['commonName' => 'serial-check'], private_key: $key);
+		$cert = openssl_csr_sign(csr: $csr, ca_certificate: null, private_key: $key, days: 10, options: [], serial: 4242);
+		openssl_x509_export(certificate: $cert, output: $pem);
+
+		$parsed = $this->service()->parseCaCertificate(pem: $pem);
+
+		$this->assertIsArray(actual: $parsed);
+		$this->assertSame(expected: '1092', actual: ltrim(string: $parsed['serial'], characters: '0'));
+		$this->assertSame(expected: 'sha256:' . openssl_x509_fingerprint(certificate: $pem, digest_algo: 'sha256'), actual: $parsed['fingerprintSha256']);
+		$this->assertSame(expected: 10 * 86400, actual: strtotime(datetime: $parsed['notAfter']) - strtotime(datetime: $parsed['notBefore']));
+	}//end testParsedCertificateCarriesSerialFingerprintAndValidity()
 
 	protected function tearDown(): void {
 		FunctionShadow::reset();

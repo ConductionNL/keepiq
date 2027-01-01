@@ -72,8 +72,11 @@ describe('useExportStore', () => {
 		clickSpy.mockImplementation(() => order.push('download'))
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'a-very-strong-passphrase-1', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'a-very-strong-passphrase-1',
+			scope: { mode: 'vault' },
 		})
 
 		expect(order).toEqual(['event', 'download'])
@@ -86,8 +89,11 @@ describe('useExportStore', () => {
 		})
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'another-strong-passphrase-2', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'another-strong-passphrase-2',
+			scope: { mode: 'vault' },
 		})
 
 		expect(Object.keys(body).sort()).toEqual(['mode', 'scope', 'secretCount'])
@@ -103,20 +109,95 @@ describe('useExportStore', () => {
 
 		const store = useExportStore()
 		await expect(
-			store.exportBackup(secrets, folders, 'strong-passphrase-xyz-3', {
-				mode: 'vault',
+			store.exportBackup({
+				secrets,
+				folders,
+				passphrase: 'strong-passphrase-xyz-3',
+				scope: { mode: 'vault' },
 			}),
 		).rejects.toThrow()
 		expect(clickSpy).not.toHaveBeenCalled()
 		expect(store.error).toBeTruthy()
 	})
 
+	// @spec openspec/specs/secret-export/spec.md#requirement-plaintext-csv-export-with-re-authentication
+	it('builds the CSV in the browser and sends no secret value in any request', async () => {
+		const calls = []
+		for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+			vi.spyOn(axios, method).mockImplementation(async (...args) => {
+				calls.push([method, JSON.stringify(args)])
+				return { data: {} }
+			})
+		}
+		let blob = null
+		global.URL.createObjectURL = (value) => {
+			blob = value
+			return 'blob:mock'
+		}
+
+		await useExportStore().exportCsv(secrets, folders, { mode: 'vault' })
+
+		// The file is a local Blob download, offered through an anchor click.
+		expect(blob).toBeInstanceOf(Blob)
+		expect(clickSpy).toHaveBeenCalledTimes(1)
+		const text = await new Promise((resolve) => {
+			const reader = new FileReader()
+			reader.onload = () => resolve(String(reader.result))
+			reader.readAsText(blob)
+		})
+		expect(text).toContain('super-secret-key')
+		// No request, the export event included, carries the value or the login.
+		expect(calls.length).toBeGreaterThan(0)
+		for (const [, args] of calls) {
+			expect(args).not.toContain('super-secret-key')
+			expect(args).not.toContain('admin')
+		}
+	})
+
+	it('exports a plaintext CSV of exactly the three selected secrets and reports three', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({})
+		let blob = null
+		global.URL.createObjectURL = (value) => {
+			blob = value
+			return 'blob:mock'
+		}
+		const five = ['One', 'Two', 'Three', 'Four', 'Five'].map((name, i) => ({
+			id: `s${i + 1}`,
+			name,
+			key: `pw-${name}`,
+			login: 'admin',
+			folderId: null,
+			typeId: 'login',
+		}))
+
+		const store = useExportStore()
+		await store.exportCsv(five, folders, {
+			mode: 'selection',
+			secretIds: ['s1', 's3', 's5'],
+		})
+
+		const text = await new Promise((resolve) => {
+			const reader = new FileReader()
+			reader.onload = () => resolve(String(reader.result))
+			reader.readAsText(blob)
+		})
+		expect(text).toContain('pw-One')
+		expect(text).toContain('pw-Three')
+		expect(text).toContain('pw-Five')
+		expect(text).not.toContain('pw-Two')
+		expect(text).not.toContain('pw-Four')
+		expect(post.mock.calls[0][1]).toMatchObject({ secretCount: 3 })
+	})
+
 	it('never writes plaintext/passphrase to local or session storage', async () => {
 		vi.spyOn(axios, 'post').mockResolvedValue({})
 
 		const store = useExportStore()
-		await store.exportBackup(secrets, folders, 'persist-guard-passphrase-4', {
-			mode: 'vault',
+		await store.exportBackup({
+			secrets,
+			folders,
+			passphrase: 'persist-guard-passphrase-4',
+			scope: { mode: 'vault' },
 		})
 		await store.exportCsv(secrets, folders, { mode: 'vault' })
 

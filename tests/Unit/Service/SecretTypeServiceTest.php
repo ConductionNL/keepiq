@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -26,8 +27,10 @@ use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -35,6 +38,7 @@ use Throwable;
 /**
  * Tests for SecretTypeService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeServiceTest extends TestCase {
 
 	/**
@@ -60,7 +64,7 @@ class SecretTypeServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretTypeMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->service = new SecretTypeService(
 			mapper: $this->mapper,
@@ -97,9 +101,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$type = $this->service->createType(
-			name: 'wifi',
-			label: 'WiFi',
-			scope: 'user',
+			definition: new NewSecretType(name: 'wifi', label: 'WiFi', scope: 'user'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -119,9 +121,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$type = $this->service->createType(
-			name: 'corp',
-			label: 'Corporate',
-			scope: 'global',
+			definition: new NewSecretType(name: 'corp', label: 'Corporate', scope: 'global'),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -139,9 +139,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 
 		$this->service->createType(
-			name: 'corp',
-			label: 'Corporate',
-			scope: 'global',
+			definition: new NewSecretType(name: 'corp', label: 'Corporate', scope: 'global'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -158,9 +156,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->expectException(ConflictException::class);
 
 		$this->service->createType(
-			name: 'login',
-			label: 'My Login',
-			scope: 'user',
+			definition: new NewSecretType(name: 'login', label: 'My Login', scope: 'user'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -169,6 +165,8 @@ class SecretTypeServiceTest extends TestCase {
 	/**
 	 * System types cannot be modified.
 	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 *
 	 * @return void
 	 */
 	public function testSystemTypeImmutable(): void {
@@ -176,8 +174,26 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Hacked', userId: 'alice', isAdmin: true);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Hacked'), userId: 'alice', isAdmin: true);
 	}//end testSystemTypeImmutable()
+
+	/**
+	 * A system type cannot be deleted either, not even by an admin.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 * @spec openspec/specs/card-identity-items/spec.md#requirement-payment-card-and-identity-system-types
+	 * @spec openspec/specs/passkey-item-type/spec.md#requirement-passkey-system-secret-type
+	 *
+	 * @return void
+	 */
+	public function testSystemTypeCannotBeDeleted(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'system', ownerId: null));
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(ForbiddenException::class);
+
+		$this->service->deleteType(id: 'type-1', userId: 'alice', isAdmin: true);
+	}//end testSystemTypeCannotBeDeleted()
 
 	/**
 	 * A user cannot modify another user's type.
@@ -189,11 +205,52 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Mine', userId: 'alice', isAdmin: false);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Mine'), userId: 'alice', isAdmin: false);
 	}//end testCannotModifyOtherUsersType()
 
 	/**
+	 * Only an administrator manages a global type: anyone else is refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testANonAdminCannotManageAGlobalType(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'global', ownerId: null));
+		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('delete');
+
+		foreach ([
+			fn () => $this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Shared'), userId: 'alice', isAdmin: false),
+			fn () => $this->service->deleteType(id: 'type-1', userId: 'alice', isAdmin: false),
+		] as $act) {
+			try {
+				$act();
+				$this->fail('A non-admin managed a global type.');
+			} catch (ForbiddenException $e) {
+				$this->assertSame('Only administrators can manage global types', $e->getMessage());
+			}
+		}
+	}//end testANonAdminCannotManageAGlobalType()
+
+	/**
+	 * An administrator may delete a global type; its secrets fall back to login.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminDeletesAGlobalType(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'global', ownerId: null));
+		$login = new SecretType();
+		$login->setId('login-id');
+		$login->setName('login');
+		$this->mapper->method('findByName')->willReturn($login);
+		$this->mapper->expects($this->once())->method('delete');
+
+		$this->service->deleteType(id: 'type-1', userId: 'root', isAdmin: true);
+	}//end testAnAdminDeletesAGlobalType()
+
+	/**
 	 * Deleting a custom type reassigns its secrets to login.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 *
 	 * @return void
 	 */
@@ -214,7 +271,26 @@ class SecretTypeServiceTest extends TestCase {
 	}//end testDeleteTypeFallsBackToLogin()
 
 	/**
+	 * Only an administrator may delete a global type; a user's own request is refused untouched.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 *
+	 * @return void
+	 */
+	public function testNonAdminCannotDeleteGlobalType(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'global', ownerId: null));
+		$this->secretMapper->expects($this->never())->method('reassignType');
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(ForbiddenException::class);
+
+		$this->service->deleteType(id: 'type-1', userId: 'alice', isAdmin: false);
+	}//end testNonAdminCannotDeleteGlobalType()
+
+	/**
 	 * resolveTypeForSecret returns the login type when no type is given.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 *
 	 * @return void
 	 */
@@ -260,7 +336,7 @@ class SecretTypeServiceTest extends TestCase {
 		];
 		foreach ($cases as [$name, $label, $scope, $isAdmin, $class, $message]) {
 			try {
-				$this->service->createType(name: $name, label: $label, scope: $scope, userId: 'alice', isAdmin: $isAdmin);
+				$this->service->createType(definition: new NewSecretType(name: $name, label: $label, scope: $scope), userId: 'alice', isAdmin: $isAdmin);
 				$this->fail('created ' . $name . '/' . $scope);
 			} catch (Throwable $exception) {
 				$this->assertInstanceOf($class, $exception);
@@ -285,7 +361,7 @@ class SecretTypeServiceTest extends TestCase {
 			}
 		);
 
-		$type = $this->service->createType(name: '  wifi ', label: ' WiFi ', scope: 'user', userId: 'alice', isAdmin: true);
+		$type = $this->service->createType(definition: new NewSecretType(name: '  wifi ', label: ' WiFi ', scope: 'user'), userId: 'alice', isAdmin: true);
 
 		$this->assertSame([$type], $inserted);
 		$this->assertSame(['wifi', ' WiFi ', 'user', 'alice'], [$type->getName(), $type->getLabel(), $type->getScope(), $type->getOwnerId()]);
@@ -304,7 +380,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		foreach ([
 			fn () => $this->service->deleteType(id: 'missing', userId: 'alice', isAdmin: true),
-			fn () => $this->service->updateType(id: 'missing', label: 'x', userId: 'alice', isAdmin: true),
+			fn () => $this->service->updateType(id: 'missing', edit: new TypeEdit(label: 'x'), userId: 'alice', isAdmin: true),
 		] as $call) {
 			try {
 				$call();

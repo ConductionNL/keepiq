@@ -26,11 +26,13 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Service\ApplicationAuditTrail;
 use OCA\Keepiq\Service\ApplicationLifecycleService;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,6 +47,8 @@ use RuntimeException;
  */
 #[CoversClass(ApplicationLifecycleService::class)]
 #[UsesClass(Application::class)]
+#[UsesClass(NewApplication::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationLifecycleRefusalsTest extends TestCase {
 
 	/**
@@ -113,8 +117,8 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 			groupManager: $this->groups,
 			logger: $logger,
 			notificationService: $this->notifications,
-			suiteProvisioner: $this->createMock(ApplicationSuiteProvisioner::class),
-			auditTrail: $this->createMock(ApplicationAuditTrail::class),
+			suiteProvisioner: $this->createStub(ApplicationSuiteProvisioner::class),
+			auditTrail: $this->createStub(ApplicationAuditTrail::class),
 		);
 	}//end service()
 
@@ -161,8 +165,8 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 	public function testARegistrationNeedsANameAndAKnownType(): void {
 		$this->mapper->expects($this->never())->method('insert');
 
-		$this->assertSame('name is required', self::refusal(fn () => $this->service()->register(name: '', description: null, type: Application::TYPE_INTERNAL, csr: null, userId: 'alice', isAdmin: false)));
-		$this->assertSame('type must be internal or external', self::refusal(fn () => $this->service()->register(name: 'Robot', description: null, type: 'partner', csr: null, userId: 'alice', isAdmin: false)));
+		$this->assertSame('name is required', self::refusal(fn () => $this->service()->register(application: new NewApplication(name: '', description: null, type: Application::TYPE_INTERNAL, csr: null), userId: 'alice', isAdmin: false)));
+		$this->assertSame('type must be internal or external', self::refusal(fn () => $this->service()->register(application: new NewApplication(name: 'Robot', description: null, type: 'partner', csr: null), userId: 'alice', isAdmin: false)));
 	}//end testARegistrationNeedsANameAndAKnownType()
 
 	/**
@@ -199,10 +203,10 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPendingRegistrationWithoutAnAdminGroupNotifiesNobody(): void {
-		$this->groups->method('get')->with('admin')->willReturn(null);
+		$this->groups->method('get')->willReturnMap([['admin', null]]);
 		$this->notifications->expects($this->never())->method('notify');
 
-		$row = $this->service()->register(name: 'Robot', description: null, type: Application::TYPE_EXTERNAL, csr: null, userId: 'alice', isAdmin: false);
+		$row = $this->service()->register(application: new NewApplication(name: 'Robot', description: null, type: Application::TYPE_EXTERNAL, csr: null), userId: 'alice', isAdmin: false);
 
 		$this->assertTrue($row->isPending());
 		$this->assertSame([], $this->warnings);
@@ -214,14 +218,14 @@ class ApplicationLifecycleRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingNotifierDoesNotBlockTheRegistration(): void {
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
 		$this->groups->method('get')->willReturn($group);
 		$this->notifications->method('notify')->willThrowException(new RuntimeException('notifier down'));
 
-		$row = $this->service()->register(name: 'Robot', description: null, type: Application::TYPE_EXTERNAL, csr: null, userId: null, isAdmin: false);
+		$row = $this->service()->register(application: new NewApplication(name: 'Robot', description: null, type: Application::TYPE_EXTERNAL, csr: null), userId: null, isAdmin: false);
 
 		$this->assertSame('Robot', $row->getName());
 		$this->assertSame(['Failed to dispatch app_pending notifications: notifier down'], $this->warnings);

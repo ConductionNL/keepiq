@@ -29,6 +29,7 @@ import {
 	registerIcons,
 	registerTranslations,
 } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import {
 	loadTranslations,
 	translatePlural as n,
@@ -48,8 +49,13 @@ import bundledManifest from './manifest.json'
 import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
-import { createVaultGuard, manifestForLockState } from './router/guards.js'
+import {
+	createVaultGuard,
+	manifestForLockState,
+	manifestForRole,
+} from './router/guards.js'
 import { useSessionStore } from './store/modules/session.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
 // webpack.config.js), so the sheet stays parsed between page loads instead of being
@@ -67,8 +73,12 @@ registerIcons(appIcons)
 // that identified the bug on larpingapp.
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from keepiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'keepiq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -114,7 +124,12 @@ const fragments = fragmentCtx
 	.keys()
 	.sort()
 	.map((key) => fragmentCtx(key))
-const mergedManifest = buildManifest(bundledManifest, fragments, menuLayout)
+// First-time setup is admin-only on the server; a non-admin's shell does not
+// ask for its status (see manifestForRole).
+const mergedManifest = manifestForRole(
+	buildManifest(bundledManifest, fragments, menuLayout),
+	getCurrentUser()?.isAdmin === true,
+)
 
 /**
  * Build the vue-router config from the manifest. Each manifest page
@@ -260,4 +275,4 @@ app.use(router)
 // loading spinner. See src/bootstrap/skip-actions.js for the full trace.
 ensureSkipActionsTarget()
 
-app.mount('#keepiq-app')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#keepiq-app'))

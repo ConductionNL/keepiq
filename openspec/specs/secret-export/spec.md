@@ -15,9 +15,9 @@ The backup passphrase MUST meet a zxcvbn ≥ 3 strength floor with live feedback
 - **AND** no HTTP request issued by the flow contains plaintext secret values, the passphrase, or the derived key
 
 #### Scenario: Weak backup passphrase rejected
-@e2e exclude Strength-floor gating is unit-tested at the component level (ExportDialog.spec.js asserts canSubmit is false below the zxcvbn floor) and the meter logic in the dialog; not driven as a separate DOM flow.
 - **WHEN** the user enters a backup passphrase below the strength floor
 - **THEN** the export MUST be blocked with live feedback explaining why
+- @e2e exclude covered by tests/dialogs/ExportDialog.controls.spec.js::scores the typed passphrase and shows whether it is strong enough and tests/dialogs/ExportDialog.spec.js::blocks backup submit below the passphrase floor and enables it above (vitest)
 
 #### Scenario: Backup is suite-independent
 @e2e exclude Cryptographic property — decryption uses only the envelope KDF params + salt with no suite key material; covered by vitest (export-backup.spec.js round-trip + parameter-bump tests), not a DOM flow.
@@ -34,10 +34,10 @@ The backup envelope MUST be versioned and self-describing: it MUST record the fo
 - **AND** the standard duplicate-detection step MUST apply
 
 #### Scenario: Wrong restore passphrase
-@e2e exclude Client-side decrypt-failure contract — a wrong passphrase throws an AES-GCM tag mismatch and yields no rows; covered by vitest (import-backupParser.spec.js wrong-passphrase test), not a DOM flow.
 - **WHEN** a user restores a backup with an incorrect passphrase
 - **THEN** decryption MUST fail client-side (AES-GCM tag mismatch) with an error message
 - **AND** no rows enter the import pipeline
+- @e2e exclude covered by tests/vitest/import-backupParser.spec.js::throws on a wrong restore passphrase and yields no rows (vitest)
 
 ### Requirement: Plaintext CSV Export with Re-Authentication
 The system MUST allow a user to export secrets as a plaintext CSV, generated entirely in the browser and never transmitted to the server. The flow MUST be gated by BOTH: (1) an explicit warning dialog stating the file is unencrypted and should be deleted after use, and (2) fresh master-password re-entry even when the vault is already unlocked. Because the server never sees the master password (encryption-suites spec), re-authentication is a client-side proof of knowledge: the entered password MUST successfully decrypt the stored private-key blob before the export proceeds; the freshly derived key MUST be discarded immediately afterwards.
@@ -56,7 +56,7 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 - **THEN** an explicit warning about the unencrypted nature of the file MUST be acknowledged before the password prompt
 
 #### Scenario: CSV generated locally
-@e2e exclude Client-only generation contract — the CSV is built in the browser and no plaintext appears in any request; covered by vitest (export-csv.spec.js RFC-4180 + round-trip and useExportStore "no secret material in request body" tests).
+@e2e exclude Covered by tests/store/export.spec.js 'builds the CSV in the browser and sends no secret value in any request' (the CSV is a local Blob download through an anchor click; no get/post/put/patch/delete, the export event included, carries the value or the login) (vitest).
 - **WHEN** the plaintext CSV export completes
 - **THEN** the file MUST be generated in the browser (local download)
 - **AND** no plaintext secret value appears in any HTTP request
@@ -65,9 +65,9 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 Both export modes MUST support exporting either the entire vault or a selection of folders (including their subfolders). The export MUST include only secrets the user owns or holds as shared copies in their own vault; scope selection MUST NOT change the security gating of the chosen mode.
 
 #### Scenario: Folder-scoped export
-@e2e exclude Serialization scope logic — the relative-path mapping and subtree filter are pure transforms; covered by vitest (export-serializer.spec.js folder-scoped subtree test).
 - **WHEN** a user exports only the folder "Work"
 - **THEN** the output MUST contain exactly the secrets in "Work" and its subfolders, with their relative folder paths
+- @e2e exclude covered by tests/vitest/export-serializer.spec.js::folder-scoped export includes only the selected subtree (only the Work subtree's secret, with the paths Work and Work/Cloud) (vitest, run green locally)
 
 ### Requirement: Export Event Emission
 The system MUST emit a typed `SecretExportedEvent` (via `OCP\EventDispatcher`) for every completed export, carrying the user ID, export mode (encrypted-backup or plaintext-csv), scope, secret count, and timestamp — and NEVER secret names, values, or ciphertext. Because export runs client-side, the export flow MUST report the export to a server endpoint before offering the file download; the endpoint emits the event for the session user only.
@@ -81,7 +81,7 @@ This requirement is scoped to event emission: audit-trail storage, retention, an
 - **AND** the event payload MUST contain no secret names, values, or ciphertext
 
 #### Scenario: Event precedes download
-@e2e exclude Ordering + failure-surfacing contract — the store calls the event endpoint before the download and surfaces a failure; covered by vitest (export.spec.js order + failure-blocks-download tests).
 - **WHEN** the export-event endpoint call fails
 - **THEN** the export flow MUST surface the failure and MUST NOT silently skip event emission
+- @e2e exclude covered by tests/store/export.spec.js::calls the export-event endpoint before offering the backup download and ::surfaces an event-endpoint failure and does NOT download (vitest, run green locally)
 

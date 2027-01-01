@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
@@ -98,16 +99,13 @@ class RotationController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$when = null;
-		if ($expiresAt !== null && $expiresAt !== '') {
-			try {
-				$when = new DateTime($expiresAt);
-			} catch (Exception) {
-				return new JSONResponse(
-					data: ['message' => 'Invalid expiresAt'],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
+		try {
+			$when = $this->parsedExpiry(expiresAt: $expiresAt);
+		} catch (Exception) {
+			return new JSONResponse(
+				data: ['message' => 'Invalid expiresAt'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
 		}
 
 		try {
@@ -125,6 +123,23 @@ class RotationController extends OCSController {
 			]
 		);
 	}//end setExpiry()
+
+	/**
+	 * The expiry a request names, or null when it clears the expiry.
+	 *
+	 * @param string|null $expiresAt ISO-8601 expiry (null/'' = clear)
+	 *
+	 * @return DateTime|null The expiry, or null to clear it
+	 *
+	 * @throws Exception When the value is not a date.
+	 */
+	private function parsedExpiry(?string $expiresAt): ?DateTime {
+		if ($expiresAt === null || $expiresAt === '') {
+			return null;
+		}
+
+		return new DateTime($expiresAt);
+	}//end parsedExpiry()
 
 	/**
 	 * A secret's stored + effective expiry.
@@ -206,13 +221,12 @@ class RotationController extends OCSController {
 		try {
 			$policy = $this->rotationService->upsertPolicy(
 				userId: $userId,
-				scope: $scope,
-				scopeId: $scopeId,
-				maxAgeDays: $maxAgeDays,
-				reminderDays: $reminderDays,
+				terms: new ExpiryPolicyTerms(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays, reminderDays: $reminderDays),
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new MessageResponse(error: $exception, status: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException $exception) {
+			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $policy->jsonSerialize());

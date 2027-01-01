@@ -28,6 +28,11 @@ import {
 	writeSnapshot,
 } from '../../offline/cache.js'
 import {
+	keptMineBody,
+	recountMergedPending,
+	sendableBody,
+} from '../../offline/mergedPending.js'
+import {
 	applyQueue,
 	classifyReplayError,
 	coalesce,
@@ -601,6 +606,52 @@ export function failureText(failure) {
 
 let lockHookRegistered = false
 
+/**
+ * A conflict entry queued again with "keep mine". It overrides only the
+ * versions the 409 left: a row or source that moves again before the replay
+ * is refused again. A version the 409 gave none of keeps the entry's. A
+ * merge count that names no blobs is dropped (keptMineBody).
+ *
+ * @param {object} entry The opened conflict entry.
+ * @return {object}
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+ */
+function keptMineEntry(entry) {
+	return {
+		...entry,
+		body: keptMineBody(entry.body),
+		baseUpdatedAt: entry.conflictUpdatedAt ?? entry.baseUpdatedAt ?? null,
+		sourceBaseUpdatedAt:
+			entry.conflictSourceUpdatedAt ?? entry.sourceBaseUpdatedAt ?? null,
+		conflictUpdatedAt: null,
+		conflictSourceUpdatedAt: null,
+		status: 'queued',
+	}
+}
+
+/**
+ * An entry a 409 stopped, as it is stored: with that 409's versions, so
+ * keeping the change replays on them, also after a reload, and with the
+ * merge count recounted, so it drops only the merged request fills that row
+ * still holds back (keepiq#1268).
+ *
+ * @param {object} entry The opened entry.
+ * @param {object|undefined} answer The 409's answer.
+ * @return {Promise<object>}
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+ */
+async function conflictEntry(entry, answer) {
+	return {
+		...entry,
+		body: await recountMergedPending(
+			entry.body,
+			answer?.current?.pendingAdditionalFields,
+		),
+		conflictUpdatedAt: answer?.current?.updatedAt ?? null,
+		conflictSourceUpdatedAt: conflictSource(answer),
+	}
+}
+
 export const useOfflineStore = defineStore('offline', {
 	state: () => ({
 		/** @type {boolean} Whether the browser reports a network connection. */
@@ -934,7 +985,7 @@ export const useOfflineStore = defineStore('offline', {
 				)
 			} else if (entry.op === 'update') {
 				await axios.put(generateUrl(`${base}/${entry.secretId}`), {
-					...entry.body,
+					...sendableBody(entry.body),
 					baseUpdatedAt: entry.baseUpdatedAt ?? undefined,
 				})
 			} else if (entry.op === 'delete') {
@@ -966,16 +1017,7 @@ export const useOfflineStore = defineStore('offline', {
 					...this.conflicts,
 					[entry.entryId]: answer?.current ?? null,
 				}
-				// Stored with the entry, so keeping the change replays on
-				// this 409's versions, also after a reload.
-				await this.setStatus(
-					{
-						...entry,
-						conflictUpdatedAt: answer?.current?.updatedAt ?? null,
-						conflictSourceUpdatedAt: conflictSource(answer),
-					},
-					'conflict',
-				)
+				await this.setStatus(await conflictEntry(entry, answer), 'conflict')
 				return 'conflict'
 			}
 			if (kind === 'failed') {
@@ -1010,7 +1052,7 @@ export const useOfflineStore = defineStore('offline', {
 			const result = await saveShared({
 				id: entry.secretId,
 				plainDiff: await this.plaintextOf(patch),
-				patch,
+				patch: sendableBody(patch),
 				baseUpdatedAt,
 				sourceBaseUpdatedAt,
 			})
@@ -1106,21 +1148,8 @@ export const useOfflineStore = defineStore('offline', {
 				return
 			}
 			// Read from the entry, not the 409 held in memory, so a reload
-			// changes nothing. Keeping mine overrides only the versions the 409
-			// left: a row or source that moves again before the replay is
-			// refused again. A version the 409 gave none of keeps the entry's.
-			const updated = {
-				...entry,
-				baseUpdatedAt:
-					entry.conflictUpdatedAt ?? entry.baseUpdatedAt ?? null,
-				sourceBaseUpdatedAt:
-					entry.conflictSourceUpdatedAt
-					?? entry.sourceBaseUpdatedAt
-					?? null,
-				conflictUpdatedAt: null,
-				conflictSourceUpdatedAt: null,
-				status: 'queued',
-			}
+			// changes nothing.
+			const updated = keptMineEntry(entry)
 			const session = useSessionStore()
 			await putQueueEntry(await sealEntry(updated, session.certificate))
 			this.entries = this.entries.map((e) =>

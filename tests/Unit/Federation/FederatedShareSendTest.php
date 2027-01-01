@@ -36,7 +36,6 @@ use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -53,12 +52,16 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareSendTest extends TestCase {
 	use FederationFixtures;
 	use ShareRowJudgeFixture;
@@ -78,7 +81,7 @@ class FederatedShareSendTest extends TestCase {
 
 	private int $deliveryStatus = 201;
 
-	private ICloudFederationProviderManager&MockObject $ocm;
+	private ICloudFederationProviderManager&Stub $ocm;
 
 	/** @var list<ShareTarget> The share rows naming a secret as a copy */
 	private array $copyRows = [];
@@ -115,7 +118,7 @@ class FederatedShareSendTest extends TestCase {
 	private function controller(array $partners, string $uid = 'alice'): FederatedShareController {
 		$secrets = $this->secretTable();
 
-		$mapper = $this->createMock(FederatedShareMapper::class);
+		$mapper = $this->createStub(FederatedShareMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			function (FederatedShare $row): FederatedShare {
 				$this->rows[$row->getId()] = $row;
@@ -137,7 +140,7 @@ class FederatedShareSendTest extends TestCase {
 			fn (string $id): FederatedShare => ($this->rows[$id] ?? throw new DoesNotExistException('no share'))
 		);
 
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationShare')->willReturnCallback(
 			static function (...$args): FakeCloudFederationShare {
 				[$shareWith, $name, $description, $providerId, $owner, $ownerName, $sharedBy, $sharedByName, $secret, $type, $resourceType] = $args;
@@ -157,7 +160,7 @@ class FederatedShareSendTest extends TestCase {
 			}
 		);
 
-		$this->ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$this->ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$this->ocm->method('sendCloudShare')->willReturnCallback(
 			function (FakeCloudFederationShare $share): IResponse {
 				$this->sent[] = $share;
@@ -167,19 +170,19 @@ class FederatedShareSendTest extends TestCase {
 			}
 		);
 
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('s', 64));
 
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('getDisplayName')->willReturn('Alice Adams');
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 
 		$service = new FederatedShareService(
 			shareMapper: $mapper,
 			sources: new FederatedShareSources(secretMapper: $secrets, rowJudge: $this->shareRowJudge(targets: $this->shareTargets(), secrets: $secrets, scanner: $this->scanner)),
-			partners: new FederationPartnerService($this->partnerMapper($partners), $this->createMock(IClientService::class), $config),
+			partners: new FederationPartnerService($this->partnerMapper($partners), $this->createStub(IClientService::class), $config),
 			root: $this->rootService($this->caMapper()),
 			cloudIdManager: $this->cloudIdManager(),
 			messenger: new FederatedShareMessenger(
@@ -189,16 +192,16 @@ class FederatedShareSendTest extends TestCase {
 				userManager: $users,
 			),
 			random: $random,
-			delivery: $this->createMock(\OCA\Keepiq\Service\FederatedNotificationDelivery::class),
+			delivery: $this->createStub(\OCA\Keepiq\Service\FederatedNotificationDelivery::class),
 			audit: new \OCA\Keepiq\Service\FederatedShareAuditTrail(),
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new FederatedShareController($this->createMock(IRequest::class), $service, $session);
+		return new FederatedShareController($this->createStub(IRequest::class), $service, $session);
 	}
 
 	/**
@@ -262,7 +265,7 @@ class FederatedShareSendTest extends TestCase {
 	 */
 	private function copyRow(string $holder = 'alice', ?string $groupShareId = null, ?string $teamFolderId = null): ShareTarget {
 		$row = new ShareTarget();
-		$row->setId('st-'.count($this->copyRows));
+		$row->setId('st-' . count($this->copyRows));
 		$row->setSourceSecretId('orig');
 		$row->setSecretId('src');
 		$row->setTargetUserId($holder);
@@ -291,7 +294,7 @@ class FederatedShareSendTest extends TestCase {
 		$delegation->setIsPermanent(false);
 		$this->delegations[] = $delegation;
 
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willReturnCallback(
 			function (string $secretId, string $userId): SecretDelegation {
 				foreach ($this->delegations as $delegation) {
@@ -383,7 +386,7 @@ class FederatedShareSendTest extends TestCase {
 	}
 
 	public function testNothingIsSentToAnInstanceThatIsNoOutboundPartner(): void {
-		$this->ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$this->ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$cases = [
 			'stranger' => [[], 'bob@cloud.stranger.example', 'not_a_partner', Http::STATUS_BAD_REQUEST],
 			'inbound only' => [
@@ -483,8 +486,8 @@ class FederatedShareSendTest extends TestCase {
 	 * Every way a share row can name Alice's `src` as a copy she received.
 	 *
 	 * @return array<string,array{0:list<array{0:string,1:?string,2:?string}>,1:?string,2:int,3:string,4?:bool}>
-	 *   The rows (holder, group share, team folder), the scan's verdict, the status, the answer's code,
-	 *   and whether Alice holds an active delegation of the source
+	 *                                                                                                           The rows (holder, group share, team folder), the scan's verdict, the status, the answer's code,
+	 *                                                                                                           and whether Alice holds an active delegation of the source
 	 */
 	public static function receivedCopies(): array {
 		return [
@@ -507,10 +510,10 @@ class FederatedShareSendTest extends TestCase {
 	 * @param string $code The refusal's code
 	 * @param bool $delegated Whether Alice holds an active delegation of the source
 	 *
-	 * @dataProvider receivedCopies
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-a-received-copy-is-not-shared-with-a-partner
 	 */
+	#[DataProvider('receivedCopies')]
 	public function testAReceivedCopyIsNotSharedWithAPartner(array $rows, ?string $verdict, int $status, string $code, bool $delegated = false): void {
 		foreach ($rows as [$holder, $groupShareId, $teamFolderId]) {
 			$this->copyRows[] = $this->copyRow(holder: $holder, groupShareId: $groupShareId, teamFolderId: $teamFolderId);
@@ -726,10 +729,10 @@ class FederatedShareSendTest extends TestCase {
 	/**
 	 * @param bool $quarantined Whether a quarantined row names `src`
 	 *
-	 * @dataProvider originals
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-owners-original-is-still-shared
 	 */
+	#[DataProvider('originals')]
 	public function testTheOwnersOriginalIsStillShared(bool $quarantined): void {
 		if ($quarantined === true) {
 			$this->copyRows[] = $this->copyRow();

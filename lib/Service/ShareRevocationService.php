@@ -67,6 +67,13 @@ class ShareRevocationService {
 	private const REVOKE_REFUSAL = 'This share waits for the share quarantine scan and cannot be revoked yet';
 
 	/**
+	 * The refusal of a trash one of whose rows the pending quarantine scan cannot judge.
+	 *
+	 * @var string
+	 */
+	private const TRASH_REFUSAL = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
+
+	/**
 	 * The share audit trail.
 	 *
 	 * @var ShareAuditTrail
@@ -231,15 +238,31 @@ class ShareRevocationService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
 	public function revokeAllForSecret(string $sourceSecretId): void {
-		$refusal = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
-		// Before the transaction, so a quarantine this makes is not rolled
-		// back with a refused delete.
-		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
-			$this->quarantineScan->refuseUnjudged(row: $share, refusal: $refusal);
-		}
-
-		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: $refusal);
+		// The caller judges first, before its own transaction (judgeAllForSecret()); this judges again
+		// any row that appeared since.
+		$this->judgeAllForSecret(sourceSecretId: $sourceSecretId);
+		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: self::TRASH_REFUSAL);
 	}//end revokeAllForSecret()
+
+	/**
+	 * Have the pending quarantine scan judge every share row of a secret
+	 * about to be trashed. A caller that revokes them in a transaction of its
+	 * own calls this first, so a quarantine made here commits even when the
+	 * trash is refused.
+	 *
+	 * @param string $sourceSecretId The source secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of its rows
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAllForSecret(string $sourceSecretId): void {
+		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
+			$this->quarantineScan->refuseUnjudged(row: $share, refusal: self::TRASH_REFUSAL);
+		}
+	}//end judgeAllForSecret()
 
 	/**
 	 * Delete every share row of a secret and the copies they hold, in one
@@ -305,6 +328,91 @@ class ShareRevocationService {
 
 		$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
 	}//end deleteRecipientCopy()
+
+	/**
+	 * Delete the share-derived copies a recipient holds under a revoked suite.
+	 *
+	 * The owners' source secrets are not touched. A copy its share target does not
+	 * hold is kept, so a drifted row can never delete another user's secret.
+	 *
+	 * @param string $targetUserId The recipient whose suite was revoked
+	 * @param string $suiteId      The revoked suite the copies are sealed under
+	 *
+	 * @return int How many copies were deleted
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	public function deleteCopiesUnderSuite(string $targetUserId, string $suiteId): int {
+		$deleted = 0;
+		foreach ($this->mapper->findByTargetUserAndSuite(targetUserId: $targetUserId, suiteId: $suiteId) as $share) {
+			if ($this->deleteSuiteCopy(share: $share) === true) {
+				$deleted++;
+			}
+		}
+
+		return $deleted;
+	}//end deleteCopiesUnderSuite()
+
+	/**
+	 * Delete the copy one share row names and the attachment grants it holds, unless its target does not hold it.
+	 *
+	 * A copy that is already gone only has its leftover grants removed. A copy its target does not
+	 * hold is kept with its grants, as on a revoke: its `secret_id` may name another user's secret.
+	 *
+	 * @param ShareTarget $share The share row
+	 *
+	 * @return bool True when the copy was deleted
+	 */
+	private function deleteSuiteCopy(ShareTarget $share): bool {
+		$copyId = $share->getSecretId();
+		try {
+			$copy = $this->secretMapper->findById($copyId);
+		} catch (DoesNotExistException) {
+			$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
+			return false;
+		}
+
+		if ($this->keepsSuiteCopy(share: $share, copy: $copy) === true) {
+			return false;
+		}
+
+		$this->removeCopy(copy: $copy);
+		return true;
+	}//end deleteSuiteCopy()
+
+	/**
+	 * Delete a copy after ending its partner shares, and the attachment grants it held.
+	 *
+	 * @param Secret $copy The copy to delete
+	 *
+	 * @return void
+	 */
+	private function removeCopy(Secret $copy): void {
+		$copyId = $copy->getId();
+		$this->endCopyPartnerShares(copyId: $copyId);
+		$this->secretMapper->delete($copy);
+		$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
+	}//end removeCopy()
+
+	/**
+	 * Whether a suite revoke keeps a copy: its share target does not hold it, so it is logged and left alone.
+	 *
+	 * @param ShareTarget $share The share row
+	 * @param Secret      $copy  The copy its `secret_id` names
+	 *
+	 * @return bool
+	 */
+	private function keepsSuiteCopy(ShareTarget $share, Secret $copy): bool {
+		if ($share->isHeldByTarget(copy: $copy) === true) {
+			return false;
+		}
+
+		$this->logger->warning(
+			'Kept a secret its share target does not hold on a suite revoke',
+			['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $share->getSecretId()]
+		);
+		return true;
+	}//end keepsSuiteCopy()
 
 	/**
 	 * End the partner shares a recipient made of their copy, before the copy is deleted for good, so no partner keeps a copy of it.

@@ -38,13 +38,17 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use OCA\Keepiq\Service\EnvelopeCarry;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the rotation re-envelope + residual-sweep behaviour.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 
 	/**
@@ -77,7 +81,7 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->dispatched = [];
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				if ($event instanceof AuditEvent) {
@@ -178,14 +182,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
-		$updated = $this->service->reEnvelopeForRotation(
+		$updated = $this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 
 		$this->assertSame('new-suite', $updated->getGrantorSuiteId());
 		$this->assertSame('grantee-active', $updated->getGranteeSuiteId());
@@ -223,14 +227,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
-		$updated = $this->service->reEnvelopeForRotation(
+		$updated = $this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $fixture['envelope'],
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 
 		$this->assertSame($fixture['envelope'], $updated->getRecoveryEnvelope());
 		$this->assertSame('new-suite', $updated->getGrantorSuiteId());
@@ -249,38 +253,38 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'suite-a',
 			newSuiteId: 'suite-b',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 		$this->assertSame('suite-b', $contact->getGrantorSuiteId());
 
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'suite-b',
 			newSuiteId: 'suite-c',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 		$this->assertSame('suite-c', $contact->getGrantorSuiteId());
 		$this->assertSame(EmergencyContact::STATE_GRANTED, $contact->getState());
 		$this->assertSame(2, $this->auditCount(AuditEventTypes::EMERGENCY_ACCESS_CARRIED));
 
 		// The first rotation's re-point arriving late must not pull it back.
 		$this->expectException(ForbiddenException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'suite-a',
 			newSuiteId: 'suite-b',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testAContactIsCarriedThroughTwoRotationsInSuccession()
 
 	/**
@@ -295,23 +299,22 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 * @param string $state The contact state that must be refused.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider uncarriedStateProvider
 	 */
+	#[DataProvider('uncarriedStateProvider')]
 	public function testReEnvelopeRefusesAContactThatIsNotGranted(string $state): void {
 		$this->mapper->method('findById')->willReturn($this->contact(state: $state));
 		$this->mapper->expects($this->never())->method('update');
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
 		$this->expectException(ForbiddenException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeRefusesAContactThatIsNotGranted()
 
 	/**
@@ -337,14 +340,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($this->contact(grantor: 'mallory'));
 
 		$this->expectException(ForbiddenException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeRefusesForeignGrantor()
 
 	/**
@@ -357,14 +360,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($this->contact(grantorSuite: 'some-other-suite'));
 
 		$this->expectException(ForbiddenException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeRefusesContactOnDifferentSuite()
 
 	/**
@@ -377,14 +380,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->mapper->method('findById')->willThrowException(new DoesNotExistException('nope'));
 
 		$this->expectException(NotFoundException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeThrowsWhenContactMissing()
 
 	/**
@@ -394,23 +397,22 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 * @param string $envelope The malformed envelope
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedEnvelopes
 	 */
+	#[DataProvider('malformedEnvelopes')]
 	public function testReEnvelopeRejectsMalformedEnvelope(string $envelope): void {
 		$this->mapper->expects($this->never())->method('update');
 		$this->mapper->method('findById')->willReturn($this->contact());
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $envelope,
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeRejectsMalformedEnvelope()
 
 	/**
@@ -441,14 +443,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($this->suite('grantee-active'));
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'a-stale-grantee-suite',
-		);
+		));
 	}//end testReEnvelopeRejectsSuiteMismatch()
 
 	/**
@@ -463,14 +465,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 	}//end testReEnvelopeRejectsWhenGranteeHasNoActiveSuite()
 
 	/**
@@ -597,14 +599,14 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$messages = [];
 		foreach (array_keys($contacts) as $contactId) {
 			try {
-				$this->service->reEnvelopeForRotation(
+				$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 					ownerId: 'alice',
 					oldSuiteId: 'old-suite',
 					newSuiteId: 'new-suite',
 					contactId: $contactId,
 					recoveryEnvelope: $this->envelope(),
 					sealedSuiteId: 'grantee-stale',
-				);
+				));
 			} catch (\Throwable $e) {
 				$messages[$contactId] = [get_class($e), $e->getMessage()];
 			}
@@ -630,21 +632,21 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 */
 	public function testACarryWritesOnceAndAuditsBothSuites(): void {
 		$this->mapper->method('findById')->willReturn($this->contact());
-		$this->suiteMapper->method('findActiveByOwner')->with('user', 'bob')->willReturn($this->suite('grantee-active'));
+		$this->suiteMapper->method('findActiveByOwner')->willReturnMap([['user', 'bob', $this->suite('grantee-active')]]);
 		$written = [];
 		$this->mapper->expects($this->once())->method('update')->willReturnCallback(static function (EmergencyContact $contact) use (&$written): EmergencyContact {
 			$written = [$contact->getRecoveryEnvelope(), $contact->getGrantorSuiteId(), $contact->getGranteeSuiteId(), $contact->getInvalidatedReason(), $contact->getUpdatedAt() !== null, $contact->getState()];
 			return $contact;
 		});
 
-		$this->service->reEnvelopeForRotation(
+		$this->service->reEnvelopeForRotation(new EnvelopeCarry(
 			ownerId: 'alice',
 			oldSuiteId: 'old-suite',
 			newSuiteId: 'new-suite',
 			contactId: 'rel-1',
 			recoveryEnvelope: $this->envelope(),
 			sealedSuiteId: 'grantee-active',
-		);
+		));
 
 		$this->assertSame([$this->envelope(), 'new-suite', 'grantee-active', null, true, EmergencyContact::STATE_GRANTED], $written);
 		$carried = array_values(array_filter($this->dispatched, static fn (AuditEvent $e): bool => $e->getEventType() === AuditEventTypes::EMERGENCY_ACCESS_CARRIED))[0];

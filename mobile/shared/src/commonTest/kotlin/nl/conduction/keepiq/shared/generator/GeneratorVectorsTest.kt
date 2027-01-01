@@ -124,6 +124,27 @@ class GeneratorVectorsTest {
     }
 
     @Test
+    fun aPatternValueHoldsEveryClassThePolicyRequires() {
+        val classes = """"generator_require_upper":true,"generator_require_lower":true,"generator_require_digit":true"""
+        val cases = listOf(
+            Triple("^[a-zA-Z0-9]{8}$", Regex("^[a-zA-Z0-9]{8}$"), false),
+            Triple("^[a-zA-Z0-9!@#]{8,12}$", Regex("^[a-zA-Z0-9!@#]{8,12}$"), true),
+            Triple("/^[^\\s<>]{8}$/", Regex("^[^\\s<>]{8}$"), true),
+        )
+        for ((regex, pattern, symbol) in cases) {
+            val policy = GeneratorPolicy.from(
+                Json.parseToJsonElement("""{"policy_enabled":true,"generator_min_length":8,$classes,"generator_require_symbol":$symbol}""").jsonObject,
+            )
+            for (seed in 1L..2000L) {
+                val value = Generator.generateKey(PasswordOptions(regex = regex), policy, seeded(seed))
+                assertTrue(pattern.matches(value), "$regex (seed $seed): $value")
+                assertTrue(value.any { it in 'A'..'Z' } && value.any { it in 'a'..'z' } && value.any { it in '0'..'9' }, "$regex (seed $seed): $value")
+                if (symbol) assertTrue(value.any { it in "!@#$%^&*()-_=+[]{}|;:,.<>?/" }, "$regex (seed $seed): $value")
+            }
+        }
+    }
+
+    @Test
     fun aSixWordPassphraseHasSixListWords() {
         val words = EffWordlist.words.toSet()
         repeat(20) {

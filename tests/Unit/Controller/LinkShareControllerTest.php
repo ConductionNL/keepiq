@@ -27,11 +27,13 @@ use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\LinkShareService;
+use OCA\Keepiq\Service\NewLinkShare;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,6 +41,7 @@ use RuntimeException;
 /**
  * Tests for LinkShareController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareControllerTest extends TestCase {
 
 	/**
@@ -70,17 +73,17 @@ class LinkShareControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->linkShareService = $this->createMock(originalClassName: LinkShareService::class);
-		$this->suiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$request = $this->createStub(IRequest::class);
+		$this->linkShareService = $this->createMock(LinkShareService::class);
+		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturn('/apps/keepiq/public');
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => 'https://cloud.example.com' . $path
 		);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession->method('getUser')->willReturn($user);
 
@@ -90,6 +93,7 @@ class LinkShareControllerTest extends TestCase {
 			suiteService: $this->suiteService,
 			userSession: $userSession,
 			urlGenerator: $urlGenerator,
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 	}//end setUp()
 
@@ -136,8 +140,7 @@ class LinkShareControllerTest extends TestCase {
 	 */
 	public function testIndexReturnsShares(): void {
 		$this->linkShareService->method('listBySecret')
-			->with('secret-1', 'alice')
-			->willReturn([$this->makeShare()]);
+			->willReturnMap([['secret-1', 'alice', [$this->makeShare()]]]);
 
 		$response = $this->controller->index('secret-1');
 		$data = $response->getData();
@@ -178,6 +181,55 @@ class LinkShareControllerTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey('encryptedSecretSnapshot', $data);
 	}//end testCreateReturnsCreatedWithLinkUrl()
+
+	/**
+	 * The recipient fields come from the request and reach the new link share; a non-string reads as absent.
+	 *
+	 * @return void
+	 */
+	public function testCreatePassesTheRequestsRecipientFields(): void {
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key): mixed => [
+				'recipientName' => 'Fatima',
+				'recipientEmail' => 'fatima@example.com',
+				'environment' => ['not', 'a', 'string'],
+				'note' => 'Bel me even',
+			][$key] ?? null
+		);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$userSession->method('getUser')->willReturn($user);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
+		$urlGenerator->method('linkToRoute')->willReturn('/apps/keepiq/public');
+		$urlGenerator->method('getAbsoluteURL')->willReturnArgument(0);
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+
+		$passed = null;
+		$this->linkShareService->method('create')->willReturnCallback(
+			function (\OCA\Keepiq\Service\NewLinkShare $link) use (&$passed) {
+				$passed = $link;
+				return $this->makeShare();
+			}
+		);
+
+		$controller = new LinkShareController(
+			request: $request,
+			linkShareService: $this->linkShareService,
+			suiteService: $this->suiteService,
+			userSession: $userSession,
+			urlGenerator: $urlGenerator,
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
+		);
+		$response = $controller->create(secretId: 'secret-1', encryptedSecretSnapshot: 'blob', argon2idSalt: 'salt');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('Fatima', $passed->recipientName);
+		$this->assertSame('fatima@example.com', $passed->recipientEmail);
+		$this->assertNull($passed->environment);
+		$this->assertSame('Bel me even', $passed->note);
+	}//end testCreatePassesTheRequestsRecipientFields()
 
 	/**
 	 * Test create returns 400 when the usage limit is invalid.
@@ -246,6 +298,60 @@ class LinkShareControllerTest extends TestCase {
 	}//end testCreateAnswersScanPendingWithItsOwnCode()
 
 	/**
+	 * An expiry choice maps to an end date counted from now, a timestamp wins
+	 * over it, an unknown choice is refused, and the way the passphrase is
+	 * passed on reaches the new link share (keepiq-share-sender task 1.1).
+	 *
+	 * @return void
+	 */
+	public function testCreateMapsTheExpiryChoiceAndPassesThePassphraseDelivery(): void {
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+		$seen = [];
+		$this->linkShareService->method('create')->willReturnCallback(function (NewLinkShare $link) use (&$seen) {
+			$seen[] = $link;
+			return $this->makeShare();
+		});
+
+		$before = new \DateTime(datetime: '+24 hours');
+		$response = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiry: '24h',
+			passphraseDelivery: 'phone'
+		);
+		$after = new \DateTime(datetime: '+24 hours');
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertNotNull(actual: $seen[0]->expiresAt);
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), $seen[0]->expiresAt->getTimestamp());
+		$this->assertLessThanOrEqual($after->getTimestamp(), $seen[0]->expiresAt->getTimestamp());
+		$this->assertSame(expected: 'phone', actual: $seen[0]->passphraseDelivery);
+
+		$this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiresAt: '2099-01-01T00:00:00+00:00',
+			expiry: '24h',
+			passphraseDelivery: ''
+		);
+		$this->assertSame(expected: '2099-01-01', actual: $seen[1]->expiresAt->format(format: 'Y-m-d'));
+		$this->assertNull(actual: $seen[1]->passphraseDelivery);
+
+		$this->controller->create(secretId: 'secret-1', encryptedSecretSnapshot: 'blob', argon2idSalt: 'salt');
+		$this->assertNull(actual: $seen[2]->expiresAt);
+
+		$unknown = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiry: '1y'
+		);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $unknown->getStatus());
+		$this->assertCount(expectedCount: 3, haystack: $seen);
+	}//end testCreateMapsTheExpiryChoiceAndPassesThePassphraseDelivery()
+
+	/**
 	 * Test create returns 400 when the expiry timestamp is malformed.
 	 *
 	 * @return void
@@ -263,6 +369,27 @@ class LinkShareControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testCreateRejectsInvalidExpiry()
+
+	/**
+	 * Test create returns 400 with its own message when the expiry choice is unknown.
+	 *
+	 * @return void
+	 */
+	public function testCreateRejectsUnknownExpiryChoice(): void {
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+		$this->linkShareService->expects($this->never())->method('create');
+
+		$response = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			usageLimit: 1,
+			expiry: '99y'
+		);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('Unknown expiry choice', $response->getData()['message']);
+	}//end testCreateRejectsUnknownExpiryChoice()
 
 	/**
 	 * Test destroy returns 200 on a successful revoke.

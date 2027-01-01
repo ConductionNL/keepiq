@@ -16,7 +16,11 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { DEV_MASTER_PASSWORD, gotoVaultRoute, unlockVault } from './_workflow-helpers.ts'
+import {
+	DEV_MASTER_PASSWORD,
+	gotoVaultRoute,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
 const NAME = `Dialog shell app ${Date.now().toString(36)}`
 
@@ -69,13 +73,18 @@ async function dialogNamed(page: Page, title: string): Promise<Locator> {
 }
 
 test.describe('dialog shell: a form dialog and a confirm dialog in keepiq', () => {
-	test('the register form and the delete confirm on Applications are drawn by the shell', async ({ page }) => {
+	test('the register form and the delete confirm on Applications are drawn by the shell', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await unlockVault(page, DEV_MASTER_PASSWORD)
 		await gotoVaultRoute(page, 'applications')
 
 		// Form dialog: register an application.
-		await page.getByRole('button', { name: 'Register application' }).first().click({ timeout: 30_000 })
+		await page
+			.getByRole('button', { name: 'Register application' })
+			.first()
+			.click({ timeout: 30_000 })
 		let dialog = await dialogNamed(page, 'Register application')
 		await expectShell(dialog, 'Register application')
 		expect(await footerEnd(dialog)).toEqual(['Cancel', 'Register'])
@@ -84,8 +93,13 @@ test.describe('dialog shell: a form dialog and a confirm dialog in keepiq', () =
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
 		// Confirm dialog: open it and delete it. It opens on Cancel, the primary has the error fill.
-		await page.getByText(NAME, { exact: true }).first().click({ timeout: 20_000 })
-		await page.getByRole('button', { name: 'Delete application' }).click({ timeout: 20_000 })
+		await page
+			.getByText(NAME, { exact: true })
+			.first()
+			.click({ timeout: 20_000 })
+		await page
+			.getByRole('button', { name: 'Delete application' })
+			.click({ timeout: 20_000 })
 		dialog = await dialogNamed(page, 'Delete application')
 		await expectShell(dialog, 'Delete application')
 		expect(await footerEnd(dialog)).toEqual(['Cancel', 'Delete'])
@@ -95,6 +109,8 @@ test.describe('dialog shell: a form dialog and a confirm dialog in keepiq', () =
 		await confirm.click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 		await gotoVaultRoute(page, 'applications')
-		await expect(page.getByText(NAME, { exact: true })).toHaveCount(0, { timeout: 20_000 })
+		await expect(page.getByText(NAME, { exact: true })).toHaveCount(0, {
+			timeout: 20_000,
+		})
 	})
 })

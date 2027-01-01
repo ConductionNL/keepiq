@@ -15,7 +15,9 @@ use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -27,14 +29,15 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/user-sharing/spec.md#requirement-revoke-share
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareRevocationServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
 
-	/** @var ShareTargetMapper&MockObject */
+	/** @var ShareTargetMapper&Stub */
 	private ShareTargetMapper $mapper;
 
-	/** @var SecretMapper&MockObject */
+	/** @var SecretMapper&Stub */
 	private SecretMapper $secretMapper;
 
 	/** @var ShareAuthorizationService&MockObject */
@@ -47,17 +50,17 @@ class ShareRevocationServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->mapper       = $this->createMock(ShareTargetMapper::class);
-		$this->quarantined  = $this->createMock(QuarantinedShareTargetMapper::class);
+		$this->quarantined  = $this->createStub(QuarantinedShareTargetMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->auth         = $this->createMock(ShareAuthorizationService::class);
+		$this->auth         = $this->createStub(ShareAuthorizationService::class);
 		$this->auth->method('loadSecret')->willReturn($this->secret('src-1', 'alice'));
 
 		$this->service = new ShareRevocationService(
 			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->auth,
 			quarantined: $this->quarantined,
 			quarantineScan: $this->clearedQuarantineScan(),
@@ -177,7 +180,7 @@ class ShareRevocationServiceTest extends TestCase {
 		$entity = $this->row('victim', 'victim');
 		$entity->setQuarantinedAt(new \DateTime());
 		$this->mapper->method('findById')->willThrowException(new DoesNotExistException('quarantined'));
-		$this->quarantined->method('findQuarantinedById')->with('st-1')->willReturn($entity);
+		$this->quarantined->method('findQuarantinedById')->willReturnMap([['st-1', $entity]]);
 		$this->auth->method('isOwnerOrDelegate')->willReturn(true);
 
 		$this->secretMapper->expects($this->never())->method('delete');
@@ -252,8 +255,8 @@ class ShareRevocationServiceTest extends TestCase {
 			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $auth,
 			quarantined: $this->quarantined,
 			quarantineScan: $this->clearedQuarantineScan(),
@@ -275,8 +278,8 @@ class ShareRevocationServiceTest extends TestCase {
 			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
+			logger: $this->createStub(LoggerInterface::class),
 			auth: $this->auth,
 			quarantineScan: $this->clearedQuarantineScan(),
 		);

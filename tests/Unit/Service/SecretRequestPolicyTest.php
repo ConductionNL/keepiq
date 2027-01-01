@@ -42,6 +42,7 @@ use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ use RuntimeException;
 /**
  * Tests for the public fill gate.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestPolicyTest extends TestCase {
 	/**
 	 * The mapper mock.
@@ -231,7 +233,7 @@ class SecretRequestPolicyTest extends TestCase {
 		];
 
 		foreach ($cases as [$status, $expiresAt, $expectedReason, $expectedCode]) {
-			$mapper = $this->createMock(SecretRequestMapper::class);
+			$mapper = $this->createStub(SecretRequestMapper::class);
 			$mapper->method('findByToken')->willReturn($this->make($status, $expiresAt));
 			$policy = new SecretRequestPolicy(mapper: $mapper, suiteMapper: $this->activeSuites());
 
@@ -341,7 +343,7 @@ class SecretRequestPolicyTest extends TestCase {
 		];
 
 		foreach ($expected as $status => $code) {
-			$mapper = $this->createMock(SecretRequestMapper::class);
+			$mapper = $this->createStub(SecretRequestMapper::class);
 			$mapper->method('findByToken')->willReturn($this->make($status));
 			$policy = new SecretRequestPolicy(mapper: $mapper, suiteMapper: $this->activeSuites());
 
@@ -394,7 +396,7 @@ class SecretRequestPolicyTest extends TestCase {
 			$suite = new EncryptionSuite();
 			$suite->setId('suite-1');
 			$suite->setStatus($suiteStatus);
-			$suites->method('findById')->with('suite-1')->willReturn($suite);
+			$suites->method('findById')->willReturnMap([['suite-1', $suite]]);
 		}
 
 		$request = $this->make(SecretRequest::STATUS_PENDING);
@@ -414,10 +416,10 @@ class SecretRequestPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inactiveSuiteProvider
 	 *
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-fill-in-via-link
 	 */
+	#[DataProvider('inactiveSuiteProvider')]
 	public function testARequestOnAnInactiveSuiteIsUnavailable(?string $suiteStatus): void {
 		$policy = $this->policyWithSuite(suiteStatus: $suiteStatus);
 

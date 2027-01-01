@@ -28,24 +28,25 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Settings;
 
+use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Guards lib/Settings/connections.json against hydra connection-registry D2 and D12.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
-	 * Integriq's schema, fetched with `gh api` from integriq `development` on
-	 * 2026-09-15, where the file was last changed in
-	 * 64b437fc2df24827985ce6e919fe5e47c5205617 (integriq#2024). It carries
-	 * amendments 1 to 9 (`reportedOnly`, `adapter.jsonPath`,
-	 * `adapter.simulatedValues`, the `{configKey, jsonPath}` form of
-	 * `requiredConfig`, and `switch` with `disabledMessage`).
+	 * Integriq's schema, fetched with `gh api` from integriq `main` on
+	 * 2026-12-14 at 9b78159b98e1c1665a969fe465535d16ca7f7dfc (integriq#4798,
+	 * passwork-source 2.1). It carries amendments 1 to 9 (`reportedOnly`,
+	 * `adapter.jsonPath`, `adapter.simulatedValues`, the `{configKey, jsonPath}`
+	 * form of `requiredConfig`, and `switch` with `disabledMessage`), plus
+	 * `residency`, `withholdBodies` and `passHeaders`.
 	 *
 	 * @var string
 	 */
@@ -56,7 +57,16 @@ class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const DECLARED_KEYS = ['hibp', 'siem'];
+	private const DECLARED_KEYS = ['hibp', 'siem', 'passwork'];
+
+	/**
+	 * Connections that link no admin section yet.
+	 *
+	 * Empty since the Passwork sync admin section landed (passwork-sync 4.2).
+	 *
+	 * @var array<int, string>
+	 */
+	private const WITHOUT_SECTION = [];
 
 	/**
 	 * Each linked anchor, and the settings section component that must carry it.
@@ -65,7 +75,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	private const ANCHOR_COMPONENTS = [
 		'section-breach-check' => 'BreachCheckSection',
-		'section-siem'         => 'SiemSection',
+		'section-siem' => 'SiemSection',
+		'section-passwork-sync' => 'PassworkSyncSection',
 	];
 
 	/**
@@ -111,7 +122,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	private function connectionsByKey(): array {
 		$byKey = [];
 		foreach ($this->declaration()['connections'] as $connection) {
-			$byKey[(string) $connection['key']] = $connection;
+			$byKey[(string)$connection['key']] = $connection;
 		}
 
 		return $byKey;
@@ -133,7 +144,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			$errors = (new ErrorFormatter())->format($result->error());
 		}
 
-		$this->assertTrue(condition: $result->isValid(), message: (string) json_encode($errors, JSON_PRETTY_PRINT));
+		$this->assertTrue(condition: $result->isValid(), message: (string)json_encode($errors, JSON_PRETTY_PRINT));
 	}//end testTheFileValidatesAgainstIntegriqsSchema()
 
 	/**
@@ -171,8 +182,8 @@ class ConnectionsDeclarationTest extends TestCase {
 		$infoXml = simplexml_load_string($this->read(path: 'appinfo/info.xml'));
 
 		$this->assertNotFalse(condition: $infoXml);
-		$this->assertSame(expected: 'keepiq', actual: (string) $infoXml->id);
-		$this->assertSame(expected: (string) $infoXml->id, actual: $this->declaration()['app']);
+		$this->assertSame(expected: 'keepiq', actual: (string)$infoXml->id);
+		$this->assertSame(expected: (string)$infoXml->id, actual: $this->declaration()['app']);
 	}//end testTheFileNamesThisApp()
 
 	/**
@@ -185,7 +196,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testTheKeysAreUniqueAndOrdered(): void {
 		$connections = $this->declaration()['connections'];
-		$keys        = array_column($connections, 'key');
+		$keys = array_column($connections, 'key');
 
 		$this->assertSame(expected: array_values(array_unique($keys)), actual: $keys, message: 'a key is declared twice');
 		$this->assertSame(expected: self::DECLARED_KEYS, actual: $keys);
@@ -210,7 +221,7 @@ class ConnectionsDeclarationTest extends TestCase {
 		$this->assertStringNotContainsString(needle: '--', haystack: $raw);
 
 		foreach ($this->declaration()['connections'] as $connection) {
-			foreach (array_slice(explode(' ', (string) $connection['title']), 1) as $word) {
+			foreach (array_slice(explode(' ', (string)$connection['title']), 1) as $word) {
 				$this->assertTrue(
 					condition: $word === mb_strtolower($word) || $word === mb_strtoupper($word),
 					message: $connection['key'] . ' title is not sentence case: ' . $word
@@ -242,16 +253,22 @@ class ConnectionsDeclarationTest extends TestCase {
 		// Settings.vue renders the sections of one admin area, listed per area
 		// in adminAreas.js (admin-scoped-roles D3).
 		$settings = $this->read(path: 'src/views/settings/adminAreas.js');
-		$linked   = [];
+		$linked = [];
+		$unlinked = [];
 		foreach ($this->declaration()['connections'] as $connection) {
-			$url = (string) ($connection['settingsUrl'] ?? '');
+			if (isset($connection['settingsUrl']) === false) {
+				$unlinked[] = (string)$connection['key'];
+				continue;
+			}
+
+			$url = (string)$connection['settingsUrl'];
 			$this->assertMatchesRegularExpression(
 				pattern: '~^/settings/admin/keepiq#section-[a-z0-9-]+$~',
 				string: $url,
 				message: $connection['key'] . ' links somewhere other than a Keepiq admin section'
 			);
 
-			$anchor = substr($url, ((int) strpos($url, '#') + 1));
+			$anchor = substr($url, ((int)strpos($url, '#') + 1));
 			$this->assertArrayHasKey(key: $anchor, array: self::ANCHOR_COMPONENTS, message: $connection['key'] . ' links to an unknown anchor');
 			$component = self::ANCHOR_COMPONENTS[$anchor];
 
@@ -266,6 +283,11 @@ class ConnectionsDeclarationTest extends TestCase {
 		}
 
 		$this->assertSame(expected: array_keys(self::ANCHOR_COMPONENTS), actual: $linked);
+		$this->assertSame(
+			expected: self::WITHOUT_SECTION,
+			actual: $unlinked,
+			message: 'only a connection whose section is not built yet may omit settingsUrl'
+		);
 	}//end testEverySettingsLinkPointsAtARenderedSection()
 
 	/**
@@ -313,4 +335,42 @@ class ConnectionsDeclarationTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'switch', array: $siem, message: 'sinks are records, so keepiq reports disabled itself');
 		$this->assertStringStartsWith(prefix: 'Not checked yet.', string: $siem['unconfiguredMessage']);
 	}//end testSiemIsOneReportedOnlyRow()
+
+	/**
+	 * Passwork withholds every body and passes only the master key hash (REQ-PWS-001, passwork-sync D3).
+	 *
+	 * The key and the header are the ones the call proxy sends, so the
+	 * declaration and PassworkCallProxy cannot drift apart.
+	 *
+	 * @return void
+	 */
+	public function testPassworkWithholdsBodiesAndPassesOnlyTheMasterKeyHash(): void {
+		$byKey = $this->connectionsByKey();
+		$this->assertArrayHasKey(key: PassworkCallProxy::CONNECTION, array: $byKey);
+		$passwork = $byKey[PassworkCallProxy::CONNECTION];
+
+		$this->assertTrue(condition: $passwork['withholdBodies']);
+		$this->assertSame(expected: 'passwork', actual: $passwork['sourceTemplate'], message: 'Add integration needs the template slug to link a Passwork source');
+		$this->assertSame(expected: [PassworkCallProxy::MASTER_KEY_HEADER], actual: $passwork['passHeaders']);
+		$this->assertArrayNotHasKey(key: 'reportedOnly', array: $passwork, message: 'integriq probes the linked Passwork source itself');
+		$this->assertArrayNotHasKey(key: 'switch', array: $passwork, message: 'stopping the sync is a Keepiq setting, not a connection switch');
+		$this->assertStringStartsWith(prefix: 'Not linked yet.', string: $passwork['unconfiguredMessage']);
+		$this->assertStringContainsString(needle: 'Integriq', haystack: $passwork['unconfiguredMessage']);
+	}//end testPassworkWithholdsBodiesAndPassesOnlyTheMasterKeyHash()
+
+	/**
+	 * The schema refuses a passed Authorization header, so the token pair can never leave integriq.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaRefusesAnAuthorizationPassHeader(): void {
+		$schema = $this->read(path: ltrim(self::SCHEMA, '/'));
+
+		$declaration = json_decode($this->read(path: 'lib/Settings/connections.json'));
+		$declaration->connections[2]->passHeaders = ['X-Master-Key-Hash', 'Authorization'];
+		$this->assertFalse(condition: (new Validator())->validate($declaration, $schema)->isValid());
+
+		$declaration->connections[2]->passHeaders = ['X-Master-Key-Hash'];
+		$this->assertTrue(condition: (new Validator())->validate($declaration, $schema)->isValid());
+	}//end testTheSchemaRefusesAnAuthorizationPassHeader()
 }//end class

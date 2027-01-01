@@ -21,12 +21,15 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
+use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\TeamFolderAuditor;
@@ -36,17 +39,19 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\TeamFolderService
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\TeamFolder
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- */
+#[CoversClass(TeamFolderService::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(TeamFolder::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(GradeChange::class)]
 class TeamFolderServiceRestrictionGapsTest extends TestCase {
 
 	/**
@@ -66,14 +71,15 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 		$member->setMemberId('staff');
 		$member->setGrade('read');
 
-		$queries = $this->createMock(originalClassName: TeamFolderQueryService::class);
+		$queries = $this->createStub(TeamFolderQueryService::class);
 		$queries->method('loadManageableTeamFolder')->willReturn($teamFolder);
 
-		$memberMapper = $this->createMock(originalClassName: TeamFolderMemberMapper::class);
+		$memberMapper = $this->createStub(TeamFolderMemberMapper::class);
 		$memberMapper->method('findById')->willReturn($member);
 		$memberMapper->method('update')->willReturnArgument(0);
 
-		$memberships = $this->createMock(originalClassName: TeamFolderMembershipResolver::class);
+		$memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$memberships->method('loadMembership')->willReturn($member);
 		$memberships->expects($this->once())->method('expandMember')
 			->with('group', 'staff')
 			->willReturn(['bob', 'carol']);
@@ -85,13 +91,13 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 			$rows[$userId] = [$row];
 		}
 
-		$rowJudge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$rowJudge = $this->createMock(ShareRowJudge::class);
 		$rowJudge->expects($this->exactly(count: 2))->method('rowsOfTarget')->willReturnCallback(
 			static fn (string $targetUserId): JudgedShareRows => new JudgedShareRows(rows: $rows[$targetUserId], judge: static fn (): ?string => null)
 		);
 
 		$resolved = [];
-		$restrictions = $this->createMock(originalClassName: ShareRestrictionResolver::class);
+		$restrictions = $this->createMock(ShareRestrictionResolver::class);
 		$restrictions->expects($this->exactly(count: 2))->method('resolveTargets')->willReturnCallback(
 			static function (array $targets) use (&$resolved): int {
 				$resolved[] = $targets[0]->getId();
@@ -100,20 +106,20 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 		);
 
 		$service = new TeamFolderService(
-			mapper: $this->createMock(originalClassName: TeamFolderMapper::class),
+			mapper: $this->createStub(TeamFolderMapper::class),
 			memberMapper: $memberMapper,
 			queries: $queries,
 			memberships: $memberships,
-			shares: $this->createMock(originalClassName: TeamFolderShareService::class),
-			offboarding: $this->createMock(originalClassName: TeamFolderOffboardingService::class),
-			audit: $this->createMock(originalClassName: TeamFolderAuditor::class),
-			notificationService: $this->createMock(originalClassName: NotificationService::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			shares: $this->createStub(TeamFolderShareService::class),
+			offboarding: $this->createStub(TeamFolderOffboardingService::class),
+			audit: $this->createStub(TeamFolderAuditor::class),
+			notificationService: $this->createStub(NotificationService::class),
+			db: $this->createStub(IDBConnection::class),
 			rowJudge: $rowJudge,
 			restrictions: $restrictions,
 		);
 
-		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', grade: 'write', ownerId: 'alice');
+		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 
 		$this->assertSame(expected: 'write', actual: $result->getGrade());
 		$this->assertSame(expected: ['target-bob', 'target-carol'], actual: $resolved);

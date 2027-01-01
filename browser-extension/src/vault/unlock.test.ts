@@ -3,6 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { addAccount, getAccount, markLoggedOut, removeAccount, removeAllAccounts, setActive, suiteKey, updateAccount } from '@/src/accounts/store'
 import { writeSettings } from '@/src/accounts/settings'
 import { fromBase64, importPublicKey, pemToPkcs8, rsaEncrypt, toBase64 } from '@/src/crypto'
+import { toBase64Url } from '@/src/crypto/base64'
 import { decodeEnvelope, encodeEnvelope } from '@/src/crypto/envelope'
 import { decryptPrivateKeyPem, deriveUnlockKey, deriveUnlockKeyBits } from '@/src/crypto/kdf'
 import { envelope, suiteRow } from '@/src/testing/vectors'
@@ -176,6 +177,19 @@ describe('unlock with the key a passkey released', () => {
 		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
+	it('leaves the raw unlock key in no extension storage area afterwards', async () => {
+		const account = await newAccount()
+		const unlockKey = await released()
+		const raw = fromBase64(unlockKey.unlockKey)
+		await unlock(account.id, unlockKey)
+		expect(await hasKey(account.id)).toBe(true)
+		const forms = [unlockKey.unlockKey, toBase64Url(raw), Array.from(raw, (byte) => byte.toString(16).padStart(2, '0')).join('')]
+		for (const area of [browser.storage.local, browser.storage.session, browser.storage.sync]) {
+			const stored = JSON.stringify(await area.get(null))
+			for (const form of forms) expect(stored).not.toContain(form)
+		}
+	})
+
 	it('refuses a key that does not open the suite and stays locked', async () => {
 		const account = await newAccount()
 		await expect(unlock(account.id, await released('another password'))).rejects.toMatchObject({ code: 'passkey_failed' })
@@ -269,6 +283,15 @@ describe('lock and log out', () => {
 		expect([await hasKey(a.id), await hasKey(b.id)]).toEqual([false, false])
 	})
 
+	it('lock locks only the account it names', async () => {
+		const a = await newAccount('a')
+		const b = await newAccount('b')
+		await unlock(a.id, password)
+		await unlock(b.id, password)
+		await lock(b.id)
+		expect([await hasKey(a.id), await hasKey(b.id)]).toEqual([true, false])
+	})
+
 	it('the timeout action Log out keeps the identity', async () => {
 		const account = await newAccount()
 		await unlock(account.id, password)
@@ -344,6 +367,7 @@ describe('PIN', () => {
 	}
 
 	describe('setting', () => {
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-set-and-use-a-pin
 		it('needs the master password, keeps the wrapped key in session only and seals the PIN to the private key', async () => {
 			const account = await newAccount()
 			await unlock(account.id, password)
@@ -381,6 +405,7 @@ describe('PIN', () => {
 			expect(await enablePin(account.id, '😀a😀b😀c', envelope.password)).toEqual({ ok: true })
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-set-and-use-a-pin
 		it('refuses a wrong master password', async () => {
 			const account = await newAccount()
 			await unlock(account.id, password)
@@ -453,6 +478,7 @@ describe('PIN', () => {
 			expect(await readProvenCertificate(id)).toBe(suiteRow.certificate)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-five-wrong-pins
 		it('says how many attempts are left after a wrong PIN', async () => {
 			const id = await withPin()
 			await lock(id)
@@ -460,6 +486,7 @@ describe('PIN', () => {
 			expect(await hasKey(id)).toBe(false)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-five-wrong-pins
 		it('forgets the PIN on the fifth wrong one in a row', async () => {
 			const id = await withPin()
 			await lock(id)
@@ -563,6 +590,7 @@ describe('PIN', () => {
 			expect(counted).toBe(1)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-the-master-password-changed
 		it('forgets a PIN made for another vault key', async () => {
 			const id = await withPin()
 			await lock(id)

@@ -92,27 +92,13 @@ class ArchiveWriter {
 			throw new RuntimeException('Cannot create the backup archive');
 		}
 
-		$files = [];
-		foreach (BackupTableRegistry::TABLES as $table) {
-			$local = $workDir . '/' . $table . '.jsonl';
-			$rows = $this->dumpTable(table: $table, localPath: $local);
-			$zip->addFile($local, 'tables/' . $table . '.jsonl');
-			$files['tables/' . $table . '.jsonl'] = ['rows' => $rows, 'sha256' => (string)hash_file('sha256', $local)];
-		}
-
+		$files = $this->addTables(zip: $zip, workDir: $workDir);
 		foreach ($this->blobs() as $name => $content) {
 			$zip->addFromString('blobs/' . $name, $content);
 			$files['blobs/' . $name] = ['rows' => 1, 'sha256' => hash('sha256', $content)];
 		}
 
-		$manifest = [
-			'format' => self::FORMAT,
-			'appVersion' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			'schemaFingerprint' => $this->fingerprint->current(),
-			'createdAt' => (new DateTime())->format('c'),
-			'instanceId' => (string)$this->config->getSystemValue('instanceid', ''),
-			'files' => $files,
-		];
+		$manifest = $this->manifest(files: $files);
 		$zip->addFromString('manifest.json', (string)json_encode($manifest, JSON_PRETTY_PRINT));
 
 		if ($zip->close() !== true) {
@@ -121,6 +107,44 @@ class ArchiveWriter {
 
 		return $manifest;
 	}//end write()
+
+	/**
+	 * Dump every table into the zip and return its row count and checksum.
+	 *
+	 * @param ZipArchive $zip The open archive
+	 * @param string $workDir A scratch directory for the table files
+	 *
+	 * @return array<string,array<string,mixed>> The per-file row counts and checksums
+	 */
+	private function addTables(ZipArchive $zip, string $workDir): array {
+		$files = [];
+		foreach (BackupTableRegistry::TABLES as $table) {
+			$local = $workDir . '/' . $table . '.jsonl';
+			$rows = $this->dumpTable(table: $table, localPath: $local);
+			$zip->addFile($local, 'tables/' . $table . '.jsonl');
+			$files['tables/' . $table . '.jsonl'] = ['rows' => $rows, 'sha256' => (string)hash_file('sha256', $local)];
+		}
+
+		return $files;
+	}//end addTables()
+
+	/**
+	 * Describe the archive: format, versions, instance and file checksums.
+	 *
+	 * @param array<string,array<string,mixed>> $files The per-file row counts and checksums
+	 *
+	 * @return array<string,mixed> The manifest
+	 */
+	private function manifest(array $files): array {
+		return [
+			'format' => self::FORMAT,
+			'appVersion' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
+			'schemaFingerprint' => $this->fingerprint->current(),
+			'createdAt' => (new DateTime())->format('c'),
+			'instanceId' => (string)$this->config->getSystemValue('instanceid', ''),
+			'files' => $files,
+		];
+	}//end manifest()
 
 	/**
 	 * Stream one table into a JSON lines file.

@@ -34,6 +34,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<TeamFolderMember>
  */
 class TeamFolderMemberMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -75,12 +76,7 @@ class TeamFolderMemberMapper extends QBMapper {
 	 * @return TeamFolderMember[]
 	 */
 	public function findByTeamFolder(string $teamFolderId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('team_folder_id', $qb->createNamedParameter($teamFolderId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'team_folder_id', value: $teamFolderId));
 	}//end findByTeamFolder()
 
 	/**

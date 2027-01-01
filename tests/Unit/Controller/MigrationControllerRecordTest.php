@@ -27,14 +27,17 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\MigrationRecordRef;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\MigrationWorkService;
+use OCA\Keepiq\Service\ResealedFields;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -43,6 +46,7 @@ use RuntimeException;
  * Pins the guard order, refusals and response bodies of the three
  * per-record re-encryption endpoints.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MigrationControllerRecordTest extends TestCase {
 
 	private MigrationService&MockObject $migrationService;
@@ -74,11 +78,11 @@ class MigrationControllerRecordTest extends TestCase {
 	 */
 	private function controller(): MigrationController {
 		return new MigrationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			migrationService: $this->migrationService,
 			workService: $this->workService,
 			suiteService: $this->suiteService,
-			envelopeService: $this->createMock(EmergencyEnvelopeInvalidationService::class),
+			envelopeService: $this->createStub(EmergencyEnvelopeInvalidationService::class),
 			userSession: $this->userSession,
 		);
 	}//end controller()
@@ -89,7 +93,7 @@ class MigrationControllerRecordTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -245,12 +249,12 @@ class MigrationControllerRecordTest extends TestCase {
 	 */
 	public function testReportedFailureIsRecordedPerStore(): void {
 		$this->arrangeOwnMigration();
-		$this->workService->expects($this->never())->method('commitSecret');
+		$this->workService->expects($this->never())->method('commitResealedSecret');
 		$this->workService->expects($this->never())->method('commitAttachmentGrant');
 		$this->workService->expects($this->exactly(2))
 			->method('recordFailure')
 			->willReturnCallback(
-				static fn (SuiteMigration $migration, string $ownerId, string $store, string $recordId, string $message): string => "{$store}:{$recordId}:{$ownerId}:{$message}"
+				static fn (MigrationRecordRef $record, string $store, string $message): string => "{$store}:{$record->recordId}:{$record->ownerId}:{$message}"
 			);
 
 		$controller = $this->controller();
@@ -278,16 +282,16 @@ class MigrationControllerRecordTest extends TestCase {
 		$secret = new Secret();
 		$secret->setId('secret-1');
 		$secret->setEncryptionSuiteId('suite-2');
-		$this->workService->expects($this->once())->method('commitSecret')
-			->with($this->isInstanceOf(SuiteMigration::class), 'testuser', 'secret-1', 'NEW', 'LOGIN', 'MORE', null, null)
+		$this->workService->expects($this->once())->method('commitResealedSecret')
+			->with(...$this->resealedCall('testuser', 'secret-1', 'NEW', 'LOGIN', 'MORE', null, null))
 			->willReturn($secret);
 
 		$version = new SecretVersion();
 		$version->setId('version-1');
 		$version->setSecretId('secret-1');
 		$version->setEncryptionSuiteId('suite-2');
-		$this->workService->expects($this->once())->method('commitVersion')
-			->with($this->isInstanceOf(SuiteMigration::class), 'testuser', 'version-1', 'NEW', null, 'MORE', 'TOTP', null)
+		$this->workService->expects($this->once())->method('commitResealedVersion')
+			->with(...$this->resealedCall('testuser', 'version-1', 'NEW', null, 'MORE', 'TOTP', null))
 			->willReturn($version);
 
 		$grant = new AttachmentGrant();
@@ -328,4 +332,40 @@ class MigrationControllerRecordTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'write failed'], $response->getData());
 	}//end testOtherCommitFailureIsBadRequest()
+	/**
+	 * Matchers for a commitResealed* call: the record (migration, owner, id)
+	 * and the re-encrypted fields.
+	 *
+	 * @param string $ownerId The acting user
+	 * @param string $recordId The secret or version id
+	 * @param string $key The key ciphertext
+	 * @param string|null $login The login ciphertext
+	 * @param string|null $additionalFields The additional-fields ciphertext
+	 * @param string|null $totp The TOTP ciphertext
+	 * @param string|null $passkeys The passkeys ciphertext
+	 *
+	 * @return array{0: \PHPUnit\Framework\Constraint\Callback, 1: \PHPUnit\Framework\Constraint\Callback}
+	 */
+	private function resealedCall(
+		string $ownerId,
+		string $recordId,
+		string $key,
+		?string $login,
+		?string $additionalFields,
+		?string $totp,
+		?string $passkeys,
+	): array {
+		return [
+			$this->callback(
+				fn (MigrationRecordRef $record): bool => $record->migration instanceof SuiteMigration
+					&& $record->ownerId === $ownerId
+					&& $record->recordId === $recordId
+			),
+			$this->callback(
+				fn (ResealedFields $fields): bool => [$fields->key, $fields->login, $fields->additionalFields, $fields->totp, $fields->passkeys]
+					=== [$key, $login, $additionalFields, $totp, $passkeys]
+			),
+		];
+	}//end resealedCall()
+
 }//end class

@@ -34,17 +34,21 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class DashboardSettingsControllerTest extends TestCase {
 
 	/**
 	 * The mocked request.
 	 *
-	 * @var IRequest&MockObject
+	 * @var IRequest&Stub
 	 */
-	private IRequest&MockObject $request;
+	private IRequest&Stub $request;
 
 	/**
 	 * The mocked dashboard service.
@@ -74,9 +78,9 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: DashboardService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->service = $this->createMock(DashboardService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new DashboardSettingsController(
 			request: $this->request,
 			service: $this->service,
@@ -90,7 +94,7 @@ class DashboardSettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -125,8 +129,8 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	public function testIndexAndShowReadTheSessionUsersSettings(): void {
 		$this->signIn();
-		$this->service->method('listForUser')->with('alice')->willReturn(['layout' => 'grid']);
-		$this->service->method('get')->with('alice', 'layout')->willReturn('grid');
+		$this->service->method('listForUser')->willReturnMap([['alice', ['layout' => 'grid']]]);
+		$this->service->method('get')->willReturnMap([['alice', 'layout', 'grid']]);
 
 		$this->assertSame(expected: ['layout' => 'grid'], actual: $this->controller->index()->getData());
 		$this->assertSame(expected: ['key' => 'layout', 'value' => 'grid'], actual: $this->controller->show(key: 'layout')->getData());
@@ -175,7 +179,7 @@ class DashboardSettingsControllerTest extends TestCase {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn(['key' => 'layout', 'value' => 'list']);
 		$this->service->expects($this->once())->method('set')->with('alice', 'layout', 'list');
-		$this->service->method('listForUser')->with('alice')->willReturn(['layout' => 'list']);
+		$this->service->method('listForUser')->willReturnMap([['alice', ['layout' => 'list']]]);
 
 		$this->assertSame(expected: ['layout' => 'list'], actual: $this->controller->update()->getData());
 	}//end testUpdateWithOneKeyWritesItAndReturnsTheList()
@@ -187,9 +191,9 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	public static function keylessPayloads(): array {
 		return [
-			'nothing'      => [[]],
-			'empty key'    => [['key' => '', 'value' => 'x']],
-			'non-string'   => [['key' => 42, 'value' => 'x']],
+			'nothing' => [[]],
+			'empty key' => [['key' => '', 'value' => 'x']],
+			'non-string' => [['key' => 42, 'value' => 'x']],
 			'settings str' => [['settings' => 'layout=list']],
 		];
 	}//end keylessPayloads()
@@ -199,10 +203,10 @@ class DashboardSettingsControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request payload.
 	 *
-	 * @dataProvider keylessPayloads
 	 *
 	 * @return void
 	 */
+	#[DataProvider('keylessPayloads')]
 	public function testUpdateWithoutAKeyAnswers400(array $params): void {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn($params);

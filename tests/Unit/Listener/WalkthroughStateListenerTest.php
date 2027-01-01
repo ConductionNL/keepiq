@@ -34,9 +34,12 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(array $stored): IConfig {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): string => ($app === 'keepiq' && $uid === 'redacteur') ? ($stored[$key] ?? '') : ''
+		);
+		$config->method('getUserKeys')->willReturnCallback(
+			static fn (string $uid, string $app): array => ($app === 'keepiq' && $uid === 'redacteur') ? array_keys($stored) : []
 		);
 		return $config;
 	}//end config()
@@ -49,13 +52,13 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(bool $signedIn): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($signedIn === false) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('redacteur');
 		$session->method('getUser')->willReturn($user);
 		return $session;
@@ -72,16 +75,16 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 */
 	private function provided(string $app, bool $loggedIn, array $stored): array {
 		$provided     = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$provided): void {
 				$provided[$key] = $data();
 			}
 		);
-		$response = $this->createMock(TemplateResponse::class);
+		$response = $this->createStub(TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 		$response->method('getTemplateName')->willReturn('index');
-		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
+		$event = $this->createStub(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn($loggedIn);
 		$event->method('getResponse')->willReturn($response);
 
@@ -95,8 +98,11 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSpaPageCarriesThePreferences(): void {
-		$this->assertSame(
-			['walkthrough_preferences' => ['seen' => '2', 'progress' => null]],
+		$this->assertEquals(
+			[
+				'walkthrough_preferences' => ['seen' => '2', 'progress' => null],
+				'user_preferences'        => ['values' => (object) ['walkthroughcompletedversion' => '2']],
+			],
 			$this->provided(app: 'keepiq', loggedIn: true, stored: ['pref_walkthroughcompletedversion' => '2'])
 		);
 	}//end testTheSpaPageCarriesThePreferences()
@@ -128,7 +134,7 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUserCarriesNothing(): void {
-		$listener = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config([]), $this->session(signedIn: false));
+		$listener = new WalkthroughStateListener($this->createStub(IInitialState::class), $this->config([]), $this->session(signedIn: false));
 		$this->assertSame([], $listener->preferences());
 	}//end testNoUserCarriesNothing()
 
@@ -139,7 +145,7 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 */
 	public function testTheValuesAreReadUnderTheEndpointsStoredKeys(): void {
 		$stored   = ['pref_walkthroughcompletedversion' => '1', 'pref_walkthroughcompletedversion-progress' => '{"tour":"main","step":4}'];
-		$listener = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config($stored), $this->session(signedIn: true));
+		$listener = new WalkthroughStateListener($this->createStub(IInitialState::class), $this->config($stored), $this->session(signedIn: true));
 		$this->assertSame(['seen' => '1', 'progress' => '{"tour":"main","step":4}'], $listener->preferences());
 	}//end testTheValuesAreReadUnderTheEndpointsStoredKeys()
 
@@ -151,14 +157,32 @@ final class WalkthroughStateListenerTest extends TestCase {
 	public function testAnotherTemplateGetsNothing(): void {
 		$initialState = $this->createMock(IInitialState::class);
 		$initialState->expects($this->never())->method('provideLazyInitialState');
-		$response = $this->createMock(TemplateResponse::class);
+		$response = $this->createStub(TemplateResponse::class);
 		$response->method('getApp')->willReturn('keepiq');
 		$response->method('getTemplateName')->willReturn('public');
-		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
+		$event = $this->createStub(BeforeTemplateRenderedEvent::class);
 		$event->method('isLoggedIn')->willReturn(true);
 		$event->method('getResponse')->willReturn($response);
 		(new WalkthroughStateListener($initialState, $this->config([]), $this->session(signedIn: true)))->handle($event);
 	}//end testAnotherTemplateGetsNothing()
+
+	/**
+	 * Every stored preference travels as user_preferences, an empty one carries an object, nobody signed in carries null.
+	 *
+	 * @return void
+	 */
+	public function testEveryStoredPreferenceTravelsAsUserPreferences(): void {
+		$stored   = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_columnscontacts' => '["name"]', 'pref_emptyone' => '', 'unrelated' => 'x'];
+		$listener = new WalkthroughStateListener($this->createStub(IInitialState::class), $this->config($stored), $this->session(signedIn: true));
+		$this->assertEquals(
+			['values' => (object) ['cnsavedviewmenu' => '{"views":[]}', 'columnscontacts' => '["name"]']],
+			$listener->userPreferences()
+		);
+		$empty = new WalkthroughStateListener($this->createStub(IInitialState::class), $this->config([]), $this->session(signedIn: true));
+		$this->assertSame('{}', json_encode($empty->userPreferences()['values']));
+		$anonymous = new WalkthroughStateListener($this->createStub(IInitialState::class), $this->config([]), $this->session(signedIn: false));
+		$this->assertNull($anonymous->userPreferences());
+	}//end testEveryStoredPreferenceTravelsAsUserPreferences()
 
 	/**
 	 * The key is the manifest's walkthrough completion key.

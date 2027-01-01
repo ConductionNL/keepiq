@@ -36,6 +36,9 @@ use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationWorkServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\EnvelopeCarry;
+use OCA\Keepiq\Service\MigrationRecordRef;
+use OCA\Keepiq\Service\ResealedFields;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -137,6 +140,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $hasErrors is outcome DATA carried
 	 *   in the POST body and bound by name by the Nextcloud router, not a mode switch
 	 *   the caller picks: it only selects which terminal status string is recorded.
@@ -162,40 +167,65 @@ class MigrationController extends OCSController {
 				acceptUnrecoverable: $acceptUnrecoverable
 			);
 			return new JSONResponse(data: $result);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (MigrationIncompleteException $e) {
-			// Distinct from a generic fault: the migration is intact, still
-			// in progress, and resumable. The client must not treat this as
-			// "rotation finished".
-			//
-			// `requiredAcknowledgement` is the authoritative number of
-			// unrecoverable records. The client echoes it back rather than
-			// counting its own failure list, which counts a different thing —
-			// one entry per failed record per pass, versus distinct records
-			// currently failed. Null when the refusal is about rows nobody has
-			// attempted yet, which resuming fixes rather than acknowledging.
-			$body = [
-				'error' => 'migration_incomplete',
-				'message' => $e->getMessage(),
-			];
+		} catch (Exception $e) {
+			return $this->completionFailure(error: $e);
+		}//end try
+	}//end complete()
 
-			$required = $e->getRequiredAcknowledgement();
-			if ($required !== null) {
-				$body['requiredAcknowledgement'] = $required;
-			}
+	/**
+	 * The response a refused or failed completion answers with.
+	 *
+	 * @param Exception $error What the completion threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function completionFailure(Exception $error): JSONResponse {
+		if ($error instanceof ForbiddenException) {
+			return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
 
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT);
-		} catch (NotFoundException $e) {
+		if ($error instanceof MigrationIncompleteException) {
+			return $this->incompleteResponse(error: $error);
+		}
+
+		if ($error instanceof NotFoundException) {
 			// Was falling through to the generic arm and returning 400, while
 			// getWork and all three re-encryption endpoints return 404 for the
 			// same condition. A client could not tell "no such migration" from
 			// "malformed request" on the one endpoint where it matters most.
-			return new MessageResponse(error: $e, status: Http::STATUS_NOT_FOUND);
-		} catch (Exception $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		}//end try
-	}//end complete()
+			return new MessageResponse(error: $error, status: Http::STATUS_NOT_FOUND);
+		}
+
+		return new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST);
+	}//end completionFailure()
+
+	/**
+	 * The 409 answer for a migration that is intact, still in progress and resumable.
+	 *
+	 * Distinct from a generic fault: the client must not treat this as "rotation finished".
+	 * `requiredAcknowledgement` is the authoritative number of unrecoverable records. The
+	 * client echoes it back rather than counting its own failure list, which counts a
+	 * different thing: one entry per failed record per pass, versus distinct records
+	 * currently failed. Absent when the refusal is about rows nobody has attempted yet,
+	 * which resuming fixes rather than acknowledging.
+	 *
+	 * @param MigrationIncompleteException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function incompleteResponse(MigrationIncompleteException $error): JSONResponse {
+		$body = [
+			'error' => 'migration_incomplete',
+			'message' => $error->getMessage(),
+		];
+
+		$required = $error->getRequiredAcknowledgement();
+		if ($required !== null) {
+			$body['requiredAcknowledgement'] = $required;
+		}
+
+		return new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT);
+	}//end incompleteResponse()
 
 	/**
 	 * Abort a migration, returning the vault to the old suite.
@@ -218,6 +248,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-migration-can-be-aborted-before-any-record-moves
 	 */
 	#[NoAdminRequired]
@@ -233,26 +265,53 @@ class MigrationController extends OCSController {
 
 			$result = $this->migrationService->abortMigration(migrationId: $id, actorId: $user->getUID());
 			return new JSONResponse(data: $result);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (MigrationAbortRefusedException $e) {
-			// The migration is intact and resumable — a record has already
-			// moved, so abort would lose data. Distinct from a generic fault so
-			// the client offers "resume", not "try abort again".
-			return new JSONResponse(
-				data: [
-					'error' => 'migration_abort_refused',
-					'message' => $e->getMessage(),
-					'committed' => $e->getCommitted(),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->abortFailure(error: $e);
 		}//end try
 	}//end abort()
+
+	/**
+	 * The response a refused or failed abort answers with.
+	 *
+	 * @param Exception $error What the abort threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function abortFailure(Exception $error): JSONResponse {
+		if ($error instanceof MigrationAbortRefusedException) {
+			return $this->abortRefused(error: $error);
+		}
+
+		$status = match (true) {
+			$error instanceof ForbiddenException => Http::STATUS_FORBIDDEN,
+			$error instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end abortFailure()
+
+	/**
+	 * The response a refused abort answers with.
+	 *
+	 * The migration is intact and resumable: a record has already moved, so
+	 * abort would lose data. Distinct from a generic fault so the client offers
+	 * "resume", not "try abort again".
+	 *
+	 * @param MigrationAbortRefusedException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function abortRefused(MigrationAbortRefusedException $error): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'migration_abort_refused',
+				'message' => $error->getMessage(),
+				'committed' => $error->getCommitted(),
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end abortRefused()
 
 	/**
 	 * List the records still bound to the migration's old suite.
@@ -270,6 +329,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
@@ -314,6 +375,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
@@ -365,6 +428,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
 	#[NoAdminRequired]
@@ -410,6 +475,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
@@ -463,6 +530,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/migrate-emergency-access-on-rotation/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
@@ -492,41 +561,45 @@ class MigrationController extends OCSController {
 		}
 
 		try {
-			$migration = $this->requireOwnMigration(migrationId: $id, userId: $userId);
-
-			// Re-pointing to the new suite only makes sense while the migration
-			// owns the write lock; once terminated the sweep has already run.
-			if ($migration->getStatus() !== 'in_progress') {
-				return new JSONResponse(
-					data: ['message' => 'Migration is no longer in progress'],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			$contact = $this->envelopeService->reEnvelopeForRotation(
-				ownerId: $userId,
-				oldSuiteId: $migration->getOldSuiteId(),
-				newSuiteId: $migration->getNewSuiteId(),
-				contactId: $contactId,
-				recoveryEnvelope: $recoveryEnvelope,
-				sealedSuiteId: $granteeSuiteId
+			return $this->reEnvelopedContact(
+				userId: $userId,
+				input: ['id' => $id, 'contactId' => $contactId, 'envelope' => $recoveryEnvelope, 'suite' => $granteeSuiteId]
 			);
-
-			return new JSONResponse(
-				data: [
-					'id' => $contact->getId(),
-					'grantorSuiteId' => $contact->getGrantorSuiteId(),
-					'state' => $contact->getState(),
-				]
-			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		} catch (NotFoundException | ForbiddenException $e) {
+			return $this->refusal(exception: $e);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
 	}//end reEnvelopeEmergencyContact()
+
+	/**
+	 * Re-point one emergency contact at the new suite and answer with it.
+	 *
+	 * Re-pointing only makes sense while the migration owns the write lock;
+	 * once terminated the sweep has already run, so that answers 409.
+	 *
+	 * @param string $userId The acting user
+	 * @param array<string,string> $input The migration id, contact id, envelope and grantee suite
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws NotFoundException When the migration or contact is missing
+	 * @throws ForbiddenException When the migration is not the user's
+	 * @throws InvalidArgumentException When the envelope is refused
+	 */
+	private function reEnvelopedContact(string $userId, array $input): JSONResponse {
+		$migration = $this->requireOwnMigration(migrationId: $input['id'], userId: $userId);
+		if ($migration->getStatus() !== 'in_progress') {
+			return new JSONResponse(data: ['message' => 'Migration is no longer in progress'], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
+			ownerId: $userId, oldSuiteId: $migration->getOldSuiteId(), newSuiteId: $migration->getNewSuiteId(),
+			contactId: $input['contactId'], recoveryEnvelope: $input['envelope'], sealedSuiteId: $input['suite']
+		));
+
+		return new JSONResponse(data: ['id' => $contact->getId(), 'grantorSuiteId' => $contact->getGrantorSuiteId(), 'state' => $contact->getState()]);
+	}//end reEnvelopedContact()
 
 	/**
 	 * The acting user's id, or null when unauthenticated.
@@ -596,15 +669,9 @@ class MigrationController extends OCSController {
 	private function committedSecret(RecordOutcome $outcome, ReEncryptedFields $fields): array {
 		$this->requireKey(fields: $fields);
 
-		$secret = $this->workService->commitSecret(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			secretId: $outcome->recordId,
-			key: $fields->key,
-			login: $fields->login,
-			additionalFields: $fields->additionalFields,
-			totp: $fields->totp,
-			passkeys: $fields->passkeys
+		$secret = $this->workService->commitResealedSecret(
+			record: $this->recordRef(outcome: $outcome),
+			fields: $this->resealed(fields: $fields)
 		);
 
 		return [
@@ -627,15 +694,9 @@ class MigrationController extends OCSController {
 	private function committedVersion(RecordOutcome $outcome, ReEncryptedFields $fields): array {
 		$this->requireKey(fields: $fields);
 
-		$version = $this->workService->commitVersion(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			versionId: $outcome->recordId,
-			key: $fields->key,
-			login: $fields->login,
-			additionalFields: $fields->additionalFields,
-			totp: $fields->totp,
-			passkeys: $fields->passkeys
+		$version = $this->workService->commitResealedVersion(
+			record: $this->recordRef(outcome: $outcome),
+			fields: $this->resealed(fields: $fields)
 		);
 
 		return [
@@ -644,6 +705,38 @@ class MigrationController extends OCSController {
 			'encryptionSuiteId' => $version->getEncryptionSuiteId(),
 		];
 	}//end committedVersion()
+
+	/**
+	 * The migration record a commit re-points.
+	 *
+	 * @param RecordOutcome $outcome The record being committed
+	 *
+	 * @return MigrationRecordRef
+	 */
+	private function recordRef(RecordOutcome $outcome): MigrationRecordRef {
+		return new MigrationRecordRef(
+			migration: $outcome->owned->migration,
+			ownerId: $outcome->owned->userId,
+			recordId: $outcome->recordId
+		);
+	}//end recordRef()
+
+	/**
+	 * The re-encrypted value fields of a secret or version commit.
+	 *
+	 * @param ReEncryptedFields $fields The re-encrypted ciphertexts, key already required
+	 *
+	 * @return ResealedFields
+	 */
+	private function resealed(ReEncryptedFields $fields): ResealedFields {
+		return new ResealedFields(
+			key: (string)$fields->key,
+			login: $fields->login,
+			additionalFields: $fields->additionalFields,
+			totp: $fields->totp,
+			passkeys: $fields->passkeys
+		);
+	}//end resealed()
 
 	/**
 	 * Refuse a secret or version commit that carries no key ciphertext.
@@ -754,13 +847,8 @@ class MigrationController extends OCSController {
 	 * @return JSONResponse
 	 */
 	private function recordedFailure(RecordOutcome $outcome): JSONResponse {
-		$secretId = $this->workService->recordFailure(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			store: $outcome->store,
-			recordId: $outcome->recordId,
-			message: (string) $outcome->error
-		);
+		$record = new MigrationRecordRef(migration: $outcome->owned->migration, ownerId: $outcome->owned->userId, recordId: $outcome->recordId);
+		$secretId = $this->workService->recordFailure(record: $record, store: $outcome->store, message: (string) $outcome->error);
 
 		return new JSONResponse(
 			data: [

@@ -28,18 +28,21 @@ use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ComplianceReportService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ComplianceReportServiceTest extends TestCase {
 	use ShareTargetDatabase;
 
 	private ComplianceReportService $service;
 
-	private ComplianceReportMapper&MockObject $mapper;
+	private ComplianceReportMapper&Stub $mapper;
 
 	/**
 	 * Build the service over a stubbed zero-count database.
@@ -48,15 +51,15 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: ComplianceReportMapper::class);
+		$this->mapper = $this->createStub(ComplianceReportMapper::class);
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturn($result);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -67,7 +70,7 @@ class ComplianceReportServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.2.99-test');
 
 		$this->service = new ComplianceReportService(
@@ -85,6 +88,9 @@ class ComplianceReportServiceTest extends TestCase {
 	 * labelling is present.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-report-aggregates-the-metadata-sections
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-no-strength-or-breach-statistics-appear
 	 */
 	public function testAggregateIsAllowlistedAndMetadataOnly(): void {
 		$aggregate = $this->service->aggregate();
@@ -139,10 +145,10 @@ class ComplianceReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRotationPostureDegradesGracefully(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use ($result) {
 				if (str_contains($sql, 'rotation_flags') === true || str_contains($sql, 'expiry_policies') === true) {
@@ -153,10 +159,10 @@ class ComplianceReportServiceTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		$appConfig->method('getValueBool')->willReturn(false);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('x');
 
 		$service = new ComplianceReportService(
@@ -180,32 +186,32 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	public function testUserSharesLeaveOutQuarantinedRows(): void {
 		$queries = [];
-		$result  = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use (&$queries, $result) {
 				$queries[] = $sql;
 				return $result;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		(new ComplianceReportService(
 			mapper: $this->mapper,
 			db: $db,
 			appConfig: $appConfig,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createStub(IAppManager::class),
 		))->aggregate();
 		$shareQueries = array_values(array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'keepiq_share_targets')));
 		$this->assertCount(1, $shareQueries);
 
 		$this->openDatabase();
 		try {
-			$count  = fn (): int => (int)$this->db->executeQuery($shareQueries[0])->fetchOne();
+			$count = fn (): int => (int)$this->db->executeQuery($shareQueries[0])->fetchOne();
 			$before = $count();
-			$owner  = $this->user('owner');
+			$owner = $this->user('owner');
 			$source = $this->insertSecret(ownerId: $owner, createdAt: new DateTime())->getId();
 			foreach ([false, true] as $quarantined) {
 				$recipient = $this->user('recipient');
@@ -224,4 +230,36 @@ class ComplianceReportServiceTest extends TestCase {
 			$this->closeDatabase();
 		}
 	}//end testUserSharesLeaveOutQuarantinedRows()
+	/**
+	 * The adoption and emergency-access sections count only live rows: an active suite of a user, and an emergency
+	 * contact that is granted, accepted or active.
+	 *
+	 * @return void
+	 */
+	public function testTheCountsAskForTheLiveStatesOnly(): void {
+		$queries = [];
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn(0);
+		$result->method('fetch')->willReturn(false);
+		$db = $this->createStub(IDBConnection::class);
+		$db->method('executeQuery')->willReturnCallback(
+			static function (string $sql) use (&$queries, $result) {
+				$queries[] = $sql;
+				return $result;
+			}
+		);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturn(365);
+		(new ComplianceReportService(
+			mapper: $this->mapper,
+			db: $db,
+			appConfig: $appConfig,
+			appManager: $this->createStub(IAppManager::class),
+		))->aggregate();
+
+		$all = implode("\n", $queries);
+		$this->assertStringContainsString("status = 'active' AND owner_type = 'user'", $all);
+		$this->assertStringContainsString("state IN ('granted','accepted','active')", $all);
+		$this->assertStringContainsString("state IN ('requested','pending')", $all);
+	}//end testTheCountsAskForTheLiveStatesOnly()
 }//end class

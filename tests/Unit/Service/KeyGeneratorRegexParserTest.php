@@ -21,13 +21,13 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\KeyGeneratorRegexParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for delimiting, validating and decomposing generator regexes.
- *
- * @covers \OCA\Keepiq\Service\KeyGeneratorRegexParser
  */
+#[CoversClass(KeyGeneratorRegexParser::class)]
 class KeyGeneratorRegexParserTest extends TestCase {
 	private KeyGeneratorRegexParser $parser;
 

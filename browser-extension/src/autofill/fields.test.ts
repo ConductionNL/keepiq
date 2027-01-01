@@ -591,6 +591,22 @@ describe('hard exclusions', () => {
 		expect(isQualifying($('#u'))).toBeNull()
 	})
 
+	it.each([
+		['aria-hidden', 'aria-hidden="true"'],
+		['inert', 'inert'],
+	])('passes over a username decoy inside an ancestor with %s and takes the labelled field', (_name, attribute) => {
+		mount(`<form>
+			<label>E-mailadres <input id="u" name="email" type="text"></label>
+			<div ${attribute}><input id="decoy" name="username" type="text"></div>
+			<label>Password <input id="p" name="password" type="password"></label>
+			<button type="submit">Sign in</button>
+		</form>`)
+		const group = groupOf($('#p'))
+		expect(group?.username).toBe($('#u'))
+		expect(group?.fields).toEqual([$('#u'), $('#p')])
+		expect(isQualifying($('#decoy'))).toBeNull()
+	})
+
 	it('skips fields inside a disabled fieldset', () => {
 		mount(`<form><fieldset disabled>
 			<label>Username <input id="u" name="username"></label>
@@ -616,6 +632,19 @@ describe('shadow roots', () => {
 		</form>`)
 		expect(findLoginFields(document).map((group) => group.username)).toEqual([$('#u', root)])
 		expect(isQualifying($('#p', root))).toBe('login')
+	})
+
+	it('finds a username known only by its label, past an aria-hidden decoy', () => {
+		mount(`<form>
+			<label for="f1">E-mailadres</label><input id="f1" type="text">
+			<input id="decoy" type="text" aria-hidden="true">
+			<label for="f2">Wachtwoord</label><input id="f2" type="password">
+			<button type="submit">Inloggen</button>
+		</form>`)
+		const group = groupOf($('#f2'))
+		expect(group?.username).toBe($('#f1'))
+		expect(group?.currentPassword).toBe($('#f2'))
+		expect(isQualifying($('#decoy'))).toBeNull()
 	})
 
 	it('anchors a formless login on the shadow root holding its keyword button', () => {

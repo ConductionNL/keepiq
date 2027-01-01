@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\CertificateMetadataMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
@@ -53,6 +54,19 @@ use RuntimeException;
  */
 class CertificateLifecycleService implements CertificateLifecycleServiceInterface {
 	use SuppressesDiagnostics;
+
+	/**
+	 * The steps of the guided renewal of an externally-issued certificate.
+	 *
+	 * @var string[]
+	 */
+	private const RENEWAL_STEPS = [
+		'Request a renewed certificate from the issuing CA (Keepiq has no signing relationship with it and cannot renew on your behalf).',
+		'Verify the renewed certificate chains to the expected CA and covers the same subject.',
+		'Note the new expiry (notAfter) date.',
+		'Update this secret with the new certificate value — the update re-encrypts in your browser and Keepiq never sees the plaintext.',
+		'Re-parse the certificate so the inventory metadata and expiry reminder follow the new notAfter.',
+	];
 
 	/**
 	 * Constructor for CertificateLifecycleService.
@@ -96,48 +110,80 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 	 * @spec openspec/changes/certificate-lifecycle/specs/certificate-lifecycle/spec.md#requirement-certificate-inventory
 	 */
 	public function inventory(string $userId, bool $isAdmin): array {
-		$stored = [];
-		$certTypeId = $this->metadataService->certificateTypeId();
-		if ($certTypeId !== null) {
-			$metadataBySecret = $this->metadataMapper->findByOwner($userId);
-			foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, typeId: $certTypeId) as $secret) {
-				$stored[] = $this->storedRow(secret: $secret, metadata: ($metadataBySecret[$secret->getId()] ?? null));
-			}
-		}
-
-		$suites = [];
-		if ($isAdmin === true) {
-			foreach ($this->suiteMapper->findAllActive() as $suite) {
-				$suites[] = $this->suiteRow(suite: $suite);
-			}
-		}
-
-		if ($isAdmin === false) {
-			try {
-				$suites[] = $this->suiteRow(suite: $this->suiteMapper->findActiveByOwner('user', $userId));
-			} catch (DoesNotExistException) {
-				// No active suite yet — nothing to list.
-			}
-		}
-
-		$caRows = [];
-		if ($isAdmin === true) {
-			try {
-				$root = $this->caMapper->findRoot();
-				$intermediate = $this->caMapper->findActiveIntermediate();
-				$caRows[] = $this->caRow(kind: 'root', pem: $root->getCertificate());
-				$caRows[] = $this->caRow(kind: 'intermediate', pem: $intermediate->getCertificate());
-			} catch (DoesNotExistException) {
-				// CA not bootstrapped — no CA rows.
-			}
-		}
-
 		return [
-			'stored' => $stored,
-			'suites' => $suites,
-			'ca' => $caRows,
+			'stored' => $this->storedRows(userId: $userId),
+			'suites' => $this->suiteRows(userId: $userId, isAdmin: $isAdmin),
+			'ca' => $this->caRows(isAdmin: $isAdmin),
 		];
 	}//end inventory()
+
+	/**
+	 * The user's stored certificate secrets as inventory rows.
+	 *
+	 * @param string $userId The calling user
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function storedRows(string $userId): array {
+		$certTypeId = $this->metadataService->certificateTypeId();
+		if ($certTypeId === null) {
+			return [];
+		}
+
+		$rows = [];
+		$metadataBySecret = $this->metadataMapper->findByOwner($userId);
+		foreach ($this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, typeId: $certTypeId)) as $secret) {
+			$rows[] = $this->storedRow(secret: $secret, metadata: ($metadataBySecret[$secret->getId()] ?? null));
+		}
+
+		return $rows;
+	}//end storedRows()
+
+	/**
+	 * Encryption-suite rows: every active suite for an admin, the caller's own otherwise.
+	 *
+	 * @param string $userId  The calling user
+	 * @param bool   $isAdmin Whether the caller is an administrator
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function suiteRows(string $userId, bool $isAdmin): array {
+		if ($isAdmin === true) {
+			return array_map(fn ($suite) => $this->suiteRow(suite: $suite), $this->suiteMapper->findAllActive());
+		}
+
+		try {
+			return [$this->suiteRow(suite: $this->suiteMapper->findActiveByOwner('user', $userId))];
+		} catch (DoesNotExistException) {
+			// No active suite yet, nothing to list.
+			return [];
+		}
+	}//end suiteRows()
+
+	/**
+	 * Root and intermediate CA rows, admin only.
+	 *
+	 * @param bool $isAdmin Whether the caller is an administrator
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function caRows(bool $isAdmin): array {
+		if ($isAdmin === false) {
+			return [];
+		}
+
+		try {
+			$root = $this->caMapper->findRoot();
+			$intermediate = $this->caMapper->findActiveIntermediate();
+			return [
+				$this->caRow(kind: 'root', pem: $root->getCertificate()),
+				$this->caRow(kind: 'intermediate', pem: $intermediate->getCertificate()),
+			];
+		} catch (DoesNotExistException) {
+			// CA not bootstrapped, no CA rows.
+			return [];
+		}
+	}//end caRows()
 
 	/**
 	 * Server-side parse of a cleartext CA-issued PEM (§2.2). Only ever
@@ -160,21 +206,9 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 
 		$fingerprint = openssl_x509_fingerprint(certificate: $pem, digest_algo: 'sha256');
 
-		$notBefore = null;
-		if (isset($parsed['validFrom_time_t']) === true) {
-			$notBefore = (new DateTime())->setTimestamp((int)$parsed['validFrom_time_t']);
-		}
-
-		$notAfter = null;
-		if (isset($parsed['validTo_time_t']) === true) {
-			$notAfter = (new DateTime())->setTimestamp((int)$parsed['validTo_time_t']);
-		}
-
-		$serial = '';
-		if (isset($parsed['serialNumberHex']) === true) {
-			$serial = (string)$parsed['serialNumberHex'];
-		}
-
+		$notBefore = $this->isoTime(value: $parsed['validFrom_time_t'] ?? null);
+		$notAfter = $this->isoTime(value: $parsed['validTo_time_t'] ?? null);
+		$serial = (string)($parsed['serialNumberHex'] ?? '');
 		$fingerprintValue = null;
 		if ($fingerprint !== false) {
 			$fingerprintValue = 'sha256:' . $fingerprint;
@@ -187,13 +221,28 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 			'issuer' => $this->dnToString(dnParts: (array)($parsed['issuer'] ?? [])),
 			'serial' => $serial,
 			'fingerprintSha256' => $fingerprintValue,
-			'notBefore' => $notBefore?->format('c'),
-			'notAfter' => $notAfter?->format('c'),
+			'notBefore' => $notBefore,
+			'notAfter' => $notAfter,
 			'keyType' => $keyFacts['keyType'],
 			'keyBits' => $keyFacts['keyBits'],
 			'signatureAlgorithm' => $this->signatureAlgorithm(parsed: $parsed),
 		];
 	}//end parseCaCertificate()
+
+	/**
+	 * Format an openssl time_t value as an ISO-8601 string.
+	 *
+	 * @param mixed $value The time_t value, if present
+	 *
+	 * @return string|null The formatted time, or null when absent
+	 */
+	private function isoTime(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		return (new DateTime())->setTimestamp((int)$value)->format('c');
+	}//end isoTime()
 
 	/**
 	 * The type and size of a certificate's public key, read from the
@@ -292,16 +341,7 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 	 * @spec openspec/specs/certificate-lifecycle/spec.md
 	 */
 	public function renewalChecklist(string $secretId, string $userId): array {
-		$secret = $this->secretMapper->findById($secretId);
-		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
-			throw new InvalidArgumentException('Only the owner may request a renewal checklist');
-		}
-
-		$certTypeId = $this->metadataService->certificateTypeId();
-		if ($certTypeId === null || $secret->getTypeId() !== $certTypeId) {
-			throw new InvalidArgumentException('Secret is not a certificate-type secret');
-		}
-
+		$secret = $this->ownedCertificateSecret(secretId: $secretId, userId: $userId);
 		$this->eventDispatcher?->dispatchTyped(
 			$this->auditEvents->forUser(
 				actorId: $userId,
@@ -315,16 +355,36 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 
 		return [
 			'renewable' => false,
-			'reason' => 'externally_issued',
-			'steps' => [
-				'Request a renewed certificate from the issuing CA (Keepiq has no signing relationship with it and cannot renew on your behalf).',
-				'Verify the renewed certificate chains to the expected CA and covers the same subject.',
-				'Note the new expiry (notAfter) date.',
-				'Update this secret with the new certificate value — the update re-encrypts in your browser and Keepiq never sees the plaintext.',
-				'Re-parse the certificate so the inventory metadata and expiry reminder follow the new notAfter.',
-			],
+			'reason'    => 'externally_issued',
+			'steps'     => self::RENEWAL_STEPS,
 		];
 	}//end renewalChecklist()
+
+	/**
+	 * The stored certificate a renewal checklist is for, refused when the
+	 * caller does not own it or it is not a certificate-type secret.
+	 *
+	 * @param string $secretId The secret UUID
+	 * @param string $userId   The calling owner
+	 *
+	 * @return Secret
+	 *
+	 * @throws DoesNotExistException When the secret does not exist
+	 * @throws InvalidArgumentException When not owned or wrong type
+	 */
+	private function ownedCertificateSecret(string $secretId, string $userId): Secret {
+		$secret = $this->secretMapper->findById($secretId);
+		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
+			throw new InvalidArgumentException('Only the owner may request a renewal checklist');
+		}
+
+		$certTypeId = $this->metadataService->certificateTypeId();
+		if ($certTypeId === null || $secret->getTypeId() !== $certTypeId) {
+			throw new InvalidArgumentException('Secret is not a certificate-type secret');
+		}
+
+		return $secret;
+	}//end ownedCertificateSecret()
 
 	/**
 	 * Re-issue a suite/application certificate from the private CA

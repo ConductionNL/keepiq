@@ -45,6 +45,8 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,6 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SecretVersionService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionServiceTest extends TestCase {
 	private SecretVersionService $service;
 
@@ -76,11 +79,11 @@ class SecretVersionServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: SecretVersionMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$this->mapper = $this->createMock(SecretVersionMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$db = $this->createStub(IDBConnection::class);
 		foreach (['beginTransaction' => 'begin', 'commit' => 'commit', 'rollBack' => 'rollback'] as $method => $entry) {
 			$db->method($method)->willReturnCallback(function () use ($entry): void {
 				$this->transaction[] = $entry;
@@ -110,7 +113,7 @@ class SecretVersionServiceTest extends TestCase {
 	 * @return RotationFlagMapper
 	 */
 	private function flagMapper(): RotationFlagMapper {
-		$flags = $this->createMock(originalClassName: RotationFlagMapper::class);
+		$flags = $this->createMock(RotationFlagMapper::class);
 		$find = fn (): RotationFlag => $this->flag ?? throw new DoesNotExistException('none');
 		$flags->method('findBySecret')->willReturnCallback($find);
 		$flags->method('findById')->willReturnCallback($find);
@@ -638,6 +641,79 @@ class SecretVersionServiceTest extends TestCase {
 	}//end testATotpOrPasskeysChangeIsARevision()
 
 	/**
+	 * Each versioned field change of a read-only copy, as setter and new value.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function readOnlyCopyChanges(): array {
+		return [
+			'folder' => ['setFolderId', 'folder-1'],
+			'name' => ['setName', 'Renamed'],
+			'url' => ['setUrl', 'https://other.example.com'],
+			'type' => ['setTypeId', 'type-2'],
+			'key' => ['setKey', 'NEW_CIPHERTEXT'],
+			'login' => ['setLogin', 'NEW_LOGIN'],
+			'additional fields' => ['setAdditionalFields', 'NEW_FIELDS'],
+			'totp' => ['setTotp', 'NEW_TOTP'],
+			'passkeys' => ['setPasskeys', 'NEW_PASSKEYS'],
+		];
+	}//end readOnlyCopyChanges()
+
+	/**
+	 * A read-only copy from another organisation keeps no version, whichever versioned field changes.
+	 *
+	 *
+	 * @param string $setter The setter of the changed field
+	 * @param string $value The field's new value
+	 *
+	 * @return void
+	 */
+	#[DataProvider('readOnlyCopyChanges')]
+	public function testAChangeOfAReadOnlyCopyKeepsNoVersion(string $setter, string $value): void {
+		$before = $this->ownedSecret(ownerId: 'bob');
+		$before->setReadOnly(true);
+		$before->setTotp('TOTP');
+		$after = clone $before;
+		$after->$setter($value);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->assertNull(
+			$this->service->snapshotIfChanged(preUpdate: $before, after: $after, actorType: 'user', actorId: 'bob')
+		);
+	}//end testAChangeOfAReadOnlyCopyKeepsNoVersion()
+
+	/**
+	 * A direct snapshot of a read-only copy is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testASnapshotOfAReadOnlyCopyIsRefused(): void {
+		$preUpdate = $this->ownedSecret(ownerId: 'bob');
+		$preUpdate->setReadOnly(true);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(ForbiddenException::class);
+		$this->expectExceptionMessage(Secret::READ_ONLY_REFUSAL);
+		$this->service->snapshot(preUpdate: $preUpdate, actorType: 'user', actorId: 'bob');
+	}//end testASnapshotOfAReadOnlyCopyIsRefused()
+
+	/**
+	 * Filing an ordinary secret in a folder still keeps a version of it.
+	 *
+	 * @return void
+	 */
+	public function testFilingAnOrdinarySecretKeepsAVersion(): void {
+		$before = $this->ownedSecret();
+		$after = clone $before;
+		$after->setFolderId('folder-1');
+		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$this->assertNotNull(
+			$this->service->snapshotIfChanged(preUpdate: $before, after: $after, actorType: 'user', actorId: 'alice')
+		);
+	}//end testFilingAnOrdinarySecretKeepsAVersion()
+
+	/**
 	 * A head at 10:00:05 with version v-1 of it to restore.
 	 *
 	 * @param string|null $totp The version's totp ciphertext
@@ -689,7 +765,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $guard,
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -740,7 +816,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $guard,
 		);
@@ -756,8 +832,8 @@ class SecretVersionServiceTest extends TestCase {
 		$rowJudge->method('forCopy')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::NONE));
 		$guards = $this->createStub(ShareSyncGuards::class);
 		$guards->method('liveCopies')->willReturn([
-			'copies'   => ['copy-bob' => ['secretId' => 'copy-bob', 'holder' => 'bob', 'targetUserId' => 'bob']],
-			'ignored'  => [],
+			'copies' => ['copy-bob' => ['secretId' => 'copy-bob', 'holder' => 'bob', 'targetUserId' => 'bob']],
+			'ignored' => [],
 			'unjudged' => [],
 		]);
 
@@ -996,7 +1072,7 @@ class SecretVersionServiceTest extends TestCase {
 	public function testARestoreWithoutABaseMovesTheHeadPastItsStoredVersion(): void {
 		$head = $this->restorableHead();
 		$stored = (new DateTime('+1 hour'))->getTimestamp();
-		$head->setUpdatedAt(new DateTime('@'.$stored));
+		$head->setUpdatedAt(new DateTime('@' . $stored));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$this->secretMapper->expects($this->once())->method('advanceVersion')
 			->with(
@@ -1084,7 +1160,7 @@ class SecretVersionServiceTest extends TestCase {
 		$version = new SecretVersion();
 		$version->setVersionNumber(4);
 		$metadata = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$metadata): void {
 				$metadata[] = $event->getMetadata();
@@ -1093,9 +1169,9 @@ class SecretVersionServiceTest extends TestCase {
 		$service = new SecretVersionService(
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
 			logger: $this->logger,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			eventDispatcher: $dispatcher,
@@ -1106,6 +1182,43 @@ class SecretVersionServiceTest extends TestCase {
 
 		$this->assertSame([['versionNumber' => 4, 'via' => 'share-save'], ['versionNumber' => 4]], $metadata);
 	}//end testAShareSaveRestoreIsAuditedAsTheClientsClaim()
+
+	/**
+	 * A restore dispatches one audit event naming the secret, the actor and
+	 * the restored version number, and nothing of the value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-restore-dispatches-a-content-free-event
+	 */
+	public function testARestoreDispatchesAContentFreeEvent(): void {
+		$version = new SecretVersion();
+		$version->setVersionNumber(4);
+		$version->setKey('CIPHERTEXT-OF-THE-VALUE');
+		$seen = [];
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$seen): void {
+				$seen[] = [$event->getActorId(), $event->getEventType(), $event->getObjectType(), $event->getMetadata(), json_encode($event->getMetadata())];
+			}
+		);
+		$service = new SecretVersionService(
+			mapper: $this->mapper,
+			secretMapper: $this->secretMapper,
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
+			logger: $this->logger,
+			db: $this->createStub(IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
+			eventDispatcher: $dispatcher,
+		);
+
+		$service->recordRestored(secret: $this->ownedSecret(), version: $version, userId: 'alice');
+
+		$this->assertCount(1, $seen);
+		$this->assertSame(['alice', \OCA\Keepiq\Event\Audit\AuditEventTypes::SECRET_VERSION_RESTORED, 'secret', ['versionNumber' => 4]], array_slice($seen[0], 0, 4));
+		$this->assertStringNotContainsString('CIPHERTEXT', $seen[0][4]);
+	}//end testARestoreDispatchesAContentFreeEvent()
 
 	/**
 	 * deleteForSecret cascades to the mapper (idempotent by contract).

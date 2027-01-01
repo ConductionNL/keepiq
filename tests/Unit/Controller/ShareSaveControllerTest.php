@@ -33,9 +33,11 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSaveService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -43,6 +45,7 @@ use Throwable;
 /**
  * Status and body of every answer of `PUT /secrets/{id}/share-save`.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveControllerTest extends TestCase {
 	private const BASE = '2026-10-01T10:00:00+00:00';
 
@@ -60,7 +63,7 @@ class ShareSaveControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['id' => 'src'] + $body);
 		$this->service = $this->createMock(ShareSaveService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $user : null);
@@ -216,6 +219,29 @@ class ShareSaveControllerTest extends TestCase {
 			$this->assertSame(OcsRefusalMiddleware::REFUSAL_STATUS, $response->getStatus());
 			$this->assertSame($code, $response->getData()['error']);
 		}
+	}
+
+	/**
+	 * A share-save restoring a version of a read-only copy from another
+	 * organisation reaches the browser as 428 with `error` `forbidden`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-a-read-only-copys-version-cannot-be-restored
+	 */
+	public function testARestoreOfAReadOnlyCopyAnswers428Forbidden(): void {
+		$body = $this->body();
+		$body['restoredFrom'] = 'v-1';
+		$body['patch'] = ['key' => 'K', 'login' => null, 'additionalFields' => null];
+		$controller = $this->controller($body);
+		$this->service->method('save')->willThrowException(new ForbiddenException(Secret::READ_ONLY_REFUSAL));
+
+		$response = (new OcsRefusalMiddleware())->afterController($controller, 'save', $controller->save('src'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(428, $response->getStatus());
+		$this->assertSame('forbidden', $response->getData()['error']);
+		$this->assertSame(Secret::READ_ONLY_REFUSAL, $response->getData()['message']);
 	}
 
 	public function testAPolicyRefusalCarriesItsCode(): void {

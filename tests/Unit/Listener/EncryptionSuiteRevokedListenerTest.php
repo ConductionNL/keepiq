@@ -29,12 +29,14 @@ use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\DelegationService;
 use OCP\EventDispatcher\Event;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for EncryptionSuiteRevokedListener.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EncryptionSuiteRevokedListenerTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -47,7 +49,7 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 	public function testHandleSweepsAndPromotesForUserSuite(): void {
 		$mapper = $this->createMock(ShareTargetMapper::class);
 		$service = $this->createMock(DelegationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new EncryptionSuiteRevokedListener(
 			shareTargetMapper: $mapper,
 			delegationService: $service,
@@ -80,7 +82,7 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 	public function testHandleSkipsApplicationSuites(): void {
 		$mapper = $this->createMock(ShareTargetMapper::class);
 		$service = $this->createMock(DelegationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new EncryptionSuiteRevokedListener(
 			shareTargetMapper: $mapper,
 			delegationService: $service,
@@ -107,8 +109,8 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 	 */
 	public function testHandleIgnoresUnrelatedEvents(): void {
 		$mapper = $this->createMock(ShareTargetMapper::class);
-		$service = $this->createMock(DelegationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$service = $this->createStub(DelegationService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new EncryptionSuiteRevokedListener(
 			shareTargetMapper: $mapper,
 			delegationService: $service,
@@ -117,7 +119,7 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 
 		$mapper->expects($this->never())->method('deleteByTargetUserAndSuite');
 
-		$listener->handle($this->createMock(Event::class));
+		$listener->handle($this->createStub(Event::class));
 	}//end testHandleIgnoresUnrelatedEvents()
 
 	/**
@@ -133,12 +135,12 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 		$delegations = $this->createMock(SecretDelegationMapper::class);
 		$service = new DelegationService(
 			mapper: $delegations,
-			authorizer: new DelegationAuthorizer(secretMapper: $this->createMock(SecretMapper::class), rowJudge: $this->shareRowJudge(secrets: $this->createMock(SecretMapper::class))),
+			authorizer: new DelegationAuthorizer(secretMapper: $this->createStub(SecretMapper::class), rowJudge: $this->shareRowJudge(secrets: $this->createMock(SecretMapper::class))),
 		);
 		$listener = new EncryptionSuiteRevokedListener(
 			shareTargetMapper: $shareTargets,
 			delegationService: $service,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		$first = new SecretDelegation();
@@ -185,9 +187,9 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 	public function testNonCompromiseRevokeStillPromotes(): void {
 		$service = $this->createMock(DelegationService::class);
 		$listener = new EncryptionSuiteRevokedListener(
-			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
 			delegationService: $service,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		$service->expects($this->once())->method('makePermanent')->with('alice')->willReturn(1);
@@ -203,4 +205,30 @@ class EncryptionSuiteRevokedListenerTest extends TestCase {
 			)
 		);
 	}//end testNonCompromiseRevokeStillPromotes()
-}//end class
+
+	public function testTheRecipientsSharedCopiesAreDeletedForAUserSuite(): void {
+		$revocation = $this->createMock(\OCA\Keepiq\Service\ShareRevocationService::class);
+		$revocation->expects($this->once())->method('deleteCopiesUnderSuite')->with('bob', 'suite-9')->willReturn(2);
+		$listener = new EncryptionSuiteRevokedListener(
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
+			delegationService: $this->createStub(DelegationService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			shareRevocation: $revocation
+		);
+
+		$listener->handle(new EncryptionSuiteRevokedEvent(suiteId: 'suite-9', ownerType: 'user', ownerId: 'bob', revokedBy: 'admin'));
+	}
+
+	public function testAnApplicationSuiteDeletesNoSharedCopies(): void {
+		$revocation = $this->createMock(\OCA\Keepiq\Service\ShareRevocationService::class);
+		$revocation->expects($this->never())->method('deleteCopiesUnderSuite');
+		$listener = new EncryptionSuiteRevokedListener(
+			shareTargetMapper: $this->createStub(ShareTargetMapper::class),
+			delegationService: $this->createStub(DelegationService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			shareRevocation: $revocation
+		);
+
+		$listener->handle(new EncryptionSuiteRevokedEvent(suiteId: 'suite-9', ownerType: 'application', ownerId: 'app-1', revokedBy: 'admin'));
+	}
+}

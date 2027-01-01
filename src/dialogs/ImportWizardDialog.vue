@@ -37,7 +37,17 @@
 					:inputLabel="t('keepiq', 'Source format')"
 					:options="formatOptions"
 					:reduce="(opt) => opt.value"
-					:clearable="false" />
+					:clearable="false">
+					<!-- A plain label: the default option splits a name of ten or
+					     more characters in two for ellipsising, which renders
+					     "Generic CSV" as "Generi c CSV". -->
+					<template #option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 
 				<NcPasswordField
 					v-if="requiresPassphrase"
@@ -160,11 +170,46 @@
 
 			<!-- Step: folder mapping -->
 			<div v-else-if="store.step === 'folders'" class="import-wizard__folders">
-				<NcCheckboxRadioSwitch
-					:modelValue="underOneFolder"
-					@update:modelValue="underOneFolder = $event">
-					{{ t('keepiq', 'Import everything under one new folder') }}
-				</NcCheckboxRadioSwitch>
+				<fieldset
+					class="import-wizard__destination"
+					data-testid="import-destination">
+					<legend>
+						{{ t('keepiq', 'Where should the import land?') }}
+					</legend>
+					<NcCheckboxRadioSwitch
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="hierarchy"
+						data-testid="import-destination-hierarchy"
+						@update:modelValue="destinationChoice = $event">
+						{{ t('keepiq', 'Keep the source folders in my own vault') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="one-folder"
+						data-testid="import-destination-one-folder"
+						@update:modelValue="destinationChoice = $event">
+						{{ t('keepiq', 'Import everything under one new folder') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						v-if="store.teamFolderVaults.length > 0"
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="team-folders"
+						data-testid="import-destination-team-folders"
+						@update:modelValue="destinationChoice = $event">
+						{{
+							t(
+								'keepiq',
+								'Import each Passwork vault as a team folder',
+							)
+						}}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
 				<p class="import-wizard__hint">
 					{{
 						t(
@@ -173,6 +218,11 @@
 						)
 					}}
 				</p>
+				<VaultTeamFolders
+					v-if="
+						store.teamFolderVaults.length > 0
+						&& destinationChoice === 'team-folders'
+					" />
 			</div>
 
 			<!-- Step: duplicates -->
@@ -182,9 +232,15 @@
 				<template v-if="store.duplicates.length">
 					<p>
 						{{
-							n('keepiq', '{count} row matches an existing secret.', '{count} rows match an existing secret.', store.duplicates.length, {
-								count: store.duplicates.length,
-							})
+							n(
+								'keepiq',
+								'{count} row matches an existing secret.',
+								'{count} rows match an existing secret.',
+								store.duplicates.length,
+								{
+									count: store.duplicates.length,
+								},
+							)
 						}}
 					</p>
 					<div class="import-wizard__bulk">
@@ -287,6 +343,34 @@
 							})
 						}}
 					</li>
+					<li v-if="store.summary.teamFolders">
+						{{
+							t('keepiq', 'Team folders shared: {n}', {
+								n: store.summary.teamFolders,
+							})
+						}}
+					</li>
+					<li
+						v-if="store.summary.teamFolderFailures?.length"
+						data-testid="import-team-folder-failures">
+						{{
+							t(
+								'keepiq',
+								'Sharing as a team folder failed for: {names}',
+								{
+									names: store.summary.teamFolderFailures.join(
+										', ',
+									),
+								},
+							)
+						}}
+					</li>
+					<li
+						v-for="placed in store.summary.vaultPlacements || []"
+						:key="'vault-' + placed.vault"
+						data-testid="import-vault-placement">
+						{{ placementText(placed) }}
+					</li>
 				</ul>
 				<template v-if="store.summary.rejectedRows.length">
 					<h4>{{ t('keepiq', 'Rejected rows') }}</h4>
@@ -355,9 +439,15 @@ import {
 	NcSelect,
 } from '@nextcloud/vue'
 import ColumnMapping from '../components/import/ColumnMapping.vue'
+import VaultTeamFolders from '../components/import/VaultTeamFolders.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
 import { isKdbx } from '../import/model.js'
 import { listParsers } from '../import/parserRegistry.js'
+import {
+	DESTINATION_EXISTING,
+	DESTINATION_NONE,
+} from '../import/vaultDestinations.js'
+import { useVaultSharingStore } from '../import/vaultTeamFolders.js'
 import { useImportStore } from '../store/modules/import.js'
 import { useSessionStore } from '../store/modules/session.js'
 
@@ -380,6 +470,7 @@ export default {
 		NcNoteCard,
 		NcPasswordField,
 		NcSelect,
+		VaultTeamFolders,
 	},
 
 	props: {
@@ -407,6 +498,45 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Where the import lands: the source hierarchy in the user's vault, one
+		 * new folder, or each Passwork vault as a team folder. One radio group
+		 * over the existing underOneFolder and team-folder switches.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/secret-import/spec.md
+		 */
+		destinationChoice: {
+			/**
+			 * The current choice, read from the two switches.
+			 *
+			 * @return {string} hierarchy, one-folder or team-folders.
+			 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+			 */
+			get() {
+				if (
+					this.store.teamFolderVaults.length > 0
+					&& useVaultSharingStore().enabled
+				) {
+					return 'team-folders'
+				}
+				return this.underOneFolder ? 'one-folder' : 'hierarchy'
+			},
+
+			/**
+			 * Set the two switches from the chosen radio.
+			 *
+			 * @param {string} choice hierarchy, one-folder or team-folders.
+			 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+			 */
+			set(choice) {
+				this.underOneFolder = choice === 'one-folder'
+				if (this.store.teamFolderVaults.length > 0) {
+					useVaultSharingStore().enabled = choice === 'team-folders'
+				}
+			},
+		},
+
 		/**
 		 * Whether the vault is locked (no CryptoKey in session). A locked vault
 		 * blocks the wizard and reads no file (lock-screen guard, spec).
@@ -482,6 +612,12 @@ export default {
 			if (this.store.step === 'mapping') {
 				return this.store.rows.length > 0 && this.store.mappingHasName
 			}
+			if (
+				this.store.step === 'folders'
+				&& this.store.teamFolderVaults.length > 0
+			) {
+				return useVaultSharingStore().mayGoOn
+			}
 			return true
 		},
 
@@ -492,6 +628,9 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md#requirement-field-mapping-preview
 		 */
 		nextLabel() {
+			if (this.store.loading && this.store.step === 'folders') {
+				return t('keepiq', 'Checking your vault…')
+			}
 			return this.store.step === 'duplicates'
 				? t('keepiq', 'Import')
 				: t('keepiq', 'Next')
@@ -499,6 +638,41 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The summary line saying where one Passwork vault went (keepiq#2962).
+		 *
+		 * @param {{vault: string, kind: string, name: string}} placed The vault's placement.
+		 * @return {string} The line.
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		placementText(placed) {
+			if (placed.kind === DESTINATION_NONE) {
+				return t(
+					'keepiq',
+					'{vault}: kept in your own vault, not shared',
+					{ vault: placed.vault },
+					undefined,
+					{ escape: false },
+				)
+			}
+			if (placed.kind === DESTINATION_EXISTING) {
+				return t(
+					'keepiq',
+					'{vault}: moved into the existing team folder {name}',
+					{ vault: placed.vault, name: placed.name },
+					undefined,
+					{ escape: false },
+				)
+			}
+			return t(
+				'keepiq',
+				'{vault}: shared as the new team folder {name}',
+				{ vault: placed.vault, name: placed.name },
+				undefined,
+				{ escape: false },
+			)
+		},
+
 		t,
 		n,
 
@@ -602,8 +776,7 @@ export default {
 			if (this.store.step === 'mapping') {
 				this.store.goToStep('folders')
 			} else if (this.store.step === 'folders') {
-				await this.store.detectDuplicates()
-				this.store.goToStep('duplicates')
+				await this.checkDuplicates()
 			} else if (this.store.step === 'duplicates') {
 				try {
 					await this.store.commit({
@@ -613,6 +786,18 @@ export default {
 				} catch {
 					// store.error already surfaced.
 				}
+			}
+		},
+
+		/**
+		 * Compare the rows with the vault, and move on unless the wizard was cancelled meanwhile.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/secret-import/spec.md#requirement-duplicate-detection
+		 */
+		async checkDuplicates() {
+			if (await this.store.detectDuplicates()) {
+				this.store.goToStep('duplicates')
 			}
 		},
 
@@ -659,6 +844,7 @@ export default {
 		onUpdateOpen(value) {
 			if (!value) {
 				this.store.reset()
+				useVaultSharingStore().$reset()
 				this.kdbxDetected = false
 				this.passphrase = ''
 				this.underOneFolder = false
@@ -677,9 +863,28 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 	max-width: 100%;
+	/* The dialog header insets its title 4px; the body takes the same 4px so both start on one edge. */
+	padding: 4px 4px 12px;
 
 	@media (min-width: 600px) {
 		min-width: 480px;
+	}
+
+	&__destination {
+		border: 0;
+		margin: 0;
+		padding: 0;
+
+		legend {
+			font-weight: bold;
+			padding: 0 0 4px;
+		}
+	}
+
+	&__format {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	&__file input {

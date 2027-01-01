@@ -124,22 +124,28 @@ class HoneyAlertMapper extends QBMapper {
 			->andWhere($qb->expr()->eq('accessor_type', $qb->createNamedParameter($accessorType)))
 			->andWhere($qb->expr()->eq('channel', $qb->createNamedParameter($channel)));
 
-		$accessorPredicate = $qb->expr()->isNull('accessor_id');
-		if ($accessorId !== null) {
-			$accessorPredicate = $qb->expr()->eq('accessor_id', $qb->createNamedParameter($accessorId));
-		}
-
-		$qb->andWhere($accessorPredicate);
+		$qb->andWhere($this->accessorPredicate(qb: $qb, accessorId: $accessorId));
 
 		$qb->orderBy('accessed_at', 'DESC')->setMaxResults(1);
 
-		$rows = $this->findEntities(query: $qb);
-		if ($rows === []) {
-			return null;
+		return $this->findEntities(query: $qb)[0] ?? null;
+	}//end findLatestForAccessor()
+
+	/**
+	 * The accessor condition: the id when known, the anonymous (null) accessor otherwise.
+	 *
+	 * @param IQueryBuilder $qb         The query being built
+	 * @param string|null   $accessorId The accessor id, null for anonymous
+	 *
+	 * @return string The SQL condition
+	 */
+	private function accessorPredicate(IQueryBuilder $qb, ?string $accessorId): string {
+		if ($accessorId === null) {
+			return (string)$qb->expr()->isNull('accessor_id');
 		}
 
-		return $rows[0];
-	}//end findLatestForAccessor()
+		return (string)$qb->expr()->eq('accessor_id', $qb->createNamedParameter($accessorId));
+	}//end accessorPredicate()
 
 	/**
 	 * Count unacknowledged alerts (admin dashboard).

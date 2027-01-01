@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/expiring-shares/spec.md#requirement-a-background-job-removes-expired-access
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShareExpiryTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -98,7 +100,7 @@ class ShareExpiryTest extends TestCase {
 			$this->revocation,
 			$this->groupShareService,
 			$this->teamFolderService,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}
 
@@ -190,7 +192,7 @@ class ShareExpiryTest extends TestCase {
 
 		$remover = $this->createMock(ExpiredGrantRemover::class);
 		$remover->expects($this->once())->method('removeExpired');
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$sent = [];
 		$notifications->method('notify')->willReturnCallback(
 			function (string $subject, string $recipientId, array $params = []) use (&$sent): bool {
@@ -242,7 +244,7 @@ class ShareExpiryTest extends TestCase {
 			targetMapper: $this->targets,
 			rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
 			restrictions: $this->resolver,
-			remover: $this->createMock(ExpiredGrantRemover::class),
+			remover: $this->createStub(ExpiredGrantRemover::class),
 			notifications: $notifications
 		);
 		$this->assertSame(1, $service->warnEnding($from, $to));

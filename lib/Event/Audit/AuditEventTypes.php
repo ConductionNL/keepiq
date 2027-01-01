@@ -63,6 +63,13 @@ final class AuditEventTypes {
 	public const LINK_SHARE_ACCESS_FAILED = 'link_share.access_failed';
 	public const LINK_SHARE_REVOKED = 'link_share.revoked';
 	public const LINK_SHARE_AUTO_DELETED = 'link_share.auto_deleted';
+	// The recipient read the link page (`about`) and confirmed the decrypt (keepiq-share-sender D2).
+	public const LINK_SHARE_OPENED = 'link_share.opened';
+	public const LINK_SHARE_CONFIRMED = 'link_share.confirmed';
+	// The sender's actions in the "Delen" tab (keepiq-share-sender REQ-KSS-004).
+	public const LINK_SHARE_RESENT = 'link_share.resent';
+	public const LINK_SHARE_REMINDED = 'link_share.reminded';
+	public const LINK_SHARE_PASSPHRASE_READ_OUT = 'link_share.passphrase_read_out';
 
 	// Secret request.
 	public const REQUEST_CREATED = 'request.created';
@@ -147,6 +154,26 @@ final class AuditEventTypes {
 	public const SECRET_ROTATION_FLAGGED = 'secret.rotation_flagged';
 	public const SECRET_ROTATED = 'secret.rotated';
 	public const SECRET_ROTATION_DISMISSED = 'secret.rotation_dismissed';
+
+	// Client credential handover (portal-handover, handover-receipt-and-status,
+	// client-rotation-request, handover-hardening).
+	public const HANDOVER_CREATED = 'handover.created';
+	public const HANDOVER_ITEM_REVEALED = 'handover_item.revealed';
+	public const HANDOVER_ITEM_REVEAL_FAILED = 'handover_item.reveal_failed';
+	public const HANDOVER_ITEM_REVEAL_THROTTLED = 'handover_item.reveal_throttled';
+	public const HANDOVER_ITEM_CONFIRMED = 'handover_item.confirmed';
+	public const HANDOVER_ITEM_REVOKED = 'handover_item.revoked';
+	public const HANDOVER_ITEM_EXPIRED = 'handover_item.expired';
+	public const HANDOVER_ITEM_REMINDED = 'handover_item.reminded';
+	public const HANDOVER_ITEM_RESENT = 'handover_item.resent';
+	public const HANDOVER_ITEM_REPLACED = 'handover_item.replaced';
+	public const ROTATION_REQUEST_CREATED = 'rotation_request.created';
+	public const ROTATION_REQUEST_ADDED = 'rotation_request.added';
+	public const ROTATION_REQUEST_STEP = 'rotation_request.step_recorded';
+	public const ROTATION_REQUEST_HANDED_OVER = 'rotation_request.handed_over';
+	public const ROTATION_REQUEST_DECLINED = 'rotation_request.declined';
+	public const ROTATION_REQUEST_CLOSED = 'rotation_request.closed';
+	public const HANDOVER_GATE_CHANGED = 'handover_gate.changed';
 	public const POLICY_EXPIRY_CHANGED = 'policy.expiry_changed';
 
 	// Org password policy (org-password-policies §3.1) — config values

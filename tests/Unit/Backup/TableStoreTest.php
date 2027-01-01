@@ -44,7 +44,7 @@ class TableStoreTest extends TestCase {
 	 */
 	public function testRestoreBindsEachValueWithItsOwnType(): void {
 		$bound = [];
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		$qb->method('delete')->willReturnSelf();
 		$qb->method('insert')->willReturnSelf();
 		$qb->method('values')->willReturnSelf();
@@ -56,7 +56,7 @@ class TableStoreTest extends TestCase {
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 

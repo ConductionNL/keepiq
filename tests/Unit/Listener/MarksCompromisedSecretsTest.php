@@ -26,10 +26,12 @@ namespace OCA\Keepiq\Tests\Unit\Listener;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Listener\MarksCompromisedSecrets;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCA\Keepiq\Service\ShareRowJudge;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,8 +41,10 @@ use RuntimeException;
 /**
  * Stamping and flagging one possibly compromised secret.
  */
-#[CoversClass(MarksCompromisedSecrets::class)]
+#[CoversTrait(MarksCompromisedSecrets::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[AllowMockObjectsWithoutExpectations]
 class MarksCompromisedSecretsTest extends TestCase {
 	private SecretMapper&MockObject $secretMapper;
 
@@ -62,12 +66,7 @@ class MarksCompromisedSecretsTest extends TestCase {
 	 * @return object A host exposing stampAndFlag().
 	 */
 	private function host(bool $withRotation = true): object {
-		return new class(
-			$this->secretMapper,
-			$this->createMock(ShareRowJudge::class),
-			$this->logger,
-			$withRotation === true ? $this->rotationService : null,
-		) {
+		return new class($this->secretMapper, $this->createStub(ShareRowJudge::class), $this->logger, $withRotation === true ? $this->rotationService : null, ) {
 			use MarksCompromisedSecrets;
 
 			public function __construct(

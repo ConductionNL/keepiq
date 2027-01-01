@@ -35,7 +35,6 @@ use OCA\Keepiq\Listener\FederationOcmRequestListener;
 use OCA\Keepiq\Service\FederatedCertificateService;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -44,11 +43,14 @@ use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/FederationFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederationOcmRequestListenerTest extends TestCase {
 	use FederationFixtures;
 
@@ -78,34 +80,34 @@ class FederationOcmRequestListenerTest extends TestCase {
 	 * @return FederationOcmRequestListener
 	 */
 	private function listener(array $partners, bool $caPresent = true, ?\OCA\Keepiq\Db\CACertificateMapper $ca = null, string $now = '2026-11-25T10:00:00Z'): FederationOcmRequestListener {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default) => $this->optIns[$user] ?? $default
 		);
 		$config->method('getSystemValueBool')->willReturn(false);
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, ['bob', 'carol', 'dave'], true)
 		);
-		$shares = $this->createMock(ShareService::class);
+		$shares = $this->createStub(ShareService::class);
 		$shares->method('recipientCertificates')->willReturnCallback(
 			fn (array $ids): array => array_intersect_key($this->suites, array_flip($ids))
 		);
 
 		$partnerMapper = $this->partnerMapper($partners);
 		$service = new FederatedCertificateService(
-			new FederationPartnerService($partnerMapper, $this->createMock(IClientService::class), $config),
+			new FederationPartnerService($partnerMapper, $this->createStub(IClientService::class), $config),
 			$this->rootService($ca ?? $this->caMapper($caPresent), $now),
 			$shares,
 			$this->cloudIdManager(),
 			$users,
 			$config,
-			$this->createMock(IOCMDiscoveryService::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IOCMDiscoveryService::class),
+			$this->createStub(LoggerInterface::class),
 			$partnerMapper,
 		);
 
-		return new FederationOcmRequestListener($service, $this->createMock(FederatedShareService::class));
+		return new FederationOcmRequestListener($service, $this->createStub(FederatedShareService::class));
 	}
 
 	/**
@@ -246,12 +248,12 @@ class FederationOcmRequestListenerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusals
 	 *
 	 * @param string|null $signer The signer
 	 * @param string $cloudId The cloud id
 	 * @param array $partners Partner specs
 	 */
+	#[DataProvider('refusals')]
 	public function testEveryRefusalLooksLikeAnUnknownUser(?string $signer, string $cloudId, array $partners): void {
 		$rows = array_map(fn (array $p) => $this->partner(...$p), $partners);
 		$listener = $this->listener($rows);

@@ -40,6 +40,7 @@ use OCA\Keepiq\Exception\PartnerUnreachableException;
 use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\NewPartner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -54,11 +55,14 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 require_once __DIR__ . '/FederationFixtures.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederationPartnerTest extends TestCase {
 	use FederationFixtures;
 
@@ -99,17 +103,17 @@ class FederationPartnerTest extends TestCase {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(json_encode($document));
 		$response->method('getStatusCode')->willReturnCallback(fn (): int => $this->discoveryStatus);
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $url, array $options) use ($response): IResponse {
 			$this->fetched[] = $url;
 			$this->fetchOptions[] = $options;
 			return $response;
 		});
-		$clients = $this->createMock(IClientService::class);
+		$clients = $this->createStub(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn($allowLocal);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->audited[] = $event;
 		});
@@ -156,7 +160,7 @@ class FederationPartnerTest extends TestCase {
 		$fingerprint = str_repeat('cd', 32);
 
 		$partner = $this->service($this->discovery($fingerprint))
-			->add('https://cloud.partner.example', strtoupper($fingerprint), true, false, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: strtoupper($fingerprint), allowOutbound: true, allowInbound: false), 'admin');
 
 		$this->assertSame('cloud.partner.example', $partner->getHost());
 		$this->assertSame($fingerprint, $partner->getRootFingerprint());
@@ -170,7 +174,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage('not the one you confirmed');
 
 		$this->service($this->discovery(str_repeat('ee', 32)))
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	public function testAddRefusesAPartnerThatIsAlreadyThere(): void {
@@ -178,7 +182,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage('already added');
 
 		$this->service($this->discovery(str_repeat('cd', 32)), [$this->partner('cloud.partner.example', true, true)])
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	/**
@@ -192,14 +196,17 @@ class FederationPartnerTest extends TestCase {
 			'federation off' => [['federation' => ['enabled' => false, 'rootFingerprint' => str_repeat('cd', 32)]]],
 			'malformed fingerprint' => [['federation' => ['enabled' => true, 'rootFingerprint' => 'cd:cd']]],
 			'not json' => ['<html>'],
+			'federation is not an object' => [['federation' => 'yes']],
+			'enabled is not true' => [['federation' => ['enabled' => '1', 'rootFingerprint' => str_repeat('cd', 32)]]],
+			'fingerprint is not text' => [['federation' => ['enabled' => true, 'rootFingerprint' => 42]]],
 		];
 	}
 
 	/**
-	 * @dataProvider noFederation
 	 *
 	 * @param mixed $document The partner document
 	 */
+	#[DataProvider('noFederation')]
 	public function testPreviewRefusesAPartnerWithoutFederation(mixed $document): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -219,7 +226,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage(PartnerUnreachableException::MESSAGE);
 
 		$this->service($this->discovery(str_repeat('cd', 32)))
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	/**
@@ -234,14 +241,16 @@ class FederationPartnerTest extends TestCase {
 			'credentials' => ['https://user:pass@cloud.partner.example'],
 			'query' => ['https://cloud.partner.example/?x=1'],
 			'other scheme' => ['ftp://cloud.partner.example'],
+			'fragment' => ['https://cloud.partner.example/#top'],
+			'unparseable' => ['https://:443'],
 		];
 	}
 
 	/**
-	 * @dataProvider badAddresses
 	 *
 	 * @param string $url The address
 	 */
+	#[DataProvider('badAddresses')]
 	public function testRefusesAnAddressThatIsNotPlainHttps(string $url): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -279,11 +288,11 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	public function testTheDiscoveryDocumentPublishesTheRootFingerprint(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 		$discovery = new DiscoveryController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$urls,
 			null,
 			null,
@@ -303,10 +312,10 @@ class FederationPartnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiscoveryDocumentAnnouncesARootRenewal(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$document = static fn (FederationRootService $root): array => (new DiscoveryController(
 			$request,
 			$urls,
@@ -329,10 +338,10 @@ class FederationPartnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiscoveryDocumentStopsAnnouncingTheRenewalThirtyDaysAfterIt(): void {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/index.php/apps/keepiq/x');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$document = static fn (FederationRootService $root): array => (new DiscoveryController(
 			$request,
 			$urls,
@@ -359,7 +368,7 @@ class FederationPartnerTest extends TestCase {
 		$mapper->findRoot()->setPredecessorSignature(null);
 		$this->assertNull(($this->rootService($mapper))->localRootRenewal());
 
-		$orphan = $this->createMock(\OCA\Keepiq\Db\CACertificateMapper::class);
+		$orphan = $this->createStub(\OCA\Keepiq\Db\CACertificateMapper::class);
 		$root = new \OCA\Keepiq\Db\CACertificate();
 		$root->setId('root-new');
 		$root->setCertificate(self::ROOT_PEM);
@@ -483,7 +492,6 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedRepins
 	 *
 	 * @param string $baseUrl The stored partner address
 	 * @param mixed $document The partner's discovery document now
@@ -491,6 +499,7 @@ class FederationPartnerTest extends TestCase {
 	 * @param string $refusal Part of the refusal's message
 	 * @param int $status The status the discovery answers with
 	 */
+	#[DataProvider('refusedRepins')]
 	public function testARefusedRepinKeepsThePin(
 		string $baseUrl,
 		mixed $document,
@@ -566,19 +575,19 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	public function testBelowNextcloud33NoPartnerCanBeAdded(): void {
-		$root = $this->createMock(FederationRootService::class);
+		$root = $this->createStub(FederationRootService::class);
 		$root->method('isSupported')->willReturn(false);
 		$partners = $this->createMock(FederationPartnerService::class);
 		$partners->expects($this->never())->method('add');
 		$partners->method('all')->willReturn([]);
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createStub(IUser::class));
 		$controller = new FederationPartnerController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$partners,
 			$root,
 			$session,
-			$this->createMock(\OCA\Keepiq\Service\FederationPartnerChanges::class)
+			$this->createStub(\OCA\Keepiq\Service\FederationPartnerChanges::class)
 		);
 
 		$this->assertSame(Http::STATUS_CONFLICT, $controller->create('https://cloud.partner.example', str_repeat('cd', 32), true, true)->getStatus());

@@ -22,17 +22,19 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
-use OCA\Keepiq\Exception\ConflictException;
-use OCA\Keepiq\Service\CertificateAuthorityService;
-use OCA\Keepiq\Service\EncryptionSuiteProvisioningService;
-use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
+use OCA\Keepiq\Exception\ConflictException;
+use OCA\Keepiq\Service\CertificateAuthorityService;
+use OCA\Keepiq\Service\EncryptionSuiteProvisioningService;
+use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,6 +42,7 @@ use RuntimeException;
 /**
  * Tests for EncryptionSuiteService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EncryptionSuiteServiceTest extends TestCase {
 
 	/**
@@ -76,18 +79,18 @@ class EncryptionSuiteServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->caService = $this->createMock(originalClassName: CertificateAuthorityService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$userManager = $this->createMock(originalClassName: \OCP\IUserManager::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->caService = $this->createMock(CertificateAuthorityService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$userManager = $this->createStub(\OCP\IUserManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		// The last revocation of every suite here was an ordinary one, so a
 		// reinstate is not refused for being a compromise revoke (keepiq#865).
 		$ordinaryRevoke = new \OCA\Keepiq\Db\AuditEntry();
 		$ordinaryRevoke->setEventType(\OCA\Keepiq\Event\Audit\AuditEventTypes::SUITE_REVOKED);
 		$ordinaryRevoke->setMetadata('{"reason":"test","markCompromised":false}');
-		$auditEntries = $this->createMock(originalClassName: \OCA\Keepiq\Db\AuditEntryMapper::class);
+		$auditEntries = $this->createStub(\OCA\Keepiq\Db\AuditEntryMapper::class);
 		$auditEntries->method('findByObject')->willReturn([$ordinaryRevoke]);
 
 		$this->service = new EncryptionSuiteService(
@@ -272,7 +275,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($suite);
 		$this->mapper->expects($this->once())->method('update');
 
-		$result = $this->service->revokeSuite('suite-1', 'security concern', 'admin');
+		$result = $this->service->revokeSuite('suite-1', new SuiteRevocation(reason: 'security concern', revokedBy: 'admin'));
 
 		$this->assertEquals(expected: 'revoked', actual: $result->getStatus());
 		$this->assertEquals(expected: 'admin', actual: $result->getRevokedBy());
@@ -291,7 +294,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($suite);
 
 		$this->expectException(exception: InvalidArgumentException::class);
-		$this->service->revokeSuite('suite-1', 'test', 'admin');
+		$this->service->revokeSuite('suite-1', new SuiteRevocation(reason: 'test', revokedBy: 'admin'));
 	}//end testRevokeCompromisedSuiteFails()
 
 	/**
@@ -356,12 +359,12 @@ class EncryptionSuiteServiceTest extends TestCase {
 		}
 
 		$audit = $this->createMock(\OCA\Keepiq\Db\AuditEntryMapper::class);
-		$audit->method('findByObject')->with('suite', 'suite-1')->willReturn($entries);
+		$audit->method('findByObject')->willReturnMap([['suite', 'suite-1', $entries]]);
 
 		return new EncryptionSuiteService(
 			mapper: $this->mapper,
-			provisioning: $this->createMock(EncryptionSuiteProvisioningService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			provisioning: $this->createStub(EncryptionSuiteProvisioningService::class),
+			logger: $this->createStub(LoggerInterface::class),
 			reinstateGuard: new \OCA\Keepiq\Service\SuiteReinstateGuard(mapper: $this->mapper, auditEntries: $audit),
 		);
 	}//end serviceWithRevocation()
@@ -405,7 +408,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 	 */
 	public function testReinstateRefusesWhenTheOwnerHasAnotherActiveSuite(): void {
 		$service = $this->serviceWithRevocation('{"reason":"left","markCompromised":false}');
-		$this->mapper->method('countActiveByOwner')->with('user', 'alice')->willReturn(1);
+		$this->mapper->method('countActiveByOwner')->willReturnMap([['user', 'alice', 1]]);
 
 		try {
 			$service->reinstateSuite('suite-1', 'admin');
@@ -458,8 +461,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$suite->setId('suite-1');
 
 		$this->mapper->method('findById')
-			->with('suite-1')
-			->willReturn($suite);
+			->willReturnMap([['suite-1', $suite]]);
 
 		$result = $this->service->getSuite('suite-1');
 
@@ -477,8 +479,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$suite->setStatus('active');
 
 		$this->mapper->method('findActiveByOwner')
-			->with('user', 'testuser')
-			->willReturn($suite);
+			->willReturnMap([['user', 'testuser', $suite]]);
 
 		$result = $this->service->getActiveSuite('user', 'testuser');
 
@@ -497,8 +498,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$suite2->setId('suite-2');
 
 		$this->mapper->method('findByOwner')
-			->with('user', 'testuser')
-			->willReturn([$suite1, $suite2]);
+			->willReturnMap([['user', 'testuser', [$suite1, $suite2]]]);
 
 		$result = $this->service->getSuitesByOwner('user', 'testuser');
 
@@ -517,12 +517,11 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-4096.pem');
 
 		$this->appConfig->method('getValueString')
-			->with('keepiq', 'ca_status', 'unknown')
-			->willReturn('healthy');
+			->willReturnMap([['keepiq', 'ca_status', 'unknown', 'healthy']]);
 
 		$this->caService->expects($this->once())
 			->method('signPublicKey')
-			->with($this->isType('string'), 'app-42')
+			->with($this->isString(), 'app-42')
 			->willReturn('-----BEGIN CERTIFICATE-----STUB-----END CERTIFICATE-----');
 
 		$captured = null;
@@ -591,7 +590,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('update');
 
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')
 			->willReturnCallback(
 				function (object $event) use (&$dispatched): void {
@@ -605,19 +604,16 @@ class EncryptionSuiteServiceTest extends TestCase {
 				mapper: $this->mapper,
 				caService: $this->caService,
 				appConfig: $this->appConfig,
-				userManager: $this->createMock(originalClassName: \OCP\IUserManager::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				userManager: $this->createStub(\OCP\IUserManager::class),
+				logger: $this->createStub(LoggerInterface::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 
 		$service->revokeSuite(
 			id: 'suite-1',
-			reason: 'stolen laptop',
-			revokedBy: 'admin',
-			markCompromised: true,
-			emergencyContactsDestroyed: 4,
+			revocation: (new SuiteRevocation(reason: 'stolen laptop', revokedBy: 'admin', contactsDestroyed: 4))->asCompromise(),
 		);
 
 		$revokedEvents = array_filter(
@@ -657,7 +653,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($suite);
 
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')
 			->willReturnCallback(
 				function (object $event) use (&$dispatched): void {
@@ -671,15 +667,15 @@ class EncryptionSuiteServiceTest extends TestCase {
 				mapper: $this->mapper,
 				caService: $this->caService,
 				appConfig: $this->appConfig,
-				userManager: $this->createMock(originalClassName: \OCP\IUserManager::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				userManager: $this->createStub(\OCP\IUserManager::class),
+				logger: $this->createStub(LoggerInterface::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 
 		// Owner-path call shape: no markCompromised, no count.
-		$service->revokeSuite(id: 'suite-1', reason: 'housekeeping', revokedBy: 'alice');
+		$service->revokeSuite(id: 'suite-1', revocation: new SuiteRevocation(reason: 'housekeeping', revokedBy: 'alice'));
 
 		$revokedEvents = array_values(
 			array_filter(
@@ -713,10 +709,10 @@ class EncryptionSuiteServiceTest extends TestCase {
 				mapper: $this->mapper,
 				caService: $this->caService,
 				appConfig: $this->appConfig,
-				userManager: $this->createMock(originalClassName: \OCP\IUserManager::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				userManager: $this->createStub(\OCP\IUserManager::class),
+				logger: $this->createStub(LoggerInterface::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			eventDispatcher: $dispatcher,
 		);
 	}//end serviceCollecting()
@@ -845,7 +841,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateSuitePersistsThroughTheMapper(): void {
-		$suite  = new EncryptionSuite();
+		$suite = new EncryptionSuite();
 		$stored = new EncryptionSuite();
 		$this->mapper->expects($this->once())->method('update')->with($suite)->willReturn($stored);
 

@@ -35,6 +35,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\AuditForbiddenMetadataException;
 use OCA\Keepiq\Kernel\Contracts\AuditServiceInterface;
+use OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope;
 
 /**
  * Single write path + query API for the append-only audit log.
@@ -43,12 +44,14 @@ class AuditService implements AuditServiceInterface {
 	/**
 	 * Constructor for AuditService.
 	 *
-	 * @param AuditEntryMapper $mapper The audit entry mapper
+	 * @param AuditEntryMapper            $mapper     The audit entry mapper
+	 * @param PassworkSyncWriteScope|null $syncWrites Tells a Passwork sync write apart
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private AuditEntryMapper $mapper,
+		private ?PassworkSyncWriteScope $syncWrites = null,
 	) {
 	}//end __construct()
 
@@ -77,7 +80,7 @@ class AuditService implements AuditServiceInterface {
 		$entry->setEventType($event->getEventType());
 		$entry->setObjectType($event->getObjectType());
 		$entry->setObjectId($event->getObjectId());
-		$entry->setObjectName($this->truncate(value: $event->getObjectName(), maxLength: 255));
+		$entry->setObjectName($this->truncate(value: $this->objectName(event: $event), maxLength: 255));
 
 		$entry->setMetadata(null);
 		if (count($metadata) > 0) {
@@ -86,6 +89,24 @@ class AuditService implements AuditServiceInterface {
 
 		return $this->mapper->insert($entry);
 	}//end record()
+
+	/**
+	 * The name the entry records: none for a Passwork sync write, whose
+	 * names come from Passwork (passwork-sync REQ-PWS-003).
+	 *
+	 * @param AuditEvent $event The audited operation
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+	 */
+	private function objectName(AuditEvent $event): ?string {
+		if ($this->syncWrites !== null && $this->syncWrites->isSyncWrite() === true) {
+			return null;
+		}
+
+		return $event->getObjectName();
+	}//end objectName()
 
 	/**
 	 * Validate + filter metadata: reject forbidden keys anywhere, drop unknown.
@@ -273,33 +294,47 @@ class AuditService implements AuditServiceInterface {
 		$this->mapper->anonymizeActor($userId);
 
 		// Scrub user-referencing whitelisted metadata fields.
-		$candidates = $this->mapper->findMetadataReferencing($userId);
-		foreach ($candidates as $entry) {
+		foreach ($this->mapper->findMetadataReferencing($userId) as $entry) {
 			$metadata = $entry->getMetadataArray();
-			$changed = false;
-
-			foreach (AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS as $key) {
-				if (array_key_exists($key, $metadata) === false) {
-					continue;
-				}
-
-				$scrubbed = $this->scrubbed(value: $metadata[$key], userId: $userId);
-				if ($scrubbed !== $metadata[$key]) {
-					$metadata[$key] = $scrubbed;
-					$changed = true;
-				}
+			$scrubbed = $this->scrubbedMetadata(metadata: $metadata, userId: $userId);
+			if ($scrubbed !== $metadata) {
+				$this->mapper->rewriteMetadata((int)$entry->getId(), $this->encodedMetadata(metadata: $scrubbed));
 			}
-
-			if ($changed === true) {
-				$json = null;
-				if (count($metadata) > 0) {
-					$json = (string)json_encode($metadata);
-				}
-
-				$this->mapper->rewriteMetadata((int)$entry->getId(), $json);
-			}
-		}//end foreach
+		}
 	}//end anonymizeUser()
+
+	/**
+	 * The metadata with the user id replaced in every user-referencing field it has.
+	 *
+	 * @param array<string,mixed> $metadata The entry's metadata
+	 * @param string $userId The deleted user id
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function scrubbedMetadata(array $metadata, string $userId): array {
+		foreach (AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS as $key) {
+			if (array_key_exists($key, $metadata) === true) {
+				$metadata[$key] = $this->scrubbed(value: $metadata[$key], userId: $userId);
+			}
+		}
+
+		return $metadata;
+	}//end scrubbedMetadata()
+
+	/**
+	 * The metadata as the JSON that is stored, null when there is none.
+	 *
+	 * @param array<string,mixed> $metadata The metadata
+	 *
+	 * @return string|null
+	 */
+	private function encodedMetadata(array $metadata): ?string {
+		if (count($metadata) === 0) {
+			return null;
+		}
+
+		return (string)json_encode($metadata);
+	}//end encodedMetadata()
 
 	/**
 	 * A metadata value with the user id replaced by the deleted-account

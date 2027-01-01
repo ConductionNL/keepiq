@@ -26,14 +26,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Listing, creating and deleting link shares each answer 401 to an
  * anonymous caller before any share or suite is looked up.
- *
- * @covers \OCA\Keepiq\Controller\LinkShareController
  */
+#[CoversClass(LinkShareController::class)]
 class LinkShareControllerAnonymousTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ class LinkShareControllerAnonymousTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryEndpointAnswers401WithoutAUser(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$shares = $this->createMock(LinkShareServiceInterface::class);
 		$shares->expects($this->never())->method($this->anything());
@@ -50,11 +50,12 @@ class LinkShareControllerAnonymousTest extends TestCase {
 		$suites->expects($this->never())->method($this->anything());
 
 		$controller = new LinkShareController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			linkShareService: $shares,
 			suiteService: $suites,
 			userSession: $session,
-			urlGenerator: $this->createMock(IURLGenerator::class),
+			urlGenerator: $this->createStub(IURLGenerator::class),
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 
 		$responses = [

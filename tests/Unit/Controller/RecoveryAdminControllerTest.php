@@ -44,10 +44,13 @@ use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryAdminControllerTest extends TestCase {
 
 	/**
@@ -92,17 +95,17 @@ class RecoveryAdminControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->policy = $this->createMock(originalClassName: RecoveryPolicyService::class);
-		$this->keys = $this->createMock(originalClassName: RecoveryKeyService::class);
-		$this->enrolments = $this->createMock(originalClassName: RecoveryEnrolmentService::class);
-		$this->audit = $this->createMock(originalClassName: RecoveryAudit::class);
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$this->policy = $this->createMock(RecoveryPolicyService::class);
+		$this->keys = $this->createMock(RecoveryKeyService::class);
+		$this->enrolments = $this->createMock(RecoveryEnrolmentService::class);
+		$this->audit = $this->createMock(RecoveryAudit::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('root');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($admin);
 
 		$this->controller = new RecoveryAdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			policy: $this->policy,
 			keys: $this->keys,
 			enrolments: $this->enrolments,
@@ -118,23 +121,23 @@ class RecoveryAdminControllerTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'show'      => ['show', false],
-			'update'    => ['update', true],
+			'show' => ['show', false],
+			'update' => ['update', true],
 			'retireKey' => ['retireKey', true],
-			'enrolled'  => ['enrolled', false],
+			'enrolled' => ['enrolled', false],
 		];
 	}//end endpoints()
 
 	/**
 	 * Each endpoint is admin-gated; the writes also need the password again.
 	 *
-	 * @param string $method    The controller method.
-	 * @param bool   $isWriting Whether it changes the recovery set-up.
+	 * @param string $method The controller method.
+	 * @param bool $isWriting Whether it changes the recovery set-up.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testEndpointsAreAdminGatedAndWritesNeedThePassword(string $method, bool $isWriting): void {
 		$reflection = new ReflectionMethod(RecoveryAdminController::class, $method);
 		$gate = $reflection->getAttributes(AuthorizedAdminSetting::class);

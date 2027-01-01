@@ -28,6 +28,7 @@ vi.mock('../../src/crypto/index.js', () => ({
 import { rsaEncrypt } from '../../src/crypto/index.js'
 import { useOfflineStore } from '../../src/store/modules/offline.js'
 import { useSecretStore } from '../../src/store/modules/secret.js'
+import { useSecretTypeStore } from '../../src/store/modules/secretType.js'
 import { useSessionStore } from '../../src/store/modules/session.js'
 import { shareSaveServer } from '../fixtures/shareSaveServer.js'
 
@@ -70,6 +71,44 @@ describe('secret store — totp and passkeys', () => {
 			const body = post.mock.calls[0][1]
 			expect(body.totp).toBe(`ENC(${SEED})`)
 			expect(body.passkeys).toBe(`ENC(${PASSKEYS})`)
+		})
+
+		// @spec openspec/specs/passkey-item-type/spec.md#requirement-canonical-cxf-aligned-credential-schema
+		it('stores a passkey credential encrypted in key with only its RP id in the plain url', async () => {
+			useSecretTypeStore().types = [
+				{
+					id: 'type-pk',
+					name: 'passkey',
+					label: 'Passkey',
+					scope: 'system',
+				},
+			]
+			const post = vi
+				.spyOn(axios, 'post')
+				.mockResolvedValue({ data: { id: 's1' } })
+			const credential = JSON.stringify({
+				credentialId: 'Y3JlZA',
+				rpId: 'example.com',
+				userHandle: 'dQ',
+				userName: 'ann',
+				privateKey: 'cHJpdmF0ZS1rZXk',
+				signCount: 0,
+			})
+
+			await useSecretStore().createSecret({
+				name: 'Example',
+				typeId: 'type-pk',
+				key: credential,
+			})
+
+			const body = post.mock.calls[0][1]
+			expect(body.key).toBe(`ENC(${credential})`)
+			expect(body.url).toBe('example.com')
+			const plain = { ...body }
+			delete plain.key
+			for (const material of ['cHJpdmF0ZS1rZXk', 'Y3JlZA', 'dQ']) {
+				expect(JSON.stringify(plain)).not.toContain(material)
+			}
 		})
 
 		it('sends neither field when none was entered, also not as an encrypted empty string', async () => {

@@ -23,9 +23,12 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\FolderTreeService;
+use OCA\Keepiq\Service\NewFolder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -40,6 +43,9 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(FolderTreeService::class)]
 #[UsesClass(Folder::class)]
+#[UsesClass(FolderPlace::class)]
+#[UsesClass(NewFolder::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FolderTreeServiceTest extends TestCase {
 
 	/**
@@ -105,7 +111,7 @@ class FolderTreeServiceTest extends TestCase {
 			mapper: $this->mapper,
 			ownership: $this->ownership,
 			nameGuard: $this->names,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -136,7 +142,7 @@ class FolderTreeServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
-		$this->service->create(name: $name, parentId: null, userId: 'alice');
+		$this->service->create(folder: new NewFolder(name: $name, parentId: null), userId: 'alice');
 	}//end testCreateRefusesABadName()
 
 	/**
@@ -164,14 +170,40 @@ class FolderTreeServiceTest extends TestCase {
 	 */
 	public function testAnEmptyParentCreatesARootFolder(): void {
 		$this->ownership->expects($this->never())->method('requireOwned');
-		$this->names->expects($this->once())->method('assertNameUnique')->with('user', 'alice', null, 'Bank');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: null), 'Bank');
 		$this->mapper->expects($this->once())->method('insert');
 
-		$folder = $this->service->create(name: ' Bank ', parentId: '', userId: 'alice');
+		$folder = $this->service->create(folder: new NewFolder(name: ' Bank ', parentId: ''), userId: 'alice');
 
 		$this->assertNull($folder->getParentId());
 		$this->assertSame('Bank', $folder->getName());
 	}//end testAnEmptyParentCreatesARootFolder()
+
+	/**
+	 * A folder under a parent checks the parent is owned and stores the owner,
+	 * parent, icon, color and both timestamps.
+	 *
+	 * @return void
+	 */
+	public function testAFolderUnderAnOwnedParentKeepsItsKeys(): void {
+		$this->ownership->expects($this->once())->method('requireOwned')->with('work', 'alice');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'work'), 'Clients');
+		$this->mapper->expects($this->once())->method('insert');
+
+		$folder = $this->service->create(
+			folder: new NewFolder(name: 'Clients ', parentId: 'work', customIcon: 'briefcase', customColor: 'blue'),
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: 'Clients', actual: $folder->getName());
+		$this->assertSame(expected: 'work', actual: $folder->getParentId());
+		$this->assertSame(expected: 'user', actual: $folder->getOwnerType());
+		$this->assertSame(expected: 'alice', actual: $folder->getOwnerId());
+		$this->assertSame(expected: 'briefcase', actual: $folder->getCustomIcon());
+		$this->assertSame(expected: 'blue', actual: $folder->getCustomColor());
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: $folder->getId());
+		$this->assertEquals(expected: $folder->getCreatedAt(), actual: $folder->getUpdatedAt());
+	}//end testAFolderUnderAnOwnedParentKeepsItsKeys()
 
 	/**
 	 * An empty new parent moves the folder to the root.
@@ -179,7 +211,7 @@ class FolderTreeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyNewParentMovesToTheRoot(): void {
-		$this->names->expects($this->once())->method('assertNameUnique')->with('user', 'alice', null, 'Work-clients', 'work-clients');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: null), 'Work-clients', 'work-clients');
 		$this->mapper->expects($this->once())->method('update')->with($this->folders['work-clients']);
 
 		$moved = $this->service->move(id: 'work-clients', newParentId: '', userId: 'alice');

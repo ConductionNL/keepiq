@@ -409,14 +409,36 @@ async function sha256Hex(der: Uint8Array<ArrayBuffer>): Promise<string> {
 	return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-/** `user@host[:port][/path]`: an http instance names its users `bob@http://host`, which is their certificate's common name, while the share holds `bob@host`. Only the host's case is folded. */
+/**
+ * `user@host[:port][/path]`, split at the last `@` before the first `/` or `:` as Nextcloud's CloudIdManager splits it: an http instance names its users `bob@http://host`, which is their certificate's common name, while the share holds `bob@host`.
+ * Only the host's ASCII letters are lowercased, as PHP's strtolower does. A host that is empty, ends in `:` (an empty port or a second scheme) or holds an `@` gives '': without the scheme's `:`, that `@` would move the split.
+ * So does a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
+ * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path; a `//index.php` gives '', as there Nextcloud's cut can reach into the scheme and read another host.
+ */
 export function canonicalCloudId(cloudId: unknown): string {
 	const text = String(cloudId ?? '')
-	const at = text.lastIndexOf('@')
-	if (at <= 0) return ''
-	const remote = text.slice(at + 1).replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+	const parts = splitCloudId(text)
+	if (parts === null || refusedText(text)) return ''
+	const remote = parts[1].replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 	const host = remote.split('/', 1)[0]!
-	return remote === '' ? '' : `${text.slice(0, at)}@${host.toLowerCase()}${remote.slice(host.length)}`
+	if (!validHost(host)) return ''
+	return `${parts[0]}@${host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())}${remote.slice(host.length)}`
+}
+
+/** Whether the id holds a `\`, which Nextcloud reads as `/`, or `//index.php`, where Nextcloud's cut can reach into the scheme. */
+function refusedText(text: string): boolean {
+	return text.includes('\\') || text.includes('//index.php')
+}
+
+/** User and remote, or null when the user is empty. */
+function splitCloudId(text: string): [string, string] | null {
+	const end = text.search(/[/:]/)
+	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
+	return at <= 0 ? null : [text.slice(0, at), text.slice(at + 1)]
+}
+
+function validHost(host: string): boolean {
+	return host !== '' && !host.startsWith(':') && !host.endsWith(':') && !host.includes('@')
 }
 
 export interface FederatedCertificateInput {

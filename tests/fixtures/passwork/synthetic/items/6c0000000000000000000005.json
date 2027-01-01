@@ -1,0 +1,24 @@
+{
+  "id": "6c0000000000000000000005",
+  "vaultId": "6a0000000000000000000002",
+  "folderId": "6b0000000000000000000003",
+  "passwordEncrypted": "amt4cwv48xb6pp1h5d97gk2da0rp4j375x44ygb79x9qek1mcwumgt2b9trm6h1b68wnaf8",
+  "keyEncrypted": "amt4cwv48xb6pp1h5dw4aujkf19mauu86tk56avrchrmgwkt9h4n4d1ketbq4gtmddd62m1beh17mbu2e1d36jvj5x968uvae9x4gm3dcdqmpvj36n64pua5c5w7myjmf1t2pva69db36hve8wtm6xam71c7mxk7cxv68rhndgtkega5ddhpyda9acvn8kb7cd6mwd9mdwnq2jacd5tk4hkuexnkcxk9dnq4juv695pm6hjcchn4pvbg9mt70kv8f0nnggv5ct6navtgdcyg",
+  "customs": [],
+  "attachments": [],
+  "name": "Legacy router",
+  "login": "root",
+  "url": "http://192.0.2.1",
+  "urls": [
+    "http://192.0.2.1"
+  ],
+  "description": "Vault key wrapped with RSA PKCS#1 v1.5.",
+  "tags": [
+    "network"
+  ],
+  "fieldsOrder": null,
+  "isDeleted": false,
+  "color": 0,
+  "isFavorite": false,
+  "vaultMasterKeyEncrypted": "I3Nos5sTUFCFE5TjSJNxMXzXzdYjRW7e8w29R5jAYH0zbZWzKBcMtMPM2XtmD1ifav/zNR1L3krHnpNn3CAbdycvE1pd7+zbRS9u/uz+7jwvwYC7B1aPwYzu9JKG3WooIwXB2SFJdKmnm5n8nC4Zu2HZ4yK9979LnaOwdFp0wE2/UYTHw+I/TtqDXiOwOThWvXuM4kRXhztFh8Yh0iikmQ5m2tzXIFnpMrHYI5lUNWpQc5aMMWKl2mSH5v1U4Ocvjgl+Vgko95LZPlQqj0VOnVLOSmXl0hEPXjBkvk8EJYWToabC+K8vgAnUTH6jBJTRHr0XkaxRuKgI4C8fTZ0flg=="
+}

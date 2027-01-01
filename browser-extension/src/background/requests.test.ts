@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { patchAccountPolicy } from '@/src/accounts/policy'
-import { addAccount, folderNoticeKey, markLoggedOut, removeAccount, updateAccount } from '@/src/accounts/store'
+import { addAccount, folderNoticeKey, markLoggedOut, removeAccount, setActive, updateAccount } from '@/src/accounts/store'
 import { DEFAULT_SETTINGS, readSettings, settingsKey, writeSettings } from '@/src/accounts/settings'
 import { setIntent } from '@/src/add-intent'
 import { CLIPBOARD_ALARM, CLIPBOARD_COUNT_KEY } from '@/src/clipboard'
@@ -79,6 +79,28 @@ describe('vault.snapshot', () => {
 		expect(JSON.stringify(reply)).not.toContain('ciphertext')
 	})
 
+	it('suggests only the active account’s logins for the site, and the other account’s after a switch', async () => {
+		await snapshot([secretRow({ id: 'alice-login', url: 'https://example.com' })])
+		const bob = (await addAccount({
+			serverUrl: 'https://cloud.example.org', uid: 'bob', loginName: 'bob', displayName: 'Bob', email: null, avatarDataUrl: null, appPassword: 'pw', keepiqVersion: '0.3.12',
+		}, { ...suiteRow })).id
+		await putKey(bob, toBase64(pemToPkcs8(envelope.privateKeyPem)))
+		const now = new Date().toISOString()
+		await writeSnapshot(bob, {
+			suite: { id: suiteRow.id, unlockKeyEpoch: 1 }, secrets: [secretRow({ id: 'bob-login', url: 'https://example.com' })], folders: [], types: typeRows,
+			syncedAt: now, listsSyncedAt: now, newestUpdatedAt: null, total: 1,
+		})
+		const suggested = async () => {
+			const reply = await send({ kind: 'vault.snapshot', tabUrl: 'https://example.com/login' })
+			if (reply.state !== 'unlocked') throw new Error(reply.state)
+			return [reply.suggestionIds, reply.items?.map((item) => item.id)]
+		}
+		await setActive(accountId)
+		expect(await suggested()).toEqual([['alice-login'], ['alice-login']])
+		await setActive(bob)
+		expect(await suggested()).toEqual([['bob-login'], ['bob-login']])
+	})
+
 	it('orders the suggestions by last used, then name, under the account’s match rule', async () => {
 		await snapshot([
 			secretRow({ id: 'work', name: 'Work', url: 'https://example.test/' }),
@@ -86,8 +108,9 @@ describe('vault.snapshot', () => {
 			secretRow({ id: 'note', name: 'Note', url: 'https://example.test/', typeId: 't-note' }),
 		])
 		const ids = async () => (await send({ kind: 'vault.snapshot', tabUrl: 'https://example.test/login' }) as { suggestionIds: string[] }).suggestionIds
-		expect(await ids()).toEqual(['personal', 'work'])
-		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { work: 1 } })
+		// The exact host ranks first, whatever was used last; the same site follows.
+		expect(await ids()).toEqual(['work', 'personal'])
+		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { personal: 1 } })
 		expect(await ids()).toEqual(['work', 'personal'])
 		await writeSettings(accountId, { uriMatch: 'host' })
 		expect(await ids()).toEqual(['work'])
@@ -371,6 +394,20 @@ describe('last tab', () => {
 		expect(await readLastTab()).toBe('settings')
 		await lock(accountId)
 		expect(await readLastTab()).toBe('vault')
+	})
+
+	it('keeps the last tab in the worker where the browser has no session storage', async () => {
+		// @e2e extension-small-items::no-session-storage
+		const session = browser.storage.session
+		Object.assign(browser.storage, { session: undefined })
+		try {
+			await send({ kind: 'popup.lastTab.set', tab: 'generator' })
+			expect(await readLastTab()).toBe('generator')
+			await lock(accountId)
+			expect(await readLastTab()).toBe('vault')
+		} finally {
+			Object.assign(browser.storage, { session })
+		}
 	})
 
 	it('ignores a tab that does not exist', async () => {

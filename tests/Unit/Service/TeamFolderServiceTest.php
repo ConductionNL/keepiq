@@ -42,10 +42,12 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\GradeChange;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\NotificationService;
-use OCA\Keepiq\Service\RecipientSecretCopyService;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
+use OCA\Keepiq\Service\RecipientSecretCopyService;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
@@ -66,8 +68,10 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -78,10 +82,10 @@ use Psr\Log\LoggerInterface;
  *   threads through many mappers; the test mirrors its constructor.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per behaviour.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderServiceTest extends TestCase {
 	use AdminAreaFixture;
 	use ShareRowJudgeFixture;
-
 
 	private TeamFolderService $service;
 
@@ -93,19 +97,19 @@ class TeamFolderServiceTest extends TestCase {
 
 	private SecretMapper&MockObject $secretMapper;
 
-	private FederatedShareMapper&MockObject $federatedShareMapper;
+	private FederatedShareMapper&Stub $federatedShareMapper;
 
-	private LinkShareMapper&MockObject $linkShareMapper;
+	private LinkShareMapper&Stub $linkShareMapper;
 
 	private ShareTargetMapper&MockObject $shareTargetMapper;
 
-	private BulkGrantShareTargetMapper&MockObject $bulkGrantMapper;
+	private BulkGrantShareTargetMapper&Stub $bulkGrantMapper;
 
 	private EncryptionSuiteMapper&MockObject $suiteMapper;
 
-	private SecretDelegationMapper&MockObject $delegationMapper;
+	private SecretDelegationMapper&Stub $delegationMapper;
 
-	private SecretTypeService&MockObject $typeService;
+	private SecretTypeService&Stub $typeService;
 
 	private IGroupManager&MockObject $groupManager;
 
@@ -118,14 +122,14 @@ class TeamFolderServiceTest extends TestCase {
 	/**
 	 * The pending share quarantine scan.
 	 *
-	 * @var ShareQuarantineScanner&MockObject
+	 * @var ShareQuarantineScanner&Stub
 	 */
-	private ShareQuarantineScanner&MockObject $scanner;
+	private ShareQuarantineScanner&Stub $scanner;
 
 	/**
 	 * The database connection the service's transactions run on.
 	 *
-	 * @var IDBConnection&MockObject
+	 * @var IDBConnection&Stub
 	 */
 	private IDBConnection&MockObject $db;
 
@@ -150,26 +154,26 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: TeamFolderMapper::class);
-		$this->memberMapper = $this->createMock(originalClassName: TeamFolderMemberMapper::class);
-		$this->folderMapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->federatedShareMapper = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->linkShareMapper = $this->createMock(originalClassName: LinkShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->bulkGrantMapper = $this->createMock(
-			originalClassName: BulkGrantShareTargetMapper::class
+		$this->mapper = $this->createMock(TeamFolderMapper::class);
+		$this->memberMapper = $this->createMock(TeamFolderMemberMapper::class);
+		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->federatedShareMapper = $this->createStub(FederatedShareMapper::class);
+		$this->linkShareMapper = $this->createStub(LinkShareMapper::class);
+		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->bulkGrantMapper = $this->createStub(
+			BulkGrantShareTargetMapper::class
 		);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->delegationMapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$this->typeService = $this->createMock(originalClassName: SecretTypeService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->subAdmin = $this->createMock(originalClassName: \OCP\Group\ISubAdmin::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
-		$this->scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->tfLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->delegationMapper = $this->createStub(SecretDelegationMapper::class);
+		$this->typeService = $this->createStub(SecretTypeService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->subAdmin = $this->createMock(\OCP\Group\ISubAdmin::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
+		$this->scanner = $this->createStub(ShareQuarantineScanner::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->tfLogger = $this->createMock(LoggerInterface::class);
 
 		$memberships = new TeamFolderMembershipResolver(
 			memberMapper: $this->memberMapper,
@@ -189,7 +193,7 @@ class TeamFolderServiceTest extends TestCase {
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			logger: $this->tfLogger,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, scanner: $this->scanner));
 
@@ -215,14 +219,14 @@ class TeamFolderServiceTest extends TestCase {
 					rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 					delegationMapper: $this->delegationMapper,
 					ownerTransfer: new SecretOwnerTransferService(
-						db: $this->createMock(originalClassName: IDBConnection::class),
+						db: $this->createStub(IDBConnection::class),
 						secretMapper: $this->secretMapper,
 						federatedShares: $this->federatedShareMapper,
 						linkShares: $this->linkShareMapper,
 					),
 				),
 				areas: $this->areaAuthorizer(groupManager: $this->groupManager),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createStub(LoggerInterface::class),
 				audit: new TeamFolderAuditor(eventDispatcher: $this->auditDispatcher()),
 				memberMapper: $this->memberMapper,
 				memberships: $memberships,
@@ -244,7 +248,7 @@ class TeamFolderServiceTest extends TestCase {
 	 * @return Folder
 	 */
 	private function auditDispatcher(): IEventDispatcher {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
 				if ($event instanceof AuditEvent) {
@@ -306,19 +310,19 @@ class TeamFolderServiceTest extends TestCase {
 	 * Build an IGroup mock returning the given user ids.
 	 *
 	 * @param string[] $userIds The member user ids
-	 * @param string   $groupId The group's id (getGID)
+	 * @param string $groupId The group's id (getGID)
 	 *
 	 * @return IGroup
 	 */
 	private function buildGroup(array $userIds, string $groupId = ''): IGroup {
 		$users = [];
 		foreach ($userIds as $userId) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$group->method('getGID')->willReturn($groupId);
 		return $group;
@@ -385,14 +389,71 @@ class TeamFolderServiceTest extends TestCase {
 
 		$payload = $this->service->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'group',
-			memberId: 'devops',
+			member: new MemberRef(type: 'group', id: 'devops'),
 			userId: 'alice'
 		);
 
 		$this->assertCount(1, $payload['recipients']);
 		$this->assertSame('bob', $payload['recipients'][0]['userId']);
 	}//end testAddMemberSkipsSuitelessGroupMembers()
+
+	/**
+	 * addMember answers with the users the folder did not cover before as
+	 * recipients: a group member who is already covered, and the owner, get no new key.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberSendsKeysOnlyToNewlyCoveredUsers(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn($this->buildGroup(userIds: ['alice', 'bob', 'carol']));
+		$covered = new TeamFolderMember();
+		$covered->setId('mem-bob');
+		$covered->setTeamFolderId('tf-1');
+		$covered->setMemberType('user');
+		$covered->setMemberId('bob');
+		$this->memberMapper->method('findByTeamFolder')->willReturn([$covered]);
+		$this->memberMapper->method('findMembership')->willThrowException(new DoesNotExistException(''));
+		$this->memberMapper->method('insert')->willReturnArgument(0);
+		$this->folderMapper->method('getSubtreeIds')->willReturn(['folder-1']);
+		$this->secretMapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findActiveByOwner')->willReturnCallback(
+			static function (string $ownerType, string $ownerId): EncryptionSuite {
+				$suite = new EncryptionSuite();
+				$suite->setId('suite-' . $ownerId);
+				$suite->setCertificate('-----BEGIN CERTIFICATE-----' . $ownerId);
+				return $suite;
+			}
+		);
+
+		$payload = $this->service->addMember(
+			teamFolderId: 'tf-1',
+			member: new MemberRef(type: 'group', id: 'devops'),
+			userId: 'alice'
+		);
+
+		$this->assertSame(['carol'], array_column($payload['recipients'], 'userId'));
+	}//end testAddMemberSendsKeysOnlyToNewlyCoveredUsers()
+
+	/**
+	 * addMember refuses the folder owner and a group that does not exist,
+	 * and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberRefusesTheOwnerAndAnUnknownGroup(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn(null);
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach ([new MemberRef(type: 'user', id: 'alice'), new MemberRef(type: 'group', id: 'ghosts')] as $member) {
+			try {
+				$this->service->addMember(teamFolderId: 'tf-1', member: $member, userId: 'alice');
+				$this->fail('Adding ' . $member->id . ' was not refused');
+			} catch (InvalidArgumentException $refused) {
+				$this->assertNotSame('', $refused->getMessage());
+			}
+		}
+	}//end testAddMemberRefusesTheOwnerAndAnUnknownGroup()
 
 	/**
 	 * resolveRecipients unions memberships along the folder ancestor
@@ -438,6 +499,31 @@ class TeamFolderServiceTest extends TestCase {
 		sort($recipients);
 		$this->assertSame(['bob', 'carol'], $recipients);
 	}//end testResolveRecipientsUnionsAncestorChain()
+
+	/**
+	 * The secret's owner is never one of its recipients, even as a member.
+	 *
+	 * @return void
+	 */
+	public function testResolveRecipientsLeavesOutTheOwner(): void {
+		$secret = new Secret();
+		$secret->setId('sec-1');
+		$secret->setOwnerType('user');
+		$secret->setOwnerId('alice');
+		$secret->setFolderId('child');
+		$this->secretMapper->method('findById')->willReturn($secret);
+		$child = $this->buildFolder(id: 'child');
+		$this->folderMapper->method('findById')->willReturn($child);
+		$childTf = $this->buildTeamFolder(id: 'tf-child', folderId: 'child');
+		$this->mapper->method('findByFolder')->willReturnCallback(
+			static fn (string $folderId) => $folderId === 'child' ? $childTf : throw new DoesNotExistException('')
+		);
+		$this->memberMapper->method('findByTeamFolder')->willReturn(
+			[$this->buildMember(type: 'user', id: 'alice', tfId: 'tf-child'), $this->buildMember(type: 'user', id: 'bob', tfId: 'tf-child')]
+		);
+
+		$this->assertSame(['bob'], $this->service->resolveRecipients(secretId: 'sec-1'));
+	}//end testResolveRecipientsLeavesOutTheOwner()
 
 	/**
 	 * registerFanOutShares creates the recipient copy + ShareTarget with
@@ -961,8 +1047,7 @@ class TeamFolderServiceTest extends TestCase {
 		$memberB = new TeamFolderMember();
 		$memberB->setId('m-b');
 		$this->memberMapper->method('findUserMemberships')
-			->with('dave')
-			->willReturn([$memberA, $memberB]);
+			->willReturnMap([['dave', [$memberA, $memberB]]]);
 		$deletedMemberIds = [];
 		$this->memberMapper->method('delete')->willReturnCallback(
 			static function (TeamFolderMember $row) use (&$deletedMemberIds) {
@@ -1009,7 +1094,7 @@ class TeamFolderServiceTest extends TestCase {
 		$byHank = new ShareTarget();
 		$byHank->setTargetUserId('kim');
 		$byHank->setCreatedBy('hank');
-		$this->bulkGrantMapper->method('findByTeamFolder')->with('tf-ops')->willReturn([$byOwner, $byHank]);
+		$this->bulkGrantMapper->method('findByTeamFolder')->willReturnMap([['tf-ops', [$byOwner, $byHank]]]);
 
 		$result = $this->service->reconcile(teamFolderId: 'tf-ops', userId: 'alice');
 
@@ -1037,8 +1122,8 @@ class TeamFolderServiceTest extends TestCase {
 				return [$direct];
 			}
 		);
-		$this->memberMapper->method('findGroupMemberships')->with('finance-team')->willReturn([$group]);
-		$carol = $this->createMock(originalClassName: IUser::class);
+		$this->memberMapper->method('findGroupMemberships')->willReturnMap([['finance-team', [$group]]]);
+		$carol = $this->createStub(IUser::class);
 		$carol->method('getUID')->willReturn('carol');
 		$this->userManager->method('get')->willReturn($carol);
 		$this->groupManager->method('getUserGroupIds')->willReturn(['finance-team']);
@@ -1071,6 +1156,44 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testOffboardRemovesDirectRowsAndReportsCoveringGroups()
 
 	/**
+	 * A leaver who is a direct member of two team folders loses both rows,
+	 * and the summary counts both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-direct-membership-rows-are-removed
+	 */
+	public function testOffboardRemovesEveryDirectRowAndCountsThem(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->shareTargetMapper->method('findByTargetUser')->willReturn([]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+
+		$finance = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-finance');
+		$finance->setId('m-carol-finance');
+		$ops = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-ops');
+		$ops->setId('m-carol-ops');
+		$this->memberMapper->method('findUserMemberships')->with('carol')->willReturn([$finance, $ops]);
+		$carol = $this->createMock(type: IUser::class);
+		$carol->method('getUID')->willReturn('carol');
+		$this->userManager->method('get')->willReturn($carol);
+		$this->groupManager->method('getUserGroupIds')->willReturn([]);
+
+		$deleted = [];
+		$this->memberMapper->method('delete')->willReturnCallback(
+			static function (TeamFolderMember $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+
+		$summary = $this->service->offboard(leavingUserId: 'carol', successorUserId: 'dave', adminId: 'admin');
+
+		$this->assertSame(['m-carol-finance', 'm-carol-ops'], $deleted);
+		$this->assertSame(2, $summary['membershipsRemoved']);
+		$this->assertSame([], $summary['stillCoveredByGroups']);
+	}//end testOffboardRemovesEveryDirectRowAndCountsThem()
+
+	/**
 	 * admin-member-overview-and-offboarding §1.3: the TEAM_FOLDER_OFFBOARDED
 	 * event keeps the removed row count and the covering group ids through
 	 * the audit whitelist, and carries no key material.
@@ -1088,7 +1211,7 @@ class TeamFolderServiceTest extends TestCase {
 			[$this->buildMember(type: 'group', id: 'finance-team', tfId: 'tf-finance')]
 		);
 		$this->memberMapper->method('delete')->willReturnArgument(0);
-		$this->userManager->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 		$this->groupManager->method('getUserGroupIds')->willReturn(['finance-team']);
 
 		$this->service->offboard(leavingUserId: 'carol', successorUserId: 'dave', adminId: 'admin');
@@ -1126,9 +1249,9 @@ class TeamFolderServiceTest extends TestCase {
 		$this->shareTargetMapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException(''));
 
-		$bob = $this->createMock(originalClassName: IUser::class);
+		$bob = $this->createStub(IUser::class);
 		$bob->method('isEnabled')->willReturn(true);
-		$carol = $this->createMock(originalClassName: IUser::class);
+		$carol = $this->createStub(IUser::class);
 		$carol->method('isEnabled')->willReturn(false);
 		$this->userManager->method('get')->willReturnCallback(
 			static fn (string $uid) => ($uid === 'carol' ? $carol : $bob)
@@ -1170,7 +1293,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		// Non-owner rejected.
 		try {
-			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'mallory');
+			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'mallory');
 			$this->fail('Non-owner grade change must be rejected');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertStringContainsString('Not authorized', $exception->getMessage());
@@ -1178,13 +1301,13 @@ class TeamFolderServiceTest extends TestCase {
 
 		// Invalid grade rejected.
 		try {
-			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'admin', ownerId: 'alice');
+			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'admin'), ownerId: 'alice');
 			$this->fail('Invalid grade must be rejected');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertStringContainsString('grade must be', $exception->getMessage());
 		}
 
-		$updated = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'alice');
+		$updated = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 		$this->assertSame('write', $updated->effectiveGrade());
 	}//end testSetMemberGradeOwnerOnlyNoCiphertext()
 
@@ -1279,9 +1402,8 @@ class TeamFolderServiceTest extends TestCase {
 			$this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-1',
-				grade: 'write',
+				change: new GradeChange(grade: 'write', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end)),
 				ownerId: 'alice',
-				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 			);
 			$this->fail('use-only with write must be refused');
 		} catch (InvalidArgumentException $exception) {
@@ -1291,14 +1413,13 @@ class TeamFolderServiceTest extends TestCase {
 		$read = $this->service->setMemberGrade(
 			teamFolderId: 'tf-1',
 			memberId: 'mem-1',
-			grade: 'read',
+			change: new GradeChange(grade: 'read', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end)),
 			ownerId: 'alice',
-			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
 		$this->assertTrue($read->getUseOnly());
 		$this->assertEquals($end, $read->getExpiresAt());
 
-		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'alice');
+		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 		$this->assertFalse($promoted->getUseOnly(), 'an editor sees the value, so use-only is lifted');
 		$this->assertEquals($end, $promoted->getExpiresAt(), 'the end date stays');
 	}//end testUseOnlyIsRefusedWithTheWriteGrade()
@@ -1322,9 +1443,8 @@ class TeamFolderServiceTest extends TestCase {
 		$this->service->setMemberGrade(
 			teamFolderId: 'tf-1',
 			memberId: 'mem-1',
-			grade: 'read',
+			change: new GradeChange(grade: 'read', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null)),
 			ownerId: 'bob',
-			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null),
 		);
 	}//end testANonOwnerCannotRestrictAMembership()
 
@@ -1397,13 +1517,13 @@ class TeamFolderServiceTest extends TestCase {
 	public function testAManagerChangesGradesBelowManagerOnly(): void {
 		$members = $this->managedFolder();
 
-		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 		$this->assertSame('write', $promoted->effectiveGrade());
 		$members['vic']->setGrade('read');
 
 		foreach ([['olga', 'mem-vic', 'manage'], ['olga', 'mem-mia', 'read'], ['ed', 'mem-vic', 'write'], ['vic', 'mem-ed', 'read']] as [$caller, $target, $grade]) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, grade: $grade, ownerId: $caller);
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, change: new GradeChange(grade: $grade), ownerId: $caller);
 				$this->fail($caller . ' must not set ' . $target . ' to ' . $grade);
 			} catch (InvalidArgumentException $refusal) {
 				// Refused, as it should be. A manager reaching for what only the
@@ -1418,7 +1538,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertSame('read', $members['vic']->effectiveGrade());
 		$this->assertSame('manage', $members['mia']->effectiveGrade());
 
-		$made = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'manage', ownerId: 'alice');
+		$made = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'manage'), ownerId: 'alice');
 		$this->assertSame('manage', $made->effectiveGrade());
 	}//end testAManagerChangesGradesBelowManagerOnly()
 
@@ -1436,7 +1556,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach ([['ed', 'mem-vic', 'write'], ['vic', 'mem-ed', 'read'], ['vic', 'mem-vic', 'write']] as [$caller, $target, $grade]) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, grade: $grade, ownerId: $caller);
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, change: new GradeChange(grade: $grade), ownerId: $caller);
 				$this->fail($caller . ' must not set ' . $target . ' to ' . $grade);
 			} catch (InvalidArgumentException $refusal) {
 				$this->assertInstanceOf(\OCA\Keepiq\Exception\ManagerOnlyException::class, $refusal, $caller . ' -> ' . $target);
@@ -1496,6 +1616,58 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerRemovesViewersAndMayLeave()
 
 	/**
+	 * folder-permission-grades 'A manager leaves': removing her own membership
+	 * deletes the membership and revokes her derived copies, as for any member.
+	 *
+	 * @return void
+	 */
+	public function testAManagerLeavingRevokesHerDerivedCopies(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->folderMapper->method('findById')->willReturn($this->buildFolder('folder-1'));
+		$olga = new TeamFolderMember();
+		$olga->setId('mem-olga');
+		$olga->setTeamFolderId('tf-1');
+		$olga->setMemberType('user');
+		$olga->setMemberId('olga');
+		$olga->setGrade('manage');
+		$this->memberMapper->method('findById')->willReturn($olga);
+
+		$left = false;
+		$this->memberMapper->method('findByTeamFolder')->willReturnCallback(
+			static function () use (&$left, $olga): array {
+				return $left === true ? [] : [$olga];
+			}
+		);
+		$this->memberMapper->method('delete')->willReturnCallback(
+			static function ($row) use (&$left) {
+				$left = true;
+				return $row;
+			}
+		);
+
+		$copy = new ShareTarget();
+		$copy->setId('st-olga');
+		$copy->setSecretId('olga-copy-1');
+		$this->bulkGrantMapper->method('findByTeamFolderAndTargetUser')->willReturnCallback(
+			static fn (string $teamFolderId, string $targetUserId) => $targetUserId === 'olga' ? [$copy] : []
+		);
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$deleted = [];
+		$this->shareTargetMapper->method('delete')->willReturnCallback(
+			static function (ShareTarget $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+
+		$revoked = $this->service->removeMember(teamFolderId: 'tf-1', membershipId: 'mem-olga', userId: 'olga');
+
+		$this->assertTrue($left, 'her membership is removed');
+		$this->assertSame(1, $revoked);
+		$this->assertSame(['st-olga'], $deleted);
+	}//end testAManagerLeavingRevokesHerDerivedCopies()
+
+	/**
 	 * A manager's reconcile names the manager's own copy of each folder
 	 * secret, or none when the manager holds no copy; an editor gets no
 	 * reconcile at all.
@@ -1516,6 +1688,27 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerReconcilesFromItsOwnCopies()
 
 	/**
+	 * folder-permission-grades 'A missing copy is reported, not faked': the
+	 * manager's reconcile names no copy for a secret they hold none of, and
+	 * the owner's reconcile lists that pair as missing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingManagerCopyIsReportedToTheOwnerAsMissing(): void {
+		$this->managerHoldsACopyOfTheFirstSecret();
+		$this->suiteMapper->method('findActiveByOwner')->willReturn(new EncryptionSuite());
+
+		$owner = $this->serviceWithShareTargets()->reconcile(teamFolderId: 'tf-1', userId: 'alice');
+		$pairs = array_map(
+			static fn (array $pair): string => $pair['userId'] . '/' . ($pair['sourceSecretId'] ?? $pair['secretId'] ?? ''),
+			$owner['missing']
+		);
+
+		$this->assertContains('olga/sec-2', $pairs);
+		$this->assertNotContains('olga/sec-1', $pairs);
+	}//end testAMissingManagerCopyIsReportedToTheOwnerAsMissing()
+
+	/**
 	 * While the quarantine scan is pending, a manager's share row that the
 	 * scan quarantines on the spot, or cannot judge, names no copy: the
 	 * manager's browser never decrypts that secret for the other members.
@@ -1527,7 +1720,7 @@ class TeamFolderServiceTest extends TestCase {
 	#[DataProvider('heldBackVerdicts')]
 	public function testAManagersHeldBackRowNamesNoCopy(string $verdict): void {
 		$this->managerHoldsACopyOfTheFirstSecret();
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn($verdict);
 
 		$secrets = $this->serviceWithShareTargets(scanner: $scanner)->reconcile(teamFolderId: 'tf-1', userId: 'olga')['secrets'];
@@ -1656,14 +1849,14 @@ class TeamFolderServiceTest extends TestCase {
 		$this->subAdmin->method('getGroupsSubAdmins')->willReturnCallback(
 			fn (IGroup $group): array => array_map(
 				function (string $uid): IUser {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					return $user;
 				},
 				$subAdmins[$group->getGID()] ?? []
 			)
 		);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return $members;
 	}//end managedFolderWithRestrictions()
@@ -1679,15 +1872,14 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	public function testAManagerCannotLiftTheirOwnEndDate(): void {
 		$members = $this->managedFolderWithRestrictions();
-		$ends    = $members['olga']->getExpiresAt();
+		$ends = $members['olga']->getExpiresAt();
 		$this->memberMapper->expects($this->never())->method('update');
 
 		$this->expectException(\OCA\Keepiq\Exception\OwnerOnlyException::class);
 		try {
 			$this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'user',
-				memberId: 'olga',
+				member: new MemberRef(type: 'user', id: 'olga'),
 				userId: 'olga',
 				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null),
 			);
@@ -1710,8 +1902,8 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach (['user' => 'olga', 'group' => 'night-shift'] as $type => $id) {
 			try {
-				$this->service->addMember(teamFolderId: 'tf-1', memberType: $type, memberId: $id, userId: 'olga');
-				$this->fail('olga must not add the '.$type.' '.$id.' that covers her');
+				$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: $type, id: $id), userId: 'olga');
+				$this->fail('olga must not add the ' . $type . ' ' . $id . ' that covers her');
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->addToAssertionCount(1);
 			}
@@ -1728,14 +1920,13 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	public function testAManagerCannotRestrictAnotherManagerThroughAddMember(): void {
 		$members = $this->managedFolderWithRestrictions();
-		$ends    = $members['mia']->getExpiresAt();
+		$ends = $members['mia']->getExpiresAt();
 		$this->memberMapper->expects($this->never())->method('update');
 
 		try {
 			$this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'user',
-				memberId: 'mia',
+				member: new MemberRef(type: 'user', id: 'mia'),
 				userId: 'olga',
 				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: new DateTime('+1 hour')),
 			);
@@ -1755,35 +1946,33 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	public function testAManagerCannotChangeAGroupMembershipThatCoversThem(): void {
 		$members = $this->managedFolderWithRestrictions();
-		$ends    = $members['ops']->getExpiresAt();
-		$lifted  = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
+		$ends = $members['ops']->getExpiresAt();
+		$lifted = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
 
 		foreach ([
 			'setMemberGrade' => fn () => $this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-ops',
-				grade: 'read',
-				ownerId: 'olga',
-				restriction: $lifted
+				change: new GradeChange(grade: 'read', restriction: $lifted),
+				ownerId: 'olga'
 			),
 			'addMember' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'ops',
+				member: new MemberRef(type: 'group', id: 'ops'),
 				userId: 'olga',
 				restriction: $lifted
 			),
 		] as $path => $change) {
 			try {
 				$change();
-				$this->fail('olga must not lift the ops restriction through '.$path);
+				$this->fail('olga must not lift the ops restriction through ' . $path);
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->assertTrue($members['ops']->getUseOnly(), $path);
 				$this->assertEquals($ends, $members['ops']->getExpiresAt(), $path);
 			}
 		}
 
-		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-ops', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-ops', change: new GradeChange(grade: 'read', restriction: $lifted), ownerId: 'alice');
 		$this->assertFalse($owner->getUseOnly());
 		$this->assertNull($owner->getExpiresAt());
 	}//end testAManagerCannotChangeAGroupMembershipThatCoversThem()
@@ -1803,8 +1992,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		$this->service->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'user',
-			memberId: 'vic',
+			member: new MemberRef(type: 'user', id: 'vic'),
 			userId: 'olga',
 			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
@@ -1825,41 +2013,38 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	public function testAManagerCannotLiftACoManagersEndDateThroughAGroup(): void {
 		$members = $this->managedFolderWithRestrictions();
-		$ends    = $members['crew']->getExpiresAt();
-		$lifted  = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
+		$ends = $members['crew']->getExpiresAt();
+		$lifted = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
 		$this->memberMapper->expects($this->never())->method('insert');
 
 		foreach ([
 			'setMemberGrade on crew' => fn () => $this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-crew',
-				grade: 'read',
-				ownerId: 'olga',
-				restriction: $lifted
+				change: new GradeChange(grade: 'read', restriction: $lifted),
+				ownerId: 'olga'
 			),
 			'addMember of crew' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'crew',
+				member: new MemberRef(type: 'group', id: 'crew'),
 				userId: 'olga',
 				restriction: $lifted
 			),
 			'addMember of leads' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'leads',
+				member: new MemberRef(type: 'group', id: 'leads'),
 				userId: 'olga'
 			),
 		] as $path => $change) {
 			try {
 				$change();
-				$this->fail('olga must not cover mia through '.$path);
+				$this->fail('olga must not cover mia through ' . $path);
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->assertEquals($ends, $members['crew']->getExpiresAt(), $path);
 			}
 		}
 
-		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-crew', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-crew', change: new GradeChange(grade: 'read', restriction: $lifted), ownerId: 'alice');
 		$this->assertNull($owner->getExpiresAt());
 	}//end testAManagerCannotLiftACoManagersEndDateThroughAGroup()
 
@@ -1878,8 +2063,8 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach (['rota' => 'olga is its subadmin', 'audit' => 'mia is its subadmin'] as $groupId => $why) {
 			try {
-				$this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
-				$this->fail('olga must not add '.$groupId.': '.$why);
+				$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: $groupId), userId: 'olga');
+				$this->fail('olga must not add ' . $groupId . ': ' . $why);
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->addToAssertionCount(1);
 			}
@@ -1898,7 +2083,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 		$this->memberMapper->expects($this->once())->method('insert')->willReturnCallback(static fn ($row) => $row);
 
-		$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: 'support', userId: 'olga');
+		$payload = $this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: 'support'), userId: 'olga');
 
 		$this->assertSame('support', $payload['member']->getMemberId());
 	}//end testAManagerStillAddsAGroupWithoutAManager()
@@ -1917,7 +2102,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->memberMapper->expects($this->never())->method('update');
 
 		$this->expectException(\OCA\Keepiq\Exception\ManagerOnlyException::class);
-		$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 	}//end testAManagerPastTheirEndDateNoLongerManages()
 
 	/**
@@ -1932,7 +2117,7 @@ class TeamFolderServiceTest extends TestCase {
 		$members = $this->managedFolderWithRestrictions();
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 		$events = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function ($event) use (&$events): void {
 				$events[] = $event;
@@ -1942,8 +2127,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		$this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher))->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'user',
-			memberId: 'vic',
+			member: new MemberRef(type: 'user', id: 'vic'),
 			userId: 'olga',
 			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
@@ -2087,7 +2271,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $userId, string $groupId): bool => in_array($userId, $groups[$groupId] ?? [], true)
 		);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 
 		return $members;
 	}//end nestedFolders()
@@ -2096,14 +2280,14 @@ class TeamFolderServiceTest extends TestCase {
 	 * Olga adds a member to tf-1 and is refused as owner-only.
 	 *
 	 * @param string $memberType The member type
-	 * @param string $memberId   The user or group id
-	 * @param string $why        What the case shows
+	 * @param string $memberId The user or group id
+	 * @param string $why What the case shows
 	 *
 	 * @return void
 	 */
 	private function assertOlgaMayNotAdd(string $memberType, string $memberId, string $why): void {
 		try {
-			$this->service->addMember(teamFolderId: 'tf-1', memberType: $memberType, memberId: $memberId, userId: 'olga');
+			$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: $memberType, id: $memberId), userId: 'olga');
 			$this->fail('olga must not add the ' . $memberType . ' ' . $memberId . ': ' . $why);
 		} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 			$this->addToAssertionCount(1);
@@ -2185,7 +2369,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->nestedFolders();
 
 		foreach (['board', 'support'] as $groupId) {
-			$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
+			$payload = $this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: $groupId), userId: 'olga');
 			$this->assertSame($groupId, $payload['member']->getMemberId());
 		}
 	}//end testAManagerStillAddsAGroupTheOwnerIsIn()
@@ -2256,7 +2440,7 @@ class TeamFolderServiceTest extends TestCase {
 	public function testAManagersActionsCarryTheManagerAsActor(): void {
 		$this->managedFolder();
 		$events = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function ($event) use (&$events): void {
 				$events[] = $event;
@@ -2264,12 +2448,12 @@ class TeamFolderServiceTest extends TestCase {
 		);
 		$this->memberMapper->method('findMembership')->willThrowException(new DoesNotExistException(''));
 		$this->memberMapper->method('insert')->willReturnCallback(static fn ($row) => $row);
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->userManager->method('get')->willReturn($this->createStub(IUser::class));
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 
 		$service = $this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher));
-		$service->addMember(teamFolderId: 'tf-1', memberType: 'user', memberId: 'bob', userId: 'olga');
-		$service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'user', id: 'bob'), userId: 'olga');
+		$service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 
 		$this->assertNotEmpty($events);
 		foreach ($events as $event) {
@@ -2281,7 +2465,7 @@ class TeamFolderServiceTest extends TestCase {
 	 * The service as setUp() builds it, with the share-target mapper and an
 	 * optional auditor wired in.
 	 *
-	 * @param TeamFolderAuditor|null      $audit   The auditor
+	 * @param TeamFolderAuditor|null $audit The auditor
 	 * @param ShareQuarantineScanner|null $scanner The pending quarantine scan
 	 *
 	 * @return TeamFolderService
@@ -2304,7 +2488,7 @@ class TeamFolderServiceTest extends TestCase {
 				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			logger: $this->tfLogger,
 			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper));
 
@@ -2322,16 +2506,18 @@ class TeamFolderServiceTest extends TestCase {
 			),
 			memberships: $memberships,
 			shares: $shares,
-			offboarding: $this->createMock(TeamFolderOffboardingService::class),
+			offboarding: $this->createStub(TeamFolderOffboardingService::class),
 			audit: ($audit ?? new TeamFolderAuditor(eventDispatcher: null)),
 			notificationService: $this->notificationService,
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			rowJudge: new ShareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createMock(ShareQuarantineScanner::class))),
+			db: $this->createStub(IDBConnection::class),
+			rowJudge: new ShareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createStub(ShareQuarantineScanner::class))),
 		);
 	}//end serviceWithShareTargets()
 	/**
 	 * shareFolder attaches a new TeamFolder to a folder that is not shared yet,
 	 * owned by the caller and pointing at that folder.
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-owner-shares-a-folder
 	 *
 	 * @return void
 	 */
@@ -2354,7 +2540,25 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/', $result->getId());
 		$this->assertInstanceOf(DateTime::class, $result->getCreatedAt());
 		$this->assertInstanceOf(DateTime::class, $result->getUpdatedAt());
+		// Per-recipient copies only: the team-folder record carries no shared
+		// symmetric folder key, nor anything else to decrypt with.
+		$this->assertSame(
+			['createdAt', 'folderId', 'id', 'ownerId', 'updatedAt'],
+			self::sortedKeys(array_keys($result->getFieldTypes()))
+		);
 	}//end testShareFolderCreatesATeamFolderForAnUnsharedFolder()
+
+	/**
+	 * Field names in a stable order.
+	 *
+	 * @param list<string> $keys The names
+	 *
+	 * @return list<string>
+	 */
+	private static function sortedKeys(array $keys): array {
+		sort($keys);
+		return $keys;
+	}//end sortedKeys()
 
 	/**
 	 * shareFolder refuses a folder that does not exist.
@@ -2495,7 +2699,7 @@ class TeamFolderServiceTest extends TestCase {
 		$messages = [];
 		foreach (['m-missing', 'm-user-carol'] as $memberId) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $memberId, grade: 'read', ownerId: 'alice');
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $memberId, change: new GradeChange(grade: 'read'), ownerId: 'alice');
 			} catch (InvalidArgumentException $exception) {
 				$messages[] = $exception->getMessage();
 			}

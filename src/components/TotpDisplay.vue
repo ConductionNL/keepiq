@@ -210,9 +210,15 @@ export default {
 		 * @spec openspec/changes/add-totp-secrets/specs/secrets/spec.md#requirement-client-side-totp-code-generation
 		 */
 		countdownLabel() {
-			return n('keepiq', '{seconds} second until the code refreshes', '{seconds} seconds until the code refreshes', this.remaining, {
-				seconds: this.remaining,
-			})
+			return n(
+				'keepiq',
+				'{seconds} second until the code refreshes',
+				'{seconds} seconds until the code refreshes',
+				this.remaining,
+				{
+					seconds: this.remaining,
+				},
+			)
 		},
 	},
 

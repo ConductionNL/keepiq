@@ -151,6 +151,8 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse The refreshed settings, wrapped as `{success, config}`.
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/specs/app-shell/spec.md#requirement-keepiq-owns-its-route-table
 	 */
 	#[AuthorizedAdminSetting(PolicyAdminSettings::class)]

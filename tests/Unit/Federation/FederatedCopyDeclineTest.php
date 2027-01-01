@@ -64,12 +64,15 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedCopyDeclineTest extends TestCase {
 	use FederationFixtures;
 
@@ -136,7 +139,7 @@ class FederatedCopyDeclineTest extends TestCase {
 	}
 
 	private function auditTrail(): FederatedShareAuditTrail {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
@@ -193,14 +196,14 @@ class FederatedCopyDeclineTest extends TestCase {
 	private function bobsIncoming(): FederatedInboundService {
 		return new FederatedInboundService(
 			inboundMapper: $this->inboundMapper(),
-			copies: $this->createMock(FederatedCopyService::class),
+			copies: $this->createStub(FederatedCopyService::class),
 			audit: $this->auditTrail(),
 			declines: $this->declines(),
 		);
 	}
 
 	private function declines(?FederatedCopyService $copies = null): FederatedCopyDeclineService {
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
 
 		return new FederatedCopyDeclineService(
@@ -218,16 +221,17 @@ class FederatedCopyDeclineTest extends TestCase {
 	 * Bob's trash, with the real decline service behind it.
 	 */
 	private function bobsTrash(Secret $secret): SecretTrashService {
-		$secrets = $this->createMock(SecretService::class);
+		$secrets = $this->createStub(SecretService::class);
 		$secrets->method('findOwned')->willReturn($secret);
-		$audit = $this->createMock(AuditService::class);
+		$secrets->method('inTransaction')->willReturnCallback(static fn (\Closure $write) => $write());
+		$audit = $this->createStub(AuditService::class);
 
 		return new SecretTrashService(
-			mapper: $this->createMock(SecretMapper::class),
+			mapper: $this->createStub(SecretMapper::class),
 			secretService: $secrets,
-			sharingRevoker: $this->createMock(SecretSharingRevoker::class),
+			sharingRevoker: $this->createStub(SecretSharingRevoker::class),
 			auditService: $audit,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			federatedDeclines: $this->declines(),
 		);
 	}
@@ -252,7 +256,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		$ocm->method('requestRemoteOcmEndpoint')->willReturnCallback(
 			function (): IResponse {
 				$this->pulls++;
-				return $this->createMock(IResponse::class);
+				return $this->createStub(IResponse::class);
 			}
 		);
 
@@ -260,7 +264,7 @@ class FederatedCopyDeclineTest extends TestCase {
 	}
 
 	private function partners(): FederationPartnerService {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$mapper = $this->partnerMapper([
 			$this->partner('cloud.city.example', true, true),
@@ -269,7 +273,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		]);
 		$mapper->method('findById')->willReturnCallback(fn (string $id) => $this->partner(substr($id, 2), true, true));
 
-		return new FederationPartnerService($mapper, $this->createMock(IClientService::class), $config);
+		return new FederationPartnerService($mapper, $this->createStub(IClientService::class), $config);
 	}
 
 	/**
@@ -279,7 +283,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		$ocm = $this->signedBy();
 		$crypto = $this->crypto();
 		$partnerMapper = $this->partnerMapper([$this->partner('cloud.city.example', true, true)]);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => ($id === $this->copy->getId()) ? $this->copy : throw new DoesNotExistException('none')
 		);
@@ -291,21 +295,21 @@ class FederatedCopyDeclineTest extends TestCase {
 			copies: new FederatedCopyService(
 				puller: new FederatedSharePuller($partnerMapper, $ocm, $crypto, $this->cloudIdManager()),
 				secretMapper: $secrets,
-				suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
-				typeService: $this->createMock(SecretTypeService::class),
+				suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
+				typeService: $this->createStub(SecretTypeService::class),
 			),
 			audit: $this->auditTrail(),
 			declines: $this->declines(),
 		);
 
-		return new KeepiqSecretFederationProvider($this->createMock(FederatedShareReceiver::class), $changes);
+		return new KeepiqSecretFederationProvider($this->createStub(FederatedShareReceiver::class), $changes);
 	}
 
 	/**
 	 * Alice's OCM provider (the owner's side).
 	 */
 	private function alicesProvider(): KeepiqSecretFederationProvider {
-		$shares = $this->createMock(FederatedShareMapper::class);
+		$shares = $this->createStub(FederatedShareMapper::class);
 		$shares->method('findById')->willReturnCallback(
 			fn (string $id): FederatedShare => ($this->outbound !== null && $id === self::SHARE_ID) ? clone $this->outbound : throw new DoesNotExistException('none')
 		);
@@ -345,7 +349,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		$changes->expects($this->never())->method('handle');
 
 		return new KeepiqSecretFederationProvider(
-			$this->createMock(FederatedShareReceiver::class),
+			$this->createStub(FederatedShareReceiver::class),
 			$changes,
 			new FederatedDeclineReceiver(
 				shareMapper: $shares,
@@ -678,10 +682,10 @@ class FederatedCopyDeclineTest extends TestCase {
 	 * Alice's Resume can serve it again. The trail tells Alice that Bob's
 	 * copy is gone and that the share was suspended.
 	 *
-	 * @dataProvider suspensions
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
 	 */
+	#[DataProvider('suspensions')]
 	public function testADeclineEndsASuspendedShareForGood(bool $meanwhile): void {
 		$this->signer = 'cloud.partner.example';
 		$suspend = function (): void {
@@ -757,9 +761,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedDeclines
-	 */
+	#[DataProvider('refusedDeclines')]
 	public function testARefusedDeclineChangesNothing(?string $signer, string $secret, string $shareId): void {
 		$this->signer = $signer;
 

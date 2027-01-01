@@ -25,6 +25,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * User preferences are read and written only for the signed-in user.
  */
 #[CoversClass(SettingsController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SettingsControllerUserPreferencesTest extends TestCase {
 	/** @var SettingsService&MockObject */
 	private SettingsService $settings;

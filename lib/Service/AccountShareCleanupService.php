@@ -57,6 +57,7 @@ class AccountShareCleanupService {
 	 * @param DelegatedSecretTransfer $delegatedTransfer Hands the user's delegated secrets to their delegates
 	 * @param ShareQuarantineScanner $quarantineScan Holds back the rows the pending scan catches or cannot judge
 	 * @param DelegateCopyKeeper $delegateCopies Decides whether the delegate of a secret handed over keeps their copy linked
+	 * @param AccountTeamFolderCleanup $teamFolders Removes the team folders the user owned and the user's memberships
 	 * @param LoggerInterface|null $logger The logger (skipped cross-user tombstones)
 	 *
 	 * @return void
@@ -71,6 +72,7 @@ class AccountShareCleanupService {
 		private DelegatedSecretTransfer $delegatedTransfer,
 		private ShareQuarantineScanner $quarantineScan,
 		private DelegateCopyKeeper $delegateCopies,
+		private AccountTeamFolderCleanup $teamFolders,
 		private ?LoggerInterface $logger = null,
 	) {
 	}//end __construct()
@@ -230,4 +232,17 @@ class AccountShareCleanupService {
 	public function removeShareSaveStages(string $userId): void {
 		$this->stageMapper->deleteByUser(userId: $userId);
 	}//end removeShareSaveStages()
+
+	/**
+	 * Remove the team folders the user owned with their member rows, and the user's own memberships in other folders.
+	 *
+	 * @param string $userId The departing user
+	 *
+	 * @return int The number of team folders deleted
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-a-deleted-account-takes-its-team-folders-with-it
+	 */
+	public function removeTeamFolders(string $userId): int {
+		return $this->teamFolders->removeFor(userId: $userId);
+	}//end removeTeamFolders()
 }//end class

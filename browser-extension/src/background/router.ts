@@ -147,6 +147,21 @@ async function reauthenticate(accountId: string, appPassword: string): Promise<v
 	void refreshPolicy(accountId)
 }
 
+/**
+ * Log out removes the accounts here first, then deletes each app password in Nextcloud, so a
+ * logged-out password stops working on the server too. Best effort: an unreachable server
+ * does not keep the user logged in.
+ */
+async function logOut(accountIds: string[], remove: () => Promise<void>): Promise<void> {
+	const credentials = []
+	for (const id of accountIds) {
+		const account = await getAccount(id)
+		if (account?.appPassword) credentials.push({ serverUrl: account.serverUrl, loginName: account.loginName, appPassword: account.appPassword })
+	}
+	await remove()
+	await Promise.allSettled(credentials.map(({ serverUrl, ...login }) => deleteAppPassword(serverUrl, login)))
+}
+
 type PopupMessage<K extends PopupToBackground['kind']> = Extract<PopupToBackground, { kind: K }>
 
 /** What each popup message does before the state is built again; status and list only ask for it. */
@@ -156,8 +171,8 @@ const ACTIONS: { [K in PopupToBackground['kind']]: (message: PopupMessage<K>) =>
 	'accounts.add': (message) => add(message.serverUrl, message.username, message.appPassword),
 	'accounts.loginFlow': (message) => startFlow(message.serverUrl),
 	'accounts.reauthenticate': (message) => reauthenticate(message.accountId, message.appPassword),
-	'accounts.remove': (message) => removeAccount(message.accountId),
-	'accounts.removeAll': () => removeAllAccounts(),
+	'accounts.remove': (message) => logOut([message.accountId], () => removeAccount(message.accountId)),
+	'accounts.removeAll': async () => logOut((await listAccounts()).map((account) => account.id), removeAllAccounts),
 	'accounts.switch': (message) => setActive(message.accountId),
 	'vault.unlock': async (message) => {
 		await unlock(message.accountId, message.method)

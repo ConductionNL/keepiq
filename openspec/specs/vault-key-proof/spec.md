@@ -94,6 +94,7 @@ A challenge MUST additionally be bound to a single purpose, so that a proof obta
 - **GIVEN** a valid proof bound to a set of request parameters
 - **WHEN** the same proof is presented with any bound parameter altered
 - **THEN** the system MUST refuse it
+- @e2e exclude covered by tests/Unit/Service/VaultKeyProofServiceTest.php::testAnAlteredBoundValueIsRefused and tests/Unit/Service/VaultKeyProofCrossImplTest.php::testATamperedBoundValueBreaksCrossImplVerification (phpunit)
 
 ### Requirement: Challenges Are Stateless And Expiring
 

@@ -125,21 +125,11 @@ class ScanCertificateExpiryJob extends TimedJob {
 	 * @return void
 	 */
 	private function scanOne(EncryptionSuite $suite, \DateTimeInterface $now): void {
-		if ($suite->getOwnerType() !== 'user') {
+		$notAfter = $this->notAfterOf(suite: $suite);
+		if ($notAfter === null) {
 			return;
 		}
 
-		$pem = $suite->getCertificate();
-		if ($pem === null || $pem === '') {
-			return;
-		}
-
-		$parsed = $this->lifecycleService->parseCaCertificate(pem: $pem);
-		if ($parsed === null || ($parsed['notAfter'] ?? null) === null) {
-			return;
-		}
-
-		$notAfter = new DateTime((string)$parsed['notAfter']);
 		$daysLeft = (int)$now->diff($notAfter)->format('%r%a');
 		if (in_array($daysLeft, self::THRESHOLDS, true) === false) {
 			return;
@@ -156,4 +146,42 @@ class ScanCertificateExpiryJob extends TimedJob {
 			objectId: $suite->getId(),
 		);
 	}//end scanOne()
+
+	/**
+	 * The certificate expiry of a user-owned suite, or null when it has none.
+	 *
+	 * @param EncryptionSuite $suite The suite
+	 *
+	 * @return DateTime|null The notAfter instant
+	 */
+	private function notAfterOf(EncryptionSuite $suite): ?DateTime {
+		$pem = $this->userCertificate(suite: $suite);
+		if ($pem === null) {
+			return null;
+		}
+
+		$parsed = $this->lifecycleService->parseCaCertificate(pem: $pem);
+		if ($parsed === null || ($parsed['notAfter'] ?? null) === null) {
+			return null;
+		}
+
+		return new DateTime((string)$parsed['notAfter']);
+	}//end notAfterOf()
+
+	/**
+	 * The PEM certificate of a user-owned suite, or null for another owner or
+	 * a suite without one.
+	 *
+	 * @param EncryptionSuite $suite The suite
+	 *
+	 * @return string|null
+	 */
+	private function userCertificate(EncryptionSuite $suite): ?string {
+		$pem = $suite->getCertificate();
+		if ($suite->getOwnerType() !== 'user' || $pem === '') {
+			return null;
+		}
+
+		return $pem;
+	}//end userCertificate()
 }//end class

@@ -298,25 +298,35 @@ class PasswordPolicyService {
 	 * @throws InvalidArgumentException On invalid policy values
 	 */
 	private function writeBreachPolicyKeys(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
 		if (isset($data['block_on_hibp_hit']) === true) {
-			$block = (bool)$data['block_on_hibp_hit'];
-			$gate = $this->appConfig->getValueBool($appId, 'breach_check_enabled', false);
-			if ($block === true && $gate === false) {
-				throw new InvalidArgumentException(
-					'block_on_hibp_hit requires breach_check_enabled — enable the breach check gate first'
-				);
-			}
-
-			$this->appConfig->setValueBool($appId, 'block_on_hibp_hit', $block);
+			$this->writeBlockOnBreach(block: (bool)$data['block_on_hibp_hit']);
 		}
 
 		if (isset($data['policy_exempt_types']) === true) {
 			$types = array_values(array_filter(array_map('strval', (array)$data['policy_exempt_types'])));
-			$this->appConfig->setValueString($appId, 'policy_exempt_types', (string)json_encode($types));
+			$this->appConfig->setValueString(AppIdentity::APP_ID, 'policy_exempt_types', (string)json_encode($types));
 		}
 	}//end writeBreachPolicyKeys()
+
+	/**
+	 * Store `block_on_hibp_hit`, refused while the breach-check gate is off.
+	 *
+	 * @param bool $block Whether a breach hit blocks the save
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When blocking is enabled without the gate
+	 */
+	private function writeBlockOnBreach(bool $block): void {
+		$gate = $this->appConfig->getValueBool(AppIdentity::APP_ID, 'breach_check_enabled', false);
+		if ($block === true && $gate === false) {
+			throw new InvalidArgumentException(
+				'block_on_hibp_hit requires breach_check_enabled — enable the breach check gate first'
+			);
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, 'block_on_hibp_hit', $block);
+	}//end writeBlockOnBreach()
 
 	/**
 	 * The unbounded boolean policy keys.

@@ -1,0 +1,86 @@
+{
+  "masterPassword": "pw-synthetic-master-2026",
+  "masterKey": "kpDx8NW5TCUmKMBwBmiBckP1H3QsDWxHs3ZwnhA7ejWroSAlk57/2zUAQwZsHUXflfsBJWa4cvGdrt+Gx3+qBg==",
+  "vaultKeys": {
+    "6a0000000000000000000001": "fJIEZN7Sp0T05WSzxsfnX3h7gYL9AAiIvRnixCsBu@SYxrFYKIa3Ik33VrvuuyGEZq9YuWaCg3L9tjtvW9AlDD428XC@HQ0qrui8",
+    "6a0000000000000000000002": "Z76ZZeIZuQ46f3EpO8xwljCMvNSABH6BvbWT5QOuvRWRaemKZJij9mkJJ6@cnjXrAngj!YLh@3BKa0@38AoRMfcZy0BuRL6heatF"
+  },
+  "items": {
+    "6c0000000000000000000001": {
+      "name": "SMTP relay",
+      "password": "T3st!pass",
+      "itemKey": "pDVRDrTl7sQdXeOZWV50CMVc80NdNSdapYdr61uYHgrK0pmR7MVn!adeBmh8dgQnO38cYLt7UZuIk4nm4UD0qPlJio6URqW4Ykse",
+      "customs": [
+        {
+          "name": "API secret",
+          "type": "password",
+          "value": "sk-test-0123456789"
+        },
+        {
+          "name": "Port",
+          "type": "text",
+          "value": "587"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000001",
+          "name": "relay-cert.der",
+          "base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+          "hashMatches": true,
+          "hash": "9799e3eb6096a48f515a94324200b7af24251a4131eccf9a2cd65d012a1f5c71"
+        }
+      ]
+    },
+    "6c0000000000000000000002": {
+      "name": "GitHub admin",
+      "password": "gh-Adm1n-pass",
+      "itemKey": "snGLq5yaPfKTCIpJLOBi7!99JXfMtU0Lbc78LVlWSoogrTOKgaEyBfsEnGib7HVJ7gKNri9hq5bUoBYF7mJ2!y!KeAUIR9wOucll",
+      "customs": [
+        {
+          "name": "One-time code",
+          "type": "totp",
+          "value": "JBSWY3DPEHPK3PXP"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000002",
+          "name": "recovery-codes.txt",
+          "base64": "YTFiMi1jM2Q0CmU1ZjYtZzdoOApuYcOvdmUtw7wK",
+          "hashMatches": true,
+          "hash": "809d8e1f3ad2a851b4f9d5b242a06921216fc36377a0b7f3ffebfc71927f9d76"
+        }
+      ]
+    },
+    "6c0000000000000000000003": {
+      "name": "Broken attachment",
+      "password": "br0ken-pass",
+      "itemKey": "K29VAGCvx2lpPM7LKV18LpjBk5N2E7JVJ1V!sWzuRV@CgWUh93X8yosXHGlkf6Oak6439koI@SSf!vpsInPyzFiq170rL913G1Ip",
+      "customs": [],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000003",
+          "name": "tampered.txt",
+          "base64": "b3JpZ2luYWwgYnl0ZXM=",
+          "hashMatches": false,
+          "hash": "52c3935626c104b2cbc9031291a1c4d56614c38f52072a361d658a58a9c48698"
+        }
+      ]
+    },
+    "6c0000000000000000000004": {
+      "name": "pw-canary-7f3a",
+      "password": "canary-pass-7f3a",
+      "itemKey": "@sCGA7eZ9Pvp9sFRzd3RpNf8cmldXdfP4NkFsNDernK7fYJs7lQMlPvHUyTu6ZVGKvWqVBpQI2TSW1rYwWiRKBPPjSrX84ZpxJ4g",
+      "customs": [],
+      "attachments": []
+    },
+    "6c0000000000000000000005": {
+      "name": "Legacy router",
+      "password": "L3gacy-r0uter",
+      "itemKey": "pV55@c3HLF6u9ELvU@fZozGBhKG5atMFJoCwnK85szYl@gWnAislyt4vGHZ89R2hIDPEgwgCH0hriGi9GdBvDSrCcTVIXHABxCja",
+      "customs": [],
+      "attachments": []
+    }
+  }
+}

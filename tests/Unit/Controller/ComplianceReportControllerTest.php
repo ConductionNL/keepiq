@@ -34,6 +34,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * with the ADMIN's uid plus the report id from the URL.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class ComplianceReportControllerTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -101,14 +103,14 @@ class ComplianceReportControllerTest extends TestCase {
 			$this->userSession->method('getUser')->willReturn(null);
 			$this->groupManager->expects($this->never())->method('isAdmin');
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
-			$this->groupManager->method('isAdmin')->with($userId)->willReturn($isAdmin);
+			$this->groupManager->method('isAdmin')->willReturnMap([[$userId, $isAdmin]]);
 		}
 
 		return new ComplianceReportController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			userSession: $this->userSession,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager)

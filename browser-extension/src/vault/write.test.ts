@@ -101,6 +101,13 @@ beforeEach(async () => {
 })
 
 describe('createItem', () => {
+	it('refuses to create a passkey item, which only a passkey ceremony makes', async () => {
+		await snapshot([])
+		server({ 'POST /api/v1/secrets': () => json(secretRow({ id: 'new' }), 201) })
+		expect(await createItem(draft({ typeId: 't-passkey' }))).toEqual({ ok: false, error: { code: 'invalid' } })
+		expect(writes()).toEqual([])
+	})
+
 	it('encrypts key, login and additional fields and sends the rest as plaintext', async () => {
 		server({ 'POST /api/v1/secrets': () => json(secretRow({ id: 'new' }), 201) })
 		expect(await createItem(draft({ additionalFields: { notes: 'Recovery codes' } }))).toEqual({ ok: true, value: { id: 'new' } })
@@ -536,6 +543,14 @@ describe('updateItem', () => {
 		expect(bodyOf('PUT /api/v1/secrets/s1/share-save').patch).toEqual({ totp: '' })
 	})
 
+	it('carries only the encrypted password when only the password changed', async () => {
+		server()
+		await updateItem('s1', { key: 'new' }, BASE)
+		const patch = bodyOf('PUT /api/v1/secrets/s1/share-save').patch as Record<string, unknown>
+		expect(Object.keys(patch)).toEqual(['key'])
+		expect(await decrypt(patch.key)).toBe('new')
+	})
+
 	it('sends no key when the patch leaves it alone', async () => {
 		server()
 		await updateItem('s1', { key: 'new' }, BASE)
@@ -559,11 +574,18 @@ describe('updateItem', () => {
 		expect(stored).not.toContain('JBSWY3DPEHPK3PXP')
 	})
 
-	it('never writes a passkey credential', async () => {
+	it('renames a passkey without touching its credential', async () => {
 		await snapshot([secretRow({ typeId: 't-passkey' })])
 		server({ 'PUT /api/v1/secrets/s1': () => json(secretRow()) })
-		await updateItem('s1', { name: 'Renamed', key: '{}' })
+		await updateItem('s1', { name: 'Renamed' })
 		expect(bodyOf('PUT /api/v1/secrets/s1')).toEqual({ name: 'Renamed' })
+	})
+
+	it('refuses to change a passkey\'s credential, and writes nothing', async () => {
+		await snapshot([secretRow({ typeId: 't-passkey' })])
+		server({ 'PUT /api/v1/secrets/s1': () => json(secretRow()) })
+		expect(await updateItem('s1', { name: 'Renamed', key: '{}' }, BASE)).toEqual({ ok: false, error: { code: 'invalid' } })
+		expect(writes()).toEqual([])
 	})
 
 	it('refuses an item the cache does not hold, since its type and limits are unknown', async () => {
@@ -698,7 +720,7 @@ describe('updateItem through share-save', () => {
 	it('saves a passkey\'s name with a plain PUT, never its credential', async () => {
 		await snapshot([secretRow({ typeId: 't-passkey' })])
 		server({ ...shared({ copies: [BOB_COPY] }), 'PUT /api/v1/secrets/s1': () => json(secretRow()) })
-		expect(await updateItem('s1', { name: 'Renamed', key: '{}' }, BASE)).toEqual({ ok: true, value: { id: 's1' } })
+		expect(await updateItem('s1', { name: 'Renamed' }, BASE)).toEqual({ ok: true, value: { id: 's1' } })
 		expect(sent().filter(isShareSaveLine)).toEqual(['GET /api/v1/secrets/s1/write-context'])
 	})
 

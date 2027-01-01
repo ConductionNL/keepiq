@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -42,6 +43,7 @@ use RuntimeException;
 /**
  * Every call one honey access makes, new and collapsed.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HoneyTripwireAlertTest extends TestCase {
 
 	/**
@@ -58,13 +60,13 @@ class HoneyTripwireAlertTest extends TestCase {
 		$flag->setId('flag-1');
 		$flag->setSecretId('secret-1');
 		$flag->setOwnerId('alice');
-		$flags = $this->createMock(HoneyFlagMapper::class);
+		$flags = $this->createStub(HoneyFlagMapper::class);
 		$flags->method('findBySecretId')->willReturnCallback(static function (string $secretId) use (&$calls, $flag): HoneyFlag {
 			$calls[] = ['findFlag', $secretId];
 			return $flag;
 		});
 
-		$alerts = $this->createMock(HoneyAlertMapper::class);
+		$alerts = $this->createStub(HoneyAlertMapper::class);
 		$alerts->method('findLatestForAccessor')->willReturnCallback(static function (...$args) use (&$calls, $latest): ?HoneyAlert {
 			$calls[] = array_merge(['findLatest'], $args);
 			return $latest;
@@ -76,28 +78,28 @@ class HoneyTripwireAlertTest extends TestCase {
 			});
 		}
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(static function (string $app, string $key, int $default) use (&$calls): int {
 			$calls[] = ['config', $key, $default];
 			return $default;
 		});
 
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('root');
-		$owner = $this->createMock(IUser::class);
+		$owner = $this->createStub(IUser::class);
 		$owner->method('getUID')->willReturn('alice');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin, $owner]);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
 
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(static function (...$args) use (&$calls): bool {
 			$calls[] = array_merge(['notify'], $args);
 			return true;
 		});
 
-		$events = $this->createMock(IEventDispatcher::class);
+		$events = $this->createStub(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(static function (AuditEvent $event) use (&$calls): void {
 			$calls[] = ['audit', $event->getActorType(), $event->getEventType(), $event->getObjectType(), $event->getObjectId(), $event->getMetadata()];
 		});
@@ -179,12 +181,12 @@ class HoneyTripwireAlertTest extends TestCase {
 		$alerts->method('insert')->willReturnArgument(0);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnArgument(2);
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$admin->method('getUID')->willReturn('root');
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
 
 		return new HoneyTripwireService(
 			flagMapper: $flags,
@@ -221,7 +223,7 @@ class HoneyTripwireAlertTest extends TestCase {
 	 */
 	public function testAFailedPageIsLoggedAndTheNextRecipientIsStillPaged(): void {
 		$paged = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId) use (&$paged): bool {
 				if ($recipientId === 'alice') {
@@ -239,10 +241,48 @@ class HoneyTripwireAlertTest extends TestCase {
 		);
 		$logger->expects($this->never())->method('error');
 
-		$raised = $this->tripwire(notifications: $notifications, logger: $logger, events: $this->createMock(IEventDispatcher::class))
+		$raised = $this->tripwire(notifications: $notifications, logger: $logger, events: $this->createStub(IEventDispatcher::class))
 			->raiseAlert(new HoneyAccess('secret-1', 'link_visitor', null, 'link', '198.51.100.4', 'Agent/2'));
 
 		$this->assertTrue($raised);
 		$this->assertSame(['root'], $paged);
 	}//end testAFailedPageIsLoggedAndTheNextRecipientIsStillPaged()
+
+	/**
+	 * A failing alert write never blocks the observed access, and the failure is logged.
+	 *
+	 * @spec openspec/specs/honey-credentials/spec.md#scenario-tripwire-never-blocks-the-access-it-observes
+	 *
+	 * @return void
+	 */
+	public function testAFailedAlertWriteIsLoggedAndTheAccessStillSucceeds(): void {
+		$flag = new HoneyFlag();
+		$flag->setId('flag-1');
+		$flag->setSecretId('secret-1');
+		$flag->setOwnerId('alice');
+		$flags = $this->createStub(HoneyFlagMapper::class);
+		$flags->method('findBySecretId')->willReturn($flag);
+		$alerts = $this->createStub(HoneyAlertMapper::class);
+		$alerts->method('findLatestForAccessor')->willThrowException(new RuntimeException('db down'));
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueInt')->willReturnArgument(2);
+		$notifications = $this->createMock(NotificationService::class);
+		$notifications->expects($this->never())->method('notify');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Keepiq: honey alert failed for secret secret-1: db down',
+			['app' => 'keepiq']
+		);
+
+		$tripwire = new HoneyTripwireService(
+			flagMapper: $flags,
+			alertRecorder: new HoneyAlertRecorder(alertMapper: $alerts, appConfig: $config),
+			groupManager: $this->createStub(IGroupManager::class),
+			notificationService: $notifications,
+			logger: $logger,
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
+		);
+
+		$this->assertTrue($tripwire->raiseAlert(new HoneyAccess('secret-1', 'user', 'bob', 'ui')));
+	}//end testAFailedAlertWriteIsLoggedAndTheAccessStillSucceeds()
 }//end class

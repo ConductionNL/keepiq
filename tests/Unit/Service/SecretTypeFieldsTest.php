@@ -19,12 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +36,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeFieldsTest extends TestCase {
 
 	/**
@@ -59,8 +63,8 @@ class SecretTypeFieldsTest extends TestCase {
 		$this->mapper->method('countByName')->willReturn(0);
 		$this->service = new SecretTypeService(
 			mapper: $this->mapper,
-			secretMapper: $this->createMock(SecretMapper::class),
-			logger: $this->createMock(LoggerInterface::class),
+			secretMapper: $this->createStub(SecretMapper::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -86,12 +90,9 @@ class SecretTypeFieldsTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$type = $this->service->createType(
-			name: 'server-access',
-			label: 'Server access',
-			scope: 'global',
+			definition: new NewSecretType(name: 'server-access', label: 'Server access', scope: 'global', fields: $this->serverAccessFields()),
 			userId: 'admin',
 			isAdmin: true,
-			fields: $this->serverAccessFields(),
 		);
 
 		$json = $type->jsonSerialize();
@@ -123,15 +124,12 @@ class SecretTypeFieldsTest extends TestCase {
 	public function testDuplicateKeyIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->createType(
-			name: 'dup',
-			label: 'Dup',
-			scope: 'global',
-			userId: 'admin',
-			isAdmin: true,
-			fields: [
+			definition: new NewSecretType(name: 'dup', label: 'Dup', scope: 'global', fields: [
 				['key' => 'host', 'label' => 'Host', 'kind' => 'text'],
 				['key' => 'host', 'label' => 'Host again', 'kind' => 'text'],
-			],
+			]),
+			userId: 'admin',
+			isAdmin: true,
 		);
 	}//end testDuplicateKeyIsRefused()
 
@@ -143,12 +141,9 @@ class SecretTypeFieldsTest extends TestCase {
 	public function testUnknownKindIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->createType(
-			name: 'odd',
-			label: 'Odd',
-			scope: 'global',
+			definition: new NewSecretType(name: 'odd', label: 'Odd', scope: 'global', fields: [['key' => 'x', 'label' => 'X', 'kind' => 'totp']]),
 			userId: 'admin',
 			isAdmin: true,
-			fields: [['key' => 'x', 'label' => 'X', 'kind' => 'totp']],
 		);
 	}//end testUnknownKindIsRefused()
 
@@ -165,12 +160,9 @@ class SecretTypeFieldsTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->createType(
-			name: 'many',
-			label: 'Many',
-			scope: 'global',
+			definition: new NewSecretType(name: 'many', label: 'Many', scope: 'global', fields: $fields),
 			userId: 'admin',
 			isAdmin: true,
-			fields: $fields,
 		);
 	}//end testMoreThanThirtyFieldsIsRefused()
 
@@ -182,15 +174,12 @@ class SecretTypeFieldsTest extends TestCase {
 	public function testDuplicateLabelIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->createType(
-			name: 'twin',
-			label: 'Twin',
-			scope: 'global',
-			userId: 'admin',
-			isAdmin: true,
-			fields: [
+			definition: new NewSecretType(name: 'twin', label: 'Twin', scope: 'global', fields: [
 				['key' => 'a', 'label' => 'Host', 'kind' => 'text'],
 				['key' => 'b', 'label' => 'Host', 'kind' => 'url'],
-			],
+			]),
+			userId: 'admin',
+			isAdmin: true,
 		);
 	}//end testDuplicateLabelIsRefused()
 
@@ -202,12 +191,9 @@ class SecretTypeFieldsTest extends TestCase {
 	public function testReservedLabelIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->createType(
-			name: 'res',
-			label: 'Res',
-			scope: 'global',
+			definition: new NewSecretType(name: 'res', label: 'Res', scope: 'global', fields: [['key' => 'u', 'label' => 'URL', 'kind' => 'url']]),
 			userId: 'admin',
 			isAdmin: true,
-			fields: [['key' => 'u', 'label' => 'URL', 'kind' => 'url']],
 		);
 	}//end testReservedLabelIsRefused()
 
@@ -219,12 +205,9 @@ class SecretTypeFieldsTest extends TestCase {
 	public function testRegularUserCannotCreateGlobalType(): void {
 		$this->expectException(ForbiddenException::class);
 		$this->service->createType(
-			name: 'server-access',
-			label: 'Server access',
-			scope: 'global',
+			definition: new NewSecretType(name: 'server-access', label: 'Server access', scope: 'global', fields: $this->serverAccessFields()),
 			userId: 'bob',
 			isAdmin: false,
-			fields: $this->serverAccessFields(),
 		);
 	}//end testRegularUserCannotCreateGlobalType()
 
@@ -244,14 +227,13 @@ class SecretTypeFieldsTest extends TestCase {
 
 		$updated = $this->service->updateType(
 			id: 'type-1',
-			label: 'Server',
+			edit: new TypeEdit(label: 'Server', fields: [['key' => 'host', 'label' => 'Host', 'kind' => 'url', 'required' => true]]),
 			userId: 'admin',
 			isAdmin: true,
-			fields: [['key' => 'host', 'label' => 'Host', 'kind' => 'url', 'required' => true]],
 		);
 		$this->assertCount(1, $updated->jsonSerialize()['fields']);
 
-		$relabelled = $this->service->updateType(id: 'type-1', label: 'Servers', userId: 'admin', isAdmin: true);
+		$relabelled = $this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Servers'), userId: 'admin', isAdmin: true);
 		$this->assertSame('Servers', $relabelled->getLabel());
 		$this->assertCount(1, $relabelled->jsonSerialize()['fields']);
 	}//end testUpdateReplacesFieldsAndLabelOnlyKeepsThem()

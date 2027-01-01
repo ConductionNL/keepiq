@@ -57,11 +57,7 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 * Every entry staged so far, refused unless the stage is live and was
 	 * made by this user for this row and these base versions.
 	 *
-	 * @param string $stageId The stage
-	 * @param string $userId The caller
-	 * @param string $secretId The row, `{id}`
-	 * @param DateTime $base The row's base version
-	 * @param DateTime|null $sourceBase The source's base version on the copy-editor path
+	 * @param StageKey $key The stage, the caller, the row `{id}`, its base version and the source's base version on the copy-editor path
 	 *
 	 * @return array{entries:ShareSaveEntries,expiresAt:DateTime,chunks:int}
 	 *
@@ -69,21 +65,11 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
-	public function load(string $stageId, string $userId, string $secretId, DateTime $base, ?DateTime $sourceBase): array {
-		$chunks = $this->liveChunks(stageId: $stageId);
+	public function load(StageKey $key): array {
+		$chunks = $this->liveChunks(stageId: (string)$key->staged->stageId);
 		$entries = new ShareSaveEntries();
 		foreach ($chunks as $chunk) {
-			if ($chunk->getUserId() !== $userId || $chunk->getSecretId() !== $secretId
-				|| $chunk->getBaseUpdatedAt()?->getTimestamp() !== $base->getTimestamp()
-				|| $chunk->getSourceBaseUpdatedAt()?->getTimestamp() !== $sourceBase?->getTimestamp()
-			) {
-				throw new ShareSaveRefusal(
-					error: 'stage_mismatch',
-					message: 'The stage was made for another user, row or version',
-					status: Http::STATUS_CONFLICT
-				);
-			}
-
+			$this->assertMadeFor(chunk: $chunk, key: $key);
 			$entries = $entries->merge($this->chunkEntries(chunk: $chunk));
 		}
 
@@ -93,6 +79,29 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 			'chunks' => count($chunks),
 		];
 	}//end load()
+
+	/**
+	 * Refuse a chunk made by another user, for another row or for other base versions.
+	 *
+	 * @param ShareSaveStage $chunk The chunk
+	 * @param StageKey       $key   The stage, the caller, the row and the base versions
+	 *
+	 * @return void
+	 *
+	 * @throws ShareSaveRefusal `stage_mismatch`
+	 */
+	private function assertMadeFor(ShareSaveStage $chunk, StageKey $key): void {
+		if ($chunk->getUserId() !== $key->userId || $chunk->getSecretId() !== $key->secretId
+			|| $chunk->getBaseUpdatedAt()?->getTimestamp() !== $key->staged->base->getTimestamp()
+			|| $chunk->getSourceBaseUpdatedAt()?->getTimestamp() !== $key->staged->sourceBase?->getTimestamp()
+		) {
+			throw new ShareSaveRefusal(
+				error: 'stage_mismatch',
+				message: 'The stage was made for another user, row or version',
+				status: Http::STATUS_CONFLICT
+			);
+		}
+	}//end assertMadeFor()
 
 	/**
 	 * The live chunks of a stage, or a refusal when it does not exist or expired.
@@ -141,27 +150,17 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 * Store one chunk. Without a stage id it opens a new stage, which
 	 * replaces the user's earlier stage for the same row.
 	 *
-	 * @param string|null $stageId The stage to add to, or null for a new one
-	 * @param string $userId The caller
-	 * @param string $secretId The row, `{id}`
-	 * @param DateTime $base The row's base version
-	 * @param DateTime|null $sourceBase The source's base version on the copy-editor path
-	 * @param ShareSaveEntries $entries The chunk's lists
-	 * @param DateTime|null $expiresAt The stage's end, for a stage that exists
+	 * @param StageKey         $key       The stage to add to (null for a new one), the caller, the row `{id}`,
+	 *                                    its base version and the source's base version on the copy-editor path
+	 * @param ShareSaveEntries $entries   The chunk's lists
+	 * @param DateTime|null    $expiresAt The stage's end, for a stage that exists
 	 *
 	 * @return array{stageId:string,expiresAt:DateTime}
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
-	public function add(
-		?string $stageId,
-		string $userId,
-		string $secretId,
-		DateTime $base,
-		?DateTime $sourceBase,
-		ShareSaveEntries $entries,
-		?DateTime $expiresAt,
-	): array {
+	public function add(StageKey $key, ShareSaveEntries $entries, ?DateTime $expiresAt): array {
+		[$stageId, $userId, $secretId] = [$key->staged->stageId, $key->userId, $key->secretId];
 		$now = new DateTime();
 		if ($stageId === null || $expiresAt === null) {
 			$this->mapper->deleteByUserAndSecret(userId: $userId, secretId: $secretId);
@@ -174,8 +173,8 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 		$chunk->setStageId($stageId);
 		$chunk->setUserId($userId);
 		$chunk->setSecretId($secretId);
-		$chunk->setBaseUpdatedAt(clone $base);
-		$chunk->setSourceBaseUpdatedAt($sourceBase);
+		$chunk->setBaseUpdatedAt(clone $key->staged->base);
+		$chunk->setSourceBaseUpdatedAt($key->staged->sourceBase);
 		$chunk->setEntries($entries->toJson());
 		$chunk->setCopyCount($entries->copyCount());
 		$chunk->setFederatedCount($entries->federatedCount());

@@ -176,7 +176,7 @@ describe('ImportWizardDialog file pick and advance', () => {
 
 	it('advances from mapping to folders, then detects duplicates', async () => {
 		const { wrapper, store } = openWizard()
-		const detect = vi.spyOn(store, 'detectDuplicates').mockResolvedValue()
+		const detect = vi.spyOn(store, 'detectDuplicates').mockResolvedValue(true)
 		store.goToStep('mapping')
 
 		await wrapper.vm.next()
@@ -186,6 +186,14 @@ describe('ImportWizardDialog file pick and advance', () => {
 		await wrapper.vm.next()
 		expect(detect).toHaveBeenCalledTimes(1)
 		expect(store.step).toBe('duplicates')
+	})
+
+	it('stays on the folder step when the duplicate check was cancelled', async () => {
+		const { wrapper, store } = openWizard()
+		vi.spyOn(store, 'detectDuplicates').mockResolvedValue(false)
+		store.goToStep('folders')
+		await wrapper.vm.next()
+		expect(store.step).toBe('folders')
 	})
 
 	it('emits nothing when the commit fails', async () => {

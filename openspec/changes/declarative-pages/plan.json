@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2977,
+  "feature_branch": "feature/2977/declarative-pages",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "1. PersonalActivity as an index page over the audit feed.", "status": "done"},
+    {"id": 2, "title": "2. ApplicationRegister as an index page over the applications endpoint.", "status": "pending"},
+    {"id": 3, "title": "3. Delete the unused components and their specs.", "status": "pending"},
+    {"id": 4, "title": "4. Spec delta, tests and e2e updates.", "status": "pending"}
+  ]
+}

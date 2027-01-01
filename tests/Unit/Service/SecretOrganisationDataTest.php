@@ -86,22 +86,22 @@ class SecretOrganisationDataTest extends TestCase {
 		$starred->setLastUsedAt(new DateTime('2026-10-01T10:00:00+00:00'));
 		$plain = $this->row('s-2');
 
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([$starred, $plain]);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$secretMapper->method('findAllByOwner')->willReturn([$starred, $plain]);
 		$tagMapper = $this->createMock(SecretTagMapper::class);
 		$tagMapper->expects($this->once())->method('findTagsBySecretIds')->with('alice', ['s-1', 's-2'])
 			->willReturn(['s-1' => ['finance', 'on call']]);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createStub(SettingsService::class);
 		$settings->method('getUserPreferences')->willReturn([]);
 
 		$service = new GdprService(
 			secretMapper: $secretMapper,
-			shareMapper: $this->createMock(ShareTargetMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
-			requestMapper: $this->createMock(SecretRequestMapper::class),
+			shareMapper: $this->createStub(ShareTargetMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
+			requestMapper: $this->createStub(SecretRequestMapper::class),
 			suiteMapper: $suiteMapper,
 			settingsService: $settings,
 			tagMapper: $tagMapper,
@@ -128,22 +128,22 @@ class SecretOrganisationDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testGdprPackageCarriesTheExtraAddresses(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([$this->row('s-1'), $this->row('s-2')]);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$secretMapper->method('findAllByOwner')->willReturn([$this->row('s-1'), $this->row('s-2')]);
 		$urlMapper = $this->createMock(SecretUrlMapper::class);
 		$urlMapper->expects($this->once())->method('findUrlsBySecretIds')->with(['s-1', 's-2'])
 			->willReturn(['s-2' => ['https://login.example.com', 'https://example.net']]);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createStub(SettingsService::class);
 		$settings->method('getUserPreferences')->willReturn([]);
 
 		$service = new GdprService(
 			secretMapper: $secretMapper,
-			shareMapper: $this->createMock(ShareTargetMapper::class),
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
-			linkShareMapper: $this->createMock(LinkShareMapper::class),
-			requestMapper: $this->createMock(SecretRequestMapper::class),
+			shareMapper: $this->createStub(ShareTargetMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
+			linkShareMapper: $this->createStub(LinkShareMapper::class),
+			requestMapper: $this->createStub(SecretRequestMapper::class),
 			suiteMapper: $suiteMapper,
 			settingsService: $settings,
 			urlMapper: $urlMapper,
@@ -170,8 +170,8 @@ class SecretOrganisationDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testCascadesDropTags(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$tagMapper = $this->createMock(SecretTagMapper::class);
 		$tagMapper->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$tagMapper->expects($this->once())->method('deleteByOwner')->with('alice');

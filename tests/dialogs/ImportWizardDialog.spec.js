@@ -185,6 +185,28 @@ describe('ImportWizardDialog', () => {
 		expect(commit).toHaveBeenCalledWith({ rootFolder: '' })
 	})
 
+	it('shows how many batches have been imported while a large import commits', async () => {
+		vi.spyOn(ImportWizardDialog.methods, 't').mockImplementation(
+			(_app, text, vars = {}) =>
+				text.replace(/\{(\w+)\}/g, (_, key) => vars[key]),
+		)
+		useSessionStore().cryptoKey = { fake: true }
+		const wrapper = mount(ImportWizardDialog, {
+			propsData: { open: true },
+			...mountOpts,
+		})
+		const store = useImportStore()
+		store.goToStep('commit')
+		store.totalChunks = 40
+		store.committedChunks = 7
+		await wrapper.vm.$nextTick()
+
+		expect(wrapper.text()).toContain(
+			'Encrypting and importing… 7 of 40 batches.',
+		)
+		vi.restoreAllMocks()
+	})
+
 	it('abandoning before commit resets the store and creates nothing', async () => {
 		useSessionStore().cryptoKey = { fake: true }
 		const wrapper = mount(ImportWizardDialog, {
@@ -224,5 +246,9 @@ describe('ImportWizardDialog', () => {
 		})
 		expect(wrapper.vm.kdbxDetected).toBe(true)
 		expect(parseSpy).not.toHaveBeenCalled()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.text()).toContain(
+			'In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.',
+		)
 	})
 })

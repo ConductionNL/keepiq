@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Listener;
 
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -82,17 +81,77 @@ class WalkthroughStateListener implements IEventListener {
 	 * @spec openspec/specs/getting-started-walkthrough/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof BeforeTemplateRenderedEvent) === false || $event->isLoggedIn() === false) {
-			return;
-		}
-
-		$response = $event->getResponse();
-		if ($response->getApp() !== AppIdentity::APP_ID || $response->getTemplateName() !== 'index') {
+		if ((new KeepiqPage())->isRendered(event: $event) === false) {
 			return;
 		}
 
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->preferences());
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 	}//end handle()
+
+	/**
+	 * Every preference the signed-in user stored, in the shape nextcloud-vue reads from the page, or null.
+	 *
+	 * `{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}`
+	 * stores it (`pref_` stripped); a key never set is absent, which reads as
+	 * `{value: null}`. `values` is always a JSON object, an empty one too, since
+	 * the library answers only from a carried object (saved views, list columns).
+	 *
+	 * @return array{values: object}|null The carried preferences, or null with no user.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	public function userPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		return ['values' => (object) $this->storedPreferences(userId: $user->getUID())];
+	}//end userPreferences()
+
+	/**
+	 * The stored `pref_` values of one user, keyed by the preference key.
+	 *
+	 * @param string $userId The user whose preferences are read.
+	 *
+	 * @return array<string, string> The non-empty values by preference key.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	private function storedPreferences(string $userId): array {
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $userId, appName: AppIdentity::APP_ID) as $stored) {
+			$key = $this->preferenceKey(stored: $stored);
+			if ($key === '') {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $stored, default: '');
+			if ($value !== '') {
+				$values[$key] = $value;
+			}
+		}
+
+		return $values;
+	}//end storedPreferences()
+
+	/**
+	 * The preference key inside a stored `pref_` key, or an empty string for any other key.
+	 *
+	 * @param string $stored The stored user key.
+	 *
+	 * @return string The preference key, or ''.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	private function preferenceKey(string $stored): string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return '';
+		}
+
+		return substr($stored, offset: 5);
+	}//end preferenceKey()
 
 	/**
 	 * The two stored walkthrough preferences, `{seen, progress}`, or an empty list with no user.

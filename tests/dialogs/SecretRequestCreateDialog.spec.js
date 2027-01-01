@@ -679,6 +679,41 @@ describe('SecretRequestCreateDialog', () => {
 		)
 	})
 
+	// @spec openspec/specs/secret-requests/spec.md#requirement-fresh-requests-do-not-re-ask-for-values-that-already-exist
+	it('leaves a filled login unticked on a fresh request but lets the requester tick it', async () => {
+		const store = useSecretRequestStore()
+		store.createRequest = vi
+			.fn()
+			.mockResolvedValue({ id: 'req-3', token: 'tok-3' })
+		const wrapper = mount(SecretRequestCreateDialog, {
+			propsData: {
+				open: true,
+				secret: { id: 's-3', key: '', login: 'alice', additionalFields: {} },
+			},
+			global: { stubs: ncStubs },
+		})
+
+		const login = wrapper.vm.availableFields.find((f) => f.key === 'login')
+		expect(login.filled).toBe(true)
+		expect(login.locked).toBeFalsy()
+		expect(wrapper.vm.requestedFields).not.toContain('login')
+		expect(wrapper.text()).toContain('(already has a value)')
+
+		const checks = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		const loginCheck = checks.find((c) => c.props('value') === 'login')
+		loginCheck.vm.$emit('update:modelValue', [
+			...wrapper.vm.requestedFields,
+			'login',
+		])
+		await wrapper.vm.$nextTick()
+		wrapper.vm.expiresAt = '2026-12-31T23:59'
+		await wrapper.vm.submit()
+
+		expect(store.createRequest.mock.calls[0][0].requestedFields).toContain(
+			'login',
+		)
+	})
+
 	it('detects filled additional-field members from the decrypted blob', () => {
 		const wrapper = mount(SecretRequestCreateDialog, {
 			propsData: {

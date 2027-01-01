@@ -14,6 +14,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SecretEditDialog from '../../src/dialogs/SecretEditDialog.vue'
+import { withMergedPendingIds } from '../../src/offline/mergedPending.js'
 import { ShareSaveError } from '../../src/services/shareSave.js'
 import { useOfflineStore } from '../../src/store/modules/offline.js'
 import { useSecretStore } from '../../src/store/modules/secret.js'
@@ -313,6 +314,37 @@ describe('SecretEditDialog — share save', () => {
 		expect(log.saves.map((s) => s.baseUpdatedAt)).toEqual([SAVED_AT])
 		expect(waiting().exists()).toBe(false)
 		expect(wrapper.emitted('saved')).toBeTruthy()
+	})
+
+	it('queued offline, names the fills of the copy it edited, not of the one the store opened since', async () => {
+		useSessionStore().certificate = RSA4096_PUBLIC_KEY_SPKI_PEM
+		const store = useSecretStore()
+		const wrapper = await mountEdited({
+			fetchSecret: async () => ({
+				...OPEN_WITH_PENDING,
+				additionalFields: { pin: '1234' },
+				pendingAdditionalFields: ['fill-1'],
+			}),
+		})
+		store.currentSecret = {
+			...OPEN_WITH_PENDING,
+			additionalFields: { pin: '1234', puk: '5678' },
+			pendingAdditionalFields: ['fill-1', 'fill-2'],
+			mergedPending: 2,
+		}
+		const offline = useOfflineStore()
+		offline.servedFromCache = true
+		const enqueue = vi
+			.spyOn(offline, 'enqueue')
+			.mockImplementation(async (change) => change)
+		wrapper.vm.additionalFields = [{ name: 'pin', value: '4321' }]
+
+		await wrapper.vm.submit()
+
+		const { body } = enqueue.mock.calls[0][0]
+		const named = await withMergedPendingIds({ mergedPending: 1 }, ['fill-1'])
+		expect(body.mergedPending).toBe(1)
+		expect(body.mergedPendingIds).toEqual(named.mergedPendingIds)
 	})
 
 	it('saves the merged count of the secret it edited, not of the one the store opened since', async () => {

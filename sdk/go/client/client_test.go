@@ -166,14 +166,15 @@ func TestDiscoverDoesNotFallBackOnOtherErrors(t *testing.T) {
 }
 
 // TestDefaultAudienceIsTheCanonicalOne pins the fallback audience to the
-// server's AudiencePolicy::CANONICAL_AUDIENCE, not the pre-rename name.
+// server's CANONICAL_AUDIENCE, not the pre-rename name. The constant lives on
+// AudiencePolicyInterface since the kernel contracts refactor.
 func TestDefaultAudienceIsTheCanonicalOne(t *testing.T) {
-	src, err := os.ReadFile("../../../lib/Service/AudiencePolicy.php")
+	src, err := os.ReadFile("../../../lib/Kernel/Contracts/AudiencePolicyInterface.php")
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := `CANONICAL_AUDIENCE = '` + DefaultAudience + `'`
 	if !strings.Contains(string(src), want) {
-		t.Errorf("AudiencePolicy.php does not declare %s", want)
+		t.Errorf("AudiencePolicyInterface.php does not declare %s", want)
 	}
 }

@@ -168,12 +168,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import AdditionalFieldsEditor from '../components/AdditionalFieldsEditor.vue'
 import AdditionalUrlsField from '../components/AdditionalUrlsField.vue'
@@ -461,15 +456,40 @@ export default {
 				return !this.saving && !this.filesBusy
 			}
 			return (
+				this.editable
+				&& this.name.trim() !== ''
+				&& this.policyVerdict.compliant
+				&& this.totpError === ''
+				&& this.fieldsFit
+			)
+		},
+
+		/**
+		 * Whether the dialog is in a state that accepts a save: loaded, idle,
+		 * not view-only, and no listed file left that can no longer be added.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		editable() {
+			return (
 				!this.loading
 				&& !this.saving
 				&& !this.viewOnly
 				// Listed files that can no longer be added must be removed first.
 				&& (this.canAddFiles || this.pendingFiles === 0)
-				&& this.name.trim() !== ''
-				&& this.policyVerdict.compliant
-				&& this.totpError === ''
-				&& valuesFit(
+			)
+		},
+
+		/**
+		 * Whether every changed custom field and typed field fits its schema.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-value-must-fit-its-schema
+		 */
+		fieldsFit() {
+			return (
+				valuesFit(
 					this.changedMembers,
 					this.changedTypedFields,
 					this.typedValues,
@@ -830,6 +850,7 @@ export default {
 					}
 					updated = await store.updateSecret(this.secretId, diff, {
 						baseUpdatedAt: o.updatedAt,
+						mergedFrom: o.pendingAdditionalFields,
 						sourceBaseUpdatedAt,
 						withoutUnreachable: options?.withoutUnreachable ?? [],
 						onWait,

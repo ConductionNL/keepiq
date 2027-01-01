@@ -34,6 +34,7 @@ use Throwable;
  * @extends QBMapper<SecretTag>
  */
 class SecretTagMapper extends QBMapper {
+	use ChildRowWrites;
 	/**
 	 * Constructor for SecretTagMapper.
 	 *
@@ -61,13 +62,7 @@ class SecretTagMapper extends QBMapper {
 	public function findTagsBySecretIds(string $ownerId, array $secretIds): array {
 		$tags = [];
 		foreach (array_chunk(array_values(array_unique($secretIds)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('secret_id', 'tag')
-				->from($this->getTableName())
-				->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)))
-				->andWhere($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->orderBy('tag', 'ASC');
-			$result = $qb->executeQuery();
+			$result = $this->tagQuery(ownerId: $ownerId, secretIds: $chunk)->executeQuery();
 			while (($row = $result->fetch()) !== false) {
 				$tags[(string)$row['secret_id']][] = (string)$row['tag'];
 			}
@@ -77,6 +72,25 @@ class SecretTagMapper extends QBMapper {
 
 		return $tags;
 	}//end findTagsBySecretIds()
+
+	/**
+	 * The query for the tags a holder put on some rows, ordered by tag.
+	 *
+	 * @param string   $ownerId   The holder
+	 * @param string[] $secretIds The rows
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function tagQuery(string $ownerId, array $secretIds): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('secret_id', 'tag')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)))
+			->andWhere($qb->expr()->in('secret_id', $qb->createNamedParameter($secretIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->orderBy('tag', 'ASC');
+
+		return $qb;
+	}//end tagQuery()
 
 	/**
 	 * Replace the tags on one of the holder's rows, in one transaction.
@@ -92,22 +106,18 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function replaceForSecret(string $secretId, string $ownerId, array $tags): void {
-		$this->db->beginTransaction();
-		try {
-			$this->deleteBySecret(secretId: $secretId);
-			foreach ($tags as $tag) {
-				$row = new SecretTag();
-				$row->setSecretId($secretId);
-				$row->setOwnerId($ownerId);
-				$row->setTag($tag);
-				$this->insert(entity: $row);
+		$this->replaceSecretRows(
+			secretId: $secretId,
+			insertNew: function () use ($secretId, $ownerId, $tags): void {
+				foreach ($tags as $tag) {
+					$row = new SecretTag();
+					$row->setSecretId($secretId);
+					$row->setOwnerId($ownerId);
+					$row->setTag($tag);
+					$this->insert(entity: $row);
+				}
 			}
-
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
+		);
 	}//end replaceForSecret()
 
 	/**
@@ -155,11 +165,7 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 
 	/**
@@ -172,10 +178,6 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function deleteByOwner(string $ownerId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'owner_id', value: $ownerId);
 	}//end deleteByOwner()
 }//end class

@@ -177,6 +177,12 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 				'trait, so $secretMapper is the using class\'s SecretMapper; loads the source of a row ShareRowJudge::forCopy() trusted',
 			],
 		],
+		'Service/ReadsSecretLabel.php' => [
+			'findById' => [
+				1,
+				'trait, so $secretMapper is the using class\'s SecretMapper; reads a secret\'s name and type for the link page, never a share row',
+			],
+		],
 		'Service/ShareRequestService.php' => [
 			'findBySourceSecretAndTargetUser' => [2, 'existence check before a share request; reads no copy and follows no row'],
 		],
@@ -214,6 +220,7 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 			'findBySourceSecret' => [2, 'revoke-all and cascade: each row is judged (refuseUnjudged/heldBack) before its copy is deleted'],
 			'findById' => [1, 'revoke of one row: ShareQuarantineScanner::assertNotHeldBack() judges it first'],
 			'findQuarantinedById' => [1, 'refuseQuarantined(): tells the source\'s owner the row is held back (409); deletes nothing'],
+			'findByTargetUserAndSuite' => [1, 'deleteCopiesUnderSuite(): a revoked suite deletes the recipient\'s copies sealed under it, held-back rows included; each copy is checked with isHeldByTarget()'],
 		],
 		'Service/ShareRestrictionResolver.php' => [
 			'findBySourceSecret' => [1, 'resolveTargets() judges each row (heldBack) before its copy is written'],

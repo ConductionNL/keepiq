@@ -108,6 +108,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'attachment_user_quota_bytes',
 			'favicon_service_url',
 			'site_preview_service_url',
+			'ios_team_id',
 		],
 		'applications' => [
 			'lease_default_ttl_seconds',
@@ -154,14 +155,14 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 *
 	 * @var int[]
 	 */
-	public const EXTENSION_IDLE_CHOICES = [1, 5, 15, 30, 60, 240];
+	public const EXTENSION_IDLE_CHOICES = ExtensionSettings::IDLE_CHOICES;
 
 	/**
 	 * The extension idle maximum when the administrator set none.
 	 *
 	 * @var int
 	 */
-	public const EXTENSION_MAX_IDLE_DEFAULT = 240;
+	public const EXTENSION_MAX_IDLE_DEFAULT = ExtensionSettings::MAX_IDLE_DEFAULT;
 
 	/**
 	 * The org password policy.
@@ -176,6 +177,27 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @var TrustedExtensionOrigins
 	 */
 	private TrustedExtensionOrigins $extensionOrigins;
+
+	/**
+	 * The browser-extension settings (idle lock maximum, passkey origins).
+	 *
+	 * @var ExtensionSettings
+	 */
+	private ExtensionSettings $extensionSettings;
+
+	/**
+	 * The attachment size limits and the trash retention.
+	 *
+	 * @var StorageLimitSettings
+	 */
+	private StorageLimitSettings $storageLimits;
+
+	/**
+	 * The machine lease policy.
+	 *
+	 * @var MachineLeaseSettings
+	 */
+	private MachineLeaseSettings $leaseConfig;
 
 	/**
 	 * Constructor for the AdminSettingsService.
@@ -202,12 +224,27 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		?TrustedExtensionOrigins $extensionOrigins = null,
 	) {
 		$this->extensionOrigins = ($extensionOrigins ?? new TrustedExtensionOrigins(appConfig: $appConfig));
-		$this->policyService = ($policyService ?? new PasswordPolicyService(
-			appConfig: $appConfig,
+		$this->extensionSettings = new ExtensionSettings(appConfig: $appConfig, origins: $this->extensionOrigins);
+		$this->storageLimits = new StorageLimitSettings(appConfig: $appConfig);
+		$this->leaseConfig = new MachineLeaseSettings(appConfig: $appConfig);
+		$this->policyService = ($policyService ?? $this->defaultPolicyService(userSession: $userSession, eventDispatcher: $eventDispatcher));
+	}//end __construct()
+
+	/**
+	 * The org password policy built from the app config, when none is injected.
+	 *
+	 * @param IUserSession          $userSession     The user session (audit actor)
+	 * @param IEventDispatcher|null $eventDispatcher The audit dispatcher (policy changes)
+	 *
+	 * @return PasswordPolicyService
+	 */
+	private function defaultPolicyService(IUserSession $userSession, ?IEventDispatcher $eventDispatcher): PasswordPolicyService {
+		return new PasswordPolicyService(
+			appConfig: $this->appConfig,
 			userSession: $userSession,
 			eventDispatcher: $eventDispatcher,
-		));
-	}//end __construct()
+		);
+	}//end defaultPolicyService()
 
 	/**
 	 * Get admin-scoped settings (implement-dashboard-settings §1.3).
@@ -226,7 +263,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->policyService->readAdminPolicyKeys(),
 			$this->leaseAndDeviceSettings(),
 			$this->offlineSettings(),
-			(new SiteImageSettings(appConfig: $this->appConfig))->read()
+			(new SiteImageSettings(appConfig: $this->appConfig))->read(),
+			(new AppLinkSettings(appConfig: $this->appConfig))->read()
 		);
 
 		return $this->withCaStatus(settings: $settings);
@@ -316,25 +354,16 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function leaseAndDeviceSettings(): array {
-		$appId = AppIdentity::APP_ID;
+		return [...$this->leaseConfig->read(), ...$this->deviceSettings()];
+	}//end leaseAndDeviceSettings()
+
+	/**
+	 * The extension idle, extension passkey and new device approval settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function deviceSettings(): array {
 		return [
-			// Machine leases (machine-secret-leases §2.4).
-			'lease_default_ttl_seconds' => $this->appConfig->getValueInt(
-				$appId,
-				'lease_default_ttl_seconds',
-				900
-			),
-			'lease_max_ttl_seconds' => $this->appConfig->getValueInt(
-				$appId,
-				'lease_max_ttl_seconds',
-				86400
-			),
-			'lease_renewable' => $this->appConfig->getValueBool($appId, 'lease_renewable', true),
-			'lease_revocation_blocks_refetch' => $this->appConfig->getValueBool(
-				$appId,
-				'lease_revocation_blocks_refetch',
-				false
-			),
 			// The longest idle lock delay a user may pick in the browser extension.
 			'extension_max_idle_minutes' => $this->extensionMaxIdleMinutes(),
 			// Extension passkeys: the switch, the admin-added origins and the pinned store origins.
@@ -342,9 +371,9 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'extension_passkey_origins' => $this->extensionOrigins->adminOrigins(),
 			'extension_passkey_pinned_origins' => TrustedExtensionOrigins::PINNED_STORE_ORIGINS,
 			// New device approval (crypto-new-device-approval D5), default on.
-			'device_approval_enabled' => $this->appConfig->getValueBool($appId, 'device_approval_enabled', true),
+			'device_approval_enabled' => $this->appConfig->getValueBool(AppIdentity::APP_ID, 'device_approval_enabled', true),
 		];
-	}//end leaseAndDeviceSettings()
+	}//end deviceSettings()
 
 	/**
 	 * The settings with the CA status added: best effort, it never blocks
@@ -504,7 +533,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		switch ($area) {
 			case 'general':
 				$this->updateInstanceSettings(data: $data);
-				$this->updateAttachmentSettings(data: $data);
+				$this->storageLimits->updateAttachments(data: $data);
 				(new SiteImageSettings(appConfig: $this->appConfig))->update(data: $data);
 				return;
 			case 'policies':
@@ -512,11 +541,11 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				$this->policyService->updatePolicySettings(data: $data);
 				$this->updateExpirySettings(data: $data);
 				$this->updateRetentionSettings(data: $data);
-				$this->updateTrashSettings(data: $data);
-				$this->updateExtensionSettings(data: $data);
+				$this->storageLimits->updateTrash(data: $data);
+				$this->extensionSettings->update(data: $data);
 				return;
 			case 'applications':
-				$this->updateLeaseSettings(data: $data);
+				$this->leaseConfig->update(data: $data);
 				return;
 			case 'audit':
 				$this->updateAuditSettings(data: $data);
@@ -551,40 +580,81 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @throws InvalidArgumentException On out-of-bounds values.
 	 */
 	private function updateAuthenticationSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		if (isset($data['min_password_length']) === true) {
-			$length = (int)$data['min_password_length'];
-			if ($length < self::MIN_PASSWORD_LENGTH_MIN || $length > self::MIN_PASSWORD_LENGTH_MAX) {
-				throw new InvalidArgumentException(
-					'min_password_length must be between ' . self::MIN_PASSWORD_LENGTH_MIN
-					. ' and ' . self::MIN_PASSWORD_LENGTH_MAX
-				);
-			}
-
-			$this->appConfig->setValueInt($appId, 'min_password_length', $length);
-		}
-
-		if (isset($data['min_password_score']) === true) {
-			$score = (int)$data['min_password_score'];
-			if (in_array($score, self::VALID_PASSWORD_SCORES, true) === false) {
-				throw new InvalidArgumentException('min_password_score must be 3 or 4');
-			}
-
-			$this->appConfig->setValueInt($appId, 'min_password_score', $score);
-		}
-
-		if (isset($data['default_session_timeout']) === true) {
-			$timeout = (string)$data['default_session_timeout'];
-			if (in_array($timeout, self::VALID_SESSION_TIMEOUTS, true) === false) {
-				throw new InvalidArgumentException(
-					'default_session_timeout must be one of: ' . implode(', ', self::VALID_SESSION_TIMEOUTS)
-				);
-			}
-
-			$this->appConfig->setValueString($appId, 'default_session_timeout', $timeout);
-		}
+		$this->updateMinPasswordLength(data: $data);
+		$this->updateMinPasswordScore(data: $data);
+		$this->updateSessionTimeout(data: $data);
 	}//end updateAuthenticationSettings()
+
+	/**
+	 * Store the minimum password length when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the length is out of bounds.
+	 */
+	private function updateMinPasswordLength(array $data): void {
+		if (isset($data['min_password_length']) === false) {
+			return;
+		}
+
+		$length = (int)$data['min_password_length'];
+		if ($length < self::MIN_PASSWORD_LENGTH_MIN || $length > self::MIN_PASSWORD_LENGTH_MAX) {
+			throw new InvalidArgumentException(
+				'min_password_length must be between ' . self::MIN_PASSWORD_LENGTH_MIN
+				. ' and ' . self::MIN_PASSWORD_LENGTH_MAX
+			);
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'min_password_length', $length);
+	}//end updateMinPasswordLength()
+
+	/**
+	 * Store the minimum password score when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the score is not an allowed one.
+	 */
+	private function updateMinPasswordScore(array $data): void {
+		if (isset($data['min_password_score']) === false) {
+			return;
+		}
+
+		$score = (int)$data['min_password_score'];
+		if (in_array($score, self::VALID_PASSWORD_SCORES, true) === false) {
+			throw new InvalidArgumentException('min_password_score must be 3 or 4');
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'min_password_score', $score);
+	}//end updateMinPasswordScore()
+
+	/**
+	 * Store the default session timeout when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the timeout is not an allowed one.
+	 */
+	private function updateSessionTimeout(array $data): void {
+		if (isset($data['default_session_timeout']) === false) {
+			return;
+		}
+
+		$timeout = (string)$data['default_session_timeout'];
+		if (in_array($timeout, self::VALID_SESSION_TIMEOUTS, true) === false) {
+			throw new InvalidArgumentException(
+				'default_session_timeout must be one of: ' . implode(', ', self::VALID_SESSION_TIMEOUTS)
+			);
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'default_session_timeout', $timeout);
+	}//end updateSessionTimeout()
 
 	/**
 	 * Instance-wide switches: CA renewal, breach checking and the offline
@@ -593,8 +663,6 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @param array<string,mixed> $data The admin-settings input
 	 *
 	 * @return void
-	 *
-	 * @throws InvalidArgumentException On out-of-bounds values.
 	 */
 	private function updateInstanceSettings(array $data): void {
 		$appId = AppIdentity::APP_ID;
@@ -611,18 +679,30 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
 		}
 
-		if (isset($data['offline_cache_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'offline_cache_enabled', (bool)$data['offline_cache_enabled']);
-		}
-
-		if (isset($data['device_approval_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'device_approval_enabled', (bool)$data['device_approval_enabled']);
-		}
-
-		if (isset($data['offline_edits_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'offline_edits_enabled', (bool)$data['offline_edits_enabled']);
-		}
+		(new AppLinkSettings(appConfig: $this->appConfig))->update(data: $data);
+		$this->updateOfflineSwitches(data: $data);
 	}//end updateInstanceSettings()
+
+	/**
+	 * The offline cache, device approval and offline edit switches.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 */
+	private function updateOfflineSwitches(array $data): void {
+		$switches = [
+			'offline_cache_enabled',
+			'device_approval_enabled',
+			'offline_edits_enabled',
+		];
+
+		foreach ($switches as $key) {
+			if (isset($data[$key]) === true) {
+				$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)$data[$key]);
+			}
+		}
+	}//end updateOfflineSwitches()
 
 	/**
 	 * Audit retention (add-secret-audit-trail §4.2) and the flow trigger groups.
@@ -720,43 +800,6 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	}//end updateExpirySettings()
 
 	/**
-	 * Machine-lease policy (machine-secret-leases §2.4): a 60-second floor
-	 * keeps a lease meaningful; max must not undercut default.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On out-of-bounds values.
-	 */
-	private function updateLeaseSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		foreach (['lease_default_ttl_seconds', 'lease_max_ttl_seconds'] as $leaseKey) {
-			if (isset($data[$leaseKey]) === true) {
-				$ttl = (int)$data[$leaseKey];
-				if ($ttl < 60) {
-					throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
-				}
-
-				$this->appConfig->setValueInt($appId, $leaseKey, $ttl);
-			}
-		}
-
-		if (isset($data['lease_renewable']) === true) {
-			$this->appConfig->setValueBool($appId, 'lease_renewable', (bool)$data['lease_renewable']);
-		}
-
-		if (isset($data['lease_revocation_blocks_refetch']) === true) {
-			$this->appConfig->setValueBool(
-				$appId,
-				'lease_revocation_blocks_refetch',
-				(bool)$data['lease_revocation_blocks_refetch']
-			);
-		}
-	}//end updateLeaseSettings()
-
-	/**
 	 * Version retention (secret-version-history §4.1). A floor of 1 kept
 	 * version preserves restorability; days 0 = unlimited age.
 	 *
@@ -789,137 +832,14 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	}//end updateRetentionSettings()
 
 	/**
-	 * Attachment limits (encrypted-attachments §2.5), in stored CIPHERTEXT
-	 * bytes, which is what actually consumes disk.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On a non-positive byte count.
-	 */
-	private function updateAttachmentSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		if (isset($data['attachment_max_bytes']) === true) {
-			$maxBytes = (int)$data['attachment_max_bytes'];
-			if ($maxBytes < 1) {
-				throw new InvalidArgumentException('attachment_max_bytes must be a positive byte count');
-			}
-
-			$this->appConfig->setValueInt($appId, 'attachment_max_bytes', $maxBytes);
-		}
-
-		if (isset($data['attachment_user_quota_bytes']) === true) {
-			$quota = (int)$data['attachment_user_quota_bytes'];
-			if ($quota < 1) {
-				throw new InvalidArgumentException('attachment_user_quota_bytes must be a positive byte count');
-			}
-
-			$this->appConfig->setValueInt($appId, 'attachment_user_quota_bytes', $quota);
-		}
-	}//end updateAttachmentSettings()
-
-	/**
-	 * Validate and persist the trash retention (vault-trash-and-archive D4).
-	 *
-	 * @param array<string,mixed> $data The input data
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the retention is outside 1 to 365 days.
-	 *
-	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
-	 */
-	private function updateTrashSettings(array $data): void {
-		if (isset($data['trash_retention_days']) === false) {
-			return;
-		}
-
-		$days = (int)$data['trash_retention_days'];
-		if ($days < SecretTrashService::RETENTION_MIN || $days > SecretTrashService::RETENTION_MAX) {
-			throw new InvalidArgumentException('trash_retention_days must be between 1 and 365');
-		}
-
-		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'trash_retention_days', $days);
-	}//end updateTrashSettings()
-
-	/**
 	 * The administrator maximum for the extension idle lock delay, in
-	 * minutes. A stored value outside the offered delays falls back to the
-	 * default, so a hand-edited config never switches the idle lock off.
+	 * minutes (see {@see ExtensionSettings::maxIdleMinutes()}).
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/specs/browser-extension-autofill/spec.md#requirement-user-chosen-idle-lock-period-with-an-administrator-maximum
 	 */
 	public function extensionMaxIdleMinutes(): int {
-		$minutes = $this->appConfig->getValueInt(
-			AppIdentity::APP_ID,
-			'extension_max_idle_minutes',
-			self::EXTENSION_MAX_IDLE_DEFAULT
-		);
-		if (in_array($minutes, self::EXTENSION_IDLE_CHOICES, true) === false) {
-			return self::EXTENSION_MAX_IDLE_DEFAULT;
-		}
-
-		return $minutes;
+		return $this->extensionSettings->maxIdleMinutes();
 	}//end extensionMaxIdleMinutes()
-
-	/**
-	 * Persist the extension idle maximum: one of the offered delays.
-	 *
-	 * @param array<string,mixed> $data The input data
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the value is not an offered delay.
-	 *
-	 * @spec openspec/specs/browser-extension-autofill/spec.md#requirement-user-chosen-idle-lock-period-with-an-administrator-maximum
-	 */
-	private function updateExtensionSettings(array $data): void {
-		$this->updateExtensionPasskeySettings(data: $data);
-		if (isset($data['extension_max_idle_minutes']) === false) {
-			return;
-		}
-
-		$minutes = (int)$data['extension_max_idle_minutes'];
-		if (in_array($minutes, self::EXTENSION_IDLE_CHOICES, true) === false) {
-			throw new InvalidArgumentException('extension_max_idle_minutes must be one of 1, 5, 15, 30, 60 or 240');
-		}
-
-		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'extension_max_idle_minutes', $minutes);
-	}//end updateExtensionSettings()
-
-	/**
-	 * Persist the extension passkey switch and the admin-added origins. Each
-	 * origin must be one exact extension origin; an invalid entry refuses
-	 * the whole list, naming the entry.
-	 *
-	 * @param array<string,mixed> $data The input data
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On an invalid switch or origin entry.
-	 *
-	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-extension-ceremonies-pass-only-for-trusted-extension-origins
-	 */
-	private function updateExtensionPasskeySettings(array $data): void {
-		if (array_key_exists('extension_passkey_origins', $data) === true) {
-			$origins = $this->extensionOrigins->validate(entries: $data['extension_passkey_origins']);
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				TrustedExtensionOrigins::ORIGINS_KEY,
-				(string)json_encode($origins)
-			);
-		}
-
-		if (array_key_exists('extension_passkeys_enabled', $data) === true) {
-			if (is_bool($data['extension_passkeys_enabled']) === false) {
-				throw new InvalidArgumentException('extension_passkeys_enabled must be true or false');
-			}
-
-			$this->appConfig->setValueBool(AppIdentity::APP_ID, TrustedExtensionOrigins::ENABLED_KEY, $data['extension_passkeys_enabled']);
-		}
-	}//end updateExtensionPasskeySettings()
 }//end class

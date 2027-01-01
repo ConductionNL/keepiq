@@ -18,6 +18,7 @@ async function local(key: string) {
 
 describe('key store on storage.session', () => {
 	it('stores the bytes in session only and imports a non-extractable key', async () => {
+		// @e2e browser-extension-autofill::key-never-persisted
 		await putKey('a', pkcs8)
 		expect((await browser.storage.session.get('privateKeyPkcs8.a'))['privateKeyPkcs8.a']).toBe(pkcs8)
 		expect(await browser.storage.session.get('unlockedAt.a')).toHaveProperty('unlockedAt.a')

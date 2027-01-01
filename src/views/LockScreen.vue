@@ -815,10 +815,7 @@ export default {
 			} catch (e) {
 				this.error =
 					e?.message
-					|| t(
-						'keepiq',
-						'Passkey unlock failed. Use your master password',
-					)
+					|| t('keepiq', 'Passkey unlock failed. Use your master password')
 				// Same signal for a refused passkey: the lock is still shut,
 				// and the fallback is the same password field below it.
 				this.flashUnlockRejected()

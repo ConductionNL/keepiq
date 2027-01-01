@@ -111,31 +111,23 @@ class FolderMapper extends QBMapper {
 	 * folder ID can be excluded so a folder does not conflict with itself on
 	 * rename, move, or re-parent.
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $parentId The parent folder ID, or null for root level
+	 * @param FolderPlace $place The owner type, the owner and the parent folder (null for root level)
 	 * @param string $name The folder name to check
 	 * @param string|null $excludeId A folder ID to exclude from the check, or null
 	 *
 	 * @return bool True when a conflicting sibling exists
 	 */
-	public function existsInParent(
-		string $ownerType,
-		string $ownerId,
-		?string $parentId,
-		string $name,
-		?string $excludeId = null,
-	): bool {
+	public function existsInParent(FolderPlace $place, string $name, ?string $excludeId = null): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*)'))
 			->from($this->getTableName())
-			->where($qb->expr()->eq('owner_type', $qb->createNamedParameter($ownerType)))
-			->andWhere($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)))
+			->where($qb->expr()->eq('owner_type', $qb->createNamedParameter($place->ownerType)))
+			->andWhere($qb->expr()->eq('owner_id', $qb->createNamedParameter($place->ownerId)))
 			->andWhere($qb->expr()->eq('name', $qb->createNamedParameter($name)));
 
 		$parentPredicate = $qb->expr()->isNull('parent_id');
-		if ($parentId !== null) {
-			$parentPredicate = $qb->expr()->eq('parent_id', $qb->createNamedParameter($parentId));
+		if ($place->parentId !== null) {
+			$parentPredicate = $qb->expr()->eq('parent_id', $qb->createNamedParameter($place->parentId));
 		}
 
 		$qb->andWhere($parentPredicate);
@@ -212,24 +204,33 @@ class FolderMapper extends QBMapper {
 		$guard = 0;
 
 		while ($frontier !== [] && $guard < 10000) {
-			$children = [];
-			foreach ($frontier as $parentId) {
-				foreach ($this->findChildren(parentId: $parentId) as $child) {
-					$childId = $child->getId();
-					if (in_array($childId, $collected, true) === false) {
-						$collected[] = $childId;
-						$children[] = $childId;
-					}
-
-					$guard++;
-				}
-			}
-
-			$frontier = $children;
+			$childIds = $this->childIdsOf(parentIds: $frontier);
+			$guard += count($childIds);
+			$frontier = array_values(array_unique(array_diff($childIds, $collected)));
+			$collected = array_merge($collected, $frontier);
 		}
 
 		return $collected;
 	}//end getSubtreeIds()
+
+	/**
+	 * The IDs of the direct children of each given folder, in order, a child
+	 * listed once per time it is found.
+	 *
+	 * @param string[] $parentIds The folder IDs one level up
+	 *
+	 * @return string[]
+	 */
+	private function childIdsOf(array $parentIds): array {
+		$childIds = [];
+		foreach ($parentIds as $parentId) {
+			foreach ($this->findChildren(parentId: $parentId) as $child) {
+				$childIds[] = $child->getId();
+			}
+		}
+
+		return $childIds;
+	}//end childIdsOf()
 
 	/**
 	 * Delete every folder owned by a user (account-deletion cascade).

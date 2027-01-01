@@ -35,15 +35,18 @@ use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who sees which inventory rows, and who may ask for a renewal checklist.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateLifecycleInventoryTest extends TestCase {
 
-	/** @var SecretMapper&MockObject */
+	/** @var SecretMapper&Stub */
 	private SecretMapper $secretMapper;
 
 	/** @var SecretTypeMapper&MockObject */
@@ -64,11 +67,11 @@ class CertificateLifecycleInventoryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$metadataMapper = $this->createMock(CertificateMetadataMapper::class);
+		$metadataMapper = $this->createStub(CertificateMetadataMapper::class);
 		$metadataMapper->method('findByOwner')->willReturn([]);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
 		$this->secretMapper->method('findByOwner')->willReturn([]);
-		$this->typeMapper = $this->createMock(SecretTypeMapper::class);
+		$this->typeMapper = $this->createStub(SecretTypeMapper::class);
 		$type = new SecretType();
 		$type->setId('type-cert');
 		$this->typeMapper->method('findByName')->willReturn($type);
@@ -84,9 +87,9 @@ class CertificateLifecycleInventoryTest extends TestCase {
 				metadataMapper: $metadataMapper,
 				secretMapper: $this->secretMapper,
 				typeMapper: $this->typeMapper,
-				secretService: $this->createMock(SecretService::class),
+				secretService: $this->createStub(SecretService::class),
 			),
-			issuanceService: $this->createMock(CertificateIssuanceService::class),
+			issuanceService: $this->createStub(CertificateIssuanceService::class),
 			eventDispatcher: null,
 		);
 	}//end setUp()
@@ -182,7 +185,7 @@ class CertificateLifecycleInventoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMemberWithoutASuiteSeesNothing(): void {
-		$this->suiteMapper->method('findActiveByOwner')->with('user', 'carol')->willThrowException(new DoesNotExistException(''));
+		$this->suiteMapper->expects($this->once())->method('findActiveByOwner')->with('user', 'carol')->willThrowException(new DoesNotExistException(''));
 		$this->suiteMapper->expects($this->never())->method('findAllActive');
 		$this->caMapper->expects($this->never())->method('findRoot');
 

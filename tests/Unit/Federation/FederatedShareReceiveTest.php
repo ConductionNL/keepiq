@@ -22,10 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Federation;
 
-use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Federation\KeepiqSecretFederationProvider;
+use OCA\Keepiq\Listener\FederationEventRegistrar;
+use OCA\Keepiq\Service\CloudIdHost;
 use OCA\Keepiq\Service\FederatedShareReceiver;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\NotificationService;
@@ -40,12 +41,15 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\Exceptions\IncomingRequestException;
 use OCP\Security\Signature\IIncomingSignedRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareReceiveTest extends TestCase {
 	use FederationFixtures;
 
@@ -79,7 +83,7 @@ class FederatedShareReceiveTest extends TestCase {
 	 * @return KeepiqSecretFederationProvider
 	 */
 	private function provider(array $partners, ?string $signer): KeepiqSecretFederationProvider {
-		$mapper = $this->createMock(FederatedInboundMapper::class);
+		$mapper = $this->createStub(FederatedInboundMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			function (FederatedInbound $row): FederatedInbound {
 				$this->rows[$row->getId()] = $row;
@@ -97,10 +101,10 @@ class FederatedShareReceiveTest extends TestCase {
 			}
 		);
 
-		$ocm = $this->createMock(IOCMDiscoveryService::class);
+		$ocm = $this->createStub(IOCMDiscoveryService::class);
 		if ($signer === 'bad') {
 			$ocm->method('getIncomingSignedRequest')->willThrowException(new IncomingRequestException('Invalid signature'));
-		} else if ($signer === null) {
+		} elseif ($signer === null) {
 			$ocm->method('getIncomingSignedRequest')->willReturn(null);
 		} else {
 			$signed = $this->createMock(IIncomingSignedRequest::class);
@@ -113,22 +117,23 @@ class FederatedShareReceiveTest extends TestCase {
 			);
 		}
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default) => $this->optIns[$user] ?? $default
 		);
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, ['bob', 'carol'], true));
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'enc(' . $plain . ')');
 		$this->notifications = $this->createMock(NotificationService::class);
 
+		$partnerService = new FederationPartnerService($this->partnerMapper($partners), $this->createStub(IClientService::class), $config);
 		$service = new FederatedShareReceiver(
 			inboundMapper: $mapper,
-			partners: new FederationPartnerService($this->partnerMapper($partners), $this->createMock(IClientService::class), $config),
+			partners: $partnerService,
 			ocmDiscovery: $ocm,
-			cloudIdManager: $this->cloudIdManager(),
+			cloudIdHost: new CloudIdHost(cloudIdManager: $this->cloudIdManager(), partners: $partnerService),
 			userManager: $users,
 			config: $config,
 			crypto: $crypto,
@@ -136,7 +141,7 @@ class FederatedShareReceiveTest extends TestCase {
 			audit: new \OCA\Keepiq\Service\FederatedShareAuditTrail(),
 		);
 
-		return new KeepiqSecretFederationProvider($service, $this->createMock(\OCA\Keepiq\Service\FederatedRemoteChangeService::class));
+		return new KeepiqSecretFederationProvider($service, $this->createStub(\OCA\Keepiq\Service\FederatedRemoteChangeService::class));
 	}
 
 	/**
@@ -199,6 +204,7 @@ class FederatedShareReceiveTest extends TestCase {
 			'unsigned' => [$inbound, null, []],
 			'badly signed' => [$inbound, 'bad', []],
 			'owner on another instance than the signer' => [$inbound, 'cloud.city.example', ['owner' => 'mallory@cloud.evil.example']],
+			'owner whose cloud id has no host' => [$inbound, 'cloud.city.example', ['owner' => 'alice']],
 			'user who did not opt in' => [$inbound, 'cloud.city.example', ['shareWith' => 'carol']],
 			'unknown user' => [$inbound, 'cloud.city.example', ['shareWith' => 'nobody']],
 			'other resource type' => [$inbound, 'cloud.city.example', ['resourceType' => 'file']],
@@ -206,9 +212,7 @@ class FederatedShareReceiveTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusedShareStoresNothingAndTellsNoOne(array $partners, ?string $signer, array $overrides): void {
 		$rows = array_map(fn (array $p) => $this->partner(...$p), $partners);
 		$provider = $this->provider($rows, $signer);
@@ -224,6 +228,16 @@ class FederatedShareReceiveTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->rows);
+	}
+
+	public function testALongResourceNameIsCutAtTheColumnWidth(): void {
+		$provider = $this->provider([$this->partner('cloud.city.example', false, true)], 'cloud.city.example');
+		$share = $this->share();
+		$share->setResourceName(str_repeat('é', 300));
+
+		$id = $provider->shareReceived($share);
+
+		$this->assertSame(str_repeat('é', 255), $this->rows[$id]->getName());
 	}
 
 	public function testTheSameShareIsNotStoredTwice(): void {
@@ -246,7 +260,7 @@ class FederatedShareReceiveTest extends TestCase {
 		$manager->expects($this->once())->method('addCloudFederationProvider')->with(
 			'keepiq-secret',
 			'Keepiq secret',
-			$this->isType('callable'),
+			$this->isCallable(),
 		);
 		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->once())->method('injectFn')->willReturnCallback(

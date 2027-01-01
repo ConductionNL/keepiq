@@ -64,6 +64,23 @@ final class CertificatePem {
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#requirement-an-announced-renewal-is-offered-to-administrators-after-its-signature-checks-out
 	 */
 	public function __construct(string $pem) {
+		$der = $this->decodeBlock(pem: $pem);
+		$certificate = $this->readWhole(der: $der);
+
+		$this->der = $der;
+		$this->certificate = $certificate;
+	}//end __construct()
+
+	/**
+	 * The DER bytes of the one `CERTIFICATE` block that makes up the whole text.
+	 *
+	 * @param string $pem The PEM text
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the text is not exactly one decodable block
+	 */
+	private function decodeBlock(string $pem): string {
 		$block = '/\A\s*-----BEGIN CERTIFICATE-----([A-Za-z0-9+\/=\s]+)-----END CERTIFICATE-----\s*\z/';
 		$der = false;
 		if (preg_match($block, $pem, $match) === 1) {
@@ -74,6 +91,19 @@ final class CertificatePem {
 			throw new InvalidArgumentException('not_one_certificate');
 		}
 
+		return $der;
+	}//end decodeBlock()
+
+	/**
+	 * The certificate OpenSSL reads from a PEM rebuilt from the DER, which must be that certificate and nothing more.
+	 *
+	 * @param string $der The DER bytes
+	 *
+	 * @return OpenSSLCertificate
+	 *
+	 * @throws InvalidArgumentException When the DER is not exactly one certificate
+	 */
+	private function readWhole(string $der): OpenSSLCertificate {
 		$canonical = "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
 		$certificate = $this->withoutDiagnostics(call: static fn () => openssl_x509_read($canonical));
 		// Bytes after the certificate would be hashed but not read, so the certificate must be the whole DER.
@@ -81,9 +111,8 @@ final class CertificatePem {
 			throw new InvalidArgumentException('not_one_certificate');
 		}
 
-		$this->der = $der;
-		$this->certificate = $certificate;
-	}//end __construct()
+		return $certificate;
+	}//end readWhole()
 
 	/**
 	 * The certificate's DER bytes.
@@ -140,13 +169,34 @@ final class CertificatePem {
 			return false;
 		}
 
-		$constraints = (string)($parsed['extensions']['basicConstraints'] ?? '');
-		$keyUsage = $parsed['extensions']['keyUsage'] ?? null;
-		$from = (int)($parsed['validFrom_time_t'] ?? PHP_INT_MAX);
-		$until = (int)($parsed['validTo_time_t'] ?? 0);
-
-		return preg_match('/\bCA:TRUE\b/i', $constraints) === 1
-			&& ($keyUsage === null || str_contains((string)$keyUsage, 'Certificate Sign') === true)
-			&& $from <= $now && $now <= $until;
+		return $this->isCa(extensions: (array)($parsed['extensions'] ?? [])) === true
+			&& $this->isValidAt(parsed: $parsed, now: $now) === true;
 	}//end isCaValidAt()
+
+	/**
+	 * Whether the extensions make a CA certificate: basicConstraints CA:TRUE, and a
+	 * keyUsage, when there is one, that allows signing certificates (RFC 5280 4.2.1.3).
+	 *
+	 * @param array<string,mixed> $extensions The parsed extensions
+	 *
+	 * @return bool
+	 */
+	private function isCa(array $extensions): bool {
+		$keyUsage = ($extensions['keyUsage'] ?? null);
+
+		return preg_match('/\bCA:TRUE\b/i', (string)($extensions['basicConstraints'] ?? '')) === 1
+			&& ($keyUsage === null || str_contains((string)$keyUsage, 'Certificate Sign') === true);
+	}//end isCa()
+
+	/**
+	 * Whether the time lies within the certificate's validity; a missing bound never holds.
+	 *
+	 * @param array<string,mixed> $parsed The parsed certificate
+	 * @param int                 $now    The time, as a Unix timestamp
+	 *
+	 * @return bool
+	 */
+	private function isValidAt(array $parsed, int $now): bool {
+		return (int)($parsed['validFrom_time_t'] ?? PHP_INT_MAX) <= $now && $now <= (int)($parsed['validTo_time_t'] ?? 0);
+	}//end isValidAt()
 }//end class

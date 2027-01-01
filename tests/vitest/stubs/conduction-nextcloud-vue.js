@@ -286,6 +286,22 @@ function currentTheme() {
 	return 'light'
 }
 
+/**
+ * Lazy wrapper stub: a named placeholder that never loads the real component.
+ *
+ * @param {() => Promise<object>} loader Returns the module (unused here).
+ * @param {string} [name] The loaded component's name.
+ * @return {object} The placeholder component.
+ */
+function lazyComponent(loader, name = 'Component') {
+	return {
+		name: `Lazy${name}`,
+		render() {
+			return h('div', { 'data-stub': `Lazy${name}` })
+		},
+	}
+}
+
 export {
 	CnBreadcrumbs,
 	CnDialog,
@@ -298,6 +314,7 @@ export {
 	FOLDER_COLORS,
 	FOLDER_ICONS,
 	folderColorTint,
+	lazyComponent,
 	resolveFolderColor,
 	resolveFolderIcon,
 	searchFolderIcons,

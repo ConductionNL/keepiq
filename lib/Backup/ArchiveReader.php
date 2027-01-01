@@ -44,32 +44,71 @@ class ArchiveReader {
 	 */
 	public function verify(string $zipPath): array {
 		$zip = $this->open(zipPath: $zipPath);
-		$manifest = json_decode((string)$zip->getFromName('manifest.json'), true);
-		if (is_array($manifest) === false || ($manifest['format'] ?? '') !== ArchiveWriter::FORMAT) {
+		try {
+			$manifest = $this->manifestOf(zip: $zip);
+			$files    = (array)($manifest['files'] ?? []);
+			$this->assertEveryTablePresent(files: $files);
+			$this->assertChecksums(zip: $zip, files: $files);
+		} finally {
 			$zip->close();
-			throw new InvalidArgumentException('Not a Keepiq vault backup (no valid manifest)');
 		}
-
-		$files = (array)($manifest['files'] ?? []);
-		foreach (BackupTableRegistry::TABLES as $table) {
-			if (isset($files['tables/' . $table . '.jsonl']) === false) {
-				$zip->close();
-				throw new InvalidArgumentException('The backup has no data for table ' . $table);
-			}
-		}
-
-		foreach ($files as $name => $meta) {
-			$content = $zip->getFromName((string)$name);
-			if ($content === false || hash('sha256', $content) !== ($meta['sha256'] ?? '')) {
-				$zip->close();
-				throw new InvalidArgumentException('Checksum mismatch in ' . $name);
-			}
-		}
-
-		$zip->close();
 
 		return $manifest;
 	}//end verify()
+
+	/**
+	 * The archive's manifest, refused when it is missing or of another format.
+	 *
+	 * @param ZipArchive $zip The open archive
+	 *
+	 * @return array<string,mixed> The manifest
+	 *
+	 * @throws InvalidArgumentException When the archive has no valid manifest
+	 */
+	private function manifestOf(ZipArchive $zip): array {
+		$manifest = json_decode((string)$zip->getFromName('manifest.json'), true);
+		if (is_array($manifest) === false || ($manifest['format'] ?? '') !== ArchiveWriter::FORMAT) {
+			throw new InvalidArgumentException('Not a Keepiq vault backup (no valid manifest)');
+		}
+
+		return $manifest;
+	}//end manifestOf()
+
+	/**
+	 * Refuse a manifest that lists no data file for one of the backed-up tables.
+	 *
+	 * @param array<array-key,mixed> $files The manifest's files, by name
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a table has no data file
+	 */
+	private function assertEveryTablePresent(array $files): void {
+		foreach (BackupTableRegistry::TABLES as $table) {
+			if (isset($files['tables/' . $table . '.jsonl']) === false) {
+				throw new InvalidArgumentException('The backup has no data for table ' . $table);
+			}
+		}
+	}//end assertEveryTablePresent()
+
+	/**
+	 * Refuse an archive in which a listed file is missing or differs from its recorded checksum.
+	 *
+	 * @param ZipArchive             $zip   The open archive
+	 * @param array<array-key,mixed> $files The manifest's files, by name
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a file is missing or changed
+	 */
+	private function assertChecksums(ZipArchive $zip, array $files): void {
+		foreach ($files as $name => $meta) {
+			$content = $zip->getFromName((string)$name);
+			if ($content === false || hash('sha256', $content) !== ($meta['sha256'] ?? '')) {
+				throw new InvalidArgumentException('Checksum mismatch in ' . $name);
+			}
+		}
+	}//end assertChecksums()
 
 	/**
 	 * The stored rows of one table.

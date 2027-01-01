@@ -44,6 +44,8 @@ use Throwable;
  * (auto-approval), approve and reject are gated behind the caller-supplied
  * `$isAdmin` flag, which the controller resolves from the IUserSession +
  * IGroupManager and forwards.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Registering joins the mapper, hooks, audit, notifications and the NewApplication it is given.
  */
 class ApplicationLifecycleService {
 	use SuppressesDiagnostics;
@@ -96,10 +98,7 @@ class ApplicationLifecycleService {
 	 * is stored verbatim on pending rows and validated/processed when the
 	 * full build cycle ships EncryptionSuite provisioning.
 	 *
-	 * @param string $name The human-readable name
-	 * @param string|null $description Optional free-form description
-	 * @param string $type Application type (internal|external)
-	 * @param string|null $csr Optional PKCS#10 CSR (stored on pending rows)
+	 * @param NewApplication $application The name, description, type and CSR asked for
 	 * @param string|null $userId The Nextcloud user creating the row
 	 * @param bool $isAdmin Whether the caller is an admin
 	 *
@@ -109,23 +108,19 @@ class ApplicationLifecycleService {
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-3.2
 	 */
-	public function register(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application {
-		$this->assertRegistrable(name: $name, type: $type, csr: $csr, isAdmin: $isAdmin);
+	public function register(NewApplication $application, ?string $userId, bool $isAdmin): Application {
+		$csr = $application->csr;
+		$this->assertRegistrable(name: $application->name, type: $application->type, csr: $csr, isAdmin: $isAdmin);
 
 		$persisted = $this->mapper->insert(
 			$this->buildApplicationRow(
-				name: $name,
-				description: $description,
-				type: $type,
-				csr: $csr,
-				userId: $userId,
+				fields: [
+					'name' => $application->name,
+					'description' => $application->description,
+					'type' => $application->type,
+					'csr' => $csr,
+					'registeredBy' => $userId,
+				],
 				isAdmin: $isAdmin
 			)
 		);
@@ -169,9 +164,7 @@ class ApplicationLifecycleService {
 		// (if any) at approval time too, so a malformed or weak CSR
 		// surfaced before the EncryptionSuite signer ever runs.
 		$storedCsr = $entity->getCsr();
-		if ($storedCsr !== null && $storedCsr !== '') {
-			$this->validateCsr(csr: $storedCsr);
-		}
+		$this->validateCsrIfPresent(csr: $storedCsr);
 
 		$entity->setStatus(Application::STATUS_ACTIVE);
 		$entity->setApprovedBy($adminUserId);
@@ -268,45 +261,51 @@ class ApplicationLifecycleService {
 			throw new InvalidArgumentException(message: 'type must be internal or external');
 		}
 
-		if ($isAdmin === true && $csr !== null && $csr !== '') {
-			$this->validateCsr(csr: $csr);
+		if ($isAdmin === true) {
+			$this->validateCsrIfPresent(csr: $csr);
 		}
 	}//end assertRegistrable()
+
+	/**
+	 * Validate a CSR when one was supplied; none is not an error here.
+	 *
+	 * @param string|null $csr The PKCS#10 CSR, or null or empty when none was supplied
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On a malformed or weak CSR
+	 */
+	private function validateCsrIfPresent(?string $csr): void {
+		if ($csr !== null && $csr !== '') {
+			$this->validateCsr(csr: $csr);
+		}
+	}//end validateCsrIfPresent()
 
 	/**
 	 * Build the unpersisted Application row. An admin registration is active
 	 * and self-approved on the spot; every other registration is pending.
 	 *
-	 * @param string $name The application name
-	 * @param string|null $description The application description
-	 * @param string $type The application type
-	 * @param string|null $csr The PKCS#10 CSR, when supplied
-	 * @param string|null $userId The registering user, or null when anonymous
-	 * @param bool $isAdmin Whether the registrant is an admin
+	 * @param array{name:string,description:?string,type:string,csr:?string,registeredBy:?string} $fields  The name,
+	 *        description, type, CSR and the registering user (null when anonymous)
+	 * @param bool                                                                                 $isAdmin Whether the
+	 *        registrant is an admin
 	 *
 	 * @return Application
 	 */
-	private function buildApplicationRow(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application {
+	private function buildApplicationRow(array $fields, bool $isAdmin): Application {
 		$entity = new Application();
 		$entity->setId(Uuid::uuid4()->toString());
-		$entity->setName($name);
-		$entity->setDescription($description);
-		$entity->setType($type);
-		$entity->setCsr($csr);
-		$entity->setRegisteredBy($userId);
+		$entity->setName($fields['name']);
+		$entity->setDescription($fields['description']);
+		$entity->setType($fields['type']);
+		$entity->setCsr($fields['csr']);
+		$entity->setRegisteredBy($fields['registeredBy']);
 		$entity->setCreatedAt(new DateTime());
 
 		$entity->setStatus(Application::STATUS_PENDING);
 		if ($isAdmin === true) {
 			$entity->setStatus(Application::STATUS_ACTIVE);
-			$entity->setApprovedBy($userId);
+			$entity->setApprovedBy($fields['registeredBy']);
 			$entity->setApprovedAt(new DateTime());
 		}
 
@@ -325,15 +324,7 @@ class ApplicationLifecycleService {
 	 * @return void
 	 */
 	private function runPostRegistrationHooks(Application $persisted, ?string $csr, ?string $userId): void {
-		// §9.1 — Provision an EncryptionSuite for any application that
-		// becomes active immediately (admin auto-approval with CSR).
-		// Pending rows wait for the admin approval path to call
-		// `provision()` above. The hook is best-effort: suite provisioning
-		// failure logs + leaves the row active but suite-less; the admin
-		// queue can retry via re-approval.
-		if ($persisted->isActive() === true && $csr !== null && $csr !== '') {
-			$this->suiteProvisioner->provision(applicationId: $persisted->getId(), csr: $csr);
-		}
+		$this->provisionSuiteWhenActive(persisted: $persisted, csr: $csr);
 
 		$this->logger->info(
 			'Registered application ' . $persisted->getId() . ' (' . $persisted->getName() . ') status=' . $persisted->getStatus(),
@@ -352,6 +343,25 @@ class ApplicationLifecycleService {
 			$this->dispatchAdminPendingNotification(application: $persisted, registeredBy: $userId);
 		}
 	}//end runPostRegistrationHooks()
+
+	/**
+	 * Provision an EncryptionSuite for an application that became active at once.
+	 *
+	 * §9.1: an admin auto-approval with a CSR. Pending rows wait for the admin
+	 * approval path to call `provision()`. The hook is best-effort: a
+	 * provisioning failure logs and leaves the row active but suite-less; the
+	 * admin queue can retry via re-approval.
+	 *
+	 * @param Application $persisted The persisted application row
+	 * @param string|null $csr The PKCS#10 CSR, when supplied
+	 *
+	 * @return void
+	 */
+	private function provisionSuiteWhenActive(Application $persisted, ?string $csr): void {
+		if ($persisted->isActive() === true && $csr !== null && $csr !== '') {
+			$this->suiteProvisioner->provision(applicationId: $persisted->getId(), csr: $csr);
+		}
+	}//end provisionSuiteWhenActive()
 
 	/**
 	 * Notify every admin that a pending application is waiting for

@@ -84,9 +84,13 @@ class LeasePolicyService {
 			// No override — instance defaults apply.
 		}
 
+		$maxTtl = max(60, $maxTtl);
+
+		// The maximum bounds every grant, the default one included: a stricter
+		// per-application maximum must not be outlived by the inherited default.
 		return [
-			'defaultTtl' => max(60, $defaultTtl),
-			'maxTtl' => max(60, $maxTtl),
+			'defaultTtl' => min(max(60, $defaultTtl), $maxTtl),
+			'maxTtl' => $maxTtl,
 			'renewable' => $renewable,
 			'blockOnRevoke' => $this->appConfig->getValueBool($appId, 'lease_revocation_blocks_refetch', false),
 		];
@@ -143,14 +147,12 @@ class LeasePolicyService {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException On non-positive TTLs
+	 * @throws InvalidArgumentException On TTLs under 60 seconds, or a default above the maximum
 	 *
 	 * @spec openspec/changes/machine-secret-leases/specs/machine-secret-leases/spec.md
 	 */
 	public function setPolicyOverride(string $applicationId, ?int $defaultTtl, ?int $maxTtl, ?bool $renewable): void {
-		if (($defaultTtl !== null && $defaultTtl < 60) || ($maxTtl !== null && $maxTtl < 60)) {
-			throw new InvalidArgumentException('Lease TTLs must be at least 60 seconds');
-		}
+		$this->assertValidTtls(defaultTtl: $defaultTtl, maxTtl: $maxTtl);
 
 		$this->policyMapper->upsert(
 			applicationId: $applicationId,
@@ -159,4 +161,35 @@ class LeasePolicyService {
 			renewable: $renewable,
 		);
 	}//end setPolicyOverride()
+
+	/**
+	 * Refuse TTLs under 60 seconds and a default above the maximum.
+	 *
+	 * @param int|null $defaultTtl Default TTL seconds
+	 * @param int|null $maxTtl Max TTL seconds
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an invalid TTL pair
+	 */
+	private function assertValidTtls(?int $defaultTtl, ?int $maxTtl): void {
+		if ($this->belowMinimum(ttl: $defaultTtl) === true || $this->belowMinimum(ttl: $maxTtl) === true) {
+			throw new InvalidArgumentException('Lease TTLs must be at least 60 seconds');
+		}
+
+		if ($maxTtl !== null && ($defaultTtl ?? 0) > $maxTtl) {
+			throw new InvalidArgumentException('The default lease TTL cannot exceed the maximum TTL');
+		}
+	}//end assertValidTtls()
+
+	/**
+	 * Whether a TTL is set and under the 60 second minimum.
+	 *
+	 * @param int|null $ttl The TTL seconds
+	 *
+	 * @return bool
+	 */
+	private function belowMinimum(?int $ttl): bool {
+		return $ttl !== null && $ttl < 60;
+	}//end belowMinimum()
 }//end class

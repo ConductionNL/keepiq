@@ -1,0 +1,155 @@
+{
+  "items": [
+    {
+      "id": "6c0000000000000000000001",
+      "vaultId": "6a0000000000000000000001",
+      "folderId": "6b0000000000000000000002",
+      "passwordEncrypted": "amt4cwv48xb6pp1h5xppgh35cdp64t38b9a4mdkee5d38nvj5x3magku9h0mgdufb8u7ef8",
+      "keyEncrypted": "amt4cwv48xb6pp1h7564jhbc9x84ry27d0qk2maeatappnup85366njn713q6ua9dgwqjc2m8cqppuu38nak6e9g8hkqacb19xh4jwj29tn7mhhjenqk8d2qetq7ekkqcn97gcbq91rqaw3fat8q0uauf5bk4xj99wr56p3r84u58t2cchwqmvauet6nghk2ahm4cy36ct1qmwbp9djmuy225d5pgv2qe59pmvv5anr7ce37f9ujyutpb4tppn9kax5ppxa3d1u6abtfewyg",
+      "customs": [
+        {
+          "name": "amt4cwv48xb6pp1h75tp8tkt89p64ykjd0wkaxjr5d262gu3exv36tum71r2ytbrahbk0f8",
+          "type": "amt4cwv48xb6pp1h70r66ga9e1n7mxunanpq6dkcdrt2pmau9hr7jxue75aqgbuu858m2f8",
+          "value": "amt4cwv48xb6pp1h5xd48d2d6crnjw2c91wnavkr8dpkax3hc5mm2w2j94qmyu2rdxnjphtk99cm6gukb8u68t2k6dp70tvadx3mgjr"
+        },
+        {
+          "name": "amt4cwv48xb6pp1h717kje3qewtnauancxx3cnac9hjqae3bedcppnjjah4mumhkehp52f8",
+          "type": "amt4cwv48xb6pp1h71nmemk2dtk50dueanuk0kv8c51kchv6dx250tb4b11p8wabd56mjf8",
+          "value": "amt4cwv48xb6pp1h5d34artqahqqagv891m6rpb4a0nncj31cnb6wj9h6136udv7dn9maf8"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000001",
+          "encryptedKey": "amt4cwv48xb6pp1h71jkjxkgc5r6cyj4dn134daqe1d56tubb937ccaje9538h3dc5tnae396tu6mmv8ah238htk6ha64w2bd1tngvae8xv7ankde0rmem3e60v4ryhtb8uk6mk2b1d5mtbe7196erj7cd87ae9f90wjpc3r6xn5mkufegumjp9g5x6n2uu7ehqqceabc8v4gxvr6tuq6nbpc9k66pjk8xw7ghv99tq3akb86xm6cpagata6ywk899mnch1t8n53jrb560yg",
+          "name": "relay-cert.der"
+        }
+      ],
+      "name": "SMTP relay",
+      "login": "relay@example.test",
+      "url": "smtp://mail.example.test",
+      "urls": [
+        "smtp://mail.example.test",
+        "smtps://backup.example.test"
+      ],
+      "description": "Primary outbound relay.",
+      "tags": [
+        "mail",
+        "infra"
+      ],
+      "fieldsOrder": null,
+      "isDeleted": false,
+      "color": 0,
+      "isFavorite": false,
+      "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+    },
+    {
+      "id": "6c0000000000000000000002",
+      "vaultId": "6a0000000000000000000001",
+      "folderId": null,
+      "passwordEncrypted": "amt4cwv48xb6pp1h71q34whp5x25gyjf9tbn6cac9tp32kar8xd5jm3e9ct3awuj74rk0f8",
+      "keyEncrypted": "amt4cwv48xb6pp1h5x6qmybc9dpp8xb96tq6ppbt9np4jhtmct93aavq658nmxhr8d8kewtf65a2ygb4ad1qjctrb56mjpj36tajpju285h46m3beh77actj65qnekvh71bkjp3adx630hbfa91k6tap613pyv2genhq6atkb5a7etbr9mwngc9b8d172rjt9gnm2htgax1muj399gt32nkpatgqartja0wk4watd923euahd1562ubgdmrqgc339d3k8ja5d99qcyhgb4yg",
+      "customs": [
+        {
+          "name": "amt4cwv48xb6pp1h5dbkge1f71w70jtb8n6pewhhddvpcjkgcn6k4jb5dxx6ge26cwtnjf8",
+          "type": "amt4cwv48xb6pp1h71cm6vk260nqjy3j6d9ncvundxp6rv3q6d744gb568u4ack5dcnmjf8",
+          "value": "amt4cwv48xb6pp1h5xc46ub5ctmpmwb4d8u3cku9b1gq8jb385ckgvute1r68kvu90wpee2h6drppvtfenp4pd2b8mwpenvna8wneyg"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000002",
+          "encryptedKey": "amt4cwv48xb6pp1h5d456rju8t74mebtf8u74rvq61v62d2d71j58rafe134ehk6cxjnmwac99mpwkaudxn4cdktctu48pk3b5a2pck5f9tp2k1he5v7epbg71vk0p39cn1pwphj8h4narvt8ttq2v2net768wjg9n56webkd5u66m3rcgnnckhm99x30mvra1542y3patmm6dtq9hrmuh9bb0wnjjj5e1nmuu2b60qq0y1q91932c278njmgnkq8mvnmdutexrmwk3fewyg",
+          "name": "recovery-codes.txt"
+        }
+      ],
+      "name": "GitHub admin",
+      "login": "admin@example.test",
+      "url": "https://github.com",
+      "urls": [
+        "https://github.com"
+      ],
+      "description": "",
+      "tags": [
+        "code"
+      ],
+      "fieldsOrder": null,
+      "isDeleted": false,
+      "color": 0,
+      "isFavorite": false,
+      "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+    },
+    {
+      "id": "6c0000000000000000000003",
+      "vaultId": "6a0000000000000000000001",
+      "folderId": "6b0000000000000000000001",
+      "passwordEncrypted": "amt4cwv48xb6pp1h75bmywtbcru6waua9h27cw1ha1bn4hjecwnpjvj3d9d3jp2h9trk8f8",
+      "keyEncrypted": "amt4cwv48xb6pp1h5dpk4cv58n5n2e299d64ejhf9124ycj5d5p7mhjuankpyau8dmwnmma6drtmex3ff9um4durd8wqjt9m6drpye3pe0rmgxja5cu72durenv4wtb9a11qmyjfa57pyhv1ahp7ecvm618m2xbc8d23gm2dd1c72dtr71mqgrbr98vm8gu89134cgje5x254rbna1652tau65j6ugu1f9cnjthbdtu4eruha944yp2k99x64buuamu4jjj9610keebk6gyg",
+      "customs": [],
+      "attachments": [
+        {
+          "id": "6d0000000000000000000003",
+          "encryptedKey": "amt4cwv48xb6pp1h71kqgxht88um8cj8dtcq2xtra9t4yt2n5wr2pav5959nmbupedkqme3ce0wk0ghq8nj6yttf8tj6au9p9hp6gna76x6pwrvfexpjpnhqb8vmpyb9f9gm6wj28rvkac32ah8pcwkad9apjkuq95qmrrjndn3mwyj38gnm8vkpcdup2jv975n4ejb28dhq6hhfadn3crhfcn5mmguqenvpru3gf16jpnv4f8tp4t2tddnmcn2cdn752ujm89h62mhp70yg",
+          "name": "tampered.txt"
+        }
+      ],
+      "name": "Broken attachment",
+      "login": "broken@example.test",
+      "url": "",
+      "urls": [],
+      "description": "Its attachment hash does not match.",
+      "tags": [],
+      "fieldsOrder": null,
+      "isDeleted": false,
+      "color": 0,
+      "isFavorite": false,
+      "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+    },
+    {
+      "id": "6c0000000000000000000004",
+      "vaultId": "6a0000000000000000000001",
+      "folderId": null,
+      "passwordEncrypted": "amt4cwv48xb6pp1h5wt6ydbrb5766k2cf9t56jabedb76hk585d64gbu95m34v9h8tap4uhqd514px1qd975jgk9etjm8p3udctm4v8",
+      "keyEncrypted": "amt4cwv48xb6pp1h5dr6ux2jc9166h9mexx7mrabah34gdae8tkkjjb495642kbcf1gpun2ccxm5cwuu9t468waeahcqgm28f0um8tbdc5c70vkhb597ck1tb1tmucb2eh1pwd3mdxcpepbe718mrgbrc9cpprhgdxwmwv34dcr64x1mb9274xkuchq68u21awnngj9ba1p66nupemtnjka5e4rpamj985t4mxtpdtk5ee3pd4ummhjgdxk7ch2e69ck8pht65hpuu278myg",
+      "customs": [],
+      "attachments": [],
+      "name": "pw-canary-7f3a",
+      "login": "canary@example.test",
+      "url": "https://canary.example.test",
+      "urls": [
+        "https://canary.example.test"
+      ],
+      "description": "",
+      "tags": [],
+      "fieldsOrder": null,
+      "isDeleted": false,
+      "color": 0,
+      "isFavorite": false,
+      "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+    },
+    {
+      "id": "6c0000000000000000000005",
+      "vaultId": "6a0000000000000000000002",
+      "folderId": "6b0000000000000000000003",
+      "passwordEncrypted": "amt4cwv48xb6pp1h5d97gk2da0rp4j375x44ygb79x9qek1mcwumgt2b9trm6h1b68wnaf8",
+      "keyEncrypted": "amt4cwv48xb6pp1h5dw4aujkf19mauu86tk56avrchrmgwkt9h4n4d1ketbq4gtmddd62m1beh17mbu2e1d36jvj5x968uvae9x4gm3dcdqmpvj36n64pua5c5w7myjmf1t2pva69db36hve8wtm6xam71c7mxk7cxv68rhndgtkega5ddhpyda9acvn8kb7cd6mwd9mdwnq2jacd5tk4hkuexnkcxk9dnq4juv695pm6hjcchn4pvbg9mt70kv8f0nnggv5ct6navtgdcyg",
+      "customs": [],
+      "attachments": [],
+      "name": "Legacy router",
+      "login": "root",
+      "url": "http://192.0.2.1",
+      "urls": [
+        "http://192.0.2.1"
+      ],
+      "description": "Vault key wrapped with RSA PKCS#1 v1.5.",
+      "tags": [
+        "network"
+      ],
+      "fieldsOrder": null,
+      "isDeleted": false,
+      "color": 0,
+      "isFavorite": false,
+      "vaultMasterKeyEncrypted": "I3Nos5sTUFCFE5TjSJNxMXzXzdYjRW7e8w29R5jAYH0zbZWzKBcMtMPM2XtmD1ifav/zNR1L3krHnpNn3CAbdycvE1pd7+zbRS9u/uz+7jwvwYC7B1aPwYzu9JKG3WooIwXB2SFJdKmnm5n8nC4Zu2HZ4yK9979LnaOwdFp0wE2/UYTHw+I/TtqDXiOwOThWvXuM4kRXhztFh8Yh0iikmQ5m2tzXIFnpMrHYI5lUNWpQc5aMMWKl2mSH5v1U4Ocvjgl+Vgko95LZPlQqj0VOnVLOSmXl0hEPXjBkvk8EJYWToabC+K8vgAnUTH6jBJTRHr0XkaxRuKgI4C8fTZ0flg=="
+    }
+  ]
+}

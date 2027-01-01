@@ -65,6 +65,21 @@ class GdprService implements GdprServiceInterface {
 	private const VERSION = 1;
 
 	/**
+	 * What the metadata document leaves out, and why.
+	 *
+	 * @var array<string,string>
+	 */
+	private const NOTES = [
+		'privateKeyExcluded' => 'Encryption-suite private-key blobs are '
+			. 'excluded: they are end-to-end encrypted and unreadable to '
+			. 'the data subject without the master password they already '
+			. 'hold; including them would only widen the attack surface.',
+		'vaultHalf' => 'Decrypted secret values and folder contents form '
+			. 'the client-assembled vault half of the full export package '
+			. 'and are never produced server-side (ADR-003).',
+	];
+
+	/**
 	 * Constructor for GdprService.
 	 *
 	 * @param SecretMapper $secretMapper The secret mapper
@@ -114,26 +129,29 @@ class GdprService implements GdprServiceInterface {
 	 * @spec openspec/specs/gdpr-compliance/spec.md
 	 */
 	public function collectMetadata(string $userId): array {
-		$ownedSecrets = $this->secretMapper->findByOwner(
-			ownerType: 'user',
-			ownerId: $userId,
-			limit: 100000,
-		);
-
 		return [
 			'format' => self::FORMAT,
 			'version' => self::VERSION,
 			'subject' => $userId,
 			'generated' => (new DateTime())->format('c'),
-			'notes' => [
-				'privateKeyExcluded' => 'Encryption-suite private-key blobs are '
-					. 'excluded: they are end-to-end encrypted and unreadable to '
-					. 'the data subject without the master password they already '
-					. 'hold; including them would only widen the attack surface.',
-				'vaultHalf' => 'Decrypted secret values and folder contents form '
-					. 'the client-assembled vault half of the full export package '
-					. 'and are never produced server-side (ADR-003).',
-			],
+			'notes' => self::NOTES,
+			...$this->sections(
+				userId: $userId,
+				ownedSecrets: $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId)
+			),
+		];
+	}//end collectMetadata()
+
+	/**
+	 * The data sections of the metadata document.
+	 *
+	 * @param string $userId The session user
+	 * @param array<int,\OCA\Keepiq\Db\Secret> $ownedSecrets The subject's secrets
+	 *
+	 * @return array<string,mixed> The sections, by name
+	 */
+	private function sections(string $userId, array $ownedSecrets): array {
+		return [
 			'suites' => $this->collectSuites(userId: $userId),
 			'sharesGiven' => $this->collectSharesGiven(ownedSecrets: $ownedSecrets),
 			'sharesReceived' => $this->collectSharesReceived(userId: $userId),
@@ -144,7 +162,7 @@ class GdprService implements GdprServiceInterface {
 			'attachments' => $this->collectAttachments(ownedSecrets: $ownedSecrets, userId: $userId),
 			'organisation' => $this->collectOrganisation(ownedSecrets: $ownedSecrets, userId: $userId),
 		];
-	}//end collectMetadata()
+	}//end sections()
 
 	/**
 	 * The subject's stars, tags and last-used times on their own rows
@@ -174,13 +192,24 @@ class GdprService implements GdprServiceInterface {
 				'lastUsedAt' => $secret->getLastUsedAt()?->format('c'),
 				'additionalUrls' => ($urls[$id] ?? []),
 			];
-			if ($entry['favourite'] === true || $entry['tags'] !== [] || $entry['lastUsedAt'] !== null || $entry['additionalUrls'] !== []) {
+			if ($this->carriesOrganisation(entry: $entry) === true) {
 				$entries[] = $entry;
 			}
 		}
 
 		return $entries;
 	}//end collectOrganisation()
+
+	/**
+	 * Whether an organisation entry holds a star, a tag, a last-used time or an extra address.
+	 *
+	 * @param array{favourite: bool, tags: list<string>, lastUsedAt: string|null, additionalUrls: list<string>} $entry The entry
+	 *
+	 * @return bool
+	 */
+	private function carriesOrganisation(array $entry): bool {
+		return $entry['favourite'] === true || $entry['tags'] !== [] || $entry['lastUsedAt'] !== null || $entry['additionalUrls'] !== [];
+	}//end carriesOrganisation()
 
 	/**
 	 * The subject's tags per secret id.
@@ -233,24 +262,53 @@ class GdprService implements GdprServiceInterface {
 
 		$rows = [];
 		foreach ($ownedSecrets as $secret) {
-			foreach ($this->attachmentMapper->findBySourceSecret(sourceSecretId: $secret->getId()) as $attachment) {
-				$row = $attachment->jsonSerialize();
-				try {
-					$grant = $this->grantMapper->findForRecipient(
-						attachmentId: $attachment->getId(),
-						recipientId: $userId
-					);
-					$row['wrappedFileKey'] = $grant->getWrappedFileKey();
-				} catch (\OCP\AppFramework\Db\DoesNotExistException) {
-					// No grant for the subject on this attachment.
-				}
-
+			foreach ($this->attachmentRowsOf(secret: $secret, userId: $userId) as $row) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end collectAttachments()
+
+	/**
+	 * The attachment records of one secret, each with the subject's wrapped file key when they hold a grant.
+	 *
+	 * @param \OCA\Keepiq\Db\Secret $secret The subject's secret
+	 * @param string                  $userId The subject
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function attachmentRowsOf(\OCA\Keepiq\Db\Secret $secret, string $userId): array {
+		$rows = [];
+		foreach ($this->attachmentMapper?->findBySourceSecret(sourceSecretId: $secret->getId()) ?? [] as $attachment) {
+			$row   = $attachment->jsonSerialize();
+			$grant = $this->grantFor(attachmentId: $attachment->getId(), userId: $userId);
+			if ($grant !== null) {
+				$row['wrappedFileKey'] = $grant->getWrappedFileKey();
+			}
+
+			$rows[] = $row;
+		}
+
+		return $rows;
+	}//end attachmentRowsOf()
+
+	/**
+	 * The subject's grant on an attachment.
+	 *
+	 * @param string $attachmentId The attachment
+	 * @param string $userId       The subject
+	 *
+	 * @return \OCA\Keepiq\Db\AttachmentGrant|null Null when the subject has no grant on the attachment
+	 */
+	private function grantFor(string $attachmentId, string $userId): ?\OCA\Keepiq\Db\AttachmentGrant {
+		try {
+			return $this->grantMapper?->findForRecipient(attachmentId: $attachmentId, recipientId: $userId);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			// No grant for the subject on this attachment.
+			return null;
+		}
+	}//end grantFor()
 
 	/**
 	 * Collect suite records with the private-key blob omitted.

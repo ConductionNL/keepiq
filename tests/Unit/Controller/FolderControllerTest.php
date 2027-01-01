@@ -34,22 +34,27 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\FolderService;
+use OCA\Keepiq\Service\NewFolder;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
+#[AllowMockObjectsWithoutExpectations]
 class FolderControllerTest extends TestCase {
 
 	/**
 	 * The mocked request.
 	 *
-	 * @var IRequest&MockObject
+	 * @var IRequest&Stub
 	 */
-	private IRequest&MockObject $request;
+	private IRequest&Stub $request;
 
 	/**
 	 * The mocked folder service.
@@ -79,9 +84,9 @@ class FolderControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->folderService = $this->createMock(originalClassName: FolderService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->folderService = $this->createMock(FolderService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 		$this->controller = new FolderController(
 			request: $this->request,
 			folderService: $this->folderService,
@@ -96,8 +101,8 @@ class FolderControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function signIn(string $uid='alice'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+	private function signIn(string $uid = 'alice'): void {
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -122,11 +127,11 @@ class FolderControllerTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'    => [static fn (FolderController $c) => $c->index()],
-			'create'   => [static fn (FolderController $c) => $c->create(name: 'Work')],
-			'update'   => [static fn (FolderController $c) => $c->update(id: 'f1', name: 'Work')],
+			'index' => [static fn (FolderController $c) => $c->index()],
+			'create' => [static fn (FolderController $c) => $c->create(name: 'Work')],
+			'update' => [static fn (FolderController $c) => $c->update(id: 'f1', name: 'Work')],
 			'children' => [static fn (FolderController $c) => $c->children(id: 'f1')],
-			'destroy'  => [static fn (FolderController $c) => $c->destroy(id: 'f1')],
+			'destroy' => [static fn (FolderController $c) => $c->destroy(id: 'f1')],
 		];
 	}//end endpoints()
 
@@ -135,10 +140,10 @@ class FolderControllerTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefusedBeforeTheService(callable $call): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		foreach (['listForUser', 'create', 'rename', 'getChildren', 'delete', 'getOwned'] as $method) {
@@ -174,7 +179,7 @@ class FolderControllerTest extends TestCase {
 	public function testCreateOwnsTheFolderBySessionUserAndAnswers201(): void {
 		$this->signIn(uid: 'alice');
 		$this->folderService->expects($this->once())->method('create')
-			->with('Work', 'parent-1', 'alice', 'icon-key', '#ff0000')
+			->with(new NewFolder(name: 'Work', parentId: 'parent-1', customIcon: 'icon-key', customColor: '#ff0000'), 'alice')
 			->willReturn($this->folder(name: 'Work'));
 
 		$response = $this->controller->create(
@@ -195,9 +200,10 @@ class FolderControllerTest extends TestCase {
 	 */
 	public static function createRefusals(): array {
 		return [
+			'unknown parent' => [new NotFoundException(message: 'Folder not found'), Http::STATUS_NOT_FOUND],
 			'not the parent owner' => [new ForbiddenException(message: 'Not yours'), Http::STATUS_FORBIDDEN],
-			'name taken'           => [new ConflictException(message: 'Exists'), Http::STATUS_CONFLICT],
-			'invalid name'         => [new InvalidArgumentException(message: 'Empty name'), Http::STATUS_BAD_REQUEST],
+			'name taken' => [new ConflictException(message: 'Exists'), Http::STATUS_CONFLICT],
+			'invalid name' => [new InvalidArgumentException(message: 'Empty name'), Http::STATUS_BAD_REQUEST],
 		];
 	}//end createRefusals()
 
@@ -205,12 +211,12 @@ class FolderControllerTest extends TestCase {
 	 * Each create refusal answers its own status with the service's message.
 	 *
 	 * @param Throwable $refusal The service exception.
-	 * @param int       $status  The expected status.
+	 * @param int $status The expected status.
 	 *
-	 * @dataProvider createRefusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('createRefusals')]
 	public function testCreateMapsEachRefusal(Throwable $refusal, int $status): void {
 		$this->signIn();
 		$this->folderService->method('create')->willThrowException($refusal);
@@ -289,9 +295,9 @@ class FolderControllerTest extends TestCase {
 	 */
 	public static function writeRefusals(): array {
 		return [
-			'missing'          => [new NotFoundException(message: 'No folder'), Http::STATUS_NOT_FOUND],
-			'not the owner'    => [new ForbiddenException(message: 'Not yours'), Http::STATUS_FORBIDDEN],
-			'conflict'         => [new ConflictException(message: 'Cycle'), Http::STATUS_CONFLICT],
+			'missing' => [new NotFoundException(message: 'No folder'), Http::STATUS_NOT_FOUND],
+			'not the owner' => [new ForbiddenException(message: 'Not yours'), Http::STATUS_FORBIDDEN],
+			'conflict' => [new ConflictException(message: 'Cycle'), Http::STATUS_CONFLICT],
 			'invalid argument' => [new InvalidArgumentException(message: 'Bad cascade'), Http::STATUS_BAD_REQUEST],
 		];
 	}//end writeRefusals()
@@ -300,12 +306,12 @@ class FolderControllerTest extends TestCase {
 	 * Each update refusal answers its own status.
 	 *
 	 * @param Throwable $refusal The service exception.
-	 * @param int       $status  The expected status.
+	 * @param int $status The expected status.
 	 *
-	 * @dataProvider writeRefusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writeRefusals')]
 	public function testUpdateMapsEachRefusal(Throwable $refusal, int $status): void {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn([]);
@@ -321,12 +327,12 @@ class FolderControllerTest extends TestCase {
 	 * Each delete refusal answers its own status.
 	 *
 	 * @param Throwable $refusal The service exception.
-	 * @param int       $status  The expected status.
+	 * @param int $status The expected status.
 	 *
-	 * @dataProvider writeRefusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writeRefusals')]
 	public function testDestroyMapsEachRefusal(Throwable $refusal, int $status): void {
 		$this->signIn();
 		$this->folderService->method('delete')->willThrowException($refusal);

@@ -1,0 +1,91 @@
+{
+  "change": "mobile-login-totp-passkeys",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2452,
+  "feature_branch": "feature/2452/mobile-login-totp-passkeys",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Read `capabilities` in `PairResponse` and refuse pairing without `totp-field` and `passkeys-field` (D1). Verify: `KeepiqClientTest`. Done: `KeepiqClientTest.pairingRefusesAServerWithoutLoginFields`. An account paired",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Carry `totp` and `passkeys` as ciphertext in `VaultRow`, `StoredSecret` and `Vault.sq`, with the migration `1.sqm` that adds the columns and resets the freshness check (D2, D3). Verify: `VaultSyncTest`, the store tes",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Open `totp` and `passkeys` in `ItemCodec.open`, with the use-only rule (D4). Verify: `VaultRepositoryTest`. Done: `VaultRepositoryTest.opensALoginsCodeAndPasskeys`, `aUseOnlyCopyOpensItsCodeButNoPasskeys`.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 Send `totp` and `passkeys` in the create and update bodies only when set or changed, `''` to clear, never an encrypted empty string (D5). Verify: `VaultRepositoryTest`. Done: `VaultRepositoryTest` (`anEditThatKeepsTh",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.1 Keep both fields and `readOnly` in `AutofillEntry`, offer same-site logins with a code in `candidates(totp = true)`, and generate their code in `AutofillSites.code` (D10). Verify: `AutofillIndexTest`. Done: `Autofill",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.2 Offer a login's passkeys in `Passkeys.candidates` and in the passkey check of `CredentialEntries`, and write a counter back to the login fresh (D11). Verify: `PasskeysTest`. Done: `PasskeysTest.signsWithAPasskeyOnALo",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.3 Save a new passkey onto the one matching login, else a new login, with the excluded-credentials check over both sources (D12). Verify: `PasskeysTest`. Done: `PasskeysTest.aNewPasskeyGoesOntoTheOneMatchingLogin`, `aNe",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.4 Extend the instrumented tests for the login path. Verify: `PasskeyProviderTest`, `SystemAutofillTest`. Written: the passkey lands on the account's login and its counter is written there; a login's own seed fills the ",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "3.1 Show a login's code with `TotpRow`, and one row per passkey with its added date (D6). Verify: `ScreensTest`. Done: `ScreensTest` (`aLoginShowsItsCodeButNeverItsKey`, `aPasskeyRowShowsTheDateItWasAdded`, `twoPasskeysN",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "3.2 Delete a passkey behind a confirmation where the user may edit the login (D7). Verify: `ScreensTest`, `VaultRepositoryTest`. Done: `ScreensTest` (`deleteNamesThePasskeyAndReportsIt`, `theDeleteDialogAsksFirst`, `aRea",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "3.3 Add the write-only Authenticator key field, and leave the Authenticator and Passkey types out of a new item's type list (D8, D9). Verify: `ScreensTest`. Done: `ScreensTest` (`aNewItemOffersNeitherAuthenticatorNorPass",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "3.4 Accessibility: content descriptions on the new rows and buttons, and the focus move after Delete. Verify: `AccessibilityAuditTest`. Focus after Delete and after Replace, Remove and Keep: `ScreensTest`. Written: the a",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "4.1 File an issue for share-save in the mobile apps, covering every edit of a shared item and the passkey counter. Filed as keepiq#1347.",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "4.2 File an issue for scanning a QR code for the Authenticator key in the Android app. Filed as keepiq#1348.",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "4.3 File an issue for the iOS screens: a login's code and passkeys on the detail screen, the Authenticator key field, and leaving the Authenticator type out of a new item (the `mobile-vault` requirements of this change a",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "5.1 Archive only after `clients-mobile-apps` is archived. The five capabilities this change modifies (`mobile-pairing-and-unlock`, `mobile-shared-core`, `mobile-vault`, `mobile-system-autofill`, `mobile-passkey-provider`",
+      "status": "pending"
+    }
+  ]
+}

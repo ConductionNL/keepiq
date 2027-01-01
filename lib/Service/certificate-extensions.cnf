@@ -6,6 +6,16 @@
 # default, v3_ca on most systems, which marks a user certificate as a CA and
 # leaves the CA certificates' constraints to the host.
 
+# Read by openssl_csr_new(). utf8only makes every subject name a UTF8String:
+# with the host's string_mask, `default` or `pkix` turns a cloud id, which
+# holds an `@`, into a T61String or a BMPString (keepiq#1282).
+[req]
+distinguished_name = keepiq_dn
+string_mask = utf8only
+
+# Required by openssl_csr_new(); the names come from its arguments.
+[keepiq_dn]
+
 [keepiq_root]
 basicConstraints = critical,CA:true
 keyUsage = critical,keyCertSign,cRLSign

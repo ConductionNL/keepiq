@@ -60,6 +60,15 @@ describe('org policy: score gate', () => {
 		expect(verdict.compliant).toBe(true)
 	})
 
+	it('blocks a weak login value and lets the same value through on an exempt ssh_key', () => {
+		expect(evaluateScore(POLICY, 'login', 'password1').compliant).toBe(false)
+		expect(isExemptType(POLICY, 'ssh_key')).toBe(true)
+		expect(evaluateScore(POLICY, 'ssh_key', 'password1')).toEqual({
+			compliant: true,
+			reason: null,
+		})
+	})
+
 	it('is a no-op when the policy gate is off or missing', () => {
 		expect(
 			evaluateScore({ ...POLICY, policy_enabled: false }, 'login', 'weak')

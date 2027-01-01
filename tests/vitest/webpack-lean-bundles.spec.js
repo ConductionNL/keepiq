@@ -29,17 +29,25 @@ const config = require('../../webpack.config.js')
  * @return {Array<string|object>} The css-loader entries of that rule.
  */
 function cssLoadersFor(file) {
-	const rule = config.module.rules.find((r) => r.test instanceof RegExp && r.test.test(file))
+	const rule = config.module.rules.find(
+		(r) => r.test instanceof RegExp && r.test.test(file),
+	)
 	expect(rule, `a rule for ${file}`).toBeTruthy()
 	return rule.use.filter((u) => u === 'css-loader' || u?.loader === 'css-loader')
 }
 
 describe('lean production bundles', () => {
-	it.each(['library.css', 'component.scss'])('builds %s without css-loader source maps', (file) => {
-		const loaders = cssLoadersFor(file)
-		expect(loaders).toHaveLength(1)
-		expect(loaders[0]).toEqual({ loader: 'css-loader', options: { sourceMap: false } })
-	})
+	it.each(['library.css', 'component.scss'])(
+		'builds %s without css-loader source maps',
+		(file) => {
+			const loaders = cssLoadersFor(file)
+			expect(loaders).toHaveLength(1)
+			expect(loaders[0]).toEqual({
+				loader: 'css-loader',
+				options: { sourceMap: false },
+			})
+		},
+	)
 
 	it('lets the shared groups take initial chunks only, never the service worker', () => {
 		const filter = config.optimization.splitChunks.chunks

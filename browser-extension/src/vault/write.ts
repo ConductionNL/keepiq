@@ -378,6 +378,8 @@ async function sealedBody(draft: ItemDraft, sealing: { key: CryptoKey; totp: str
 export function createItem(draft: ItemDraft, accountId?: string): Promise<WriteResult<{ id: string }>> {
 	return run(async (ctx) => {
 		if (!isDraft(draft)) throw new WriteFailure({ code: 'invalid' })
+		// Only a passkey ceremony makes a passkey item, with its credential.
+		if ((await typeNameOf(ctx.account.id, draft.typeId)) === 'passkey') throw new WriteFailure({ code: 'invalid' })
 		const totp = draft.totp === undefined ? '' : await authenticatorKey(ctx.account.id, draft.totp, draft.typeId)
 		const body = await sealedBody(draft, { key: await publicKey(ctx), totp })
 		const row = await ctx.client.keepiq<SecretRow>('POST', '/api/v1/secrets', body)
@@ -480,7 +482,9 @@ async function plainValues(save: ItemSaveRun): Promise<Values> {
 async function keyValue(save: ItemSaveRun): Promise<Values> {
 	const passkey = await typeNameOf(save.ctx.account.id, save.cached.typeId) === 'passkey'
 	const { key } = save.update.patch
-	return typeof key === 'string' && !passkey ? { key } : {}
+	if (typeof key !== 'string') return {}
+	if (passkey) throw new WriteFailure({ code: 'invalid' })
+	return { key }
 }
 
 /** The grade may have been lowered since the form opened; a move files the holder's own copy, so it needs none. */

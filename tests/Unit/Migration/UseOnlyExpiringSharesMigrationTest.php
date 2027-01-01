@@ -41,7 +41,7 @@ class UseOnlyExpiringSharesMigrationTest extends TestCase {
 			$this->markTestSkipped('getTable() declares no return type on this Nextcloud version');
 		}
 
-		$mock = $this->createMock($class);
+		$mock = $this->createStub($class);
 		$mock->method('hasColumn')->willReturn($complete);
 		$mock->method('hasIndex')->willReturn($complete);
 		$mock->method('addColumn')->willReturnCallback(
@@ -49,7 +49,7 @@ class UseOnlyExpiringSharesMigrationTest extends TestCase {
 				$this->recorded[$name]['columns'][$column] = $options + [
 					'type' => ($type instanceof \BackedEnum ? (string)$type->value : (string)$type),
 				];
-				return $this->createMock(IColumn::class);
+				return $this->createStub(IColumn::class);
 			}
 		);
 		$mock->method('addIndex')->willReturnCallback(
@@ -71,7 +71,7 @@ class UseOnlyExpiringSharesMigrationTest extends TestCase {
 	 */
 	private function migrate(bool $complete): ?ISchemaWrapper {
 		$tables = [];
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(true);
 		$schema->method('getTable')->willReturnCallback(
 			function (string $name) use (&$tables, $complete): object {
@@ -81,7 +81,7 @@ class UseOnlyExpiringSharesMigrationTest extends TestCase {
 		);
 
 		return (new Version001008Date20261002181000())
-			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+			->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []);
 	}
 
 	/**

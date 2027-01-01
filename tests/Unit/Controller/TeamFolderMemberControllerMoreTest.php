@@ -26,12 +26,19 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\TeamFolderMemberController;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\GradeChange;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
+use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,12 +47,14 @@ use PHPUnit\Framework\TestCase;
  * service is touched; a signed-in caller's request reaches TeamFolderService
  * with the session uid and the parsed restriction, and the service's answer
  * is what the caller receives.
- *
- * @covers \OCA\Keepiq\Controller\TeamFolderMemberController
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- * @uses   \OCA\Keepiq\Service\ShareRestrictionRules
  */
+#[CoversClass(TeamFolderMemberController::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(ShareRestrictionRules::class)]
+#[UsesClass(GradeChange::class)]
+#[UsesClass(MemberRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderMemberControllerMoreTest extends TestCase {
 
 	/**
@@ -62,7 +71,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: TeamFolderService::class);
+		$this->service = $this->createMock(TeamFolderService::class);
 	}//end setUp()
 
 	/**
@@ -75,15 +84,15 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'olga'): TeamFolderMemberController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new TeamFolderMemberController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			teamFolderService: $this->service,
 			userSession: $session,
 		);
@@ -93,7 +102,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 * A membership row with a known serialization.
 	 *
 	 * @param string $memberId The member's uid.
-	 * @param string $grade    The grade.
+	 * @param string $grade The grade.
 	 *
 	 * @return TeamFolderMember
 	 */
@@ -128,9 +137,8 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 * @param callable $call The endpoint call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeTheService(callable $call): void {
 		foreach (['listMembers', 'addMember', 'removeMember', 'approveJoin', 'setMemberGrade'] as $method) {
 			$this->service->expects($this->never())->method($method);
@@ -153,8 +161,8 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 		$this->service->expects($this->once())
 			->method('addMember')
 			->willReturnCallback(
-				function (string $teamFolderId, string $memberType, string $memberId, string $userId, ShareRestriction $restriction) use (&$captured): array {
-					$captured = [$teamFolderId, $memberType, $memberId, $userId, $restriction];
+				function (string $teamFolderId, MemberRef $member, string $userId, ShareRestriction $restriction) use (&$captured): array {
+					$captured = [$teamFolderId, $member->type, $member->id, $userId, $restriction];
 					return [
 						'member' => $this->member(memberId: 'bob', grade: 'read'),
 						'recipients' => [['userId' => 'bob', 'certificate' => 'CERT']],
@@ -250,13 +258,13 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 			->with(
 				'tf-1',
 				'mem-bob',
-				'write',
-				'olga',
 				$this->callback(
-					callback: static fn ($restriction): bool => $restriction instanceof ShareRestriction
-						&& $restriction->useOnly === true
-						&& $restriction->expiresAt === null
-				)
+					callback: static fn (GradeChange $change): bool => $change->grade === 'write'
+						&& $change->restriction instanceof ShareRestriction
+						&& $change->restriction->useOnly === true
+						&& $change->restriction->expiresAt === null
+				),
+				'olga'
 			)
 			->willReturn($this->member(memberId: 'bob', grade: 'write'));
 
@@ -276,7 +284,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	public function testSetMemberGradeWithoutUseOnlyLeavesTheRestrictionAlone(): void {
 		$this->service->expects($this->once())
 			->method('setMemberGrade')
-			->with('tf-1', 'mem-bob', 'read', 'olga', null)
+			->with('tf-1', 'mem-bob', new GradeChange(grade: 'read'), 'olga')
 			->willReturn($this->member(memberId: 'bob', grade: 'read'));
 
 		$response = $this->controller()->setMemberGrade(id: 'tf-1', memberId: 'mem-bob', grade: 'read');

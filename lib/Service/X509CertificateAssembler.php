@@ -8,7 +8,8 @@
  * on every build. Two shapes are needed by the private CA: issuing a
  * certificate for a submitted public key, and re-signing an existing
  * certificate onto a fresh issuer while carrying its original
- * SubjectPublicKeyInfo and subject DN verbatim. This class holds no
+ * SubjectPublicKeyInfo and subject DN, a legacy T61String or BMPString
+ * name re-encoded as a UTF8String. This class holds no
  * CA state: every call is handed the issuer material it must sign with,
  * so it is purely the "how do we mint this DER" half of issuance.
  *
@@ -33,6 +34,8 @@ use OCA\Keepiq\Support\PublicKeyLoaderAdapter;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey;
 use phpseclib4\Crypt\RSA\PublicKey;
+use phpseclib4\File\ASN1\Types\BMPString;
+use phpseclib4\File\ASN1\Types\TeletexString;
 use phpseclib4\File\X509;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -74,22 +77,60 @@ class X509CertificateAssembler {
 	 *
 	 * @spec openspec/specs/certificate-lifecycle/spec.md
 	 */
-	public function issueForPublicKey(
-		string $publicKeyPem,
-		array $subjectDn,
-		string $intermediateCertPem,
-		string $intermediatePrivPem,
-	): string {
+	public function issueForPublicKey(string $publicKeyPem, array $subjectDn, string $intermediateCertPem, string $intermediatePrivPem): string {
+		$subjectPublic = $this->subjectKey(publicKeyPem: $publicKeyPem);
+		$issuerPrivate = $this->issuanceKey(intermediatePrivPem: $intermediatePrivPem);
+		$certificate   = $this->newCertificateFor(subjectPublic: $subjectPublic, subjectDn: $subjectDn);
+		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediateCertPem, issuerPrivate: $issuerPrivate);
+
+		return $this->exportPem(certificate: $certificate);
+	}//end issueForPublicKey()
+
+	/**
+	 * The submitted subject public key, which must be an RSA public key.
+	 *
+	 * @param string $publicKeyPem The subject public key (PEM)
+	 *
+	 * @return PublicKey
+	 *
+	 * @throws RuntimeException When it is not an RSA public key
+	 */
+	private function subjectKey(string $publicKeyPem): PublicKey {
 		$subjectPublic = $this->keyLoader->load($publicKeyPem);
 		if ($subjectPublic instanceof PublicKey === false) {
 			throw new RuntimeException('Submitted public key is not an RSA public key');
 		}
 
+		return $subjectPublic;
+	}//end subjectKey()
+
+	/**
+	 * The intermediate private key that signs an issuance.
+	 *
+	 * @param string $intermediatePrivPem The intermediate private key (PEM, decrypted)
+	 *
+	 * @return PrivateKey
+	 *
+	 * @throws RuntimeException When it cannot be loaded as a private key
+	 */
+	private function issuanceKey(string $intermediatePrivPem): PrivateKey {
 		$issuerPrivate = $this->keyLoader->load($intermediatePrivPem);
 		if ($issuerPrivate instanceof PrivateKey === false) {
 			throw new RuntimeException('Intermediate private key could not be loaded for issuance');
 		}
 
+		return $issuerPrivate;
+	}//end issuanceKey()
+
+	/**
+	 * An unsigned certificate over the subject key and DN, with a new serial, valid for a year.
+	 *
+	 * @param PublicKey            $subjectPublic The subject public key
+	 * @param array<string,string> $subjectDn     Ordered map of phpseclib DN prop => value
+	 *
+	 * @return X509
+	 */
+	private function newCertificateFor(PublicKey $subjectPublic, array $subjectDn): X509 {
 		// PKCS1 padding on the subject key so the SPKI carries the plain
 		// rsaEncryption OID: phpseclib's PSS default would emit an
 		// id-RSASSA-PSS SPKI that WebCrypto/openssl consumers reject.
@@ -97,23 +138,33 @@ class X509CertificateAssembler {
 		$this->addSubjectDn(certificate: $certificate, subjectDn: $subjectDn);
 		$certificate->setSerialNumber((string)random_int(1, PHP_INT_MAX), 10);
 		$certificate->setEndDate('+365 days');
-		$this->signWithIntermediate(
-			certificate: $certificate,
-			intermediateCertPem: $intermediateCertPem,
-			issuerPrivate: $issuerPrivate,
-		);
 
+		return $certificate;
+	}//end newCertificateFor()
+
+	/**
+	 * The signed certificate as PEM.
+	 *
+	 * @param X509 $certificate The signed certificate
+	 *
+	 * @return string The PEM
+	 *
+	 * @throws RuntimeException When the export comes back empty
+	 */
+	private function exportPem(X509 $certificate): string {
 		$pem = $certificate->toString();
 		if ($pem === '') {
 			throw new RuntimeException('phpseclib certificate export failed');
 		}
 
 		return $pem;
-	}//end issueForPublicKey()
+	}//end exportPem()
 
 	/**
 	 * Assemble and sign a new certificate that carries the old certificate's
-	 * SubjectPublicKeyInfo and subject DN verbatim, signed by the intermediate.
+	 * SubjectPublicKeyInfo and subject DN, signed by the intermediate. A name
+	 * written as a T61String or a BMPString becomes a UTF8String with the same
+	 * text; every other name is kept byte for byte.
 	 *
 	 * @param string $oldCert The current PEM certificate to re-sign
 	 * @param string $intermediateCert The signing intermediate certificate (PEM)
@@ -125,50 +176,85 @@ class X509CertificateAssembler {
 	 *
 	 * @spec openspec/specs/certificate-lifecycle/spec.md
 	 */
-	public function resignPreservingSubject(
-		string $oldCert,
-		string $intermediateCert,
-		string $intermediateKeyPem,
-		?string $fallbackCn = null,
-	): ?string {
+	public function resignPreservingSubject(string $oldCert, string $intermediateCert, string $intermediateKeyPem, ?string $fallbackCn = null): ?string {
 		try {
-			$old = $this->keyLoader->loadCertificate($oldCert);
-			$certificate = $this->withOldSubject(old: $old, fallbackCn: $fallbackCn);
-			if ($certificate === null) {
-				return null;
-			}
-
-			$issuerPrivate = $this->keyLoader->loadPrivateKey($intermediateKeyPem);
-			if ($issuerPrivate instanceof PrivateKey === false) {
-				return null;
-			}
-
-			$this->setRenewalWindow(certificate: $certificate);
-			$this->signWithIntermediate(
-				certificate: $certificate,
-				intermediateCertPem: $intermediateCert,
-				issuerPrivate: $issuerPrivate,
+			return $this->resigned(
+				certificate: $this->renewalOf(oldCert: $oldCert, fallbackCn: $fallbackCn),
+				intermediate: ['certPem' => $intermediateCert, 'keyPem' => $intermediateKeyPem]
 			);
-
-			return $certificate->toString();
 		} catch (Throwable $exception) {
-			$this->warnResignFailed(exception: $exception);
-			return null;
+			return $this->warnResignFailed(exception: $exception);
 		}//end try
 	}//end resignPreservingSubject()
 
 	/**
-	 * Log why a re-sign failed, under the app.
+	 * The renewal signed by the intermediate, or null when the old certificate or the key is unusable.
+	 *
+	 * @param X509|null                            $certificate  The unsigned renewal, null when the old certificate is unusable
+	 * @param array{certPem: string, keyPem: string} $intermediate The signing intermediate certificate and its decrypted private key (PEM)
+	 *
+	 * @return string|null
+	 */
+	private function resigned(?X509 $certificate, array $intermediate): ?string {
+		if ($certificate === null) {
+			return null;
+		}
+
+		$issuerPrivate = $this->renewalKey(intermediateKeyPem: $intermediate['keyPem']);
+		if ($issuerPrivate === null) {
+			return null;
+		}
+
+		$this->signWithIntermediate(certificate: $certificate, intermediateCertPem: $intermediate['certPem'], issuerPrivate: $issuerPrivate);
+		return $certificate->toString();
+	}//end resigned()
+
+	/**
+	 * The unsigned renewal of a certificate: its public key and subject, a new serial and a new window.
+	 *
+	 * @param string      $oldCert    The current PEM certificate
+	 * @param string|null $fallbackCn CommonName to add when the old subject has none
+	 *
+	 * @return X509|null Null when the old certificate carries no public key.
+	 */
+	private function renewalOf(string $oldCert, ?string $fallbackCn): ?X509 {
+		$certificate = $this->withOldSubject(old: $this->keyLoader->loadCertificate($oldCert), fallbackCn: $fallbackCn);
+		if ($certificate !== null) {
+			$this->setRenewalWindow(certificate: $certificate);
+		}
+
+		return $certificate;
+	}//end renewalOf()
+
+	/**
+	 * The intermediate private key that signs a renewal, or null when it does not load as one.
+	 *
+	 * @param string $intermediateKeyPem The decrypted intermediate private key (PEM)
+	 *
+	 * @return PrivateKey|null
+	 */
+	private function renewalKey(string $intermediateKeyPem): ?PrivateKey {
+		$issuerPrivate = $this->keyLoader->loadPrivateKey($intermediateKeyPem);
+		if ($issuerPrivate instanceof PrivateKey === false) {
+			return null;
+		}
+
+		return $issuerPrivate;
+	}//end renewalKey()
+
+	/**
+	 * Log why a re-sign failed, under the app, and answer no certificate.
 	 *
 	 * @param Throwable $exception What stopped the re-sign
 	 *
-	 * @return void
+	 * @return null
 	 */
-	private function warnResignFailed(Throwable $exception): void {
+	private function warnResignFailed(Throwable $exception): null {
 		$this->logger->warning(
 			'Keepiq: phpseclib re-sign failed: ' . $exception->getMessage(),
 			['app' => AppIdentity::APP_ID]
 		);
+		return null;
 	}//end warnResignFailed()
 
 	/**
@@ -186,7 +272,8 @@ class X509CertificateAssembler {
 
 	/**
 	 * A new certificate over the old one's public key and subject DN, with the
-	 * fallback commonName added only when the old subject has none.
+	 * legacy names re-encoded as UTF8Strings and the fallback commonName added
+	 * only when the old subject has none.
 	 *
 	 * @param X509        $old        The certificate being renewed
 	 * @param string|null $fallbackCn CommonName to add when the old subject has none
@@ -202,13 +289,53 @@ class X509CertificateAssembler {
 		// Same PKCS1 pin as issuance: a key read back from a certificate
 		// carries phpseclib's PSS default, which would rewrite the SPKI.
 		$certificate = new X509($oldPublic->withPadding(RSA::SIGNATURE_PKCS1));
-		$certificate->setSubjectDN($old->getSubjectDN(X509::DN_ARRAY));
+		$certificate->setSubjectDN(self::utf8Subject(subjectDn: $old->getSubjectDN(X509::DN_ARRAY)));
 		if ($this->needsFallbackCn(old: $old, fallbackCn: $fallbackCn) === true) {
 			$certificate->addSubjectDNProp('id-at-commonName', $fallbackCn);
 		}
 
 		return $certificate;
 	}//end withOldSubject()
+
+	/**
+	 * The subject DN with every T61String and BMPString name re-encoded as a
+	 * UTF8String, as Keepiq now issues every name (#1282). A certificate
+	 * issued under a host string_mask other than utf8only carries them, and a
+	 * renewal would otherwise keep them. A UTF8String, PrintableString (such
+	 * as the countryName) or IA5String is left as it is.
+	 *
+	 * @param array<string,mixed> $subjectDn The subject DN as phpseclib's DN_ARRAY
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function utf8Subject(array $subjectDn): array {
+		foreach ($subjectDn['rdnSequence'] as $rdnIndex => $rdn) {
+			foreach ($rdn as $attributeIndex => $attribute) {
+				$subjectDn['rdnSequence'][$rdnIndex][$attributeIndex]['value'] = self::utf8Name(name: $attribute['value']);
+			}
+		}
+
+		return $subjectDn;
+	}//end utf8Subject()
+
+	/**
+	 * A T61String or BMPString name as a UTF8String with the same text, and
+	 * any other name as it is. OpenSSL writes a T61String byte for byte from
+	 * Latin-1 and a BMPString as UTF-16BE (UCS-2), and phpseclib's conversion
+	 * reads them the same way: one byte, or two big-endian bytes, per
+	 * character.
+	 *
+	 * @param mixed $name The attribute value
+	 *
+	 * @return mixed
+	 */
+	private static function utf8Name(mixed $name): mixed {
+		if ($name instanceof TeletexString || $name instanceof BMPString) {
+			return $name->toUTF8String();
+		}
+
+		return $name;
+	}//end utf8Name()
 
 	/**
 	 * Whether a fallback commonName is given and the old subject has none.

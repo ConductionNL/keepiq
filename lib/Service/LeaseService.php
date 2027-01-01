@@ -130,12 +130,7 @@ class LeaseService implements LeaseServiceInterface {
 		$lease->setStatus('active');
 		$lease = $this->leaseMapper->insert($lease);
 
-		$this->dispatchAudit(
-			actorId: $applicationId,
-			eventType: AuditEventTypes::LEASE_GRANTED,
-			lease: $lease,
-			extra: ['ttl' => $ttl],
-		);
+		$this->dispatchAudit(eventType: AuditEventTypes::LEASE_GRANTED, lease: $lease);
 
 		return $lease;
 	}//end grantOrReuse()
@@ -162,11 +157,7 @@ class LeaseService implements LeaseServiceInterface {
 		$lease->setRevokedBy($actor);
 		$lease = $this->leaseMapper->update($lease);
 
-		$this->dispatchAudit(
-			actorId: $actor,
-			eventType: AuditEventTypes::LEASE_REVOKED,
-			lease: $lease,
-		);
+		$this->dispatchAudit(eventType: AuditEventTypes::LEASE_REVOKED, lease: $lease);
 
 		// Rotation trigger (idempotent one-open-flag-per-secret).
 		$this->rotationService?->flag(secretId: $lease->getSecretId(), reason: 'lease_revoked');
@@ -234,11 +225,7 @@ class LeaseService implements LeaseServiceInterface {
 			$lease->setStatus('expired');
 			$this->leaseMapper->update($lease);
 
-			$this->dispatchAudit(
-				actorId: 'system',
-				eventType: AuditEventTypes::LEASE_EXPIRED,
-				lease: $lease,
-			);
+			$this->dispatchAudit(eventType: AuditEventTypes::LEASE_EXPIRED, lease: $lease);
 			$this->rotationService?->flag(secretId: $lease->getSecretId(), reason: 'lease_expired');
 			++$count;
 		}
@@ -285,30 +272,63 @@ class LeaseService implements LeaseServiceInterface {
 	 * Dispatch a lease audit event (identifiers + lifetimes only; the
 	 * whitelist strips anything else).
 	 *
-	 * @param string $actorId The actor (application id, user id, or 'system')
+	 * A grant is attributed to the holding application and carries its TTL, a
+	 * revocation to the revoking actor, an expiry to 'system'; all three are
+	 * read from the lease row itself.
+	 *
 	 * @param string $eventType The lease event type
 	 * @param MachineLease $lease The lease row
-	 * @param array<string,mixed> $extra Additional whitelisted metadata
 	 *
 	 * @return void
 	 */
-	private function dispatchAudit(string $actorId, string $eventType, MachineLease $lease, array $extra = []): void {
+	private function dispatchAudit(string $eventType, MachineLease $lease): void {
 		$this->eventDispatcher?->dispatchTyped(
 			$this->auditEvents->forApplication(
-				actorId: $actorId,
+				actorId: $this->auditActor(eventType: $eventType, lease: $lease),
 				eventType: $eventType,
 				objectType: 'lease',
 				objectId: $lease->getId(),
 				objectName: '',
-				metadata: array_merge(
-					[
-						'leaseId' => $lease->getId(),
-						'secretId' => $lease->getSecretId(),
-						'expiresAt' => $lease->getExpiresAt()?->format('c'),
-					],
-					$extra
-				),
+				metadata: $this->auditMetadata(eventType: $eventType, lease: $lease),
 			)
 		);
 	}//end dispatchAudit()
+
+	/**
+	 * The whitelisted metadata of a lease event; a grant also carries its TTL.
+	 *
+	 * @param string $eventType The lease event type
+	 * @param MachineLease $lease The lease row
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function auditMetadata(string $eventType, MachineLease $lease): array {
+		$metadata = [
+			'leaseId' => $lease->getId(),
+			'secretId' => $lease->getSecretId(),
+			'expiresAt' => $lease->getExpiresAt()?->format('c'),
+		];
+		if ($eventType === AuditEventTypes::LEASE_GRANTED) {
+			$metadata['ttl'] = (int)$lease->getExpiresAt()?->getTimestamp() - (int)$lease->getGrantedAt()?->getTimestamp();
+		}
+
+		return $metadata;
+	}//end auditMetadata()
+
+	/**
+	 * Who a lease event is attributed to: the holding application for a grant,
+	 * the revoking actor for a revocation, 'system' for an expiry.
+	 *
+	 * @param string $eventType The lease event type
+	 * @param MachineLease $lease The lease row
+	 *
+	 * @return string
+	 */
+	private function auditActor(string $eventType, MachineLease $lease): string {
+		return match ($eventType) {
+			AuditEventTypes::LEASE_GRANTED => (string)$lease->getApplicationId(),
+			AuditEventTypes::LEASE_REVOKED => (string)$lease->getRevokedBy(),
+			default => 'system',
+		};
+	}//end auditActor()
 }//end class

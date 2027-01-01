@@ -21,15 +21,15 @@ namespace OCA\Keepiq\Tests\Unit\Event\Audit;
 
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Tests for AuditEventTypes and AuditMetadataPolicy.
- *
- * @covers \OCA\Keepiq\Event\Audit\AuditEventTypes
- * @covers \OCA\Keepiq\Event\Audit\AuditMetadataPolicy
  */
+#[CoversClass(AuditEventTypes::class)]
+#[CoversClass(AuditMetadataPolicy::class)]
 class AuditEventTypesTest extends TestCase {
 	/**
 	 * Every whitelisted event type is known.
@@ -53,7 +53,7 @@ class AuditEventTypesTest extends TestCase {
 		$this->assertFalse(AuditMetadataPolicy::isKnown('secret.exploded'));
 		$this->assertFalse(AuditMetadataPolicy::isKnown(''));
 		$this->assertFalse(AuditMetadataPolicy::isKnown(strtoupper(AuditEventTypes::SECRET_CREATED)));
-		$this->assertFalse(AuditMetadataPolicy::isKnown(AuditEventTypes::SECRET_CREATED.' '));
+		$this->assertFalse(AuditMetadataPolicy::isKnown(AuditEventTypes::SECRET_CREATED . ' '));
 	}//end testUnknownTypesAreNotKnown()
 
 	/**
@@ -63,11 +63,11 @@ class AuditEventTypesTest extends TestCase {
 	 */
 	public function testEveryTypeConstantIsWhitelisted(): void {
 		$constants = (new ReflectionClass(AuditEventTypes::class))->getConstants();
-		$types     = array_filter($constants, 'is_string');
+		$types = array_filter($constants, 'is_string');
 
 		$this->assertNotEmpty($types);
 		foreach ($types as $name => $type) {
-			$this->assertTrue(AuditMetadataPolicy::isKnown($type), $name.' is not whitelisted');
+			$this->assertTrue(AuditMetadataPolicy::isKnown($type), $name . ' is not whitelisted');
 		}
 	}//end testEveryTypeConstantIsWhitelisted()
 
@@ -81,7 +81,7 @@ class AuditEventTypesTest extends TestCase {
 			$this->assertSame(
 				[],
 				array_values(array_intersect($allowed, AuditMetadataPolicy::FORBIDDEN_KEYS)),
-				$type.' whitelists a forbidden key'
+				$type . ' whitelists a forbidden key'
 			);
 		}
 	}//end testNoWhitelistEntryAllowsAForbiddenKey()
@@ -106,7 +106,7 @@ class AuditEventTypesTest extends TestCase {
 		$allAllowed = array_merge(...array_values(AuditMetadataPolicy::WHITELIST));
 
 		foreach (AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS as $key) {
-			$this->assertContains($key, $allAllowed, $key.' is never whitelisted');
+			$this->assertContains($key, $allAllowed, $key . ' is never whitelisted');
 		}
 	}//end testUserReferencingKeysAreWhitelistedSomewhere()
 }//end class

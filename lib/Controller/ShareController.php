@@ -33,6 +33,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\ShareServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -125,6 +126,8 @@ class ShareController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 409
+	 *
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.1
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $useOnly is a request body
@@ -147,31 +150,62 @@ class ShareController extends OCSController {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->applyRestriction(shareId: $id, restriction: $restriction);
+	}//end update()
+
+	/**
+	 * Store a share's restriction for the session user and answer with the share, or with the refusal.
+	 *
+	 * @param string           $shareId     The share-target row ID
+	 * @param ShareRestriction $restriction The validated restriction
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-user-sharing/tasks.md#task-9.1
+	 */
+	private function applyRestriction(string $shareId, ShareRestriction $restriction): JSONResponse {
 		try {
 			$share = $this->shareService->updateRestriction(
-				shareId: $id,
+				shareId: $shareId,
 				restriction: $restriction,
-				userId: $user->getUID()
+				userId: (string) $this->userSession->getUser()?->getUID()
 			);
-		} catch (ForbiddenException $e) {
-			// A delegate's copy from another organisation.
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ShareScanPendingException $e) {
-			return new JSONResponse(
-				data: ['error' => 'share_scan_pending', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (ConflictException $e) {
-			return new JSONResponse(
-				data: ['error' => 'share_quarantined', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		} catch (ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->restrictionRefusal(error: $e);
 		}
 
 		return new JSONResponse(data: $share->jsonSerialize());
-	}//end update()
+	}//end applyRestriction()
+
+	/**
+	 * Map a refused restriction update to its response.
+	 *
+	 * A delegate's copy from another organisation and an invalid restriction are forbidden;
+	 * a share still being scanned or quarantined is a conflict.
+	 *
+	 * @param ForbiddenException|ConflictException|InvalidArgumentException $error The refusal
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-user-sharing/tasks.md#task-9.1
+	 */
+	private function restrictionRefusal(ForbiddenException|ConflictException|InvalidArgumentException $error): JSONResponse {
+		if ($error instanceof ShareScanPendingException) {
+			return new JSONResponse(
+				data: ['error' => 'share_scan_pending', 'message' => $error->getMessage()],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		if ($error instanceof ConflictException) {
+			return new JSONResponse(
+				data: ['error' => 'share_quarantined', 'message' => $error->getMessage()],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+	}//end restrictionRefusal()
 
 	/**
 	 * Revoke a share target.
@@ -356,28 +390,32 @@ class ShareController extends OCSController {
 
 		$certificates = $this->shareService->recipientCertificates(targetUserIds: $requested);
 
+		return new JSONResponse(data: ['recipients' => $this->recipientRows(requested: $requested, certificates: $certificates)]);
+	}//end recipientCertificates()
+
+	/**
+	 * One shareability row per requested recipient, in request order.
+	 *
+	 * @param string[] $requested The distinct user ids asked about
+	 * @param array<string, mixed> $certificates The certificate per shareable user id
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function recipientRows(array $requested, array $certificates): array {
 		$recipients = [];
 		foreach ($requested as $userId) {
 			$certificate = ($certificates[$userId] ?? null);
 
 			if ($certificate === null) {
-				$recipients[] = [
-					'userId' => $userId,
-					'shareable' => false,
-					'reason' => 'no_active_suite',
-				];
+				$recipients[] = ['userId' => $userId, 'shareable' => false, 'reason' => 'no_active_suite'];
 				continue;
 			}
 
-			$recipients[] = [
-				'userId' => $userId,
-				'shareable' => true,
-				'certificate' => $certificate,
-			];
+			$recipients[] = ['userId' => $userId, 'shareable' => true, 'certificate' => $certificate];
 		}
 
-		return new JSONResponse(data: ['recipients' => $recipients]);
-	}//end recipientCertificates()
+		return $recipients;
+	}//end recipientRows()
 
 	/**
 	 * The write context of a secret for the current user

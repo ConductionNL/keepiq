@@ -27,18 +27,21 @@ use OCA\Keepiq\Service\ApplicationLifecycleService;
 use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ApplicationService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationServiceTest extends TestCase {
 
 	/**
@@ -61,9 +64,9 @@ class ApplicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: ApplicationMapper::class);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$this->service = $this->buildService(
 			mapper: $this->mapper,
 			groupManager: $groupManager,
@@ -126,12 +129,9 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$result = $this->service->register(
-			name: 'OpenConnector',
-			description: 'a connector',
-			type: Application::TYPE_INTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'OpenConnector', description: 'a connector', type: Application::TYPE_INTERNAL, csr: null),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 
 		$this->assertSame($captured, $result);
@@ -159,12 +159,9 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$result = $this->service->register(
-			name: 'CI Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: '-----BEGIN CERTIFICATE REQUEST-----',
+			application: new NewApplication(name: 'CI Bot', description: null, type: Application::TYPE_EXTERNAL, csr: '-----BEGIN CERTIFICATE REQUEST-----'),
 			userId: 'alice',
-			isAdmin: false
+			isAdmin: false,
 		);
 
 		$this->assertSame(Application::STATUS_PENDING, $result->getStatus());
@@ -226,8 +223,8 @@ class ApplicationServiceTest extends TestCase {
 		$solo->expects($this->never())->method('delete');
 		$svc = $this->buildService(
 			mapper: $solo,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class)
+			groupManager: $this->createStub(IGroupManager::class),
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -283,12 +280,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
 		$result = $this->service->register(
-			name: 'OK',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'OK', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 
 		$this->assertSame(Application::STATUS_ACTIVE, $result->getStatus());
@@ -307,12 +301,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/below the 4096-bit minimum/');
 		$this->service->register(
-			name: 'Weak',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'Weak', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsWeakCsr()
 
@@ -327,12 +318,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/PKCS#10 format not recognised/');
 		$this->service->register(
-			name: 'Malformed',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: 'not-a-csr',
+			application: new NewApplication(name: 'Malformed', description: null, type: Application::TYPE_INTERNAL, csr: 'not-a-csr'),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsMalformedCsr()
 
@@ -347,12 +335,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
 		$result = $this->service->register(
-			name: 'Pending',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: 'not-validated-here',
+			application: new NewApplication(name: 'Pending', description: null, type: Application::TYPE_INTERNAL, csr: 'not-validated-here'),
 			userId: 'alice',
-			isAdmin: false
+			isAdmin: false,
 		);
 
 		$this->assertSame(Application::STATUS_PENDING, $result->getStatus());
@@ -412,9 +397,9 @@ class ApplicationServiceTest extends TestCase {
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-7.3
 	 */
 	public function testRegisterPendingDispatchesAdminNotification(): void {
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$notifications = $this->createMock(NotificationService::class);
 
 		$service = $this->buildService(
@@ -426,11 +411,11 @@ class ApplicationServiceTest extends TestCase {
 
 		$mapper->method('insert')->willReturnArgument(0);
 
-		$adminUser = $this->createMock(IUser::class);
+		$adminUser = $this->createStub(IUser::class);
 		$adminUser->method('getUID')->willReturn('admin1');
-		$adminGroup = $this->createMock(IGroup::class);
+		$adminGroup = $this->createStub(IGroup::class);
 		$adminGroup->method('getUsers')->willReturn([$adminUser]);
-		$groupManager->method('get')->with('admin')->willReturn($adminGroup);
+		$groupManager->method('get')->willReturnMap([['admin', $adminGroup]]);
 
 		$notifications->expects($this->once())
 			->method('notify')
@@ -448,10 +433,7 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$service->register(
-			name: 'Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'Bot', description: null, type: Application::TYPE_EXTERNAL, csr: null),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -469,8 +451,8 @@ class ApplicationServiceTest extends TestCase {
 	 */
 	public function testRegisterAnonymousMarksAuditTrail(): void {
 		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$notifications = $this->createMock(NotificationService::class);
 
 		$service = $this->buildService(
@@ -492,11 +474,11 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		// An admin must still receive the notification — the audit trail.
-		$adminUser = $this->createMock(IUser::class);
+		$adminUser = $this->createStub(IUser::class);
 		$adminUser->method('getUID')->willReturn('admin1');
-		$adminGroup = $this->createMock(IGroup::class);
+		$adminGroup = $this->createStub(IGroup::class);
 		$adminGroup->method('getUsers')->willReturn([$adminUser]);
-		$groupManager->method('get')->with('admin')->willReturn($adminGroup);
+		$groupManager->method('get')->willReturnMap([['admin', $adminGroup]]);
 
 		$notifications->expects($this->once())
 			->method('notify')
@@ -513,10 +495,7 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$service->register(
-			name: 'Anon Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'Anon Bot', description: null, type: Application::TYPE_EXTERNAL, csr: null),
 			userId: null,
 			isAdmin: false,
 		);
@@ -535,14 +514,14 @@ class ApplicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterActiveDoesNotDispatchAdminNotification(): void {
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$notifications = $this->createMock(NotificationService::class);
 
 		$service = $this->buildService(
 			mapper: $mapper,
 			groupManager: $groupManager,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			notificationService: $notifications,
 		);
 
@@ -550,10 +529,7 @@ class ApplicationServiceTest extends TestCase {
 		$notifications->expects($this->never())->method('notify');
 
 		$service->register(
-			name: 'AdminApp',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'AdminApp', description: null, type: Application::TYPE_INTERNAL, csr: null),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -568,14 +544,14 @@ class ApplicationServiceTest extends TestCase {
 		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-4096.pem');
 		$suiteService = $this->createMock(EncryptionSuiteService::class);
 		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
 		$suiteService->expects($this->once())
 			->method('provisionForApplication')
-			->with($this->isType('string'), $csr)
+			->with($this->isString(), $csr)
 			->willReturn(new EncryptionSuite());
 
 		$service = $this->buildService(
@@ -587,10 +563,7 @@ class ApplicationServiceTest extends TestCase {
 		);
 
 		$service->register(
-			name: 'AdminApp',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'AdminApp', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -605,16 +578,16 @@ class ApplicationServiceTest extends TestCase {
 	public function testApproveWithStoredCsrProvisionsSuite(): void {
 		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-4096.pem');
 		$suiteService = $this->createMock(EncryptionSuiteService::class);
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$entity = new Application();
 		$entity->setId('app-1');
 		$entity->setStatus(Application::STATUS_PENDING);
 		$entity->setCsr($csr);
 
-		$mapper->method('findById')->with('app-1')->willReturn($entity);
+		$mapper->method('findById')->willReturnMap([['app-1', $entity]]);
 		$mapper->method('update')->willReturnArgument(0);
 
 		$suiteService->expects($this->once())
@@ -635,6 +608,46 @@ class ApplicationServiceTest extends TestCase {
 	}//end testApproveWithStoredCsrProvisionsSuite()
 
 	/**
+	 * Approving an application without a CSR makes it active with no suite.
+	 *
+	 * No suite is provisioned, so no key pair is generated or kept for it,
+	 * and nothing the approval answers carries a private key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-register-without-csr
+	 */
+	public function testApproveWithoutCsrActivatesWithoutASuiteOrKey(): void {
+		$suiteService = $this->createMock(EncryptionSuiteService::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+
+		$entity = new Application();
+		$entity->setId('app-1');
+		$entity->setStatus(Application::STATUS_PENDING);
+
+		$mapper->method('findById')->willReturnMap([['app-1', $entity]]);
+		$mapper->method('update')->willReturnArgument(0);
+
+		$suiteService->expects($this->never())->method($this->anything());
+
+		$service = $this->buildService(
+			mapper: $mapper,
+			groupManager: $this->createStub(IGroupManager::class),
+			logger: $this->createStub(LoggerInterface::class),
+			notificationService: null,
+			suiteService: $suiteService,
+		);
+
+		$result = $service->approve(applicationId: 'app-1', adminUserId: 'admin', isAdmin: true);
+
+		$this->assertSame(Application::STATUS_ACTIVE, $result->getStatus());
+		$this->assertNull($result->getCsr());
+		foreach (array_keys($result->jsonSerialize()) as $key) {
+			$this->assertStringNotContainsStringIgnoringCase('private', $key);
+		}
+	}//end testApproveWithoutCsrActivatesWithoutASuiteOrKey()
+
+	/**
 	 * Suite-provisioning failures are swallowed and never roll back approval.
 	 *
 	 * @return void
@@ -642,9 +655,9 @@ class ApplicationServiceTest extends TestCase {
 	public function testApproveSwallowsSuiteProvisioningFailure(): void {
 		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-4096.pem');
 		$suiteService = $this->createMock(EncryptionSuiteService::class);
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$entity = new Application();
 		$entity->setId('app-1');
@@ -678,9 +691,9 @@ class ApplicationServiceTest extends TestCase {
 	 */
 	public function testGetCertificateReturnsActiveSuiteCertificate(): void {
 		$suiteService = $this->createMock(EncryptionSuiteService::class);
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$entity = new Application();
 		$entity->setId('app-1');
@@ -714,9 +727,9 @@ class ApplicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetCertificateRejectsInactiveApplication(): void {
-		$mapper = $this->createMock(ApplicationMapper::class);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$mapper = $this->createStub(ApplicationMapper::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$entity = new Application();
 		$entity->setId('app-1');
@@ -752,12 +765,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid CSR: public key not readable');
 		$this->service->register(
-			name: 'Unreadable',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'Unreadable', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsUnreadableCsrKey()
 }//end class

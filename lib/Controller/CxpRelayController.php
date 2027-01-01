@@ -211,6 +211,9 @@ class CxpRelayController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 403
+	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider
 	 */
@@ -248,8 +251,8 @@ class CxpRelayController extends Controller {
 	 *
 	 * @return JSONResponse|string The refusal, or the pairing id to use.
 	 */
-	private function resolvePairingForWrite(?string $pairingId): JSONResponse|string {
-		if ($pairingId === null || $pairingId === '') {
+	private function resolvePairingForWrite(string|null $pairingId): JSONResponse|string {
+		if ((string)$pairingId === '') {
 			return $this->mintPairing();
 		}
 
@@ -297,6 +300,8 @@ class CxpRelayController extends Controller {
 	 * @param string $slot The slot (request|response)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
 	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider

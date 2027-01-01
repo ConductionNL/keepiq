@@ -41,6 +41,8 @@ use OCA\Keepiq\Exception\OwnerOnlyException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\TeamFolderServiceInterface;
+use OCA\Keepiq\Service\GradeChange;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCP\AppFramework\Http;
@@ -125,6 +127,8 @@ class TeamFolderMemberController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#4.1
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 *
@@ -147,8 +151,7 @@ class TeamFolderMemberController extends OCSController {
 		try {
 			$payload = $this->teamFolderService->addMember(
 				teamFolderId: $id,
-				memberType: $memberType,
-				memberId: $memberId,
+				member: new MemberRef(type: $memberType, id: $memberId),
 				userId: $userId,
 				restriction: (new ShareRestrictionRules())->fromRequest(
 					useOnly: $useOnly,
@@ -180,6 +183,8 @@ class TeamFolderMemberController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#4.1
 	 */
@@ -219,6 +224,8 @@ class TeamFolderMemberController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#3.1
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
@@ -256,6 +263,8 @@ class TeamFolderMemberController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
@@ -285,9 +294,8 @@ class TeamFolderMemberController extends OCSController {
 			$member = $this->teamFolderService->setMemberGrade(
 				teamFolderId: $id,
 				memberId: $memberId,
-				grade: $grade,
+				change: new GradeChange(grade: $grade, restriction: $restriction),
 				ownerId: $user->getUID(),
-				restriction: $restriction,
 			);
 		} catch (InvalidArgumentException $exception) {
 			return $this->refusal(exception: $exception);
