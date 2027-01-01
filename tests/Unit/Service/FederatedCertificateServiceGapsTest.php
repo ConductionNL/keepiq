@@ -42,8 +42,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Keepiq\Support\FailedRequestStatus;
 
 #[CoversClass(FederatedCertificateService::class)]
+#[UsesClass(FailedRequestStatus::class)]
 #[UsesClass(FederationPartner::class)]
 #[UsesClass(FederationPartnerAuditTrail::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -189,4 +191,32 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 		$this->expectExceptionMessage('unknown_recipient');
 		$service->lookup(cloudId: 'bob@b.example', userId: 'alice');
 	}//end testLookupReadsTheStatusOfAFailedRequest()
+
+	/**
+	 * A failure to work out the asking owner's cloud id reads as an
+	 * unreachable partner, like a failed request, not as a raw exception.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOwnerCloudIdReadsAsAnUnreachablePartner(): void {
+		if (class_exists(OCMEndpointRequestEvent::class) === false) {
+			$this->markTestSkipped(message: 'Federation needs the OCM APIs of Nextcloud 33 or later.');
+		}
+
+		$service = $this->service();
+		$this->root->method('isSupported')->willReturn(true);
+		$resolved = $this->createStub(ICloudId::class);
+		$resolved->method('getRemote')->willReturn('b.example');
+		$resolved->method('getId')->willReturn('bob@b.example');
+		$this->cloudIds->method('resolveCloudId')->willReturn($resolved);
+		$this->cloudIds->method('getCloudId')->willThrowException(new RuntimeException('no cloud id'));
+		$partner = new FederationPartner();
+		$partner->setBaseUrl('https://b.example');
+		$this->partners->method('requireOutboundPartner')->willReturnMap([['b.example', $partner]]);
+		$this->ocm->expects($this->never())->method('requestRemoteOcmEndpoint');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('partner_unreachable');
+		$service->lookup(cloudId: 'bob@b.example', userId: 'alice');
+	}//end testAFailingOwnerCloudIdReadsAsAnUnreachablePartner()
 }//end class

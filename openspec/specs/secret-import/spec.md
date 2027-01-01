@@ -77,6 +77,7 @@ The system MUST show a field-mapping preview after parsing and before anything i
 For known formats (Bitwarden, KeePass XML, Nextcloud Passwords) the mapping is fixed and shown read-only. For generic CSV the mapping MUST be auto-detected from common header names and MUST be user-adjustable per column (target field, named additional field, or ignore); exactly one column MUST map to name, and at most one column to each of url, login, and key. The import MUST NOT proceed past this step without explicit user confirmation.
 
 #### Scenario: CSV columns adjusted before commit
+@e2e tests/e2e/workflows/secret-import.spec.ts
 - **WHEN** a user imports a CSV whose password column was auto-detected incorrectly
 - **THEN** the user MUST be able to remap the column to the key field in the preview
 - **AND** the preview MUST update to reflect the corrected mapping before confirmation
@@ -103,6 +104,7 @@ The system MUST map source hierarchies (CSV folder column, Bitwarden folders/col
 The system MUST detect duplicates client-side before commit by comparing each candidate row against the user's existing vault on normalized name (case-insensitive, trimmed) and normalized url. Detection MUST use only plaintext metadata — it MUST NOT require decrypting existing vault secrets. Detected duplicates MUST be presented as a distinct step with per-row resolution: skip (default) or import as copy (with a distinguishing name suffix), plus bulk-apply controls. The system MUST NOT overwrite an existing secret during import.
 
 #### Scenario: Re-import of the same file
+@e2e tests/e2e/workflows/secret-import.spec.ts
 - **WHEN** a user imports a file whose rows were all imported previously
 - **THEN** every row MUST be flagged as a duplicate
 - **AND** with the default resolution, zero secrets are created and the summary reports them as skipped
@@ -154,5 +156,6 @@ A malformed row MUST NOT abort the import. Rows that fail at parse time (unparse
 After commit, the system MUST display a summary report: count of secrets imported, duplicates skipped, rows rejected (with reasons), and folders created. The report is transient UI state: it MUST NOT be stored server-side and is not recoverable after the wizard closes.
 
 #### Scenario: Summary after a mixed import
+@e2e tests/e2e/workflows/secret-import.spec.ts
 - **WHEN** an import completes with 95 created, 2 skipped duplicates, and 3 rejected rows
 - **THEN** the summary MUST show all four counts (including folders created) and the per-row rejection reasons

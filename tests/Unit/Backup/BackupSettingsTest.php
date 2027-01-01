@@ -27,6 +27,7 @@ use OCA\Keepiq\Backup\BackupSettings;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,11 +43,11 @@ class BackupSettingsTest extends TestCase {
 	private IAppConfig&MockObject $appConfig;
 
 	/**
-	 * The key validator.
+	 * The key validator, a stub unless a test replaces it with useCipherMock().
 	 *
-	 * @var ArchiveCipher&MockObject
+	 * @var ArchiveCipher&Stub
 	 */
-	private ArchiveCipher&MockObject $cipher;
+	private ArchiveCipher&Stub $cipher;
 
 	/**
 	 * The settings under test.
@@ -62,9 +63,22 @@ class BackupSettingsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->appConfig = $this->createMock(type: IAppConfig::class);
-		$this->cipher    = $this->createMock(type: ArchiveCipher::class);
+		$this->cipher    = $this->createStub(type: ArchiveCipher::class);
 		$this->settings  = new BackupSettings(appConfig: $this->appConfig, cipher: $this->cipher);
 	}//end setUp()
+
+	/**
+	 * Swap the cipher stub for a mock, for a test that counts its calls.
+	 *
+	 * @return ArchiveCipher&MockObject
+	 */
+	private function useCipherMock(): ArchiveCipher&MockObject {
+		$cipher         = $this->createMock(type: ArchiveCipher::class);
+		$this->cipher   = $cipher;
+		$this->settings = new BackupSettings(appConfig: $this->appConfig, cipher: $cipher);
+
+		return $cipher;
+	}//end useCipherMock()
 
 	/**
 	 * Reading asks the app config for each key with its default.
@@ -72,12 +86,12 @@ class BackupSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReturnsTheStoredValuesWithTheirDefaults(): void {
-		$this->appConfig->method('getValueBool')->with('keepiq', BackupSettings::ENABLED, false)->willReturn(true);
+		$this->appConfig->expects($this->once())->method('getValueBool')->with('keepiq', BackupSettings::ENABLED, false)->willReturn(true);
 		$this->appConfig->method('getValueInt')->willReturnMap([
 			['keepiq', BackupSettings::INTERVAL, BackupSettings::INTERVAL_DEFAULT, false, 12],
 			['keepiq', BackupSettings::RETENTION, BackupSettings::RETENTION_DEFAULT, false, 30],
 		]);
-		$this->appConfig->method('getValueString')->with('keepiq', BackupSettings::PUBLIC_KEY, '')->willReturn('PEM');
+		$this->appConfig->expects($this->once())->method('getValueString')->with('keepiq', BackupSettings::PUBLIC_KEY, '')->willReturn('PEM');
 
 		$this->assertSame(
 			expected: [
@@ -96,7 +110,7 @@ class BackupSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateStoresEveryValidKey(): void {
-		$this->cipher->method('isValidPublicKey')->with('PEM')->willReturn(true);
+		$this->useCipherMock()->expects($this->once())->method('isValidPublicKey')->with('PEM')->willReturn(true);
 		$this->appConfig->expects($this->once())->method('setValueBool')->with('keepiq', BackupSettings::ENABLED, true);
 		$ints = [];
 		$this->appConfig->expects($this->exactly(count: 2))->method('setValueInt')->willReturnCallback(
@@ -139,7 +153,7 @@ class BackupSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateClearsTheKeyWithAnEmptyValue(): void {
-		$this->cipher->expects($this->never())->method('isValidPublicKey');
+		$this->useCipherMock()->expects($this->never())->method('isValidPublicKey');
 		$this->appConfig->expects($this->once())->method('setValueString')->with('keepiq', BackupSettings::PUBLIC_KEY, '');
 
 		$this->settings->update(data: [BackupSettings::PUBLIC_KEY => '   ']);

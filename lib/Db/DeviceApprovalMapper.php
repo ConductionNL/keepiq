@@ -35,6 +35,11 @@ class DeviceApprovalMapper extends QBMapper {
 
 	use FindsByStringId;
 
+	/**
+	 * The statuses of a request that can still lapse: pending, or approved and not yet claimed.
+	 */
+	private const LAPSING_STATUSES = [DeviceApproval::STATUS_PENDING, DeviceApproval::STATUS_APPROVED];
+
 
 	/**
 	 * Constructor for DeviceApprovalMapper.
@@ -92,15 +97,7 @@ class DeviceApprovalMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'status',
-					$qb->createNamedParameter(
-						[DeviceApproval::STATUS_PENDING, DeviceApproval::STATUS_APPROVED],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->where($qb->expr()->in('status', $qb->createNamedParameter(self::LAPSING_STATUSES, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->lte('expires_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 
 		return $this->findEntities(query: $qb);

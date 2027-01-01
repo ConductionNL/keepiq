@@ -170,6 +170,18 @@ class PortalContributionTest extends TestCase {
 	}//end testRotationFormOffersWhatTheServiceAccepts()
 
 	/**
+	 * Both rotation forms tell the client, under the note, not to name a password or key.
+	 *
+	 * @return void
+	 */
+	public function testTheRotationNoteWarnsNotToNameASecret(): void {
+		foreach (['requestCredentialRotation', 'rotateCredential'] as $id) {
+			$help = PortalContribution::ACTIONS[$id]['fieldConfigs']['note']['help'] ?? '';
+			$this->assertStringContainsString(needle: 'password or key', haystack: $help);
+		}
+	}//end testTheRotationNoteWarnsNotToNameASecret()
+
+	/**
 	 * The page-level rotation picks its value from the client's own handovers and is no row action.
 	 *
 	 * @return void

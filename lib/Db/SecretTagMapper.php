@@ -62,13 +62,7 @@ class SecretTagMapper extends QBMapper {
 	public function findTagsBySecretIds(string $ownerId, array $secretIds): array {
 		$tags = [];
 		foreach (array_chunk(array_values(array_unique($secretIds)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('secret_id', 'tag')
-				->from($this->getTableName())
-				->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)))
-				->andWhere($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->orderBy('tag', 'ASC');
-			$result = $qb->executeQuery();
+			$result = $this->tagQuery(ownerId: $ownerId, secretIds: $chunk)->executeQuery();
 			while (($row = $result->fetch()) !== false) {
 				$tags[(string)$row['secret_id']][] = (string)$row['tag'];
 			}
@@ -78,6 +72,25 @@ class SecretTagMapper extends QBMapper {
 
 		return $tags;
 	}//end findTagsBySecretIds()
+
+	/**
+	 * The query for the tags a holder put on some rows, ordered by tag.
+	 *
+	 * @param string   $ownerId   The holder
+	 * @param string[] $secretIds The rows
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function tagQuery(string $ownerId, array $secretIds): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('secret_id', 'tag')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)))
+			->andWhere($qb->expr()->in('secret_id', $qb->createNamedParameter($secretIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->orderBy('tag', 'ASC');
+
+		return $qb;
+	}//end tagQuery()
 
 	/**
 	 * Replace the tags on one of the holder's rows, in one transaction.

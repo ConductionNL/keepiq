@@ -77,6 +77,7 @@ Folders are owned per user or application and form a tree via `parent_id`. Folde
 The system MUST allow an authenticated user to create a secret with at minimum a name and a key value.
 
 #### Scenario: Create with required fields
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a new secret with a name and key value
 - THEN the system MUST encrypt the key with their public certificate and store it
@@ -88,6 +89,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 - @e2e exclude covered by tests/store/secret-additional-fields.spec.js::create with all fields: only name, url and folder stay plain (vitest)
 
 #### Scenario: Create in a folder
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has a folder in their vault
 - WHEN they create a secret with that folder's id as folder_id
 - THEN the secret MUST appear under that folder
@@ -96,6 +98,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 The system MUST decrypt and return secret fields when the user has their master password in session. The Keepiq app UI requires the master password to be in session before any secrets are accessible — the lock screen gates all app routes.
 
 #### Scenario: Read own secret
+@e2e tests/e2e/workflows/secret-crud-encryption.spec.ts
 - GIVEN a user has the master password in session
 - WHEN they request a secret they own
 - THEN the system MUST return all decrypted fields
@@ -149,6 +152,7 @@ The system MUST allow a user to update any field of a secret they own, including
 The system MUST allow a user to delete a secret they own. Deletion MUST cascade to any SecretShares derived from this secret and any SecretRequests linked to it.
 
 #### Scenario: Owner deletes a secret
+@e2e tests/e2e/workflows/secret-delete-search-totp.spec.ts
 - GIVEN a user owns a secret that has derived shares or linked requests
 - WHEN they delete the secret
 - THEN the secret MUST be removed
@@ -255,11 +259,13 @@ There are **seven** built-in system types: `login`, `api_key`, `ssh_key`, `certi
 System types are built-in and cannot be modified or deleted. Users may create their own types (visible only to them). Administrators may create global types visible to all users on the instance.
 
 #### Scenario: Create secret with type
+@e2e tests/e2e/workflows/secret-create-type.spec.ts
 - GIVEN a user creates a secret and specifies a type
 - WHEN the secret is stored
 - THEN the secret MUST reference the specified SecretType
 
 #### Scenario: Create secret without type
+@e2e tests/e2e/workflows/secret-create-type.spec.ts
 - GIVEN a user creates a secret without specifying a type
 - WHEN the secret is stored
 - THEN the secret MUST default to the `login` system type
@@ -284,19 +290,23 @@ System types are built-in and cannot be modified or deleted. Users may create th
 - AND the server MUST NOT be able to distinguish the `totp` secret's ciphertext from any other secret's `key`
 
 #### Scenario: User creates custom type
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a user creates a SecretType with scope `user`
 - THEN the type MUST be available only to that user when creating or filtering secrets
 
 #### Scenario: Admin creates global type
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN an admin creates a SecretType with scope `global`
 - THEN the type MUST be available to all users on the instance
 
 #### Scenario: Delete system type blocked
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a system SecretType (scope `system`)
 - WHEN a user or admin attempts to delete or modify it
 - THEN the system MUST return an error
 
 #### Scenario: Delete custom type with secrets assigned
+@e2e tests/e2e/workflows/secret-type-scopes.spec.ts
 - GIVEN a user-scoped SecretType has secrets assigned to it
 - WHEN the user deletes the type
 - THEN all secrets of that type MUST fall back to the `login` system type
@@ -309,11 +319,13 @@ Folders use slash-separated path notation for display purposes (`personal/email/
 Each user's folder tree is independent. A received share is placed in the recipient's own folder structure — the owner's folder organisation is not visible to or imposed on the recipient.
 
 #### Scenario: Create folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a user is authenticated
 - WHEN they create a folder with a name and optional parent
 - THEN the folder MUST be created under the specified parent, or at root if no parent is given
 
 #### Scenario: Rename folder
+@e2e tests/e2e/workflows/vault-rename-and-delete.spec.ts
 - GIVEN a user owns a folder
 - WHEN they rename it
 - THEN the folder name MUST be updated and all contained secrets are unaffected
@@ -326,6 +338,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - AND all secrets and subfolders within it MUST move with it implicitly
 
 #### Scenario: Delete empty folder
+@e2e tests/e2e/workflows/vault-rename-and-delete.spec.ts
 - GIVEN a folder contains no secrets and no subfolders
 - WHEN the user deletes it
 - THEN the folder MUST be removed
@@ -352,6 +365,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - @e2e exclude covered in part by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade move` case: the secrets are moved, then the folder is deleted, in one transaction). In that case the folder's parent id is `root`, an ordinary folder id, so the secrets move to the folder's parent; a folder with no parent (null), whose secrets go to root, is not asserted there (phpunit, run green locally)
 
 #### Scenario: Delete folder with subfolders — user-directed resolution
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder contains subfolders (with or without direct secrets)
 - WHEN the user requests deletion
 - THEN the frontend MUST first call `GET /folders/{id}/children` to retrieve the direct subfolders with their secret and subfolder counts
@@ -386,12 +400,14 @@ The three subfolder actions have recursive semantics:
 - AND each subfolder action applies recursively to that subfolder's entire subtree
 
 #### Scenario: Delete folder — all or nothing
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder delete with a cascade parameter or a resolution plan
 - WHEN any part of it is refused, such as an unknown action or a kept subfolder whose name a folder one level up already has (409)
 - THEN the system MUST refuse before it moves or deletes any secret or folder
 - AND the writes of an accepted delete MUST commit in one transaction, so a failed write leaves the folder, its secrets and its subfolders as they were, except attachment files already purged, which a rollback cannot restore
 
 #### Scenario: Keep a subfolder named like the deleted folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder "Work" with a subfolder also named "Work"
 - WHEN the user deletes the outer "Work" and keeps the subfolder
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted
@@ -415,11 +431,13 @@ The system MUST provide an endpoint to list a folder's direct children (subfolde
   - `subfolderCount` — number of direct child subfolders within this subfolder
 
 #### Scenario: List children of a folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a user owns a folder with 2 secrets and 1 subfolder (containing 3 secrets and 1 nested subfolder)
 - WHEN they call `GET /folders/{id}/children`
 - THEN the system MUST return `directSecretCount: 2` and a subfolders array with one entry showing `secretCount: 3, subfolderCount: 1`
 
 #### Scenario: List children of a leaf folder
+@e2e tests/e2e/workflows/folder-management.spec.ts
 - GIVEN a folder has no subfolders and 5 secrets
 - WHEN the user calls `GET /folders/{id}/children`
 - THEN the system MUST return `directSecretCount: 5` and an empty subfolders array
@@ -444,6 +462,7 @@ Each list response MUST include the total count of matching records to support p
 - THEN the system MUST return both owned secrets and received shares in the same list
 
 #### Scenario: List secrets in a folder
+@e2e tests/e2e/workflows/secret-folder-list-and-note.spec.ts
 - GIVEN a user has their master password in session
 - WHEN they request secrets filtered by a specific folder
 - THEN the system MUST return only secrets with that folder_id
@@ -463,6 +482,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return secrets whose name matches "GitHub" (typo tolerance)
 
 #### Scenario: Search by url
+@e2e tests/e2e/workflows/secret-search.spec.ts
 - GIVEN a user has their master password in session
 - WHEN they search for "github.com"
 - THEN the system MUST return secrets whose url contains or fuzzy-matches "github.com"
@@ -513,6 +533,7 @@ A `totp` secret whose decrypted `key` is not a parseable `otpauth://totp` URI or
 TOTP seeds MUST be excluded from password-health strength, reuse, and breach analysis (high-entropy machine material, not a password).
 
 #### Scenario: Current code is generated in the browser
+@e2e tests/e2e/workflows/secret-totp-code.spec.ts
 - **GIVEN** the vault is unlocked and a `totp` secret holds a known `otpauth://totp` seed
 - **WHEN** the TOTP generator computes the code for a fixed timestamp matching an RFC 6238 test vector
 - **THEN** it MUST produce the vector's expected code
@@ -525,6 +546,7 @@ TOTP seeds MUST be excluded from password-health strength, reuse, and breach ana
 - **THEN** all seeds, derived keys, generated codes, and countdown timers MUST be discarded from memory
 
 #### Scenario: Invalid seed shows an error, never a fabricated code
+@e2e tests/e2e/workflows/secret-delete-search-totp.spec.ts
 - **GIVEN** a `totp` secret whose decrypted `key` is not a valid `otpauth://totp` URI or base32 secret
 - **WHEN** the secret is viewed with the vault unlocked
 - **THEN** the UI MUST show an explicit "not a valid authenticator secret" state
@@ -554,6 +576,7 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **THEN** the system MUST refuse it
 
 #### Scenario: A request placeholder may be created without a value
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a fresh secret request is being created
 - **WHEN** the system creates the Secret the request will write into, asserting the placeholder exception
 - **THEN** the Secret MUST be created with an empty `key`
@@ -565,6 +588,7 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **THEN** the system MUST refuse it, because a nameless empty Secret cannot be identified in a vault
 
 #### Scenario: Revoking the request removes the placeholder
+@e2e tests/e2e/workflows/secret-request-fill-link.spec.ts
 - **GIVEN** a pending request that created its own unfilled Secret
 - **WHEN** the request is revoked
 - **THEN** the unfilled Secret MUST be deleted, so no keyless Secret outlives the request that justified it
@@ -575,6 +599,7 @@ A vault user MUST be able to store a secure note: a secret of the system type `n
 
 #### Scenario: A vault user keeps the alarm codes as a secure note
 
+@e2e tests/e2e/workflows/secret-folder-list-and-note.spec.ts
 - **GIVEN** a vault user in the new secret dialog on /secrets
 - **WHEN** the user picks the type Secure note, enters a name and the codes as text, and saves without a username or address
 - **THEN** the secret is stored with type `note` and its text encrypted

@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Db;
 use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -103,19 +104,30 @@ class EphemeralSendMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->orX(
-					$qb->expr()->andX(
-						$qb->expr()->isNotNull('expires_at'),
-						$qb->expr()->lte('expires_at', $qb->createNamedParameter($now, 'datetime'))
-					),
-					$qb->expr()->gte('view_count', 'max_views')
-				)
-			)
+			->where($this->isPurgeable(qb: $qb, now: $now))
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end findPurgeable()
+
+	/**
+	 * The condition for a send that is expired or has used up its views.
+	 *
+	 * @param IQueryBuilder $qb  The query to build the condition on
+	 * @param DateTime      $now The evaluation instant
+	 *
+	 * @return ICompositeExpression
+	 */
+	private function isPurgeable(IQueryBuilder $qb, DateTime $now): ICompositeExpression {
+		return $qb->expr()->orX(
+			$qb->expr()->andX(
+				$qb->expr()->isNotNull('expires_at'),
+				$qb->expr()->lte('expires_at', $qb->createNamedParameter($now, 'datetime'))
+			),
+			$qb->expr()->gte('view_count', 'max_views')
+		);
+	}//end isPurgeable()
+
 	/**
 	 * Atomically count one serve of the ciphertext as a view, and as an
 	 * attempt when the send has a password, but only while views remain and

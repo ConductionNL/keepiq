@@ -73,7 +73,7 @@ class FederatedShareResumeController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 400 409
+	 * @openapi-status 400 404 409
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-resumes-a-suspended-partner-share
 	 */
@@ -84,9 +84,22 @@ class FederatedShareResumeController extends Controller {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		return $this->resumeOwn(id: $id, userId: $user->getUID());
+	}//end resume()
+
+	/**
+	 * Resume the caller's own suspended share and map its refusals onto HTTP
+	 * statuses.
+	 *
+	 * @param string $id     The federated share
+	 * @param string $userId The caller
+	 *
+	 * @return JSONResponse
+	 */
+	private function resumeOwn(string $id, string $userId): JSONResponse {
 		try {
 			// Only the caller's own suspended share; every other id is not found.
-			$row = $this->resumes->requireOwnSuspended(shareId: $id, userId: $user->getUID());
+			$row = $this->resumes->requireOwnSuspended(shareId: $id, userId: $userId);
 			$share = $this->resumes->resume(row: $row, body: $this->request->getParams());
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
@@ -99,7 +112,7 @@ class FederatedShareResumeController extends Controller {
 		}
 
 		return new JSONResponse(data: $share->jsonSerialize());
-	}//end resume()
+	}//end resumeOwn()
 
 	/**
 	 * The refusal of a value the recipient's instance is too old to hold, as

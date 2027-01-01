@@ -75,6 +75,18 @@ class LinkShareAboutService {
 		// The `geopend` step of the sender's status chain (keepiq-share-sender D2).
 		$this->auditTrail?->recordOpened(linkShareId: $linkShare->getId());
 
+		return $this->facts(linkShare: $linkShare);
+	}//end about()
+
+	/**
+	 * The facts the page shows, gathered from the share and its item.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return array{senderName: ?string, label: ?string, type: ?string, recipientName: ?string,
+	 *               environment: ?string, expiresAt: ?string, note: ?string, createdAt: ?string}
+	 */
+	private function facts(LinkShare $linkShare): array {
 		// The snapshot outlives a deleted secret; the page then shows no label.
 		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
@@ -90,7 +102,7 @@ class LinkShareAboutService {
 			// The note card's 'ready since' line (board CnKqLinkOpen).
 			'createdAt'     => $linkShare->getCreatedAt()?->format('c'),
 		];
-	}//end about()
+	}//end facts()
 
 	/**
 	 * The display name of whoever sent the share; null once that account is deleted.
