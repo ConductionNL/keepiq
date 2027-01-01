@@ -2282,6 +2282,27 @@ class SecretService implements SecretServiceInterface {
 	}//end loadOwned()
 
 	/**
+	 * A secret the user may open, read without an audit event or a use mark.
+	 *
+	 * For a link preview: it checks ownership and ended access like get(), but
+	 * reads no value, writes no secret.read event and does not mark the secret
+	 * used.
+	 *
+	 * @param string $id The secret ID
+	 * @param string $userId The requesting Nextcloud user ID
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret does not exist or its access ended
+	 * @throws ForbiddenException When the secret belongs to another user
+	 *
+	 * @spec openspec/changes/reference-provider/specs/link-references/spec.md#requirement-keepiq-links-resolve-to-cards-that-never-expose-a-secret
+	 */
+	public function findReadable(string $id, string $userId): Secret {
+		return $this->loadOwned(id: $id, userId: $userId);
+	}//end findReadable()
+
+	/**
 	 * Load a secret by id.
 	 *
 	 * @param string $id The secret ID
