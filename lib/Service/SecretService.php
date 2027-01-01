@@ -2286,7 +2286,8 @@ class SecretService implements SecretServiceInterface {
 	 *
 	 * For a link preview: it checks ownership and ended access like get(), but
 	 * reads no value, writes no secret.read event and does not mark the secret
-	 * used.
+	 * used. It skips get()'s suite-block and privileged-window checks, so use
+	 * it only for the name and type, never to serve a secret field.
 	 *
 	 * @param string $id The secret ID
 	 * @param string $userId The requesting Nextcloud user ID
