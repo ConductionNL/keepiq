@@ -2426,7 +2426,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Avrir ils links da Send en l'app dad iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Las 10 letras e cifras da la gruppa da svilup d'Apple che suttascriva l'app.",
         "Where should the import land?": "Nua dess ir l'import?",
-        "Keep the source folders in my own vault": "Mantegnair las cartellas d'origin en mia atgna chascha"
+        "Keep the source folders in my own vault": "Mantegnair las cartellas d'origin en mia atgna chascha",
+        "No access": "Nagin access",
+        "Application": "Applicaziun"
     },
     "nplurals=1; plural=0;"
 )

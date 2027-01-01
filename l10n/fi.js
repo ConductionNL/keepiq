@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Avaa Send-linkit iOS-sovelluksessa",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Sovelluksen allekirjoittavan Applen kehittäjätiimin 10 kirjainta ja numeroa.",
         "Where should the import land?": "Minne tuonnin pitäisi päätyä?",
-        "Keep the source folders in my own vault": "Säilytä lähdekansiot omassa holvissani"
+        "Keep the source folders in my own vault": "Säilytä lähdekansiot omassa holvissani",
+        "No access": "Ei käyttöoikeutta",
+        "Application": "Sovellus"
     },
     "nplurals=2; plural=(n != 1);"
 )

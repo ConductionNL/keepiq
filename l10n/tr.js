@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Send bağlantılarını iOS uygulamasında aç",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı.",
         "Where should the import land?": "İçe aktarma nereye gitmeli?",
-        "Keep the source folders in my own vault": "Kaynak klasörleri kendi kasamda tut"
+        "Keep the source folders in my own vault": "Kaynak klasörleri kendi kasamda tut",
+        "No access": "Erişim yok",
+        "Application": "Uygulama"
     },
     "nplurals=1; plural=0;"
 )
