@@ -78,6 +78,20 @@ class LinkShareAboutService {
 		// The snapshot outlives a deleted secret; the page then shows no label.
 		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
+		return $this->facts(linkShare: $linkShare, label: $label, type: $type);
+	}//end about()
+
+	/**
+	 * The facts the page shows, gathered from the share and its item.
+	 *
+	 * @param LinkShare   $linkShare The link share
+	 * @param string|null $label     The item's plaintext label
+	 * @param string|null $type      The item's type id
+	 *
+	 * @return array{senderName: ?string, label: ?string, type: ?string, recipientName: ?string,
+	 *               environment: ?string, expiresAt: ?string, note: ?string, createdAt: ?string}
+	 */
+	private function facts(LinkShare $linkShare, ?string $label, ?string $type): array {
 		return [
 			'senderName'    => $this->senderName(linkShare: $linkShare),
 			'label'         => $label,
@@ -90,7 +104,7 @@ class LinkShareAboutService {
 			// The note card's 'ready since' line (board CnKqLinkOpen).
 			'createdAt'     => $linkShare->getCreatedAt()?->format('c'),
 		];
-	}//end about()
+	}//end facts()
 
 	/**
 	 * The display name of whoever sent the share; null once that account is deleted.
