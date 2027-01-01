@@ -149,6 +149,7 @@ class LeaseServiceAuditTest extends TestCase {
 
 		$this->assertCount(2, $this->events);
 		$this->assertIdentifiersOnly(event: $this->events[1], type: AuditEventTypes::LEASE_EXPIRED, keys: ['leaseId', 'secretId', 'expiresAt']);
+		$this->assertSame(expected: 'system', actual: $this->events[1]->getActorId(), message: 'an expiry is attributed to the system');
 		$this->assertSame($lease->getId(), $this->events[1]->getObjectId());
 	}//end testGrantAndExpiryAreAuditedWithoutSecretMaterial()
 
