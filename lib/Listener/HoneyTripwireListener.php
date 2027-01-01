@@ -148,9 +148,9 @@ class HoneyTripwireListener implements IEventListener {
 	 *
 	 * @param AuditEvent $event The link-share access event
 	 *
-	 * @return string|null
+	 * @return string
 	 */
-	private function linkSecretId(AuditEvent $event): ?string {
+	private function linkSecretId(AuditEvent $event): string {
 		return $this->linkShareMapper->findById((string)$event->getObjectId())->getSecretId();
 	}//end linkSecretId()
 
