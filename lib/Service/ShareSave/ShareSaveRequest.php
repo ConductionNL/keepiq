@@ -120,22 +120,12 @@ final class ShareSaveRequest {
 	 */
 	public function __construct(array $params) {
 		$this->parser = new ShareSaveEntryParser();
-		$base = $params['baseUpdatedAt'] ?? null;
-		if ($base === null || $base === '') {
-			throw new ShareSaveRefusal(error: 'base_required', message: 'baseUpdatedAt is required');
-		}
-
+		$base = $this->requiredBase(params: $params);
 		$stage = $this->parseStage(stage: $params['stage'] ?? null);
 		$this->stageId = $stage[0];
 		$this->final = $stage[1];
 
-		// A chunk's patch is checked if sent, but only the final call's is applied.
-		$patch = $this->parsePatch(patch: $params['patch'] ?? null, required: $this->isChunk() === false);
-		if ($this->isChunk() === true) {
-			$patch = null;
-		}
-
-		$this->patch = $patch;
+		$this->patch = $this->appliedPatch(params: $params);
 		$this->restoredFrom = $this->parseRestoredFrom(restoredFrom: $params['restoredFrom'] ?? null);
 		$this->entries = $this->parser->entries(params: $params);
 		$this->assertEntryCounts();
@@ -144,6 +134,42 @@ final class ShareSaveRequest {
 		$this->sourceBaseUpdatedAt = $this->parseOptionalDate(value: $params['sourceBaseUpdatedAt'] ?? null);
 		$this->assertConsistent(entries: $this->entries);
 	}//end __construct()
+
+	/**
+	 * The base timestamp the save was read at, refusing a body without one.
+	 *
+	 * @param array<array-key,mixed> $params The request parameters
+	 *
+	 * @return mixed
+	 *
+	 * @throws ShareSaveRefusal `base_required`
+	 */
+	private function requiredBase(array $params): mixed {
+		$base = $params['baseUpdatedAt'] ?? null;
+		if ($base === null || $base === '') {
+			throw new ShareSaveRefusal(error: 'base_required', message: 'baseUpdatedAt is required');
+		}
+
+		return $base;
+	}//end requiredBase()
+
+	/**
+	 * The patch this call applies. A chunk's patch is checked if sent, but only the final call's is applied.
+	 *
+	 * @param array<array-key,mixed> $params The request parameters
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @throws ShareSaveRefusal When the patch is malformed
+	 */
+	private function appliedPatch(array $params): ?array {
+		$patch = $this->parsePatch(patch: $params['patch'] ?? null, required: $this->isChunk() === false);
+		if ($this->isChunk() === true) {
+			return null;
+		}
+
+		return $patch;
+	}//end appliedPatch()
 
 	/**
 	 * Whether this call only adds to a stage.
