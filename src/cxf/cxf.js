@@ -362,23 +362,30 @@ const IDENTITY_DOCUMENT_MEMBERS = {
  */
 function identityDocumentFields(credential, title) {
 	const [firstName, ...rest] = fieldValue(credential.fullName).trim().split(/\s+/)
-	const additionalFields = {}
+	const members = documentMembersOf(credential)
+	return {
+		name: title !== '' ? title : 'Identity document',
+		password: serializeIdentity({ firstName, lastName: rest.join(' ') }),
+		type: 'identity',
+		additionalFields: Object.keys(members).length > 0 ? members : null,
+	}
+}
+
+/**
+ * The identity document members of a CXF identity-document, left out when empty.
+ *
+ * @param {object} credential The CXF credential entity.
+ * @return {object} The additional fields, by member name.
+ */
+function documentMembersOf(credential) {
+	const members = {}
 	for (const [cxfName, member] of Object.entries(IDENTITY_DOCUMENT_MEMBERS)) {
 		const value = fieldValue(credential[cxfName])
 		if (value !== '') {
-			additionalFields[member] = value
+			members[member] = value
 		}
 	}
-	return {
-		name: title !== '' ? title : 'Identity document',
-		password: serializeIdentity({
-			firstName: firstName ?? '',
-			lastName: rest.join(' '),
-		}),
-		type: 'identity',
-		additionalFields:
-			Object.keys(additionalFields).length > 0 ? additionalFields : null,
-	}
+	return members
 }
 
 /** The row fields of each supported CXF credential type. */
@@ -887,31 +894,17 @@ function memberText(row, name) {
  * @return {object|null}
  */
 function creditCardCredential(row, unmapped) {
-	const card = parsePayload(row.password ?? '')
+	const card = readPayload(row, { kind: 'card', unmapped })
 	if (card === null) {
-		unmapped.push(`${row.name}: stored card is not readable — not exported`)
 		return null
 	}
-	const credential = { type: 'credit-card' }
-	const fields = {
-		number: card.number,
-		fullName: card.cardholder,
-		expiryDate: cardExpiryToCxf(card.expiry ?? ''),
-		verificationNumber: card.cvv,
-		pin: card.pin,
-	}
-	for (const [name, value] of Object.entries(fields)) {
-		if (typeof value === 'string' && value !== '') {
-			credential[name] = {
-				fieldType:
-					name === 'number' || name === 'fullName' || name === 'expiryDate'
-						? 'string'
-						: 'concealed-string',
-				value,
-			}
-		}
-	}
-	return credential
+	return cxfEntity('credit-card', [
+		['number', card.number, 'string'],
+		['fullName', card.cardholder, 'string'],
+		['expiryDate', cardExpiryToCxf(card.expiry ?? ''), 'string'],
+		['verificationNumber', card.cvv, 'concealed-string'],
+		['pin', card.pin, 'concealed-string'],
+	])
 }
 
 /**
@@ -922,25 +915,54 @@ function creditCardCredential(row, unmapped) {
  * @return {object|null}
  */
 function identityDocumentCredential(row, unmapped) {
-	const identity = parsePayload(row.password ?? '')
+	const identity = readPayload(row, { kind: 'identity', unmapped })
 	if (identity === null) {
-		unmapped.push(`${row.name}: stored identity is not readable — not exported`)
 		return null
 	}
-	const credential = { type: 'identity-document' }
 	const fullName = [identity.firstName, identity.lastName]
-		.filter((part) => part)
+		.filter(Boolean)
 		.join(' ')
-	if (fullName !== '') {
-		credential.fullName = { fieldType: 'string', value: fullName }
+	const members = Object.entries(IDENTITY_DOCUMENT_MEMBERS).map(
+		([cxfName, member]) => [cxfName, memberText(row, member), 'string'],
+	)
+	return cxfEntity('identity-document', [
+		['fullName', fullName, 'string'],
+		...members,
+	])
+}
+
+/**
+ * The decrypted card or identity payload of a row, or null (reported as unmapped) when unreadable.
+ *
+ * @param {object} row The serialized secret.
+ * @param {{kind: string, unmapped: Array<string>}} context The payload kind and the unmapped-item report.
+ * @return {object|null}
+ */
+function readPayload(row, context) {
+	const payload = parsePayload(row.password ?? '')
+	if (payload === null) {
+		context.unmapped.push(
+			`${row.name}: stored ${context.kind} is not readable — not exported`,
+		)
 	}
-	for (const [cxfName, member] of Object.entries(IDENTITY_DOCUMENT_MEMBERS)) {
-		const value = memberText(row, member)
-		if (value !== '') {
-			credential[cxfName] = { fieldType: 'string', value }
+	return payload
+}
+
+/**
+ * A CXF entity of the given type holding each non-empty field.
+ *
+ * @param {string} type The CXF credential type.
+ * @param {Array<[string, *, string]>} fields The CXF name, the value and the CXF field type.
+ * @return {object}
+ */
+function cxfEntity(type, fields) {
+	const entity = { type }
+	for (const [name, value, fieldType] of fields) {
+		if (typeof value === 'string' && value !== '') {
+			entity[name] = { fieldType, value }
 		}
 	}
-	return credential
+	return entity
 }
 
 /**

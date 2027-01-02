@@ -6,7 +6,7 @@
  * `identity` secrets on import, back to CXF on export, and survive a round
  * trip.
  *
- * @spec openspec/specs/card-identity-items/spec.md#requirement-cxf-entities-map-to-card-and-identity-secrets
+ * @spec openspec/specs/card-identity-items/spec.md#requirement-cxf-credit-card-and-identity-document-alignment
  */
 
 import { describe, expect, it } from 'vitest'
