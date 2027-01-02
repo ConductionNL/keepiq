@@ -800,6 +800,16 @@
 						}
 					}
 				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "facts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				],
 				"bodyWidgets": [
 					{
 						"id": "certificate",
