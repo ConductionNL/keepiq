@@ -732,6 +732,16 @@
 						"format": "badge"
 					},
 					{
+						"key": "steps",
+						"format": "steps",
+						"widgetProps": {
+							"stepsSource": {
+								"field": "steps"
+							},
+							"currentField": "currentStep"
+						}
+					},
+					{
 						"key": "clientOrganisationName"
 					},
 					{

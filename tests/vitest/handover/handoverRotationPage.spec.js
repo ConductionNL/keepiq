@@ -30,6 +30,11 @@ describe('the HandoverRotation page', () => {
 		expect(page.config.sourceConfig.url).toBe('/apps/keepiq/api/handovers/rotation-requests/{id}')
 	})
 
+	it('shows the approval steps as a step progress over the endpoint\'s steps', () => {
+		const chip = page.config.headerFields.find((field) => field.format === 'steps')
+		expect(chip.widgetProps).toMatchObject({ stepsSource: { field: 'steps' }, currentField: 'currentStep' })
+	})
+
 	it('posts the three approval steps to their own verbs', () => {
 		expect(action('skip-steps')).toMatchObject({ type: 'api-call', url: `${REQUEST}/skip`, method: 'POST', confirm: true })
 		expect(action('vault-step')).toMatchObject({ type: 'api-call', url: `${REQUEST}/vault`, method: 'POST' })
