@@ -76,12 +76,14 @@ class ApplicationController extends OCSController {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @param string $search Keeps the applications whose name contains it, ignoring case.
+	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 */
 	#[NoAdminRequired]
-	public function index(): JSONResponse {
+	public function index(string $search = ''): JSONResponse {
 		$user = $this->session->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -91,6 +93,10 @@ class ApplicationController extends OCSController {
 		$isAdmin = $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
 
 		$apps = $this->service->listForUser($uid, $isAdmin);
+		$term = mb_strtolower(trim($search));
+		if ($term !== '') {
+			$apps = array_values(array_filter($apps, static fn (Application $a): bool => str_contains(mb_strtolower($a->getName()), $term)));
+		}
 
 		return new JSONResponse(
 			data: array_map(static fn (Application $a) => $a->jsonSerialize(), $apps)

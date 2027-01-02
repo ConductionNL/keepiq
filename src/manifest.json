@@ -448,7 +448,7 @@
 						"backgroundColor": "var(--color-primary-element-light)",
 						"textColor": "var(--color-primary-element-light-text)",
 						"linkType": "route",
-						"linkValue": "/applications?action=register"
+						"linkValue": "/applications?new=1"
 					},
 					{
 						"id": "quick-action-documentation",
@@ -725,10 +725,37 @@
 		{
 			"id": "ApplicationRegister",
 			"route": "/applications",
-			"type": "custom",
+			"type": "index",
 			"title": "Applications",
-			"component": "ApplicationRegisterView",
-			"_note": "Developer-facing app registration page. Owner sees their own apps + can register new ones; the admin approval queue is ApplicationQueueSection in the Keepiq admin settings."
+			"config": {
+				"_note": "declarative-pages (keepiq#2977): the developer-facing app registration page. The owner sees their own applications (GET /api/v1/applications, scoped by the server) and registers a new one in the application-register modal, which reloads the list when it saved. The admin approval queue is ApplicationQueueSection in the Keepiq admin settings. The status label comes from the applicationStatus formatter registered in src/utils/applicationFormatters.js.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/applications",
+					"searchParam": "search",
+					"searchFields": { "name": "name" }
+				},
+				"rowKey": "id",
+				"rowRoute": "ApplicationDetail",
+				"createModal": "application-register",
+				"addLabel": "Register application",
+				"inlineSearch": true,
+				"searchPlaceholder": "Search applications",
+				"selectable": false,
+				"emptyText": "You have not registered any applications yet.",
+				"columns": [
+					{ "key": "name", "label": "Name" },
+					{ "key": "description", "label": "Description" },
+					{ "key": "type", "label": "Type" },
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge",
+						"formatter": "applicationStatus",
+						"widgetProps": { "colorMap": { "active": "success", "pending": "warning", "rejected": "error" } }
+					}
+				]
+			}
 		},
 		{
 			"id": "ApplicationDetail",

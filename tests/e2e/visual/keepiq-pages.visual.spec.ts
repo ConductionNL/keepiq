@@ -135,12 +135,12 @@ test.describe('Keepiq — routed page baselines', () => {
 		)
 	})
 
-	test('ApplicationRegisterView — /applications', async ({ page }) => {
+	test('ApplicationRegister — /applications', async ({ page }) => {
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'applications')
 		await shootComponent(
 			page,
-			'application-register-view',
+			'cn-index-page',
 			'application-register-view.png',
 		)
 	})

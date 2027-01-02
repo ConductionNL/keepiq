@@ -355,7 +355,7 @@ test.describe('Routed page surfaces — authenticated', () => {
 		expect(placement['Emergency access']).toBe('foldout')
 	})
 
-	test('ApplicationRegisterView lists the caller’s applications at #/applications', async ({
+	test('ApplicationRegister lists the caller’s applications at #/applications', async ({
 		page,
 	}) => {
 		// @e2e menu-architecture::relocated-route-stays-reachable
@@ -365,7 +365,9 @@ test.describe('Routed page surfaces — authenticated', () => {
 		// does: it never touches the menu, it addresses the route.
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'applications')
-		await expectComponentMounted(page, 'application-register-view')
+		await expect(page.locator('[data-testid="cn-index-page"]')).toBeVisible({
+			timeout: 30_000,
+		})
 		// The seed registers three applications for admin; the list must show
 		// them by name rather than an empty state.
 		const apps = await api(page, 'GET', '/api/v1/applications')
@@ -376,7 +378,7 @@ test.describe('Routed page surfaces — authenticated', () => {
 		).toBe(true)
 		await expect(
 			page
-				.locator('[data-testid="application-register-view"]')
+				.locator('[data-testid="cn-index-page"]')
 				.getByText(apps.json[0].name, { exact: false })
 				.first(),
 		).toBeVisible({ timeout: 20_000 })
