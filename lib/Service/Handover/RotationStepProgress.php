@@ -50,14 +50,7 @@ final class RotationStepProgress {
 	 * @spec openspec/changes/declarative-pages-g2-handover-rotation/specs/declarative-pages/spec.md#scenario-the-page-is-a-detail-page-over-the-rotation-request-endpoint
 	 */
 	public function forRequest(RotationRequest $request): array {
-		$skipped = $request->getStepsSkipped() === true;
-		$done    = [
-			'vault'    => $skipped || $request->getStepVaultAt() !== null,
-			'target'   => $skipped || $request->getStepTargetAt() !== null,
-			'handover' => $request->getStepHandoverAt() !== null,
-		];
-
-		$current = array_search(needle: false, haystack: $done, strict: true);
+		$current = array_search(needle: false, haystack: $this->doneSteps(request: $request), strict: true);
 		if (is_string($current) === false) {
 			$current = '';
 		}
@@ -67,4 +60,21 @@ final class RotationStepProgress {
 			'currentStep' => $current,
 		];
 	}//end forRequest()
+
+	/**
+	 * Whether each step is done, skipped steps counted as done.
+	 *
+	 * @param RotationRequest $request The request
+	 *
+	 * @return array<string, bool> Done per step id, in step order.
+	 */
+	private function doneSteps(RotationRequest $request): array {
+		$skipped = $request->getStepsSkipped() === true;
+
+		return [
+			'vault'    => $skipped || $request->getStepVaultAt() !== null,
+			'target'   => $skipped || $request->getStepTargetAt() !== null,
+			'handover' => $request->getStepHandoverAt() !== null,
+		];
+	}//end doneSteps()
 }//end class
