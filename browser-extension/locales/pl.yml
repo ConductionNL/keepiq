@@ -79,6 +79,8 @@ unlock:
   submit: Odblokuj
   pin: PIN
   useMasterPassword: Użyj hasła głównego
+  approveFromDevice: "Zatwierdź z innego urządzenia"
+  approvalWaiting: "Zatwierdź tę przeglądarkę w Keepiq tam, gdzie jesteś zalogowany. Oczekiwanie…"
 
 logInAgain:
   submit: Zaloguj

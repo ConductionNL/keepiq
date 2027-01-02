@@ -79,6 +79,8 @@ unlock:
   submit: Feloldás
   pin: PIN-kód
   useMasterPassword: Mesterjelszó használata
+  approveFromDevice: "Jóváhagyás másik eszközről"
+  approvalWaiting: "Hagyd jóvá ezt a böngészőt a Keepiqben, ahol be vagy jelentkezve. Várakozás…"
 
 logInAgain:
   submit: Bejelentkezés

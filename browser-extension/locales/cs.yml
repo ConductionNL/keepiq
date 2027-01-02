@@ -79,6 +79,8 @@ unlock:
   submit: Odemknout
   pin: PIN
   useMasterPassword: Použít hlavní heslo
+  approveFromDevice: "Schválit z jiného zařízení"
+  approvalWaiting: "Schvalte tento prohlížeč v Keepiq, kde jste přihlášeni. Čekání…"
 
 logInAgain:
   submit: Přihlásit
