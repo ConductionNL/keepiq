@@ -144,7 +144,7 @@ jobs:
             else
               # Not approved yet, or the file cannot be trusted: nothing is attached and the next run tries again.
               echo "::warning::No signed file attached to ${tag}"
-              [ -n "${INPUT_VERSION}" ] && exit 1
+              if [ -n "${INPUT_VERSION}" ]; then exit 1; fi
             fi
           done
         env:
