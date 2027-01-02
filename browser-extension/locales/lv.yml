@@ -79,6 +79,8 @@ unlock:
   submit: Atslēgt
   pin: PIN
   useMasterPassword: Izmantot galveno paroli
+  approveFromDevice: "Apstiprināt no citas ierīces"
+  approvalWaiting: "Apstipriniet šo pārlūku Keepiq, kur esat pieteicies. Gaida…"
 
 logInAgain:
   submit: Pieteikties

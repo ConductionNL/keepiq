@@ -79,6 +79,8 @@ unlock:
   submit: Díghlasáil
   pin: PIN
   useMasterPassword: Úsáid máistirphasfhocal
+  approveFromDevice: "Ceadaigh ó ghléas eile"
+  approvalWaiting: "Ceadaigh an brabhsálaí seo in Keepiq áit a bhfuil tú sínithe isteach. Ag fanacht…"
 
 logInAgain:
   submit: Logáil isteach

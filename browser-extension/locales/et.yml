@@ -79,6 +79,8 @@ unlock:
   submit: Lukusta lahti
   pin: PIN-kood
   useMasterPassword: Kasuta peasalasõna
+  approveFromDevice: "Kinnita teisest seadmest"
+  approvalWaiting: "Kinnita see brauser Keepiqis, kus oled sisse logitud. Ootan…"
 
 logInAgain:
   submit: Logi sisse

@@ -194,3 +194,33 @@ describe('fingerprint or face unlock', () => {
 		expect(screen.queryByRole('button', { name: 'Unlock with fingerprint or face' })).toBeNull()
 	})
 })
+
+describe('unlocking through device approval', () => {
+	it('asks for an approval, then polls until the popup closes', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true })
+		try {
+			const dispatch = dispatchReturning()
+			const { unmount } = render(<Unlock account={account()} dispatch={dispatch} />)
+			await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole('button', { name: 'Approve from another device' }))
+			expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ kind: 'vault.approvalRequest', accountId: account().id }))
+			expect((await screen.findByRole('status')).textContent).toBe('Approve this browser in Keepiq where you are signed in. Waiting…')
+			expect(screen.queryByRole('button', { name: 'Approve from another device' })).toBeNull()
+			await vi.advanceTimersByTimeAsync(3000)
+			expect(dispatch).toHaveBeenCalledWith({ kind: 'vault.approvalPoll', accountId: account().id })
+			const polls = () => (dispatch.mock.calls as unknown as [{ kind: string }][]).filter(([m]) => m.kind === 'vault.approvalPoll').length
+			const before = polls()
+			unmount()
+			await vi.advanceTimersByTimeAsync(9000)
+			expect(polls()).toBe(before)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('does not poll when the request was refused', async () => {
+		const dispatch = dispatchReturning({ ok: false, code: 'unknown' })
+		render(<Unlock account={account()} dispatch={dispatch} />)
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Approve from another device' }))
+		expect(screen.getByRole('button', { name: 'Approve from another device' })).toBeTruthy()
+	})
+})
