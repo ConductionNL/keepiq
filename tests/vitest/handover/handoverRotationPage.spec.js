@@ -1,0 +1,63 @@
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2027 Conduction B.V.
+ *
+ * The rotation request page is manifest config: every function of the old
+ * RotationRequestView is a declared header action over the same endpoint.
+ *
+ * @spec openspec/changes/declarative-pages-g2-handover-rotation/specs/declarative-pages/spec.md
+ */
+import * as fs from 'fs'
+import * as path from 'path'
+import { describe, expect, it } from 'vitest'
+
+const manifest = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '..', '..', '..', 'src', 'manifest.json'),
+		'utf8',
+	),
+)
+const page = manifest.pages.find((entry) => entry.id === 'HandoverRotation')
+const action = (id) => page.config.headerActions.find((entry) => entry.id === id)
+const REQUEST = '/apps/keepiq/api/handovers/rotation-requests/@objectId'
+
+describe('the HandoverRotation page', () => {
+	it('is a detail page over the rotation request endpoint, not a custom view', () => {
+		expect(page.route).toBe('/handovers/rotation/:id')
+		expect(page.type).toBe('detail')
+		expect(page.component).toBeUndefined()
+		expect(page.config.entitySource).toBe('endpoint')
+		expect(page.config.sourceConfig.url).toBe('/apps/keepiq/api/handovers/rotation-requests/{id}')
+	})
+
+	it('posts the three approval steps to their own verbs', () => {
+		expect(action('skip-steps')).toMatchObject({ type: 'api-call', url: `${REQUEST}/skip`, method: 'POST', confirm: true })
+		expect(action('vault-step')).toMatchObject({ type: 'api-call', url: `${REQUEST}/vault`, method: 'POST' })
+		expect(action('target-step')).toMatchObject({ type: 'api-call', url: `${REQUEST}/target`, method: 'POST' })
+	})
+
+	it('declines only with a reason', () => {
+		expect(action('decline')).toMatchObject({
+			type: 'api-call',
+			url: `${REQUEST}/decline`,
+			confirm: true,
+			reason: { field: 'reason', required: true },
+		})
+	})
+
+	it('offers the target step only after the vault step', () => {
+		const conditions = action('target-step').visibleWhen.all
+		expect(conditions).toContainEqual({ field: 'stepVaultAt', op: 'notEmpty' })
+		expect(conditions).toContainEqual({ field: 'stepTargetAt', op: 'empty' })
+	})
+
+	it('keeps open secret, continue to handover and back reachable', () => {
+		expect(action('open-secret')).toMatchObject({ type: 'navigate', route: 'SecretList', params: { id: '{secret.id}' } })
+		expect(action('continue-handover')).toMatchObject({
+			type: 'navigate',
+			route: 'HandoverNew',
+			query: { rotationRequestId: '{id}', note: '{note}' },
+		})
+		expect(action('back')).toMatchObject({ type: 'navigate', route: 'Handovers' })
+	})
+})

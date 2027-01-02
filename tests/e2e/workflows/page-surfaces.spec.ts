@@ -446,18 +446,17 @@ test.describe('Routed page surfaces — authenticated', () => {
 			.toBeGreaterThan(0)
 	})
 
-	test('RotationRequestView renders its shell at #/handovers/rotation/:id', async ({
+	// @e2e declarative-pages::an-unknown-or-hidden-request-shows-the-not-found-state
+	test('HandoverRotation shows the shared not-found state for an unknown request at #/handovers/rotation/:id', async ({
 		page,
 	}) => {
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'handovers/rotation/e2e-unknown-request')
-		await expectComponentMounted(page, 'rotation-view')
-		// The back link belongs to this component only, and renders in every
-		// state (loading, load error, request).
-		await expect(page.locator('[data-testid="rotation-back"]')).toBeVisible()
-		await expect(page.locator('[data-testid="rotation-view"]')).toContainText(
-			'Client handovers',
-		)
+		// The page is the library's detail page over the rotation-requests
+		// endpoint; a request the reader cannot see renders its not-found state.
+		await expect(
+			page.locator('[data-testid="cn-detail-page-not-found"]'),
+		).toBeVisible({ timeout: 30000 })
 	})
 })
 
