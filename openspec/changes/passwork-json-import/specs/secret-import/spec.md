@@ -88,6 +88,13 @@ The Passwork importer MUST key each vault by its Passwork id, not by its name: t
 - **WHEN** the importer goes on
 - **THEN** the step MUST say which rows collide and ask to confirm the merge or change one
 
+#### Scenario: Two new team folders with the same name become one
+- **GIVEN** two rows whose destination is a new team folder with the same name, and the importer confirmed the merge
+- **WHEN** the import commits
+- **THEN** the first vault MUST be shared as the team folder with its picked members, and the second vault's items and sub-folders MUST move into that team folder, so no two team folders carry one name
+- **AND** the summary MUST count one new team folder and list the second vault as placed in it (keepiq#3000)
+- **AND** if the second vault's items cannot move, the summary MUST list that vault as failed and its items stay where they are
+
 #### Scenario: The commit follows the rows
 - **GIVEN** the rows as confirmed
 - **WHEN** the import commits

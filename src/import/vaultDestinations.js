@@ -50,7 +50,7 @@ export function writableTeamFolders(owned, memberOf) {
  * @param {string} name A name.
  * @return {string} The key.
  */
-function nameKey(name) {
+export function nameKey(name) {
 	return String(name ?? '')
 		.trim()
 		.toLocaleLowerCase()
