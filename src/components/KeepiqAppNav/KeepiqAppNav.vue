@@ -307,7 +307,7 @@ export default {
 		/**
 		 * The session store: its lock state gates the tree fetch.
 		 *
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		sessionStore() {
 			return useSessionStore()
@@ -347,7 +347,7 @@ export default {
 		 * `visibleIf.appInstalled` is left out when the user is not an instance
 		 * admin or the app is not enabled (src/utils/navEntries.js).
 		 *
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 * @spec openspec/specs/admin-integrations/spec.md#requirement-req-keepiq-conn-004-an-admin-reads-the-connections-on-an-integrations-page
 		 */
 		sortedMenu() {
@@ -367,7 +367,7 @@ export default {
 		/**
 		 * Main-section entries (no `section`, or section "main").
 		 *
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		mainItems() {
 			return this.sortedMenu.filter(
@@ -378,7 +378,7 @@ export default {
 		/**
 		 * Footer-section entries (Documentation, roadmap, activity, …).
 		 *
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		footerItems() {
 			return this.sortedMenu.filter((item) => item.section === 'footer')
@@ -516,7 +516,7 @@ export default {
 	 * Load the folder tree once at mount when the vault is unlocked.
 	 *
 	 * @return {void}
-	 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+	 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 	 */
 	mounted() {
 		if (!this.sessionStore.isLocked) {
