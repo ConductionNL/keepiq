@@ -36,17 +36,18 @@ final class RotationStepProgressTest extends TestCase {
 	 */
 	public function testTheCurrentStepFollowsTheDoneSteps(): void {
 		$request = new RotationRequest();
-		$this->assertSame(expected: ['vault', 'target', 'handover'], actual: array_column(RotationStepProgress::of(request: $request)['steps'], 'id'));
-		$this->assertSame(expected: 'vault', actual: RotationStepProgress::of(request: $request)['currentStep']);
+		$steps   = (new RotationStepProgress())->forRequest(request: $request)['steps'];
+		$this->assertSame(expected: ['vault', 'target', 'handover'], actual: array_column($steps, 'id'));
+		$this->assertSame(expected: 'vault', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
 
 		$request->setStepVaultAt(new DateTime());
-		$this->assertSame(expected: 'target', actual: RotationStepProgress::of(request: $request)['currentStep']);
+		$this->assertSame(expected: 'target', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
 
 		$request->setStepTargetAt(new DateTime());
-		$this->assertSame(expected: 'handover', actual: RotationStepProgress::of(request: $request)['currentStep']);
+		$this->assertSame(expected: 'handover', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
 
 		$request->setStepHandoverAt(new DateTime());
-		$this->assertSame(expected: '', actual: RotationStepProgress::of(request: $request)['currentStep']);
+		$this->assertSame(expected: '', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
 	}//end testTheCurrentStepFollowsTheDoneSteps()
 
 	/**
@@ -58,6 +59,6 @@ final class RotationStepProgressTest extends TestCase {
 		$request = new RotationRequest();
 		$request->setStepsSkipped(true);
 
-		$this->assertSame(expected: 'handover', actual: RotationStepProgress::of(request: $request)['currentStep']);
+		$this->assertSame(expected: 'handover', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
 	}//end testSkippedStepsWaitOnTheHandover()
 }//end class

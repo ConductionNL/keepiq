@@ -29,8 +29,8 @@ use OCA\Keepiq\Db\RotationRequest;
 final class RotationStepProgress {
 
 	/**
-	* The three approval steps, in order.
-	*/
+	 * The three approval steps, in order.
+	 */
 	private const STEPS = [
 		['id' => 'vault', 'name' => 'Rotate in the vault'],
 		['id' => 'target', 'name' => 'Change on the target'],
@@ -38,16 +38,18 @@ final class RotationStepProgress {
 	];
 
 	/**
-	* The steps and the one the request waits on, for the page's step progress.
-	*
-	* Skipped steps count as done, so a skipped request waits on the handover; once
-	* all three are done the current step is ''.
-	*
-	* @param RotationRequest $request The request
-	*
-	* @return array{steps: list<array{id: string, name: string}>, currentStep: string}
-	*/
-	public static function of(RotationRequest $request): array {
+	 * The steps and the one the request waits on, for the page's step progress.
+	 *
+	 * Skipped steps count as done, so a skipped request waits on the handover; once
+	 * all three are done the current step is ''.
+	 *
+	 * @param RotationRequest $request The request
+	 *
+	 * @return array{steps: list<array{id: string, name: string}>, currentStep: string}
+	 *
+	 * @spec openspec/changes/declarative-pages-g2-handover-rotation/specs/declarative-pages/spec.md#scenario-the-page-is-a-detail-page-over-the-rotation-request-endpoint
+	 */
+	public function forRequest(RotationRequest $request): array {
 		$skipped = $request->getStepsSkipped() === true;
 		$done    = [
 			'vault'    => $skipped || $request->getStepVaultAt() !== null,
@@ -56,10 +58,13 @@ final class RotationStepProgress {
 		];
 
 		$current = array_search(needle: false, haystack: $done, strict: true);
+		if (is_string($current) === false) {
+			$current = '';
+		}
 
 		return [
 			'steps'       => self::STEPS,
-			'currentStep' => is_string($current) === true ? $current : '',
+			'currentStep' => $current,
 		];
-	}//end of()
+	}//end forRequest()
 }//end class
