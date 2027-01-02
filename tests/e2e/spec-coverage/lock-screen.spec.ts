@@ -10,7 +10,7 @@
  * real LockScreen.vue DOM without unlocking (the master password is, by design,
  * unrecoverable).
  *
- * @e2e openspec/specs/encryption-suites/spec.md#user-views-lock-screen
+ * @e2e openspec/specs/encryption-suites/spec.md#scenario-user-views-lock-screen
  */
 import { expect, test } from '@playwright/test'
 

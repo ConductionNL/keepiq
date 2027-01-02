@@ -7,7 +7,7 @@
  * mounted WITHOUT a host (no cnOpenUserSettings provided) still prevents
  * the link and falls back to the injected no-op instead of throwing.
  *
- * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+ * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
  */
 
 import { mount } from '@vue/test-utils'
