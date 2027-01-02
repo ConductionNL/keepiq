@@ -23,6 +23,7 @@ The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by 
 
 #### Scenario: Write member sees a waiting colleague
 
+@e2e tests/e2e/workflows/team-folder-auto-confirm.spec.ts
 - **GIVEN** the switch is on, `hank` has a `write` grade on team folder `Ops`, and `kim` just joined group `ops-team`, a member of `Ops`
 - **WHEN** `hank`'s browser calls `GET /api/v1/team-folders/pending-confirmations`
 - **THEN** the response MUST list `Ops` with the missing pairs for `kim` and `kim`'s certificate
@@ -40,6 +41,7 @@ When the switch is on, the browser of an authorised confirmer MUST, after the va
 
 #### Scenario: New member gets access without the owner
 
+@e2e tests/e2e/workflows/team-folder-auto-confirm.spec.ts
 - **GIVEN** the switch is on, owner `iris` of team folder `Ops` is away, and `kim` joined a member group of `Ops`
 - **WHEN** `write` member `hank` unlocks his vault on the lock screen at `/lock`
 - **THEN** `kim` MUST receive a copy of every secret in `Ops` without any click

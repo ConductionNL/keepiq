@@ -19,8 +19,8 @@
  * JS format. The fixture users, the group and the switch are seeded through
  * Nextcloud's and Keepiq's own APIs and put back afterwards.
  *
- * @e2e openspec/specs/team-folder-auto-confirm/spec.md#new-member-gets-access-without-the-owner
- * @e2e openspec/specs/team-folder-auto-confirm/spec.md#write-member-sees-a-waiting-colleague
+ * @e2e openspec/specs/team-folder-auto-confirm/spec.md#scenario-new-member-gets-access-without-the-owner
+ * @e2e openspec/specs/team-folder-auto-confirm/spec.md#scenario-write-member-sees-a-waiting-colleague
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

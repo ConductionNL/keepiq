@@ -11,10 +11,10 @@
  * requires the master password, which is — by design — unrecoverable, so the
  * redirect behaviour is what we assert.)
  *
- * @e2e openspec/specs/dashboard/spec.md#dashboard-route-gated-by-lock
- * @e2e openspec/specs/secrets/spec.md#vault-route-gated-by-lock
- * @e2e openspec/specs/secrets/spec.md#secret-detail-route-gated-by-lock
- * @e2e openspec/specs/secrets/spec.md#folder-route-gated-by-lock
+ * @e2e openspec/specs/dashboard/spec.md#scenario-dashboard-route-gated-by-lock
+ * @e2e openspec/specs/secrets/spec.md#scenario-vault-route-gated-by-lock
+ * @e2e openspec/specs/secrets/spec.md#scenario-secret-detail-route-gated-by-lock
+ * @e2e openspec/specs/secrets/spec.md#scenario-folder-route-gated-by-lock
  */
 import { expect, test } from '@playwright/test'
 import {

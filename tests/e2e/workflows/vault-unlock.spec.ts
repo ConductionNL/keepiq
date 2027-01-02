@@ -32,7 +32,7 @@
  * The data-INDEPENDENT lock-screen surface (render + route gating + button
  * enable/disable) IS solid and is asserted as the real green coverage here.
  *
- * @e2e openspec/specs/encryption-suites/spec.md#user-views-lock-screen
+ * @e2e openspec/specs/encryption-suites/spec.md#scenario-user-views-lock-screen
  */
 import { expect, test } from '@playwright/test'
 import manifest from '../../../src/manifest.json'
