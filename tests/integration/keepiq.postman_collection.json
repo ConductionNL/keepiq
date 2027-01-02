@@ -95,6 +95,22 @@
 					"})();"
 				]
 			}
+		},
+		{
+			"key": "refSecretId",
+			"value": ""
+		},
+		{
+			"key": "refSecretUrl",
+			"value": ""
+		},
+		{
+			"key": "refShareToken",
+			"value": ""
+		},
+		{
+			"key": "refShareUrl",
+			"value": ""
 		}
 	],
 	"item": [
@@ -4212,6 +4228,600 @@
 								"keepiq",
 								"api",
 								"metrics"
+							]
+						}
+					}
+				},
+				{
+					"name": "TEARDOWN: remove the provisioned non-admin user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('teardown reached the OCS API', () => pm.response.to.have.status(200));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users",
+								"{{nonAdminUser}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "11. Reference cards (keepiq#3278)",
+			"description": "A pasted Keepiq link resolves through Keepiq's own reference provider: the reader sees name and type only, an outsider gets the conduction-no-access card, and a bearer link is answered without being read, so the share still opens afterwards.",
+			"item": [
+				{
+					"name": "SETUP: create the secret the reference cards point at (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('secret created (201)', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('refSecretId', b.id);",
+									"pm.collectionVariables.set('refSecretUrl', pm.collectionVariables.get('baseUrl') + '/apps/keepiq/secrets/' + b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/keepiq/api/v1/secrets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secrets"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Newman reference secret\", \"key\": \"NEWMAN-ref-secret-key\", \"login\": \"NEWMAN-ref-login\", \"url\": \"https://newman-ref.example.com\", \"ownerType\": \"user\"}"
+						}
+					}
+				},
+				{
+					"name": "SETUP: create a link share on it (token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"  const b = pm.response.json();",
+									"  pm.collectionVariables.set('refShareToken', b.token);",
+									"  pm.collectionVariables.set('refShareUrl', pm.collectionVariables.get('baseUrl') + '/apps/keepiq/share/link/' + b.token);",
+									"}",
+									"pm.test('clean answer (not 500)', () => pm.expect(pm.response.code).to.be.below(500));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/keepiq/api/v1/secrets/{{refSecretId}}/link-shares",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secrets",
+								"{{refSecretId}}",
+								"link-shares"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"encryptedSecretSnapshot\": \"NEWMAN-encrypted-snapshot-blob-placeholder\", \"argon2idSalt\": \"NEWMAN-salt-placeholder\", \"usageLimit\": 3}"
+						}
+					}
+				},
+				{
+					"name": "Reader: the secret link resolves to a card with name and type only",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/references/resolve?reference={{refSecretUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"references",
+								"resolve"
+							],
+							"query": [
+								{
+									"key": "reference",
+									"value": "{{refSecretUrl}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ref = pm.response.json().ocs.data.references[pm.collectionVariables.get('refSecretUrl')];",
+									"pm.test('resolved (200)', () => pm.response.to.have.status(200));",
+									"pm.test('keepiq card', () => pm.expect(ref.richObjectType).to.eql('keepiq-item'));",
+									"pm.test('title is the secret name', () => pm.expect(ref.openGraphObject.name).to.eql('Newman reference secret'));",
+									"pm.test('no secret field in the reference', () => {",
+									"  const s = JSON.stringify(ref);",
+									"  ['NEWMAN-ref-secret-key', 'NEWMAN-ref-login', 'newman-ref.example.com'].forEach((f) => pm.expect(s).to.not.include(f));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "SETUP: provision a non-admin user (idempotent)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// NOTE the OCS meta statuscode is the authoritative result, not the HTTP",
+									"// status — this endpoint answers 200 either way. OCS *v2* signals success as",
+									"// 200 (v1 uses 100; asserting 100 here fails against a working server), and",
+									"// 102 is 'user already exists', which is a success for our purposes because",
+									"// the suite must be idempotent and re-runnable.",
+									"// The HTTP status is NOT the result here and must not be asserted as 200:",
+									"// a fresh create answers 200, but 'user already exists' answers HTTP 400",
+									"// carrying meta 102 — a state this idempotent suite must accept. Assert only",
+									"// that an OCS envelope came back, then read the meta.",
+									"pm.test('provisioning call returned an OCS envelope', () => {",
+									"    pm.expect(pm.response.json(), 'no ocs envelope').to.have.property('ocs');",
+									"});",
+									"const meta = pm.response.json().ocs.meta;",
+									"pm.test('non-admin user exists (created, or already present)', () => {",
+									"    pm.expect([200, 102], `OCS statuscode ${meta.statuscode}: ${meta.message}`).to.include(meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "userid",
+									"value": "{{nonAdminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							]
+						}
+					}
+				},
+				{
+					"name": "Outsider: the same link resolves to the no-access card",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/ocs/v2.php/references/resolve?reference={{refSecretUrl}}",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"references",
+								"resolve"
+							],
+							"query": [
+								{
+									"key": "reference",
+									"value": "{{refSecretUrl}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ref = pm.response.json().ocs.data.references[pm.collectionVariables.get('refSecretUrl')];",
+									"pm.test('resolved (200)', () => pm.response.to.have.status(200));",
+									"pm.test('no-access card', () => pm.expect(ref.richObjectType).to.eql('conduction-no-access'));",
+									"pm.test('no name of the secret', () => pm.expect(JSON.stringify(ref)).to.not.include('Newman reference secret'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Bearer: a link-share URL is matched and answered with the no-access card",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/references/resolve?reference={{refShareUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"references",
+								"resolve"
+							],
+							"query": [
+								{
+									"key": "reference",
+									"value": "{{refShareUrl}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get('refShareToken')) { pm.test.skip('no link share token'); return; }",
+									"const ref = pm.response.json().ocs.data.references[pm.collectionVariables.get('refShareUrl')];",
+									"pm.test('no-access card', () => pm.expect(ref.richObjectType).to.eql('conduction-no-access'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Bearer: the link share still opens after the preview (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get('refShareToken')) { pm.test.skip('no link share token'); return; }",
+									"pm.test('link share still opens (200)', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/keepiq/api/v1/public/link-shares/{{refShareToken}}",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"public",
+								"link-shares",
+								"{{refShareToken}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "TEARDOWN: delete the reference secret",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cascade delete (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"trashed\"]).to.be.a(\"boolean\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/keepiq/api/v1/secrets/{{refSecretId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secrets",
+								"{{refSecretId}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						}
 					}

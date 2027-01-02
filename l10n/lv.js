@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Atvērt Send saites iOS lietotnē",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Apple izstrādātāju komandas, kas paraksta lietotni, 10 burti un cipari.",
         "Where should the import land?": "Kur jānonāk importam?",
-        "Keep the source folders in my own vault": "Saglabāt avota mapes manā glabātavā"
+        "Keep the source folders in my own vault": "Saglabāt avota mapes manā glabātavā",
+        "No access": "Nav piekļuves",
+        "Application": "Lietotne"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

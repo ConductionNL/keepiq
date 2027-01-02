@@ -2557,7 +2557,9 @@
         "Open Send links in the iOS app": "Send-Links in der iOS-App öffnen",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Die 10 Buchstaben und Ziffern des Apple-Entwicklerteams, das die App signiert.",
         "Where should the import land?": "Wohin soll der Import gelangen?",
-        "Keep the source folders in my own vault": "Quellordner in meinem eigenen Tresor beibehalten"
+        "Keep the source folders in my own vault": "Quellordner in meinem eigenen Tresor beibehalten",
+        "No access": "Kein Zugriff",
+        "Application": "Anwendung"
     },
     "plurals": {}
 }

@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Atidaryti Send nuorodas iOS programoje",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą.",
         "Where should the import land?": "Kur turėtų atsidurti importas?",
-        "Keep the source folders in my own vault": "Palikti šaltinio aplankus mano saugykloje"
+        "Keep the source folders in my own vault": "Palikti šaltinio aplankus mano saugykloje",
+        "No access": "Nėra prieigos",
+        "Application": "Programa"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2602,7 +2602,9 @@
         "Open Send links in the iOS app": "Otvori poveznice za Send u iOS aplikaciji",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i znamenki Appleova razvojnog tima koji potpisuje aplikaciju.",
         "Where should the import land?": "Gdje treba završiti uvoz?",
-        "Keep the source folders in my own vault": "Zadrži izvorne mape u mom trezoru"
+        "Keep the source folders in my own vault": "Zadrži izvorne mape u mom trezoru",
+        "No access": "Nema pristupa",
+        "Application": "Aplikacija"
     },
     "plurals": {}
 }
