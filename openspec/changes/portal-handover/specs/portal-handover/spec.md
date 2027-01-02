@@ -61,7 +61,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 - **AND** the item's status is `shown` by Fatima at 09:48:12 and its ciphertext is gone
 
 #### Scenario: Joris opens it after Fatima (conduction/PtCredentials)
-@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testEachRowActionIsOfferedOnlyWhereTheListAllowsIt (phpunit: reveal carries `rowWhen` canReveal, so a revealed row offers no reveal) and ::testARevealedItemSaysWhoViewedItAndWhen (phpunit: a shown item reads "Bekeken, nog niet bevestigd" with the revealer's name and time, and every place in those sentences is a field the list answers); that the portal draws the line in the browser waits on the portal's handover page, which adds the e2e test and drops this line
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testARevealedItemSaysWhoViewedItAndWhen and ::testEachRowActionIsOfferedOnlyWhereTheListAllowsIt (phpunit: the block's words, `{revealedByName} · {revealedAt:time}` and reveal's `rowWhen` canReveal) and by portaliq tests/row-sub-line-time.spec.mjs (node: the portal renders that block for a revealed row as "Bekeken, nog niet bevestigd", "Fatima el Idrissi · 23 december om 09:48" and no reveal); the page is the portal's, so its renderer test lives in portaliq
 - **GIVEN** Fatima revealed "API-sleutel OpenRegister"
 - **WHEN** Joris Smit opens Toegangsgegevens
 - **THEN** the item reads "Bekeken, nog niet bevestigd" with Fatima's name and time, and offers no reveal
