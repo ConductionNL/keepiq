@@ -717,10 +717,182 @@
 		{
 			"id": "HandoverRotation",
 			"route": "/handovers/rotation/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Rotation request",
-			"component": "RotationRequestView",
-			"_note": "A client's rotation request (client-rotation-request): three recorded approval steps, decline with a reason, and the item's timeline."
+			"_note": "A client's rotation request (client-rotation-request), as manifest config (openspec/changes/declarative-pages-g2-handover-rotation, keepiq#3272): the record comes from the app's own endpoint, the three approval steps and decline-with-reason are header actions over the same endpoint's verbs, and the rights checks stay on HandoverRotationController.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/handovers/rotation-requests/{id}"
+				},
+				"titleField": "label",
+				"headerFields": [
+					{
+						"key": "state",
+						"format": "badge"
+					},
+					{
+						"key": "clientOrganisationName"
+					},
+					{
+						"key": "environmentLabel"
+					},
+					{
+						"key": "deadlineAt",
+						"format": "date"
+					}
+				],
+				"headerActions": [
+					{
+						"id": "skip-steps",
+						"type": "api-call",
+						"label": "Skip the approval steps",
+						"icon": "SkipNext",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/skip",
+						"method": "POST",
+						"confirm": true,
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "canSkipSteps",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "stepVaultAt",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "vault-step",
+						"type": "api-call",
+						"label": "Vault step done",
+						"icon": "Check",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/vault",
+						"method": "POST",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "stepVaultAt",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "target-step",
+						"type": "api-call",
+						"label": "Target step done",
+						"icon": "Check",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/target",
+						"method": "POST",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "stepVaultAt",
+									"op": "notEmpty"
+								},
+								{
+									"field": "stepTargetAt",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "decline",
+						"type": "api-call",
+						"label": "Decline",
+						"icon": "Close",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/decline",
+						"method": "POST",
+						"confirm": true,
+						"reason": {
+							"field": "reason",
+							"label": "Why is this request declined?",
+							"required": true
+						},
+						"visibleWhen": {
+							"field": "state",
+							"op": "in",
+							"value": [
+								"open",
+								"in_progress"
+							]
+						}
+					},
+					{
+						"id": "open-secret",
+						"type": "navigate",
+						"label": "Open secret",
+						"icon": "Key",
+						"route": "SecretList",
+						"params": {
+							"id": "{secret.id}"
+						},
+						"visibleWhen": {
+							"field": "secret.id",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "continue-handover",
+						"type": "navigate",
+						"label": "Continue to handover",
+						"icon": "ArrowRight",
+						"route": "HandoverNew",
+						"query": {
+							"rotationRequestId": "{id}",
+							"note": "{note}"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "stepTargetAt",
+									"op": "notEmpty"
+								},
+								{
+									"field": "secret.id",
+									"op": "notEmpty"
+								}
+							]
+						}
+					},
+					{
+						"id": "back",
+						"type": "navigate",
+						"label": "Back to handovers",
+						"icon": "ArrowLeft",
+						"route": "Handovers"
+					}
+				]
+			}
 		},
 		{
 			"id": "ApplicationRegister",
