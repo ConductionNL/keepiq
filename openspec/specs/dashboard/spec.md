@@ -107,6 +107,7 @@ The dashboard MUST only render after the user has unlocked the vault in this bro
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the dashboard route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
+- @e2e exclude the redirect is the router guard, asserted without a browser — covered by tests/router/guards.spec.js "a locked vault sends every vault route to the lock screen, keeping the address" > "gates the dashboard" (vitest)
 
 ## User Stories
 
