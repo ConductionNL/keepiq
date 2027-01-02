@@ -35,6 +35,12 @@ export default {
 
 	components: { ApplicationSecretsPanel, WriteSecretForAppDialog },
 
+	inject: {
+		// A body section on the detail page gets only its declared props; the
+		// loaded record arrives through the section context the page provides.
+		cnSectionContext: { default: null },
+	},
+
 	props: {
 		/**
 		 * The application's id, bound by the detail page from the route.
@@ -61,6 +67,16 @@ export default {
 
 	computed: {
 		/**
+		 * The application record: the `object` prop on a grid widget, else the body section's context.
+		 *
+		 * @return {object|null}
+		 * @spec exclude Trivial getter: picks whichever of two bindings carries the record.
+		 */
+		record() {
+			return this.object ?? this.cnSectionContext?.value?.object ?? null
+		},
+
+		/**
 		 * @spec exclude Trivial getter: the id as the string the panel expects.
 		 */
 		applicationId() {
@@ -74,14 +90,14 @@ export default {
 		 * @spec openspec/specs/application-mgmt/spec.md#requirement-approval-queue
 		 */
 		applicationActive() {
-			return this.object?.status === 'active'
+			return this.record?.status === 'active'
 		},
 
 		/**
 		 * @spec exclude Trivial getter: the record's name for the dialog title.
 		 */
 		applicationName() {
-			return this.object?.name ?? ''
+			return this.record?.name ?? ''
 		},
 	},
 

@@ -3,9 +3,9 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
   ApplicationSecretsPanel — sidebar panel that lists the secrets
-  attributed to an application. Rendered inside ApplicationDetail and
-  exposes a "Write secret" action that emits `@write-secret` to the
-  parent (which opens WriteSecretForAppDialog).
+  attributed to an application. Rendered by the application-secrets
+  widget on the ApplicationDetail page, and exposes a "Write secret"
+  action that emits `@write-secret` to it (it opens WriteSecretForAppDialog).
 
   Rendering ciphertext is intentional: only the application itself
   (holding the matching private key) can decrypt. The panel shows
