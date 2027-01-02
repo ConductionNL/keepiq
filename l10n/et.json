@@ -2557,7 +2557,9 @@
         "Open Send links in the iOS app": "Ava Sendi lingid iOS-i rakenduses",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Rakendust allkirjastava Apple'i arendajameeskonna 10 tähte ja numbrit.",
         "Where should the import land?": "Kuhu import peaks jõudma?",
-        "Keep the source folders in my own vault": "Säilita lähtekaustad minu enda hoidlas"
+        "Keep the source folders in my own vault": "Säilita lähtekaustad minu enda hoidlas",
+        "No access": "Juurdepääs puudub",
+        "Application": "Rakendus"
     },
     "plurals": {}
 }

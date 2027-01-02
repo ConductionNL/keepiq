@@ -42,6 +42,9 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Psr\Log\LoggerInterface;
+use OCA\Keepiq\Reference\KeepiqLink;
+use OCA\Keepiq\Reference\KeepiqReferenceCache;
+
 
 /**
  * Tests for FolderService.
@@ -53,6 +56,9 @@ class FolderServiceTest extends TestCase {
 	 * @var FolderService
 	 */
 	private FolderService $service;
+
+	/** @var KeepiqReferenceCache&\PHPUnit\Framework\MockObject\MockObject */
+	private $referenceCache;
 
 	/**
 	 * @var FolderMapper
@@ -84,6 +90,8 @@ class FolderServiceTest extends TestCase {
 		$childData = new SecretChildDataCleaner(secretMapper: $this->secretMapper);
 		$ownership = new FolderOwnershipGuard(mapper: $this->mapper);
 
+		$this->referenceCache = $this->createMock(KeepiqReferenceCache::class);
+
 		$this->service = new FolderService(
 			mapper: $this->mapper,
 			ownership: $ownership,
@@ -106,6 +114,7 @@ class FolderServiceTest extends TestCase {
 				logger: $logger,
 				eventDispatcher: null,
 			),
+			referenceCache: $this->referenceCache,
 		);
 	}//end setUp()
 
@@ -188,6 +197,18 @@ class FolderServiceTest extends TestCase {
 		$folder = $this->service->rename(id: 'f-1', name: 'Renamed', userId: 'alice');
 		$this->assertSame('Renamed', $folder->getName());
 	}//end testRename()
+
+	/**
+	 * A rename drops the folder's cached reference cards.
+	 *
+	 * @return void
+	 */
+	public function testRenameForgetsTheFolderReferenceCards(): void {
+		$this->mapper->method('findById')->willReturn($this->makeFolder());
+		$this->referenceCache->expects($this->once())->method('forget')->with(KeepiqLink::KIND_FOLDER, 'f-1');
+
+		$this->service->rename(id: 'f-1', name: 'Renamed', userId: 'alice');
+	}//end testRenameForgetsTheFolderReferenceCards()
 
 	/**
 	 * Moving into own subtree is rejected.

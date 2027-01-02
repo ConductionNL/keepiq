@@ -65,6 +65,8 @@ jobs:
             browser-extension/.output/chrome-mv3/
             browser-extension/.output/firefox-mv2/
           retention-days: 14
+      # Builds the Firefox package twice and fails when the zips differ. Last, because it clears .output/ between builds.
+      - run: npm run test:reproducible
 
   e2e:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false

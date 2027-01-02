@@ -144,22 +144,46 @@ final class HandoverDraft {
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
 	 */
 	public function __construct(array $body) {
-		if (array_key_exists('revealCount', $body) === true && $body['revealCount'] !== 1) {
-			throw new HandoverException(message: 'A handover item is shown exactly once', status: 422, check: 'reveal_count');
-		}
-
+		$this->assertShownOnce(body: $body);
 		$this->clientOrganisationId = $this->text(body: $body, key: 'clientOrganisationId', max: 64);
 		$this->environmentRef       = $this->text(body: $body, key: 'environmentRef', max: 255);
 		$this->recipients           = $this->recipients(value: ($body['recipients'] ?? null));
 		$this->items                = $this->items(value: ($body['items'] ?? null));
 		$this->expiryHours          = $this->expiry(value: ($body['expiryHours'] ?? 168));
-		$this->confirmationRequired = (($body['confirmationRequired'] ?? true) === true);
-		$this->rotationAllowed      = (($body['rotationAllowed'] ?? true) === true);
+		$this->confirmationRequired = $this->flag(body: $body, key: 'confirmationRequired');
+		$this->rotationAllowed      = $this->flag(body: $body, key: 'rotationAllowed');
 		$this->note                 = mb_substr(trim((string)($body['note'] ?? '')), 0, self::MAX_NOTE);
 		$this->resendOf             = $this->optionalId(value: ($body['resendOf'] ?? null));
 		$this->rotationRequestId    = $this->optionalId(value: ($body['rotationRequestId'] ?? null));
 		$this->environmentLoginRules();
 	}//end __construct()
+
+	/**
+	 * Refuse a body that asks for a reveal count other than one.
+	 *
+	 * @param array<string, mixed> $body The request body
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 422 on a reveal count other than 1
+	 */
+	private function assertShownOnce(array $body): void {
+		if (array_key_exists('revealCount', $body) === true && $body['revealCount'] !== 1) {
+			throw new HandoverException(message: 'A handover item is shown exactly once', status: 422, check: 'reveal_count');
+		}
+	}//end assertShownOnce()
+
+	/**
+	 * A switch that is on unless the body turns it off with a boolean false.
+	 *
+	 * @param array<string, mixed> $body The request body
+	 * @param string               $key  The key
+	 *
+	 * @return boolean
+	 */
+	private function flag(array $body, string $key): bool {
+		return (($body[$key] ?? true) === true);
+	}//end flag()
 
 	/**
 	 * An environment login is handed over for at most 7 days and always confirmed (REQ-ELH-002).

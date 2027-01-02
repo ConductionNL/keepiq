@@ -161,22 +161,36 @@ class ExpiryReportTools {
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
 	 */
 	private function expiringCertificates(string $userId, DateTime $now, DateTime $until): array {
-		$certificates = [];
+		$certificates   = [];
 		$certificateIds = [];
 		foreach ($this->certificates->inventory(userId: $userId, isAdmin: false)['stored'] as $row) {
-			$metadata = ($row['metadata'] ?? []);
-			$notAfter = ($metadata['notAfter'] ?? null) ?? ($row['expiresAt'] ?? null);
-			$when = $this->parse(value: $notAfter);
 			$certificateIds[(string)$row['id']] = true;
-			if ($when === null || $when > $until) {
-				continue;
+			$when = $this->lapsesBy(row: $row, until: $until);
+			if ($when !== null) {
+				$certificates[] = $this->certificateRow(row: $row, window: $this->window(when: $when, now: $now));
 			}
-
-			$certificates[] = $this->certificateRow(row: $row, window: $this->window(when: $when, now: $now));
-		}//end foreach
+		}
 
 		return [$certificates, $certificateIds];
 	}//end expiringCertificates()
+
+	/**
+	 * When a stored certificate's validity ends, or null when it is unknown or lies after the window.
+	 *
+	 * @param array<string,mixed> $row   The inventory row
+	 * @param DateTime            $until The end of the window
+	 *
+	 * @return DateTime|null
+	 */
+	private function lapsesBy(array $row, DateTime $until): ?DateTime {
+		$metadata = ($row['metadata'] ?? []);
+		$when     = $this->parse(value: (($metadata['notAfter'] ?? null) ?? ($row['expiresAt'] ?? null)));
+		if ($when === null || $when > $until) {
+			return null;
+		}
+
+		return $when;
+	}//end lapsesBy()
 
 	/**
 	 * One stored certificate as the allow-listed row the report returns.

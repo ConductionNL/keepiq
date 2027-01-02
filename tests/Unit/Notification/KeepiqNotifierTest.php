@@ -382,11 +382,13 @@ class KeepiqNotifierTest extends TestCase {
 	 *
 	 * @param string $subject The notification subject identifier
 	 * @param array<string,mixed> $params The subject parameters
+	 * @param string $objectId The notification's object id, empty for none
 	 *
 	 * @return array<int,array<string,mixed>> One entry per action: label, parsedLabel, link, method, primary
 	 */
-	private function actionsFor(string $subject, array $params): array {
+	private function actionsFor(string $subject, array $params, string $objectId = ''): array {
 		$notification = $this->notificationDouble(subject: $subject, params: $params);
+		$notification->method('getObjectId')->willReturn($objectId);
 		$actions = [];
 		$notification->method('createAction')->willReturnCallback(
 			function () use (&$actions): IAction {
@@ -1113,6 +1115,29 @@ class KeepiqNotifierTest extends TestCase {
 			actual: $recorded['parsedMessage']
 		);
 	}//end testEmergencyAccessRequestedPrefersDisplayName()
+
+	/**
+	 * emergency_access_requested: the grantor can decline from the notification,
+	 * through the route that declines the contact the request is for.
+	 *
+	 * @return void
+	 */
+	public function testEmergencyAccessRequestedCarriesADeclineAction(): void {
+		$actions = $this->actionsFor(
+			subject: 'emergency_access_requested',
+			params: ['granteeUserId' => 'frank', 'waitPeriodDays' => 3],
+			objectId: 'rel-1'
+		);
+
+		$this->assertCount(1, $actions);
+		$this->assertSame('Decline', $actions[0]['parsedLabel']);
+		$this->assertSame('POST', $actions[0]['method']);
+		$this->assertSame(
+			self::BASE_URL . '/index.php/apps/keepiq/api/v1/emergency-access/contacts/rel-1/decline',
+			$actions[0]['link']
+		);
+		$this->assertCount(0, $this->actionsFor(subject: 'emergency_access_requested', params: ['granteeUserId' => 'frank']));
+	}//end testEmergencyAccessRequestedCarriesADeclineAction()
 
 	/**
 	 * emergency_access_requested: falls back to the user id, then to a neutral
