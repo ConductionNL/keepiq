@@ -136,4 +136,26 @@ class BulkGrantShareTargetMapperQueriesTest extends TestCase {
 		$this->assertSame(expected: [':p0' => 'tf1', ':p1' => 'alice'], actual: $this->paramsOf(index: 0));
 		$this->assertSame(expected: 'query', actual: $this->ranOf(index: 0));
 	}//end testFindByTeamFolderAndTargetUser()
+
+	/**
+	 * One secret's live copies from one team folder, not its direct shares.
+	 *
+	 * @return void
+	 */
+	public function testFindBySourceSecretAndTeamFolder(): void {
+		$this->queueRows(rows: [['id' => 'r1'], ['id' => 'r2']]);
+
+		$rows = $this->mapper()->findBySourceSecretAndTeamFolder(sourceSecretId: 's1', teamFolderId: 'tf1');
+
+		$this->assertSame(expected: ['r1', 'r2'], actual: array_map(static fn (ShareTarget $e): string => $e->getId(), $rows));
+		$this->assertSame(
+			expected: [
+				'select(*)', 'from(keepiq_share_targets)', 'where(eq(source_secret_id, :p0))',
+				'andWhere(eq(team_folder_id, :p1))', 'andWhere(isNull(quarantined_at))'
+			],
+			actual: $this->opsOf(index: 0)
+		);
+		$this->assertSame(expected: [':p0' => 's1', ':p1' => 'tf1'], actual: $this->paramsOf(index: 0));
+		$this->assertSame(expected: 'query', actual: $this->ranOf(index: 0));
+	}//end testFindBySourceSecretAndTeamFolder()
 }//end class
