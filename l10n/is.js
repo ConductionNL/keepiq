@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Opna Send-tengla í iOS-forritinu",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Stafirnir og tölustafirnir 10 í forritarahópi Apple sem undirritar forritið.",
         "Where should the import land?": "Hvar á innflutningurinn að lenda?",
-        "Keep the source folders in my own vault": "Halda upprunamöppunum í mínu eigin hólfi"
+        "Keep the source folders in my own vault": "Halda upprunamöppunum í mínu eigin hólfi",
+        "No access": "Enginn aðgangur",
+        "Application": "Forrit"
     },
     "nplurals=2; plural=(n != 1);"
 )

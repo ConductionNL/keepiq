@@ -2557,7 +2557,9 @@
         "Open Send links in the iOS app": "Open Send links in the iOS app",
         "The 10 letters and digits of the Apple developer team that signs the app.": "The 10 letters and digits of the Apple developer team that signs the app.",
         "Where should the import land?": "Where should the import land?",
-        "Keep the source folders in my own vault": "Keep the source folders in my own vault"
+        "Keep the source folders in my own vault": "Keep the source folders in my own vault",
+        "No access": "No access",
+        "Application": "Application"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

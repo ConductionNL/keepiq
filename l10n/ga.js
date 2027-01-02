@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Oscail nascanna Send san aip iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 litir agus digit fhoireann forbróra Apple a shíníonn an aip.",
         "Where should the import land?": "Cá háit ar cheart don allmhairiú a bheith?",
-        "Keep the source folders in my own vault": "Coinnigh na fillteáin foinse i mo thaisceadán féin"
+        "Keep the source folders in my own vault": "Coinnigh na fillteáin foinse i mo thaisceadán féin",
+        "No access": "Gan rochtain",
+        "Application": "Feidhmchlár"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
