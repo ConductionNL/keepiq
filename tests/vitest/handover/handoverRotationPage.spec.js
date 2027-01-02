@@ -51,6 +51,12 @@ describe('the HandoverRotation page', () => {
 		expect(conditions).toContainEqual({ field: 'stepTargetAt', op: 'empty' })
 	})
 
+	it('shows the item\'s timeline from the record\'s timeline list', () => {
+		const [timeline] = page.config.band
+		expect(timeline.type).toBe('timeline')
+		expect(timeline.content.lists).toEqual([{ field: 'timeline', dateField: 'at', labelField: 'text' }])
+	})
+
 	it('keeps open secret, continue to handover and back reachable', () => {
 		expect(action('open-secret')).toMatchObject({ type: 'navigate', route: 'SecretList', params: { id: '{secret.id}' } })
 		expect(action('continue-handover')).toMatchObject({

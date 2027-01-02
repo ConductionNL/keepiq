@@ -891,6 +891,23 @@
 						"icon": "ArrowLeft",
 						"route": "Handovers"
 					}
+				],
+				"band": [
+					{
+						"id": "rotation-timeline",
+						"type": "timeline",
+						"title": "Timeline of this secret",
+						"content": {
+							"lists": [
+								{
+									"field": "timeline",
+									"dateField": "at",
+									"labelField": "text"
+								}
+							],
+							"order": "desc"
+						}
+					}
 				]
 			}
 		},
