@@ -11,6 +11,7 @@ Keepiq SHALL be installable, enableable, upgradable and fully usable on a Nextcl
 
 #### Scenario: Keepiq is usable on an instance without OpenRegister or integriq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** a Nextcloud instance on which neither OpenRegister nor integriq is installed
 - **WHEN** an admin runs `occ app:enable keepiq` and a user opens `/apps/keepiq/`
 - **THEN** the enable MUST succeed with every repair step completing without a warning that names OpenRegister
@@ -19,6 +20,7 @@ Keepiq SHALL be installable, enableable, upgradable and fully usable on a Nextcl
 
 #### Scenario: Disabling OpenRegister changes nothing in Keepiq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance where Keepiq and OpenRegister are both enabled and a user has an unlocked vault
 - **WHEN** an admin runs `occ app:disable openregister` and the user reloads Keepiq
 - **THEN** every Nextcloud page MUST still answer HTTP 200 (no instance-wide 500)
@@ -232,6 +234,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 
 #### Scenario: Flows work when OpenRegister is present
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance with OpenRegister enabled
 - **WHEN** a user opens the Flows entry and then one flow
 - **THEN** the flow list and the flow canvas MUST render as before this change
@@ -245,6 +248,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 
 #### Scenario: Integrations are hidden without integriq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance without integriq and an admin user
 - **WHEN** the admin looks at Keepiq's settings navigation
 - **THEN** no Integrations entry MUST be shown, and saving a connection-bearing setting MUST NOT throw

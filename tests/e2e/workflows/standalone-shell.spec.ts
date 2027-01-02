@@ -20,16 +20,16 @@
  * THE VAULT LOCK. Routed pages sit behind the master password, so they are
  * reached with `unlockVault()` and an in-place router push.
  *
- * @e2e openspec/specs/app-shell/spec.md#keepiq-is-usable-on-an-instance-without-openregister-or-integriq
- * @e2e openspec/specs/app-shell/spec.md#disabling-openregister-changes-nothing-in-keepiq
- * @e2e openspec/specs/app-shell/spec.md#the-admin-section-renders-without-openregister
- * @e2e openspec/specs/app-shell/spec.md#the-version-card-is-up-to-date-after-install
- * @e2e openspec/specs/app-shell/spec.md#flows-are-hidden-without-openregister
- * @e2e openspec/specs/app-shell/spec.md#a-deep-link-to-flows-without-openregister-explains-the-missing-app
- * @e2e openspec/specs/app-shell/spec.md#flows-work-when-openregister-is-present
- * @e2e openspec/specs/app-shell/spec.md#the-ai-companion-is-absent-without-hermiq
- * @e2e openspec/specs/app-shell/spec.md#integrations-are-hidden-without-integriq
- * @e2e openspec/specs/app-shell/spec.md#dashboard-wasm-csp-survives-the-change
+ * @e2e openspec/specs/app-shell/spec.md#scenario-keepiq-is-usable-on-an-instance-without-openregister-or-integriq
+ * @e2e openspec/specs/app-shell/spec.md#scenario-disabling-openregister-changes-nothing-in-keepiq
+ * @e2e openspec/specs/app-shell/spec.md#scenario-the-admin-section-renders-without-openregister
+ * @e2e openspec/specs/app-shell/spec.md#scenario-the-version-card-is-up-to-date-after-install
+ * @e2e openspec/specs/app-shell/spec.md#scenario-flows-are-hidden-without-openregister
+ * @e2e openspec/specs/app-shell/spec.md#scenario-a-deep-link-to-flows-without-openregister-explains-the-missing-app
+ * @e2e openspec/specs/app-shell/spec.md#scenario-flows-work-when-openregister-is-present
+ * @e2e openspec/specs/app-shell/spec.md#scenario-the-ai-companion-is-absent-without-hermiq
+ * @e2e openspec/specs/app-shell/spec.md#scenario-integrations-are-hidden-without-integriq
+ * @e2e openspec/specs/app-shell/spec.md#scenario-dashboard-wasm-csp-survives-the-change
  */
 import type { Page } from '@playwright/test'
 

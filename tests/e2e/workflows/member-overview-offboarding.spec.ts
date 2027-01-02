@@ -14,9 +14,9 @@
  * Runs as the stored admin session. The leaver and the team folder are seeded
  * through Nextcloud's and Keepiq's own APIs and removed afterwards.
  *
- * @e2e openspec/specs/admin-member-overview/spec.md#administrator-sees-who-has-not-set-up-a-vault
- * @e2e openspec/specs/admin-member-overview/spec.md#start-offboarding-from-the-list
- * @e2e openspec/specs/team-folder-sharing/spec.md#direct-membership-rows-are-removed
+ * @e2e openspec/specs/admin-member-overview/spec.md#scenario-administrator-sees-who-has-not-set-up-a-vault
+ * @e2e openspec/specs/admin-member-overview/spec.md#scenario-start-offboarding-from-the-list
+ * @e2e openspec/specs/team-folder-sharing/spec.md#scenario-direct-membership-rows-are-removed
  */
 import type { Page } from '@playwright/test'
 
