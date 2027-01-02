@@ -2,12 +2,20 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeClipboard } from '../testing'
+import { generateCode } from '@/src/totp/totp'
 import { TotpCode } from './TotpCode'
+
+vi.mock('@/src/totp/totp', async (original) => ({
+	...(await original<typeof import('@/src/totp/totp')>()),
+	generateCode: vi.fn(),
+}))
 
 /** RFC 6238's SHA-1 key; at 59 s its six-digit code is `287082`. */
 const SEED = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 
-beforeEach(() => {
+beforeEach(async () => {
+	const real = await vi.importActual<typeof import('@/src/totp/totp')>('@/src/totp/totp')
+	vi.mocked(generateCode).mockImplementation(real.generateCode)
 	fakeClipboard()
 	vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
 	vi.setSystemTime(59_000)
@@ -41,6 +49,22 @@ describe('TotpCode', () => {
 			expect(text).not.toBe('287 082')
 			expect(text).toMatch(/^\d{3} \d{3}$/)
 		})
+	})
+
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-popup-shows-the-code-and-countdown */
+	it('keeps the new code when the previous window answers late', async () => {
+		const resolvers: Array<(code: string) => void> = []
+		vi.mocked(generateCode).mockImplementation(() => new Promise<string>((resolve) => resolvers.push(resolve)))
+		const { container } = render(<TotpCode seed={SEED} />)
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(1000)
+		})
+		expect(resolvers.length).toBeGreaterThan(1)
+		await act(async () => {
+			resolvers[resolvers.length - 1]!('111111')
+			resolvers[0]!('222222')
+		})
+		expect(container.querySelector('.totp')!.textContent).toBe('111 111')
 	})
 
 	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-locking-discards-all-totp-state */
