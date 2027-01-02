@@ -103,6 +103,7 @@ The session timeout MUST be configurable per user (Nextcloud session duration, 1
 - THEN device B MUST show the lock screen and require master password entry independently
 
 #### Scenario: User views lock screen
+@e2e tests/e2e/spec-coverage/lock-screen.spec.ts
 - GIVEN a user who has an encryption suite and has not unlocked the vault in this browser
 - WHEN they open Keepiq
 - THEN the lock screen MUST fill the page, not sit over the app as an overlay

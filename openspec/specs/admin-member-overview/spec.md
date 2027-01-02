@@ -11,6 +11,7 @@ The system MUST let an administrator list every Nextcloud user with their vault 
 
 #### Scenario: Administrator sees who has not set up a vault
 
+@e2e tests/e2e/workflows/member-overview-offboarding.spec.ts
 - **GIVEN** user `alice` has an active encryption suite and user `bob` has never unlocked keepiq
 - **WHEN** an administrator calls `GET /api/v1/admin/members?status=none`
 - **THEN** the response MUST list `bob` with `vaultStatus` `none` and no `activeSuiteId`
@@ -54,6 +55,7 @@ The admin settings MUST show the member overview in a "Members" section with a s
 
 #### Scenario: Start offboarding from the list
 
+@e2e tests/e2e/workflows/member-overview-offboarding.spec.ts
 - **GIVEN** an administrator on the Keepiq admin settings page
 - **WHEN** they choose "Offboard" on the `bob` row of the "Members" section
 - **THEN** the "Team offboarding" section MUST show `bob` as the leaving user

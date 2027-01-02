@@ -117,18 +117,24 @@ The system MUST decrypt and return secret fields when the user has their master 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the vault list route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts
+<!-- unit: tests/router/guards.spec.js "a locked vault sends every vault route to the lock screen, keeping the address" > "gates the vault list" (vitest) -->
 
 #### Scenario: Secret detail route gated by lock
 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a secret detail route, for any secret id
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts
+<!-- unit: tests/router/guards.spec.js "a locked vault sends every vault route to the lock screen, keeping the address" > "gates the secret detail" for a numeric and a UUID id (vitest) -->
 
 #### Scenario: Folder route gated by lock
 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a folder route, for any folder id
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts
+<!-- unit: tests/router/guards.spec.js "a locked vault sends every vault route to the lock screen, keeping the address" > "gates the folder route" with and without a secret id (vitest) -->
 
 ### Requirement: Update Secret
 The system MUST allow a user to update any field of a secret they own, including moving it to a different folder. Updated encrypted fields MUST be re-encrypted before storage. On a copy shared with the user to view only (user-sharing, "View-Only Copies"), `PUT /api/v1/secrets/{id}` MUST refuse a change of `key`, `login` or `additionalFields` with HTTP 428 and `error` `view_only`, and change nothing; a field sent with the value already stored is not a change, and an update that changes only other fields MUST still save.
