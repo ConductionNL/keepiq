@@ -861,7 +861,7 @@
 						"id": "open-secret",
 						"type": "navigate",
 						"label": "Open secret",
-						"icon": "Key",
+						"icon": "KeyVariant",
 						"route": "SecretList",
 						"params": {
 							"id": "{secret.id}"

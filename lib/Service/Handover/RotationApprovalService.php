@@ -45,15 +45,6 @@ use Throwable;
  *   the notices.
  */
 class RotationApprovalService {
-
-	/**
-	 * The three approval steps, in order, for the page's step progress.
-	 */
-	private const STEPS = [
-		['id' => 'vault', 'name' => 'Rotate in the vault'],
-		['id' => 'target', 'name' => 'Change on the target'],
-		['id' => 'handover', 'name' => 'Hand over the new item'],
-	];
 	private const RUNNING = ['open', 'in_progress'];
 
 	/**
@@ -438,36 +429,8 @@ class RotationApprovalService {
 			'stepsSkipped' => $request->getStepsSkipped(),
 			'stepHandoverAt' => $this->iso(moment: $request->getStepHandoverAt()),
 			'declineReason' => $request->getDeclineReason(),
-			'steps' => self::STEPS,
-			'currentStep' => self::currentStep(request: $request),
-		];
+		] + RotationStepProgress::of(request: $request);
 	}//end summary()
-
-	/**
-	 * The step the request waits on: vault, target, handover, or '' once all three are done.
-	 *
-	 * Skipped steps count as done, so a skipped request waits on the handover.
-	 *
-	 * @param RotationRequest $request The request
-	 *
-	 * @return string The step id
-	 */
-	private static function currentStep(RotationRequest $request): string {
-		$skipped = $request->getStepsSkipped() === true;
-		if ($skipped === false && $request->getStepVaultAt() === null) {
-			return 'vault';
-		}
-
-		if ($skipped === false && $request->getStepTargetAt() === null) {
-			return 'target';
-		}
-
-		if ($request->getStepHandoverAt() === null) {
-			return 'handover';
-		}
-
-		return '';
-	}//end currentStep()
 
 	/**
 	 * ISO 8601 or null.
