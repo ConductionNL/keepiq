@@ -16,29 +16,13 @@
 
 <script>
 import ApplicationLeasesPanel from '../../components/application/ApplicationLeasesPanel.vue'
+import applicationIdFromRecord from './applicationIdFromRecord.js'
 
 export default {
 	name: 'ApplicationLeasesWidget',
 
 	components: { ApplicationLeasesPanel },
 
-	props: {
-		/**
-		 * The application's id, bound by the detail page from the route.
-		 */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
-	},
-
-	computed: {
-		/**
-		 * @spec exclude Trivial getter: the id as the string the panel expects.
-		 */
-		applicationId() {
-			return this.objectId ? String(this.objectId) : ''
-		},
-	},
+	mixins: [applicationIdFromRecord],
 }
 </script>

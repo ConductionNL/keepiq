@@ -30,6 +30,8 @@ const { default: LeasesWidget } =
 	await import('../../../src/widgets/application/ApplicationLeasesWidget.vue')
 const { default: RequestsWidget } =
 	await import('../../../src/widgets/application/ApplicationRequestsWidget.vue')
+const { default: applicationIdFromRecord } =
+	await import('../../../src/widgets/application/applicationIdFromRecord.js')
 const { default: registry } = await import('../../../src/registry.js')
 const { default: manifest } = await import('../../../src/manifest.json')
 
@@ -92,7 +94,7 @@ describe('ApplicationSecretsWidget', () => {
 	})
 
 	it('passes the id and the name on as the panel and dialog expect them', () => {
-		expect(SecretsWidget.computed.applicationId.call({ objectId: 42 })).toBe('42')
+		expect(applicationIdFromRecord.computed.applicationId.call({ objectId: 42 })).toBe('42')
 		expect(SecretsWidget.computed.applicationName.call({ record: { name: 'Billing' } })).toBe('Billing')
 		expect(SecretsWidget.computed.applicationName.call({ record: null })).toBe('')
 	})
@@ -117,9 +119,15 @@ describe('ApplicationSecretsWidget', () => {
 })
 
 describe('ApplicationLeasesWidget', () => {
+	it('takes the shared record id', () => {
+		expect(LeasesWidget.mixins).toContain(applicationIdFromRecord)
+		expect(RequestsWidget.mixins).toContain(applicationIdFromRecord)
+		expect(SecretsWidget.mixins).toContain(applicationIdFromRecord)
+	})
+
 	it('hands the panel the id as a string, empty before the route resolves', () => {
-		expect(LeasesWidget.computed.applicationId.call({ objectId: 7 })).toBe('7')
-		expect(LeasesWidget.computed.applicationId.call({ objectId: '' })).toBe('')
+		expect(applicationIdFromRecord.computed.applicationId.call({ objectId: 7 })).toBe('7')
+		expect(applicationIdFromRecord.computed.applicationId.call({ objectId: '' })).toBe('')
 	})
 })
 

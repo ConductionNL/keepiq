@@ -29,11 +29,14 @@
 <script>
 import ApplicationSecretsPanel from '../../components/application/ApplicationSecretsPanel.vue'
 import WriteSecretForAppDialog from '../../dialogs/WriteSecretForAppDialog.vue'
+import applicationIdFromRecord from './applicationIdFromRecord.js'
 
 export default {
 	name: 'ApplicationSecretsWidget',
 
 	components: { ApplicationSecretsPanel, WriteSecretForAppDialog },
+
+	mixins: [applicationIdFromRecord],
 
 	inject: {
 		// A body section on the detail page gets only its declared props; the
@@ -42,14 +45,6 @@ export default {
 	},
 
 	props: {
-		/**
-		 * The application's id, bound by the detail page from the route.
-		 */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
-
 		/**
 		 * The loaded application record, null while it is being fetched.
 		 */
@@ -74,13 +69,6 @@ export default {
 		 */
 		record() {
 			return this.object ?? this.cnSectionContext?.value?.object ?? null
-		},
-
-		/**
-		 * @spec exclude Trivial getter: the id as the string the panel expects.
-		 */
-		applicationId() {
-			return this.objectId ? String(this.objectId) : ''
 		},
 
 		/**
