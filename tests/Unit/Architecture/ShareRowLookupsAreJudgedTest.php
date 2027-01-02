@@ -190,6 +190,7 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 			'findBySourceSecretAndTargetUser' => [2, 'missingPairs() and fan-out idempotency: an existing row only skips a pair or a mint'],
 			'findByTeamFolder' => [2, 'confirmers() lists user ids for the folder dialog; folderRows() hands its rows to the judge'],
 			'findByTeamFolderAndTargetUser' => [1, 'folderRows() hands its rows to the judge'],
+			'findBySourceSecretAndTeamFolder' => [1, 'revokeForSecretLeaving() hands its rows to the judge before revokeOrRefuse()'],
 		],
 		'Service/OfflineManifestService.php' => [
 			'findByTargetUser' => [

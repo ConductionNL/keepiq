@@ -239,6 +239,21 @@ class TeamFolderFollowsOnlyJudgedRowsTest extends TestCase {
 	}//end testRevokingALegitimateRowDeletesItsCopy()
 
 	/**
+	 * A secret leaving a team folder loses the folder's copy with its row,
+	 * and the revoke waits for a row the scan cannot judge yet.
+	 *
+	 * @return void
+	 */
+	public function testASecretLeavingTheFolderRevokesTheFoldersCopy(): void {
+		$this->assertSame(1, $this->shares(verdict: null)->revokeForSecretLeaving(teamFolderId: 'tf-1', sourceSecretId: 'S'));
+		$this->assertSame(['row-V'], $this->deletedRows);
+		$this->assertSame(['V'], $this->deletedSecrets);
+
+		$this->expectException(ShareScanPendingException::class);
+		$this->shares(verdict: ShareQuarantineScanner::HELD_UNJUDGED)->revokeForSecretLeaving(teamFolderId: 'tf-1', sourceSecretId: 'S');
+	}//end testASecretLeavingTheFolderRevokesTheFoldersCopy()
+
+	/**
 	 * Offboarding Alice to Bob delegates S_a to Bob only through his own
 	 * trusted copy: a row the scan holds back is no copy, so S_a is skipped.
 	 *
@@ -409,6 +424,7 @@ class TeamFolderFollowsOnlyJudgedRowsTest extends TestCase {
 		$bulk    = $this->createMock(BulkGrantShareTargetMapper::class);
 		$bulk->method('findByTeamFolderAndTargetUser')->willReturn([$this->row]);
 		$bulk->method('findByTeamFolder')->willReturn([$this->row]);
+		$bulk->method('findBySourceSecretAndTeamFolder')->willReturn([$this->row]);
 
 		return new TeamFolderShareService(
 			shareTargetMapper: $targets,

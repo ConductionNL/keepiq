@@ -312,6 +312,30 @@ class TeamFolderShareService {
 	}//end revokeForTeamFolder()
 
 	/**
+	 * Revoke the copies one team folder made of one secret, with their
+	 * recipient Secret copies, for the secret leaving that folder. Direct
+	 * shares of the secret carry no team folder and stay. A row the pending
+	 * quarantine scan quarantines is kept with its copy, and one it cannot
+	 * judge refuses the revoke.
+	 *
+	 * @param string $teamFolderId   The TeamFolder UUID
+	 * @param string $sourceSecretId The secret leaving the folder
+	 *
+	 * @return int Rows revoked
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function revokeForSecretLeaving(string $teamFolderId, string $sourceSecretId): int {
+		return $this->revokeOrRefuse(
+			rows: $this->rowJudge->judgeRows(
+				rows: $this->bulkGrantMapper->findBySourceSecretAndTeamFolder(sourceSecretId: $sourceSecretId, teamFolderId: $teamFolderId)
+			)
+		);
+	}//end revokeForSecretLeaving()
+
+	/**
 	 * Revoke one user's derived ShareTargets for one team folder, deleting
 	 * their recipient Secret copies too, for an owner or manager removing a
 	 * member. A row the pending quarantine scan quarantines is kept with its
