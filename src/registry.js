@@ -14,10 +14,12 @@
  *     are looked up against this registry via `CnWidgetGrid` (the
  *     `kind:"widget"` entries below).
  *
- * ZERO custom `kind:"widget"` entries (hydra ADR-049, Decision 5) —
- * the dashboard's banners, KPI tiles, and placeholder panels are
- * built-in manifest widgets (`banner`, `stat`, `text`) configured in
+ * The dashboard has ZERO custom `kind:"widget"` entries (hydra ADR-049,
+ * Decision 5): its banners, KPI tiles, and placeholder panels are built-in
+ * manifest widgets (`banner`, `stat`, `text`) configured in
  * src/manifest.json against the summary / migration-status endpoints.
+ * The four `application-*` widgets are the cards of the application detail
+ * page (keepiq#3273), which replace the hand-written ApplicationDetail page.
  *
  * Notable entries:
  *   - LockScreen (page) — master-password setup + unlock flow.
@@ -39,6 +41,10 @@ import MoveDialog from './dialogs/MoveDialog.vue'
 import SecretEditDialog from './dialogs/SecretEditDialog.vue'
 import LockScreen from './views/LockScreen.vue'
 import SecretList from './views/SecretList.vue'
+import ApplicationCertificateWidget from './widgets/application/ApplicationCertificateWidget.vue'
+import ApplicationLeasesWidget from './widgets/application/ApplicationLeasesWidget.vue'
+import ApplicationRequestsWidget from './widgets/application/ApplicationRequestsWidget.vue'
+import ApplicationSecretsWidget from './widgets/application/ApplicationSecretsWidget.vue'
 
 // Views, dialogs and modals load when first shown, not with the entry bundle
 // (the pipelinq#4543 lever). Eager: the landing list, the lock screen, the
@@ -200,5 +206,33 @@ export default {
 		kind: 'form-field',
 		component: SecretRequestList,
 		propsSchema: {},
+	},
+
+	// --- Application detail page cards (keepiq#3273). They replace the custom
+	//     ApplicationDetail page, one custom page for four small widgets, so the
+	//     page itself can become a declared type:detail entry. ---
+	// @custom-widget-ratchet exclude replaces the custom ApplicationDetail page, whose cards read endpoints a built-in widget cannot
+	'application-certificate': {
+		kind: 'widget',
+		component: ApplicationCertificateWidget,
+		_note: 'The certificate comes from its own endpoint (/applications/{id}/certificate), not from the record, so no built-in facts or stats widget can show it.',
+	},
+	// @custom-widget-ratchet exclude replaces the custom ApplicationDetail page, whose cards read endpoints a built-in widget cannot
+	'application-secrets': {
+		kind: 'widget',
+		component: ApplicationSecretsWidget,
+		_note: 'Writing a secret encrypts it in the browser against the application certificate, which no built-in table action can do.',
+	},
+	// @custom-widget-ratchet exclude replaces the custom ApplicationDetail page, whose cards read endpoints a built-in widget cannot
+	'application-leases': {
+		kind: 'widget',
+		component: ApplicationLeasesWidget,
+		_note: 'The leases list carries the lease policy form of the application, a write surface no built-in widget offers.',
+	},
+	// @custom-widget-ratchet exclude replaces the custom ApplicationDetail page, whose cards read endpoints a built-in widget cannot
+	'application-requests': {
+		kind: 'widget',
+		component: ApplicationRequestsWidget,
+		_note: 'The outstanding requests list revokes a pending link per row and is shown only to a holder of the Applications admin area.',
 	},
 }
