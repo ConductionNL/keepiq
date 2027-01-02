@@ -23,12 +23,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
-use OCA\Keepiq\Db\TeamFolderMapper;
+use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Exception\ShareScanPendingException;
-use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
- * Revokes a team folder's copies of a secret that leaves the folder.
+ * Revokes the copies of a secret made by the team folders it no longer sits under.
+ *
+ * A team folder shares every secret below it, so the folders a move leaves are
+ * the team folders above the old folder that are not also above the new one.
+ * A move into a subfolder of the same team folder leaves none.
  *
  * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
  */
@@ -36,24 +39,38 @@ class TeamFolderSecretExit {
 	/**
 	 * Constructor for TeamFolderSecretExit.
 	 *
-	 * @param TeamFolderMapper       $teamFolders The team folders, found by their folder
-	 * @param TeamFolderShareService $shares      The derived shares
+	 * @param TeamFolderQueryService $queries The team folders along a folder's ancestor chain
+	 * @param TeamFolderShareService $shares  The derived shares
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private TeamFolderMapper $teamFolders,
+		private TeamFolderQueryService $queries,
 		private TeamFolderShareService $shares,
 	) {
 	}//end __construct()
 
 	/**
-	 * Revoke the copies the old folder's team folder made of the secret; none
-	 * when the old folder is not a team folder or the folder did not change.
+	 * Refuse the move before it is written while a copy it would revoke waits for the quarantine scan.
 	 *
-	 * @param string|null $oldFolderId The folder the secret was in
-	 * @param string|null $newFolderId The folder it moves to
-	 * @param string      $secretId    The secret
+	 * @param FolderMove $move The secret's folder before and after the update
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function assertMayLeave(FolderMove $move): void {
+		foreach ($this->left(move: $move) as $teamFolder) {
+			$this->shares->assertSecretMayLeave(teamFolderId: (string)$teamFolder->getId(), sourceSecretId: $move->secretId);
+		}
+	}//end assertMayLeave()
+
+	/**
+	 * Revoke the copies the left team folders made of the secret; call it once the move is stored.
+	 *
+	 * @param FolderMove $move The secret's folder before and after the update
 	 *
 	 * @return int Rows revoked
 	 *
@@ -61,17 +78,39 @@ class TeamFolderSecretExit {
 	 *
 	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
 	 */
-	public function leave(?string $oldFolderId, ?string $newFolderId, string $secretId): int {
-		if ($oldFolderId === null || $oldFolderId === $newFolderId) {
-			return 0;
+	public function leave(FolderMove $move): int {
+		$revoked = 0;
+		foreach ($this->left(move: $move) as $teamFolder) {
+			$revoked += $this->shares->revokeForSecretLeaving(teamFolderId: (string)$teamFolder->getId(), sourceSecretId: $move->secretId);
 		}
 
-		try {
-			$teamFolder = $this->teamFolders->findByFolder(folderId: $oldFolderId);
-		} catch (DoesNotExistException) {
-			return 0;
-		}
-
-		return $this->shares->revokeForSecretLeaving(teamFolderId: (string)$teamFolder->getId(), sourceSecretId: $secretId);
+		return $revoked;
 	}//end leave()
+
+	/**
+	 * The team folders above the old folder that are not above the new one.
+	 *
+	 * @param FolderMove $move The secret's folder before and after the update
+	 *
+	 * @return TeamFolder[]
+	 */
+	private function left(FolderMove $move): array {
+		if ($move->leavesAFolder() === false) {
+			return [];
+		}
+
+		$kept = [];
+		if ($move->to !== null && $move->to !== '') {
+			foreach ($this->queries->ancestorTeamFolders(folderId: $move->to) as $teamFolder) {
+				$kept[(string)$teamFolder->getId()] = true;
+			}
+		}
+
+		return array_values(
+			array_filter(
+				$this->queries->ancestorTeamFolders(folderId: (string)$move->from),
+				static fn (TeamFolder $teamFolder): bool => isset($kept[(string)$teamFolder->getId()]) === false
+			)
+		);
+	}//end left()
 }//end class

@@ -1242,11 +1242,15 @@ class SecretService implements SecretServiceInterface {
 		$secret = $run->secret;
 		$this->applyDetailFields(run: $run);
 		$this->orgOwnership?->assertKept(secret: $secret, before: $run->preUpdate, userId: $run->userId);
+		$move = new FolderMove(from: $run->preUpdate->getFolderId(), to: $secret->getFolderId(), secretId: (string)$secret->getId());
+		$this->teamFolderExit?->assertMayLeave(move: $move);
 		$this->applyChangedKey(secret: $secret, data: $run->data);
 		$this->applyValueFields(run: $run);
 		$credentials = $this->stampCredentials(run: $run);
 
 		$this->store(run: $run);
+		// Only once the move is stored: a refused update keeps the folder's copies.
+		$this->teamFolderExit?->leave(move: $move);
 		$this->notifyPartnersOfDetails(run: $run);
 		$this->auditUpdate(run: $run, credentials: $credentials);
 
@@ -1300,7 +1304,6 @@ class SecretService implements SecretServiceInterface {
 		$folderId = $this->nullableString(value: $run->data['folderId']);
 		if ($folderId !== $run->secret->getFolderId()) {
 			$this->requireFolderOwnedBy(folderId: $folderId, userId: $run->userId);
-			$this->teamFolderExit?->leave(oldFolderId: $run->secret->getFolderId(), newFolderId: $folderId, secretId: (string)$run->secret->getId());
 		}
 
 		$run->secret->setFolderId($folderId);
