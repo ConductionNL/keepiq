@@ -229,21 +229,21 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 
 ### Requirement: Emergency contact designation requires two-phase confirmation
 
-Keepiq SHALL let a vault owner register an emergency contact with a configured wait period and access level, and SHALL require a separate client-side confirmation step (performed against the contact's then-current EncryptionSuite public key) before any key material is transmitted.
+Keepiq SHALL let a vault owner register an emergency contact with a configured wait period and access level, and SHALL require the owner's browser to confirm the contact's then-current EncryptionSuite public key, and to wrap the key material against it, before any key material is transmitted. The record is created once, with the wrapped envelope, so no record exists for a contact whose key the owner has not confirmed.
 
 #### Scenario: Registration alone grants no access
+@e2e exclude Server-side rule; covered by EmergencyAccessServiceTest::testDesignateCreatesGrantedRelationship and ::testRequestStartsTimerAndNotifiesGrantor (phpunit): a designation stores the relationship as `granted` with the envelope the owner's browser made, and only a request moves it on to `requested`, after which the wait period must elapse or the owner approve.
 
-@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** an owner registers a new emergency contact with a 48-hour wait period
 - **WHEN** the registration completes
-- **THEN** the contact record status MUST be `pending-confirmation` and the contact MUST NOT be able to request or receive access until the owner separately confirms
+- **THEN** the record MUST exist in the state `granted` with the envelope the owner's browser wrapped, and the contact MUST NOT receive access until they request it and the wait period elapses or the owner approves
 
 #### Scenario: Confirmation wraps key material for the contact's current key only
 @e2e exclude The wrapping is browser crypto whose result a page cannot show; covered by tests/store/emergencyAccess.more.spec.js 'posts an envelope only the grantee opens, with a verifiable proof' (vitest, real crypto): the store asks for the contact's current certificate at that moment, posts only an envelope the contact's key opens and the owner's does not, never the master password, and the contact reads as active afterwards.
 
-- **GIVEN** a `pending-confirmation` emergency contact record
+- **GIVEN** an owner registering an emergency contact
 - **WHEN** the owner confirms it
-- **THEN** the owner's browser MUST fetch the contact's currently active EncryptionSuite public key, re-encrypt the relevant key material against it client-side, and only the resulting ciphertext MUST be sent to the server; the record status becomes `active`
+- **THEN** the owner's browser MUST fetch the contact's currently active EncryptionSuite public key, re-encrypt the relevant key material against it client-side, and only the resulting ciphertext MUST be sent to the server; the record is created in the state `granted` and the contact reads as active
 
 #### Scenario: Self-designation is rejected
 @e2e exclude Server-side refusal; covered by EmergencyAccessDesignateTest::testRefusalsComeFirstAndInOrder, whose cases refuse 'Cannot designate yourself as an emergency contact' before anything is stored (phpunit).
@@ -257,8 +257,8 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 Keepiq SHALL let a designated, active emergency contact request access to an owner's vault, notify the owner immediately, and start a wait-period timer that the owner can cancel at any time before it elapses.
 
 #### Scenario: Owner is notified immediately on request
+@e2e exclude Server-side notification; covered by EmergencyAccessServiceTest::testRequestStartsTimerAndNotifiesGrantor (phpunit: the grantor is notified in the request that starts the timer) and KeepiqNotifierTest::testEmergencyAccessRequestedCarriesADeclineAction (phpunit: the notification carries a Decline action that posts to the decline route).
 
-@e2e tests/e2e/workflows/emergency-access.spec.ts
 - **GIVEN** an active emergency contact relationship
 - **WHEN** the contact submits an access request
 - **THEN** the owner MUST receive a notification (in-app + configured channel) within the same request cycle, including a direct reject action
