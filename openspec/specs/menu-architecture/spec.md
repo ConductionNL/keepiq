@@ -41,6 +41,7 @@ Keepiq SHALL render its left navigation rail from the effective manifest's `menu
 
 #### Scenario: App navigation renders
 
+@e2e tests/e2e/spec-coverage/navigation.spec.ts
 - **GIVEN** a user with an unlocked vault
 - **WHEN** they open Keepiq
 - **THEN** the left navigation MUST render the manifest menu entries in their declared sections and order, mark the current route's entry as active, render external entries as real anchors, and open the user-settings dialog — without navigating — for entries whose `action` is `"user-settings"`
