@@ -26,7 +26,9 @@ afterEach(() => {
 
 // The fake background answers in microtasks, so one macrotask runs every reply and the renders after it.
 const settle = () => act(() => new Promise<void>((done) => setTimeout(done)))
-const sends = (...ids: string[]) => ids.map((id) => sendRow({ id }))
+// A row names its creation time, and names the year only when it is not this one: pin it to this year so the record does not age.
+const createdAt = () => new Date(new Date().getFullYear(), 9, 22, 9, 30).toISOString()
+const sends = (...ids: string[]) => ids.map((id) => sendRow({ id, createdAt: createdAt() }))
 
 /** Which control holds focus: its row's index and its name, or `body`. */
 function focused(): string {

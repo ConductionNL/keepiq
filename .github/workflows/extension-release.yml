@@ -1,0 +1,152 @@
+name: Browser extension release
+
+# A tag `extension-v<semver>` packages the extension, waits for a maintainer to approve the
+# `extension-stores` environment, submits to the Chrome Web Store, Firefox Add-ons and Edge
+# Add-ons and attaches the packages to a GitHub release. A daily job then attaches the file
+# Firefox Add-ons signed, once it approved the version (spec extension-store-release).
+#
+# Secrets of the `extension-stores` environment, used only by the `publish` job:
+#   CHROME_EXTENSION_ID, CHROME_CLIENT_ID, CHROME_CLIENT_SECRET, CHROME_REFRESH_TOKEN,
+#   FIREFOX_EXTENSION_ID, FIREFOX_JWT_ISSUER, FIREFOX_JWT_SECRET,
+#   EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_API_KEY.
+
+on:
+  push:
+    tags: ["extension-v*"]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Attach the signed Firefox file of this extension version (for example 1.2.0)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: browser-extension/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx wxt prepare
+      - name: The tag names the version in package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "extension-v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+      - run: npm test
+      - run: npm run zip
+      - run: npm run zip:firefox
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: extension-packages
+          path: |
+            browser-extension/.output/*-chrome.zip
+            browser-extension/.output/*-firefox.zip
+            browser-extension/.output/*-sources.zip
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    # A maintainer approves this environment; it holds the store secrets.
+    environment: extension-stores
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: browser-extension/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx wxt prepare
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: extension-packages
+          path: browser-extension/.output
+      - name: Submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons
+        run: |
+          npx wxt submit \
+            --chrome-zip .output/*-chrome.zip \
+            --firefox-zip .output/*-firefox.zip \
+            --firefox-sources-zip .output/*-sources.zip \
+            --edge-zip .output/*-chrome.zip
+        env:
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          FIREFOX_EXTENSION_ID: ${{ secrets.FIREFOX_EXTENSION_ID }}
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      - name: Attach the Chrome zip and the Firefox package to the release
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            .output/*-chrome.zip .output/*-firefox.zip \
+            --title "Browser extension ${GITHUB_REF_NAME#extension-v}" \
+            --notes "Browser extension ${GITHUB_REF_NAME#extension-v}. The store builds follow each store's review; the signed Firefox file is attached once Firefox Add-ons approved it."
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  signed-firefox:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Attach the signed Firefox file of each release that lacks one
+        run: |
+          if [ -n "${INPUT_VERSION}" ]; then
+            tags="extension-v${INPUT_VERSION}"
+          else
+            tags="$(gh release list --repo "${GITHUB_REPOSITORY}" --limit 20 --json tagName --jq '.[].tagName | select(startswith("extension-v"))')"
+          fi
+          for tag in ${tags}; do
+            version="${tag#extension-v}"
+            if gh release view "${tag}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name' | grep -q -- '-signed\.xpi$'; then
+              continue
+            fi
+            work="$(mktemp -d)"
+            gh release download "${tag}" --repo "${GITHUB_REPOSITORY}" --pattern '*-firefox.zip' --dir "${work}"
+            if node scripts/signed-firefox.ts "${version}" "${work}"/*-firefox.zip "${work}/keepiq-${version}-signed.xpi"; then
+              gh release upload "${tag}" "${work}/keepiq-${version}-signed.xpi" --repo "${GITHUB_REPOSITORY}"
+            else
+              # Not approved yet, or the file cannot be trusted: nothing is attached and the next run tries again.
+              echo "::warning::No signed file attached to ${tag}"
+              if [ -n "${INPUT_VERSION}" ]; then exit 1; fi
+            fi
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}

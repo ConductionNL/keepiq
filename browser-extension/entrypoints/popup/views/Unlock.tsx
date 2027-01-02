@@ -2,11 +2,11 @@ import type { FormEvent } from 'react'
 import { i18n } from '#i18n'
 import type { AccountSummary, NoticeCode } from '@/src/messages'
 import { Button } from '../components/Button'
-import { Banner, ErrorBanner } from '../components/ErrorBanner'
+import { ErrorBanner } from '../components/ErrorBanner'
 import { Identity } from '../components/Identity'
 import { LogOutConfirm, useLogOutConfirm } from '../components/LogOutConfirm'
 import { TextField } from '../components/TextField'
-import { noticeText } from '../errors'
+import { UnlockNotices } from '../components/UnlockNotices'
 import type { Dispatch } from '../hooks/usePopupState'
 import { useSecretEntry } from '../hooks/useSecretEntry'
 import { openVaultPasskeyWindow, usePasskeySupport } from '../vault-passkey'
@@ -34,7 +34,7 @@ export function Unlock({ account, notice = null, dispatch, onGenerate, focusGene
 	return (
 		<form className="stack" onSubmit={submit}>
 			<Identity account={account} />
-			{notice && <Banner tone="warning" role="status">{noticeText(notice)}</Banner>}
+			<UnlockNotices account={account} notice={notice} />
 			{withPin
 				? <TextField key="pin" ref={field} label={i18n.t('unlock.pin')} type="password" value={secret} onChange={setSecret} autoFocus={!(focusGenerate && onGenerate)} autoComplete="off" />
 				: <TextField key="password" ref={field} label={i18n.t('unlock.masterPassword')} type="password" value={secret} onChange={setSecret} autoFocus={switched || !(focusGenerate && onGenerate)} autoComplete="current-password" hint={afterRestart ? i18n.t('settings.pinAfterRestart') : undefined} />}

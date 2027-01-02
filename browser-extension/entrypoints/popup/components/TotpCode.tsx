@@ -29,7 +29,9 @@ export function TotpCode({ seed }: { seed: string }) {
 			const current = Math.floor(now / 1000 / params.period)
 			if (current === counter) return
 			counter = current
-			void generateCode(params, now).then((next) => live && setCode(next), () => live && setCode(null))
+			// A result counts only while its window is still the latest one asked for.
+			const fresh = () => live && counter === current
+			void generateCode(params, now).then((next) => fresh() && setCode(next), () => fresh() && setCode(null))
 		}
 		tick()
 		const timer = setInterval(tick, 1000)
