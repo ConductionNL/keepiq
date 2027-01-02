@@ -71,6 +71,7 @@ The requesting client MUST fetch the result with its request secret. The system 
 - **GIVEN** a paired but locked browser extension
 - **WHEN** the user requests approval from the popup and approves it in their unlocked web app
 - **THEN** the extension MUST unlock and list matching logins for the current site
+- @e2e exclude covered by browser-extension/src/background/router.test.ts::unlocks the account once the web app approved the request (the popup asks, a key the web app's sealUnlockKey sealed to the one-time key is picked up with the request secret, and the popup ends on the unlocked screen, whose vault list is the existing matching-logins view), browser-extension/src/vault/device-approval.test.ts, browser-extension/src/crypto/device-approval.test.ts and browser-extension/entrypoints/popup/views/Unlock.test.tsx::asks for an approval, then polls until the popup closes (vitest, run green locally); a live approval needs a second signed-in device
 
 ### Requirement: Deny, expiry, audit and administrator switch
 

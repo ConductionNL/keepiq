@@ -395,3 +395,34 @@ describe('notices and failures', () => {
 		expect(await send({ kind: 'accounts.reauthenticate', accountId: 'nobody', appPassword: 'x' })).toEqual({ ok: false, code: 'unknown' })
 	})
 })
+
+describe('unlock through device approval', () => {
+	it('unlocks the account once the web app approved the request', async () => {
+		const id = (await stored()).id
+		grant()
+		const { deriveUnlockKeyBits } = await import('@/src/crypto/kdf')
+		const { decodeEnvelope } = await import('@/src/crypto/envelope')
+		const raw = await deriveUnlockKeyBits(envelope.password, decodeEnvelope(envelope.envelope).salt)
+		const webApp = new URL('../../../src/crypto/deviceApproval.js', import.meta.url).href
+		const { sealUnlockKey } = await import(/* @vite-ignore */ webApp) as { sealUnlockKey: (raw: Uint8Array, pk: string, id: string) => Promise<string> }
+		let sealed: string | null = null
+		nextcloud()
+		const base = fetchMock.getMockImplementation()!
+		fetchMock.mockImplementation(async (url, init) => {
+			const path = String(url)
+			if (path.endsWith('/api/v1/device-approvals') && init?.method === 'POST') {
+				const body = JSON.parse(init.body as string) as { publicKey: string; clientKind: string }
+				expect(body.clientKind).toBe('extension')
+				sealed = await sealUnlockKey(raw, body.publicKey, 'r1')
+				return json({ id: 'r1', requestSecret: 's1' }, 201)
+			}
+			if (path.endsWith('/api/v1/device-approvals/r1')) {
+				expect((init?.headers as Record<string, string>)['X-Keepiq-Request-Secret']).toBe('s1')
+				return json(sealed ? { status: 'approved', sealedUnlockKey: sealed } : { status: 'pending' })
+			}
+			return base(url, init)
+		})
+		expect((await state({ kind: 'vault.approvalRequest', accountId: id, deviceLabel: 'Firefox' })).screen).toBe('unlock')
+		expect((await state({ kind: 'vault.approvalPoll', accountId: id })).screen).toBe('unlocked')
+	})
+})

@@ -79,6 +79,8 @@ unlock:
   submit: Déverrouiller
   pin: Code PIN
   useMasterPassword: Utiliser le mot de passe principal
+  approveFromDevice: "Approuver depuis un autre appareil"
+  approvalWaiting: "Approuvez ce navigateur dans Keepiq là où vous êtes connecté. En attente…"
 
 logInAgain:
   submit: Se connecter

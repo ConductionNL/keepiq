@@ -19,8 +19,8 @@
  *            regardless of what the rest of the run targeted.
  * Auth      : admin/admin (stored in .auth/admin.json via globalSetup)
  *
- * @e2e openspec/specs/encryption-suites/spec.md#weak-password-rejected
- * @e2e openspec/specs/user-settings/spec.md#user-opens-settings
+ * @e2e openspec/specs/encryption-suites/spec.md#scenario-weak-password-rejected
+ * @e2e openspec/specs/user-settings/spec.md#scenario-user-opens-settings
  */
 
 import { expect, test } from '@playwright/test'

@@ -80,6 +80,8 @@ unlock:
   submit: Unlock
   pin: PIN
   useMasterPassword: Use master password
+  approveFromDevice: "Approve from another device"
+  approvalWaiting: "Approve this browser in Keepiq where you are signed in. Waiting…"
 
 logInAgain:
   submit: Log in

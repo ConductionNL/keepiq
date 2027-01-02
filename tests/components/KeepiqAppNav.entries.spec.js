@@ -7,7 +7,7 @@
  * state, test ids and icon, and a "user-settings" entry opens the host's
  * settings dialog while every other entry navigates natively.
  *
- * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+ * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
  */
 
 import { mount } from '@vue/test-utils'

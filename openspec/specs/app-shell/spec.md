@@ -11,6 +11,7 @@ Keepiq SHALL be installable, enableable, upgradable and fully usable on a Nextcl
 
 #### Scenario: Keepiq is usable on an instance without OpenRegister or integriq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** a Nextcloud instance on which neither OpenRegister nor integriq is installed
 - **WHEN** an admin runs `occ app:enable keepiq` and a user opens `/apps/keepiq/`
 - **THEN** the enable MUST succeed with every repair step completing without a warning that names OpenRegister
@@ -19,6 +20,7 @@ Keepiq SHALL be installable, enableable, upgradable and fully usable on a Nextcl
 
 #### Scenario: Disabling OpenRegister changes nothing in Keepiq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance where Keepiq and OpenRegister are both enabled and a user has an unlocked vault
 - **WHEN** an admin runs `occ app:disable openregister` and the user reloads Keepiq
 - **THEN** every Nextcloud page MUST still answer HTTP 200 (no instance-wide 500)
@@ -223,15 +225,20 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
 - **WHEN** the user looks at Keepiq's navigation
 - **THEN** no Flows entry MUST be shown
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
+<!-- unit: tests/vitest/navEntries.spec.js "shows Flows only when OpenRegister is enabled (standalone-app-shell)" (vitest) -->
 
 #### Scenario: A deep link to Flows without OpenRegister explains the missing app
 
 - **GIVEN** an instance without OpenRegister
 - **WHEN** a user opens `/apps/keepiq/flows` or `/apps/keepiq/flows/1` directly (the router uses HTML5 history mode)
 - **THEN** the page MUST render the missing-dependency screen naming OpenRegister instead of the flow list or canvas, and the rest of the shell (navigation, vault) MUST stay usable
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
+<!-- unit: tests/vitest/standalone-shell.spec.js "gives both Flows pages a requiresApp on OpenRegister, so a deep link shows the missing-app screen" (vitest) -->
 
 #### Scenario: Flows work when OpenRegister is present
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance with OpenRegister enabled
 - **WHEN** a user opens the Flows entry and then one flow
 - **THEN** the flow list and the flow canvas MUST render as before this change
@@ -242,9 +249,12 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without Hermiq
 - **WHEN** a user loads Keepiq
 - **THEN** no AI companion MUST be rendered, and no request to `/apps/hermiq/` MUST be issued
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
+<!-- unit: tests/vitest/standalone-shell.spec.js "mounts the AI companion only through hermiqEnabled" and tests/components/App.computedState.spec.js "hermiqEnabled is true only when hermiq has a web root for this user" (vitest) -->
 
 #### Scenario: Integrations are hidden without integriq
 
+@e2e tests/e2e/workflows/standalone-shell.spec.ts
 - **GIVEN** an instance without integriq and an admin user
 - **WHEN** the admin looks at Keepiq's settings navigation
 - **THEN** no Integrations entry MUST be shown, and saving a connection-bearing setting MUST NOT throw

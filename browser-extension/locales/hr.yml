@@ -79,6 +79,8 @@ unlock:
   submit: Otključaj
   pin: PIN
   useMasterPassword: Koristi glavnu lozinku
+  approveFromDevice: "Odobri s drugog uređaja"
+  approvalWaiting: "Odobrite ovaj preglednik u Keepiqu gdje ste prijavljeni. Čekanje…"
 
 logInAgain:
   submit: Prijava

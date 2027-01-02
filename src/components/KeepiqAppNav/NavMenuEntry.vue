@@ -63,7 +63,7 @@ export default {
 		 *
 		 * @param {object} item The menu entry.
 		 * @return {object|null}
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 * @spec openspec/specs/admin-integrations/spec.md#requirement-req-keepiq-conn-004-an-admin-reads-the-connections-on-an-integrations-page
 		 */
 		itemTo(item) {
@@ -77,7 +77,7 @@ export default {
 		 *
 		 * @param {object} item The menu entry.
 		 * @return {string|null}
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		itemHref(item) {
 			return item.href && !item.action ? item.href : null
@@ -88,7 +88,7 @@ export default {
 		 *
 		 * @param {object} item The menu entry.
 		 * @return {boolean}
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		isActive(item) {
 			return Boolean(item.route) && this.$route?.name === item.route
@@ -102,7 +102,7 @@ export default {
 		 * @param {object} item The clicked entry.
 		 * @param {Event} event The click event.
 		 * @return {void}
-		 * @spec openspec/specs/menu-architecture/spec.md#app-navigation-renders
+		 * @spec openspec/specs/menu-architecture/spec.md#scenario-app-navigation-renders
 		 */
 		onItemClick(item, event) {
 			if (item.action === 'user-settings') {

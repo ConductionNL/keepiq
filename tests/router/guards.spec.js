@@ -203,6 +203,78 @@ describe('createVaultGuard', () => {
 	})
 })
 
+describe('a locked vault sends every vault route to the lock screen, keeping the address', () => {
+	/**
+	 * The manifest path of a page, so the cases below follow a moved route.
+	 *
+	 * @param {string} id Page id in src/manifest.json.
+	 * @return {string} Its route.
+	 */
+	function pathOf(id) {
+		return manifest.pages.find((page) => page.id === id).route
+	}
+
+	/**
+	 * Run the guard on a locked vault and return where it sent the user.
+	 *
+	 * @param {string} name Route name.
+	 * @param {string} fullPath The path the user opened.
+	 * @return {object} The argument the guard passed to next.
+	 */
+	function lockedRedirect(name, fullPath) {
+		const { guard, next } = harness(true)
+		guard(route(name, fullPath), route(LOCK_ROUTE_NAME, '/lock'), next)
+		expect(next).toHaveBeenCalledTimes(1)
+		return next.mock.calls[0][0]
+	}
+
+	/**
+	 * @spec openspec/specs/secrets/spec.md#scenario-vault-route-gated-by-lock
+	 */
+	it('gates the vault list', () => {
+		expect(pathOf('SecretList')).toBe('/secrets/:id?')
+		expect(lockedRedirect('SecretList', '/secrets')).toEqual({
+			name: LOCK_ROUTE_NAME,
+			query: { returnUrl: '/secrets' },
+		})
+	})
+
+	/**
+	 * @spec openspec/specs/secrets/spec.md#scenario-secret-detail-route-gated-by-lock
+	 */
+	it.each(['/secrets/1', '/secrets/0f6b2c1e-9a7d-4c1a-b5e2-3d4f5a6b7c8d'])(
+		'gates the secret detail %s',
+		(path) => {
+			expect(lockedRedirect('SecretList', path)).toEqual({
+				name: LOCK_ROUTE_NAME,
+				query: { returnUrl: path },
+			})
+		},
+	)
+
+	/**
+	 * @spec openspec/specs/secrets/spec.md#scenario-folder-route-gated-by-lock
+	 */
+	it.each(['/folders/7', '/folders/7/42'])('gates the folder route %s', (path) => {
+		expect(pathOf('SecretListFolder')).toBe('/folders/:folderId/:id?')
+		expect(lockedRedirect('SecretListFolder', path)).toEqual({
+			name: LOCK_ROUTE_NAME,
+			query: { returnUrl: path },
+		})
+	})
+
+	/**
+	 * @spec openspec/specs/dashboard/spec.md#scenario-dashboard-route-gated-by-lock
+	 */
+	it('gates the dashboard', () => {
+		expect(pathOf('Dashboard')).toBe('/')
+		expect(lockedRedirect('Dashboard', '/')).toEqual({
+			name: LOCK_ROUTE_NAME,
+			query: { returnUrl: '/' },
+		})
+	})
+})
+
 describe('isPublicRoute', () => {
 	it('returns false for a null route', () => {
 		expect(isPublicRoute(null)).toBe(false)

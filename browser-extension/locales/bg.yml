@@ -79,6 +79,8 @@ unlock:
   submit: Отключи
   pin: ПИН
   useMasterPassword: Използвай главната парола
+  approveFromDevice: "Одобряване от друго устройство"
+  approvalWaiting: "Одобрете този браузър в Keepiq, където сте влезли. Изчакване…"
 
 logInAgain:
   submit: Вход
