@@ -30,6 +30,7 @@ namespace OCA\Keepiq\Service;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
@@ -117,9 +118,8 @@ class RecipientSecretCopyFactory {
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
 	public function createCopy(Secret $source, RecipientCiphertext $ciphertext): ?Secret {
-		try {
-			$suite = $this->suiteMapper->findActiveByOwner(ownerType: 'user', ownerId: $ciphertext->recipientId);
-		} catch (DoesNotExistException) {
+		$suite = $this->activeSuite(recipientId: $ciphertext->recipientId);
+		if ($suite === null) {
 			return null;
 		}
 
@@ -135,6 +135,21 @@ class RecipientSecretCopyFactory {
 
 		return $copy;
 	}//end createCopy()
+
+	/**
+	 * The recipient's active suite, or null when they have none.
+	 *
+	 * @param string $recipientId The recipient user ID
+	 *
+	 * @return EncryptionSuite|null
+	 */
+	private function activeSuite(string $recipientId): ?EncryptionSuite {
+		try {
+			return $this->suiteMapper->findActiveByOwner(ownerType: 'user', ownerId: $recipientId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end activeSuite()
 
 	/**
 	 * The source's type as the recipient sees it: the default type when the
@@ -167,24 +182,47 @@ class RecipientSecretCopyFactory {
 	 * @return Secret
 	 */
 	private function copyRow(Secret $source, RecipientCiphertext $ciphertext): Secret {
-		$now = new DateTime();
 		$copy = new Secret();
 		$copy->setId(Uuid::uuid4()->toString());
 		$copy->setName($source->getName());
 		$copy->setUrl($source->getUrl());
 		$copy->setFolderId(null);
+		self::setBlobs(copy: $copy, ciphertext: $ciphertext);
+		// A new copy starts with the owner's re-prompt setting; afterwards each holder sets their own (crypto-item-reprompt D1).
+		$copy->setReprompt($source->getReprompt() === true);
+		$copy->setOwnerType('user');
+		$copy->setOwnerId($ciphertext->recipientId);
+		self::stampNow(copy: $copy);
+		return $copy;
+	}//end copyRow()
+
+	/**
+	 * Put the blobs encrypted for the recipient on their copy.
+	 *
+	 * @param Secret              $copy       The recipient's copy
+	 * @param RecipientCiphertext $ciphertext The recipient and their copy's blobs
+	 *
+	 * @return void
+	 */
+	private static function setBlobs(Secret $copy, RecipientCiphertext $ciphertext): void {
 		$copy->setKey($ciphertext->key);
 		$copy->setLogin($ciphertext->login);
 		$copy->setAdditionalFields($ciphertext->additionalFields);
 		$copy->setTotp($ciphertext->totp);
 		$copy->setPasskeys($ciphertext->passkeys);
-		// A new copy starts with the owner's re-prompt setting; afterwards each holder sets their own (crypto-item-reprompt D1).
-		$copy->setReprompt($source->getReprompt() === true);
-		$copy->setOwnerType('user');
-		$copy->setOwnerId($ciphertext->recipientId);
+	}//end setBlobs()
+
+	/**
+	 * Stamp a new copy as created, updated and keyed now.
+	 *
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return void
+	 */
+	private static function stampNow(Secret $copy): void {
+		$now = new DateTime();
 		$copy->setCreatedAt($now);
 		$copy->setUpdatedAt($now);
 		$copy->setKeyUpdatedAt($now);
-		return $copy;
-	}//end copyRow()
+	}//end stampNow()
 }//end class

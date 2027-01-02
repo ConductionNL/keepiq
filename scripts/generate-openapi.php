@@ -319,17 +319,35 @@ function taggedStatuses(string $doc, string $tag, string $where, array &$problem
 			continue;
 		}
 
-		foreach (preg_split('/\s+/', $list) as $code) {
-			if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
-				$problems[] = "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list";
-				continue;
-			}
-
-			$codes[(int) $code] = true;
-		}
+		[$listed, $unknown] = listedStatusCodes(list: $list);
+		$codes += $listed;
+		array_push($problems, ...array_map(fn (string $code): string => "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list", $unknown));
 	}
 
 	return $codes;
+}
+
+/**
+ * The status codes one tag line lists, and the entries that are not a known status code.
+ *
+ * @param string $list The text after the tag
+ *
+ * @return array{0: array<int,true>, 1: list<string>} The known codes, then the unknown entries
+ */
+function listedStatusCodes(string $list): array
+{
+	$codes   = [];
+	$unknown = [];
+	foreach (preg_split('/\s+/', $list) as $code) {
+		if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
+			$unknown[] = $code;
+			continue;
+		}
+
+		$codes[(int) $code] = true;
+	}
+
+	return [$codes, $unknown];
 }
 
 /**

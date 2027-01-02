@@ -90,22 +90,14 @@ class DeviceApprovalController extends Controller {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 3, period: 3600)]
 	public function create(string $publicKey = '', string $clientKind = 'web', string $deviceLabel = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		$userId = $this->userId();
+		if ($userId === null) {
+			return $this->unauthorized();
 		}
 
+		$device = ['publicKey' => $publicKey, 'clientKind' => $clientKind, 'label' => $deviceLabel];
 		try {
-			$created = $this->approvals->create(
-				request: new DeviceApprovalRequest(
-					userId: $user->getUID(),
-					publicKey: $publicKey,
-					clientKind: $clientKind,
-					label: $deviceLabel,
-					address: $this->request->getRemoteAddress(),
-					agent: (string)$this->request->getHeader('User-Agent'),
-				)
-			);
+			$created = $this->approvals->create(request: $this->deviceRequest(userId: $userId, device: $device));
 		} catch (ForbiddenException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		} catch (InvalidArgumentException $e) {
@@ -203,21 +195,55 @@ class DeviceApprovalController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		$userId = $this->userId();
+		if ($userId === null) {
+			return $this->unauthorized();
 		}
 
+		$secret = (string)$this->request->getHeader('X-Keepiq-Request-Secret');
 		try {
-			return new JSONResponse(
-				data: $this->approvals->pickup(
-					id: $id,
-					userId: $user->getUID(),
-					requestSecret: (string)$this->request->getHeader('X-Keepiq-Request-Secret')
-				)
-			);
+			$sealed = $this->approvals->pickup(id: $id, userId: $userId, requestSecret: $secret);
 		} catch (NotFoundException) {
 			return new JSONResponse(data: ['message' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
+
+		return new JSONResponse(data: $sealed);
 	}//end show()
+
+	/**
+	 * The signed-in caller's user id, null when nobody is signed in.
+	 *
+	 * @return string|null
+	 */
+	private function userId(): ?string {
+		return $this->userSession->getUser()?->getUID();
+	}//end userId()
+
+	/**
+	 * The answer to a request without a signed-in user.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unauthorized(): JSONResponse {
+		return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end unauthorized()
+
+	/**
+	 * The approval request a device asks for, with the caller's address and user agent.
+	 *
+	 * @param string                $userId The caller
+	 * @param array<string, string> $device The device's `publicKey`, `clientKind` and `label`
+	 *
+	 * @return DeviceApprovalRequest
+	 */
+	private function deviceRequest(string $userId, array $device): DeviceApprovalRequest {
+		return new DeviceApprovalRequest(
+			userId: $userId,
+			publicKey: $device['publicKey'],
+			clientKind: $device['clientKind'],
+			label: $device['label'],
+			address: $this->request->getRemoteAddress(),
+			agent: (string)$this->request->getHeader('User-Agent'),
+		);
+	}//end deviceRequest()
 }//end class
