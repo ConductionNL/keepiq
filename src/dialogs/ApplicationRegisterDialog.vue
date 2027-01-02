@@ -136,8 +136,10 @@ export default {
 	},
 
 	props: {
+		// Open unless told otherwise: the registry modal host mounts it with no props.
 		open: {
 			type: Boolean,
+			// eslint-disable-next-line vue/no-boolean-default
 			default: true,
 		},
 	},
