@@ -41,6 +41,19 @@ describe('the HandoverRotation page', () => {
 		expect(action('target-step')).toMatchObject({ type: 'api-call', url: `${REQUEST}/target`, method: 'POST' })
 	})
 
+	it('asks for the tested-value statement before the target step is done', () => {
+		expect(action('target-step')).toMatchObject({
+			confirm: true,
+			confirmMessage: 'The old value no longer works and the new one was tested',
+			confirmLabel: 'Mark step 2 as done',
+		})
+	})
+
+	it('shows why the client asked and why a request was declined', () => {
+		const keys = page.config.headerFields.map((field) => field.key)
+		expect(keys).toEqual(expect.arrayContaining(['reference', 'urgency', 'reason', 'note', 'declineReason']))
+	})
+
 	it('declines only with a reason', () => {
 		expect(action('decline')).toMatchObject({
 			type: 'api-call',

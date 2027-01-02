@@ -753,6 +753,21 @@
 					{
 						"key": "deadlineAt",
 						"format": "date"
+					},
+					{
+						"key": "reference"
+					},
+					{
+						"key": "urgency"
+					},
+					{
+						"key": "reason"
+					},
+					{
+						"key": "note"
+					},
+					{
+						"key": "declineReason"
 					}
 				],
 				"headerActions": [
@@ -840,7 +855,10 @@
 									"value": false
 								}
 							]
-						}
+						},
+						"confirm": true,
+						"confirmMessage": "The old value no longer works and the new one was tested",
+						"confirmLabel": "Mark step 2 as done"
 					},
 					{
 						"id": "decline",

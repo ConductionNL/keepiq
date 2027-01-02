@@ -19,11 +19,12 @@ The pinned release does not carry decline-with-reason. In 2.313.0-dev.18 the act
 | Load | `GET /api/handovers/rotation-requests/{requestId}` | `entitySource` |
 | Skip the steps | `POST .../skip` | step action |
 | Vault step done | `POST .../vault` | step action |
-| Target step done | `POST .../target` | step action |
+| Target step done, after ticking "The old value no longer works and the new one was tested" | `POST .../target` | step action with `confirm`, the same sentence as its confirm message |
 | Decline with reason | `POST .../decline` `{reason}` | header action with `reason` |
 | Open secret | route `SecretList` `{id: secret.id}` | header action |
 | Continue to handover | route `HandoverNew` `?rotationRequestId&note` | header action, shown when both steps are done (skipped counts as done, through the answer's `vaultDone` / `targetDone`) and a secret is set. It passes `rotationRequestId` only: the "Message to the client" box of the old view is not on this page, so the message is written on the handover form itself |
 | Agreement and deadline | `agreementLabel`, `deadlineAt` | header chips |
+| Reference, urgency, reason, note, decline reason | `reference`, `urgency`, `reason`, `note`, `declineReason` | header chips, each shown only when filled |
 | Incident badge | `incident` | not carried in this change; follow-up story ConductionNL/keepiq#3300 |
 | Notify list | `notify[].name` | not carried in this change; follow-up story ConductionNL/keepiq#3300 |
 | Back | route `Handovers` | header link |
