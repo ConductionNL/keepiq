@@ -74,9 +74,9 @@ class ApplicationController extends OCSController {
 	/**
 	 * List applications visible to the current user.
 	 *
-	 * @NoAdminRequired
-	 *
 	 * @param string $search Keeps the applications whose name contains it, ignoring case.
+	 *
+	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
 	 *
