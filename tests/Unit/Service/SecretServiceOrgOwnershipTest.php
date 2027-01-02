@@ -154,9 +154,11 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditEvents: new AuditEventFactory(),
-			folderOwnership: new FolderOwnershipGuard($folderMapper),
+			folderOwnership: new FolderOwnershipGuard(
+				mapper: $folderMapper,
+				teamFolderExit: new TeamFolderSecretExit(queries: $queries, shares: ($this->folderShares = $this->createMock(TeamFolderShareService::class))),
+			),
 			orgOwnership: new OrgOwnershipGuard(policies: $policies, teamFolders: $queries, typeMapper: $typeMapper, rowJudge: $this->shareRowJudge()),
-			teamFolderExit: new TeamFolderSecretExit(queries: $queries, shares: ($this->folderShares = $this->createMock(TeamFolderShareService::class))),
 		);
 
 		$shareTargetMapper = $this->createStub(\OCA\Keepiq\Db\ShareTargetMapper::class);

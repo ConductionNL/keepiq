@@ -99,18 +99,39 @@ class TeamFolderSecretExit {
 			return [];
 		}
 
-		$kept = [];
-		if ($move->to !== null && $move->to !== '') {
-			foreach ($this->queries->ancestorTeamFolders(folderId: $move->to) as $teamFolder) {
-				$kept[(string)$teamFolder->getId()] = true;
-			}
-		}
+		$kept = array_flip($this->teamFolderIds(teamFolders: $this->chain(folderId: $move->to)));
 
 		return array_values(
 			array_filter(
-				$this->queries->ancestorTeamFolders(folderId: (string)$move->from),
+				$this->chain(folderId: $move->from),
 				static fn (TeamFolder $teamFolder): bool => isset($kept[(string)$teamFolder->getId()]) === false
 			)
 		);
 	}//end left()
+
+	/**
+	 * The team folders above a folder, none for no folder.
+	 *
+	 * @param string|null $folderId The folder
+	 *
+	 * @return TeamFolder[]
+	 */
+	private function chain(?string $folderId): array {
+		if ($folderId === null || $folderId === '') {
+			return [];
+		}
+
+		return $this->queries->ancestorTeamFolders(folderId: $folderId);
+	}//end chain()
+
+	/**
+	 * The ids of team folders.
+	 *
+	 * @param TeamFolder[] $teamFolders The team folders
+	 *
+	 * @return string[]
+	 */
+	private function teamFolderIds(array $teamFolders): array {
+		return array_map(static fn (TeamFolder $teamFolder): string => (string)$teamFolder->getId(), $teamFolders);
+	}//end teamFolderIds()
 }//end class

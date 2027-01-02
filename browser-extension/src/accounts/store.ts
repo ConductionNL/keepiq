@@ -116,13 +116,23 @@ export async function addAccount(fields: Omit<AccountRecord, 'id'>, suite: Cache
 /** The one pairing the extension kept before it had accounts: `{ url, user, appPassword }`. */
 export const LEGACY_PAIRING = 'keepiq.config'
 
+/** A non-empty string from an old pairing, or null. */
+const legacyText = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null)
+
+/** An old pairing's server address as the account list stores it, or null when it is not one. */
+function legacyServerUrl(url: unknown): string | null {
+	const normalized = normalizeServerUrl(legacyText(url) ?? '')
+	return normalized.ok ? normalized.serverUrl : null
+}
+
 /** The account fields an old pairing gives, or null when it is not a usable pairing. */
 function legacyFields(stored: unknown): Omit<AccountRecord, 'id'> | null {
 	const { url, user, appPassword } = (stored ?? {}) as Record<string, unknown>
-	if (typeof url !== 'string' || typeof user !== 'string' || !user || typeof appPassword !== 'string') return null
-	const normalized = normalizeServerUrl(url)
-	if (!normalized.ok) return null
-	return { serverUrl: normalized.serverUrl, uid: user, loginName: user, displayName: user, email: null, avatarDataUrl: null, appPassword }
+	const login = legacyText(user)
+	const password = legacyText(appPassword)
+	const serverUrl = legacyServerUrl(url)
+	if (login === null || password === null || serverUrl === null) return null
+	return { serverUrl, uid: login, loginName: login, displayName: login, email: null, avatarDataUrl: null, appPassword: password }
 }
 
 /**

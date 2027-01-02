@@ -159,7 +159,6 @@ class SecretService implements SecretServiceInterface {
 	 *                                                without it a delete is refused
 	 * @param PrivilegedCopyGate|null $privilegedGate Withholds a privileged copy outside its approved window
 	 * @param BrokerMintRecorder|null $brokerMints Stores a broker mint's notAfter and who it was minted for
-	 * @param TeamFolderSecretExit|null $teamFolderExit Revokes a team folder's copies of a secret moved out of it
 	 *
 	 * @return void
 	 */
@@ -191,7 +190,6 @@ class SecretService implements SecretServiceInterface {
 		private ?SecretDeleteCascade $deleteCascade = null,
 		private ?PrivilegedCopyGate $privilegedGate = null,
 		private ?BrokerMintRecorder $brokerMints = null,
-		private ?TeamFolderSecretExit $teamFolderExit = null,
 	) {
 	}//end __construct()
 
@@ -1243,14 +1241,14 @@ class SecretService implements SecretServiceInterface {
 		$this->applyDetailFields(run: $run);
 		$this->orgOwnership?->assertKept(secret: $secret, before: $run->preUpdate, userId: $run->userId);
 		$move = new FolderMove(from: $run->preUpdate->getFolderId(), to: $secret->getFolderId(), secretId: (string)$secret->getId());
-		$this->teamFolderExit?->assertMayLeave(move: $move);
+		$this->folderOwnership?->assertMayLeave(move: $move);
 		$this->applyChangedKey(secret: $secret, data: $run->data);
 		$this->applyValueFields(run: $run);
 		$credentials = $this->stampCredentials(run: $run);
 
 		$this->store(run: $run);
 		// Only once the move is stored: a refused update keeps the folder's copies.
-		$this->teamFolderExit?->leave(move: $move);
+		$this->folderOwnership?->leave(move: $move);
 		$this->notifyPartnersOfDetails(run: $run);
 		$this->auditUpdate(run: $run, credentials: $credentials);
 
