@@ -83,14 +83,6 @@ const SecretQrModal = lazyComponent(
 	() => import('./modals/SecretQrModal.vue'),
 	'SecretQrModal',
 )
-const ApplicationDetail = lazyComponent(
-	() => import('./views/ApplicationDetail.vue'),
-	'ApplicationDetail',
-)
-const ApplicationRegisterView = lazyComponent(
-	() => import('./views/ApplicationRegisterView.vue'),
-	'ApplicationRegisterView',
-)
 const CertificateInventoryView = lazyComponent(
 	() => import('./views/CertificateInventoryView.vue'),
 	'CertificateInventoryView',
@@ -152,8 +144,6 @@ export default {
 	SecretRequestFill: { kind: 'page', component: SecretRequestFill },
 	LinkShareAccess: { kind: 'page', component: LinkShareAccess },
 	EphemeralSendAccess: { kind: 'page', component: EphemeralSendAccess },
-	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
-	ApplicationDetail: { kind: 'page', component: ApplicationDetail },
 	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
@@ -189,6 +179,8 @@ export default {
 		kind: 'modal',
 		component: ApplicationRegisterDialog,
 		propsSchema: {},
+		// The Applications index reloads when a registration was saved.
+		refreshOn: 'registered',
 	},
 	'share-dialog': { kind: 'modal', component: ShareDialog, propsSchema: {} },
 	'share-list': { kind: 'form-field', component: ShareList, propsSchema: {} },
@@ -208,9 +200,9 @@ export default {
 		propsSchema: {},
 	},
 
-	// --- Application detail page cards (keepiq#3273). They replace the custom
-	//     ApplicationDetail page, one custom page for four small widgets, so the
-	//     page itself can become a declared type:detail entry. ---
+	// --- Application detail page cards (keepiq#3273). They replaced the custom
+	//     ApplicationDetail page, one custom page for four small widgets; the
+	//     page is the declared type:detail entry ApplicationDetail. ---
 	// @custom-widget-ratchet exclude replaces the custom ApplicationDetail page, whose cards read endpoints a built-in widget cannot
 	'application-certificate': {
 		kind: 'widget',

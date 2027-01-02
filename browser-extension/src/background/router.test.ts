@@ -223,6 +223,17 @@ describe('accounts', () => {
 	})
 })
 
+describe('a Keepiq server that is too old', () => {
+	it('is reported on the account from its stored version, and not for a missing one', async () => {
+		const account = await stored()
+		expect((await state({ kind: 'vault.status' })).active).toMatchObject({ serverOutdated: false })
+		await updateAccount(account.id, { keepiqVersion: '0.3.11' })
+		expect((await state({ kind: 'vault.status' })).active).toMatchObject({ serverOutdated: true })
+		await updateAccount(account.id, { keepiqVersion: undefined })
+		expect((await state({ kind: 'vault.status' })).active).toMatchObject({ serverOutdated: false })
+	})
+})
+
 describe('PIN', () => {
 	async function withPin() {
 		const account = await stored()

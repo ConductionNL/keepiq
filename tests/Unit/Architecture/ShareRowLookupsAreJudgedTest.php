@@ -248,9 +248,14 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 	 */
 	private const TABLE_ALLOWED = [
 		'Service/ShareQuarantineScanner.php' => [
-			5,
-			'the scan itself judges every row, quarantined or not: the TABLE constant and its four uses, three reads and the '
+			4,
+			'the scan itself judges every row, quarantined or not: the TABLE constant and its three uses, two reads and the '
 				.'update that marks a row quarantined',
+		],
+		'Service/ShareQuarantineCandidateReader.php' => [
+			2,
+			'the scan\'s candidate query, moved out of ShareQuarantineScanner: the TABLE constant and the one read that lists '
+				.'the rows the scan has not judged yet; it hands them to the scan and follows none',
 		],
 		'Service/ComplianceReportService.php' => [1, 'counts live rows for the compliance report; follows none'],
 		'Backup/BackupTableRegistry.php' => [1, 'backup and restore copy the table whole; a restore reopens the scan'],

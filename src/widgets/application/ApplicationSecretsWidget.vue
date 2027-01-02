@@ -38,6 +38,12 @@ export default {
 
 	mixins: [applicationIdFromRecord],
 
+	inject: {
+		// A body section on the detail page gets only its declared props; the
+		// loaded record arrives through the section context the page provides.
+		cnSectionContext: { default: null },
+	},
+
 	props: {
 		/**
 		 * The loaded application record, null while it is being fetched.
@@ -56,20 +62,30 @@ export default {
 
 	computed: {
 		/**
+		 * The application record: the `object` prop on a grid widget, else the body section's context.
+		 *
+		 * @return {object|null}
+		 * @spec exclude Trivial getter: picks whichever of two bindings carries the record.
+		 */
+		record() {
+			return this.object ?? this.cnSectionContext?.value?.object ?? null
+		},
+
+		/**
 		 * Only an active application can hold secrets; a pending one shows the panel's empty note.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/application-mgmt/spec.md#requirement-approval-queue
 		 */
 		applicationActive() {
-			return this.object?.status === 'active'
+			return this.record?.status === 'active'
 		},
 
 		/**
 		 * @spec exclude Trivial getter: the record's name for the dialog title.
 		 */
 		applicationName() {
-			return this.object?.name ?? ''
+			return this.record?.name ?? ''
 		},
 	},
 

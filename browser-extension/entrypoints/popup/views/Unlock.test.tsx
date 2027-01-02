@@ -23,6 +23,16 @@ describe('Unlock in a Dutch browser', () => {
 	})
 })
 
+describe('a Keepiq server that is too old', () => {
+	it('is named before anything is typed, and only for an old server', () => {
+		const { unmount } = render(<Unlock account={account({ serverOutdated: true })} dispatch={dispatchReturning()} />)
+		expect(screen.getByRole('alert').textContent).toBe('Keepiq on cloud.example.org is too old for this extension, which needs version 0.3.12 or later. Ask your administrator to update Keepiq.')
+		unmount()
+		render(<Unlock account={account()} dispatch={dispatchReturning()} />)
+		expect(screen.queryByRole('alert')).toBeNull()
+	})
+})
+
 describe('the lock screen generator link', () => {
 	it('opens the generator without unlocking', async () => {
 		const dispatch = dispatchReturning()
