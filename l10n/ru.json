@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Пропустить шаги согласования",
+        "Vault step done": "Шаг хранилища выполнен",
+        "Target step done": "Целевой шаг выполнен",
+        "Why is this request declined?": "Почему этот запрос отклонён?",
+        "Open secret": "Открыть секрет",
+        "Continue to handover": "Перейти к передаче",
+        "Back to handovers": "Назад к передачам",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Этот секрет доступен многим партнёрским организациям, поэтому сохранение ждёт снятия лимита запросов и затем продолжится. Не закрывайте это окно.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Слишком много запросов к партнёрским организациям. Ничего не сохранено; попробуйте ещё раз через минуту.",
         "This version cannot be restored to this secret. Nothing was saved.": "Эту версию нельзя восстановить для этого секрета. Ничего не сохранено.",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Přeskočit kroky schválení",
+        "Vault step done": "Krok trezoru hotov",
+        "Target step done": "Cílový krok hotov",
+        "Why is this request declined?": "Proč je tato žádost zamítnuta?",
+        "Open secret": "Otevřít tajemství",
+        "Continue to handover": "Pokračovat k předání",
+        "Back to handovers": "Zpět na předání",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Toto tajemství je sdíleno s mnoha partnerskými organizacemi, proto ukládání čeká na limit dotazů a poté pokračuje. Nechte toto okno otevřené.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Příliš mnoho dotazů na partnerské organizace. Nic nebylo uloženo; zkuste to znovu za minutu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Tuto verzi nelze u tohoto tajemství obnovit. Nic nebylo uloženo.",

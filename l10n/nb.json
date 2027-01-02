@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Hopp over godkjenningstrinnene",
+        "Vault step done": "Hvelvtrinn utført",
+        "Target step done": "Måltrinn utført",
+        "Why is this request declined?": "Hvorfor avslås denne forespørselen?",
+        "Open secret": "Åpne hemmelighet",
+        "Continue to handover": "Fortsett til overlevering",
+        "Back to handovers": "Tilbake til overleveringer",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Denne hemmeligheten er delt med mange partnerorganisasjoner, så lagringen venter på oppslagsgrensen og fortsetter deretter. Hold denne dialogen åpen.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "For mange oppslag hos partnerorganisasjoner. Ingenting ble lagret; prøv igjen om et minutt.",
         "This version cannot be restored to this secret. Nothing was saved.": "Denne versjonen kan ikke gjenopprettes for denne hemmeligheten. Ingenting ble lagret.",

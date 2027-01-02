@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Jóváhagyási lépések kihagyása",
+        "Vault step done": "Széflépés kész",
+        "Target step done": "Céllépés kész",
+        "Why is this request declined?": "Miért utasítják el ezt a kérést?",
+        "Open secret": "Titok megnyitása",
+        "Continue to handover": "Tovább az átadáshoz",
+        "Back to handovers": "Vissza az átadásokhoz",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ez a titok sok partnerszervezettel van megosztva, ezért a mentés kivárja a lekérdezési korlátot, majd folytatódik. Hagyja nyitva ezt az ablakot.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Túl sok lekérdezés a partnerszervezetek felé. Semmi sem lett mentve; próbálja újra egy perc múlva.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ez a verzió nem állítható vissza ehhez a titokhoz. Semmi sem lett mentve.",

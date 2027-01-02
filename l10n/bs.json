@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Preskoči korake odobrenja",
+        "Vault step done": "Korak trezora obavljen",
+        "Target step done": "Ciljni korak obavljen",
+        "Why is this request declined?": "Zašto je ovaj zahtjev odbijen?",
+        "Open secret": "Otvori tajnu",
+        "Continue to handover": "Nastavi na primopredaju",
+        "Back to handovers": "Nazad na primopredaje",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ova tajna je podijeljena s mnogo partnerskih organizacija, pa čuvanje čeka na ograničenje upita i zatim se nastavlja. Ne zatvarajte ovaj prozor.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Previše upita partnerskim organizacijama. Ništa nije sačuvano; pokušajte ponovo za minutu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ova verzija se ne može vratiti za ovu tajnu. Ništa nije sačuvano.",
