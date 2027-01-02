@@ -8,6 +8,7 @@ import { clearKey, hasKey, LAST_TAB_KEY, sessionValues, syncNeverLockKey } from 
 import { forgetPin } from '@/src/vault/pin'
 import { clearSnapshot } from '@/src/vault/store'
 import { forgetVerifiedPartners } from '@/src/vault/verified-partners'
+import { normalizeServerUrl } from './normalize-server-url'
 import { accountPolicyKey } from './policy'
 import { DEFAULT_SETTINGS, settingsKey, writeSettings, type AccountSettings } from './settings'
 
@@ -109,6 +110,43 @@ export async function addAccount(fields: Omit<AccountRecord, 'id'>, suite: Cache
 	// Only once the list holds it, or getActiveAccountId() would heal the pointer away.
 	forgetVerifiedPartners()
 	await browser.storage.local.set({ [ACTIVE]: record.id })
+	return record
+}
+
+/** The one pairing the extension kept before it had accounts: `{ url, user, appPassword }`. */
+export const LEGACY_PAIRING = 'keepiq.config'
+
+/** The account fields an old pairing gives, or null when it is not a usable pairing. */
+function legacyFields(stored: unknown): Omit<AccountRecord, 'id'> | null {
+	const { url, user, appPassword } = (stored ?? {}) as Record<string, unknown>
+	if (typeof url !== 'string' || typeof user !== 'string' || !user || typeof appPassword !== 'string') return null
+	const normalized = normalizeServerUrl(url)
+	if (!normalized.ok) return null
+	return { serverUrl: normalized.serverUrl, uid: user, loginName: user, displayName: user, email: null, avatarDataUrl: null, appPassword }
+}
+
+/**
+ * On worker start: a pairing under the old single-pairing key becomes the first account, locked, and the old key
+ * goes. The suite is not cached yet; the first unlock fetches it. Returns the new account, or null when there was
+ * nothing to move or the account already exists.
+ *
+ * @spec openspec/specs/extension-account-switching/spec.md#scenario-an-existing-pairing-survives-the-update
+ */
+export async function migrateLegacyPairing(): Promise<AccountRecord | null> {
+	const stored = (await browser.storage.local.get(LEGACY_PAIRING))[LEGACY_PAIRING]
+	if (stored === undefined) return null
+	const fields = legacyFields(stored)
+	const record = fields === null ? null : await mutateAccounts(async (accounts) => {
+		if (Object.values(accounts).some((a) => a.serverUrl === fields.serverUrl && a.uid === fields.uid)) return null
+		const added: AccountRecord = { id: crypto.randomUUID(), ...fields }
+		await writeSettings(added.id, DEFAULT_SETTINGS)
+		const rest = { ...accounts }
+		for (const key of Object.keys(accounts)) delete accounts[key]
+		Object.assign(accounts, { [added.id]: added }, rest)
+		return added
+	})
+	if (record !== null) await browser.storage.local.set({ [ACTIVE]: record.id })
+	await browser.storage.local.remove(LEGACY_PAIRING)
 	return record
 }
 

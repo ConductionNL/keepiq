@@ -14,7 +14,8 @@ import { patchAccountPolicy, readAccountPolicy } from './policy'
 import { DEFAULT_SETTINGS, readSettings, writeSettings } from './settings'
 import {
 	accountStatus, addAccount, AccountLimitReached, DuplicateAccount, getAccount, getActiveAccountId, listAccounts,
-	markLoggedOut, removeAccount, removeAllAccounts, setActive, suiteKey, updateAccount, updateSettings,
+	LEGACY_PAIRING, markLoggedOut, migrateLegacyPairing, removeAccount, removeAllAccounts, setActive, suiteKey, updateAccount,
+	updateSettings,
 } from './store'
 
 const suite = { ...suiteRow }
@@ -248,5 +249,40 @@ describe('settings', () => {
 	it('keeps valid values', async () => {
 		await writeSettings('x', { vaultTimeout: 'never', vaultTimeoutAction: 'logout' })
 		expect(await readSettings('x')).toMatchObject({ vaultTimeout: 'never', vaultTimeoutAction: 'logout' })
+	})
+})
+
+describe('the old single pairing', () => {
+	const old = { url: 'https://cloud.example.org/', user: 'alice', appPassword: 'old-pw' }
+
+	it('becomes the first, active account and the old key is removed', async () => {
+		const other = await addAccount(fields('bob', 'https://other.example.org'), suite)
+		await browser.storage.local.set({ [LEGACY_PAIRING]: old })
+		const moved = await migrateLegacyPairing()
+		expect(moved).toMatchObject({ serverUrl: 'https://cloud.example.org', uid: 'alice', loginName: 'alice', appPassword: 'old-pw' })
+		expect((await listAccounts()).map((a) => a.id)).toEqual([moved!.id, other.id])
+		expect(await getActiveAccountId()).toBe(moved!.id)
+		expect(await readSettings(moved!.id)).toEqual(DEFAULT_SETTINGS)
+		expect(await local(LEGACY_PAIRING)).toBeUndefined()
+	})
+
+	it('is not added twice, and the old key still goes', async () => {
+		const existing = await addAccount(fields('alice'), suite)
+		await browser.storage.local.set({ [LEGACY_PAIRING]: old })
+		expect(await migrateLegacyPairing()).toBeNull()
+		expect((await listAccounts()).map((a) => a.id)).toEqual([existing.id])
+		expect(await local(LEGACY_PAIRING)).toBeUndefined()
+	})
+
+	it('drops an unusable old pairing without adding an account', async () => {
+		await browser.storage.local.set({ [LEGACY_PAIRING]: { url: 'not a url at all', user: '', appPassword: 1 } })
+		expect(await migrateLegacyPairing()).toBeNull()
+		expect(await listAccounts()).toEqual([])
+		expect(await local(LEGACY_PAIRING)).toBeUndefined()
+	})
+
+	it('does nothing without an old pairing', async () => {
+		expect(await migrateLegacyPairing()).toBeNull()
+		expect(await listAccounts()).toEqual([])
 	})
 })
