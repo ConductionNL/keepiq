@@ -2442,7 +2442,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Hap lidhjet e Send në aplikacionin iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 shkronjat dhe shifrat e ekipit të zhvilluesve të Apple që nënshkruan aplikacionin.",
         "Where should the import land?": "Ku duhet të shkojë importimi?",
-        "Keep the source folders in my own vault": "Mbaji dosjet burimore në kasafortën time"
+        "Keep the source folders in my own vault": "Mbaji dosjet burimore në kasafortën time",
+        "No access": "Nuk ka qasje",
+        "Application": "Aplikacion"
     },
     "nplurals=2; plural=(n != 1);"
 )

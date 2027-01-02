@@ -2609,7 +2609,9 @@
         "Open Send links in the iOS app": "Відкривати посилання на Send у застосунку для iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 літер і цифр команди розробників Apple, яка підписує застосунок.",
         "Where should the import land?": "Куди імпортувати?",
-        "Keep the source folders in my own vault": "Зберегти вихідні теки в моєму сховищі"
+        "Keep the source folders in my own vault": "Зберегти вихідні теки в моєму сховищі",
+        "No access": "Немає доступу",
+        "Application": "Застосунок"
     },
     "plurals": {}
 }

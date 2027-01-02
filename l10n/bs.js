@@ -2442,7 +2442,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Otvori veze za Send u iOS aplikaciji",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju.",
         "Where should the import land?": "Gdje treba završiti uvoz?",
-        "Keep the source folders in my own vault": "Zadrži izvorne mape u mom trezoru"
+        "Keep the source folders in my own vault": "Zadrži izvorne mape u mom trezoru",
+        "No access": "Nema pristupa",
+        "Application": "Aplikacija"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

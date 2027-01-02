@@ -2442,7 +2442,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Send-hivatkozások megnyitása az iOS-alkalmazásban",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Az alkalmazást aláíró Apple-fejlesztőcsapat 10 betűje és számjegye.",
         "Where should the import land?": "Hová kerüljön az importálás?",
-        "Keep the source folders in my own vault": "A forrásmappák megtartása a saját széfemben"
+        "Keep the source folders in my own vault": "A forrásmappák megtartása a saját széfemben",
+        "No access": "Nincs hozzáférés",
+        "Application": "Alkalmazás"
     },
     "nplurals=2; plural=(n != 1);"
 )

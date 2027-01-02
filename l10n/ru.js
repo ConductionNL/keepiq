@@ -2442,7 +2442,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Открывать ссылки на Send в приложении для iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "10 букв и цифр команды разработчиков Apple, подписывающей приложение.",
         "Where should the import land?": "Куда импортировать?",
-        "Keep the source folders in my own vault": "Сохранить исходные папки в моём хранилище"
+        "Keep the source folders in my own vault": "Сохранить исходные папки в моём хранилище",
+        "No access": "Нет доступа",
+        "Application": "Приложение"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

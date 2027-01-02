@@ -2564,7 +2564,9 @@
         "Open Send links in the iOS app": "Åpne Send-lenker i iOS-appen",
         "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstavene og sifrene til Apple-utviklerteamet som signerer appen.",
         "Where should the import land?": "Hvor skal importen havne?",
-        "Keep the source folders in my own vault": "Behold kildemappene i mitt eget hvelv"
+        "Keep the source folders in my own vault": "Behold kildemappene i mitt eget hvelv",
+        "No access": "Ingen tilgang",
+        "Application": "Applikasjon"
     },
     "plurals": {}
 }

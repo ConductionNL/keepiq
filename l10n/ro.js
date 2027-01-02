@@ -2442,7 +2442,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Deschide linkurile Send în aplicația iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația.",
         "Where should the import land?": "Unde ar trebui să ajungă importul?",
-        "Keep the source folders in my own vault": "Păstrează dosarele sursă în seiful meu"
+        "Keep the source folders in my own vault": "Păstrează dosarele sursă în seiful meu",
+        "No access": "Fără acces",
+        "Application": "Aplicație"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
