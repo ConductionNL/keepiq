@@ -3,7 +3,7 @@ import { act, cleanup, getConfig, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SHELL, ShellContext } from '../../shell-context'
 import { fakeBackground, sendRow } from '../../testing'
 import { SendProvider } from '../../hooks/useSends'
@@ -13,6 +13,16 @@ import { SendList } from './SendList'
 const GOLDEN = resolve(process.cwd(), 'entrypoints/popup/views/send/SendList.focus.golden.json')
 
 afterEach(cleanup)
+
+// The rows' dates come from sendRow (created 2026-10-22) and drop the year within the current year, so the
+// record holds only while "now" is in 2026. Only Date is faked; the timers settle() relies on stay real.
+beforeEach(() => {
+	vi.useFakeTimers({ toFake: ['Date'] })
+	vi.setSystemTime(new Date('2026-11-01T12:00:00Z'))
+})
+afterEach(() => {
+	vi.useRealTimers()
+})
 
 // The fake background answers in microtasks, so one macrotask runs every reply and the renders after it.
 const settle = () => act(() => new Promise<void>((done) => setTimeout(done)))
