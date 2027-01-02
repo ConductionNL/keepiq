@@ -154,4 +154,27 @@ class BulkGrantShareTargetMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findByTeamFolderAndTargetUser()
+
+	/**
+	 * Find the copies one team folder made of one source secret, the rows to
+	 * revoke when that secret leaves the folder. Direct shares of the secret
+	 * carry no team_folder_id and are not returned.
+	 *
+	 * @param string $sourceSecretId The source secret ID
+	 * @param string $teamFolderId   The team-folder ID
+	 *
+	 * @return ShareTarget[]
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function findBySourceSecretAndTeamFolder(string $sourceSecretId, string $teamFolderId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('source_secret_id', $qb->createNamedParameter($sourceSecretId)))
+			->andWhere($qb->expr()->eq('team_folder_id', $qb->createNamedParameter($teamFolderId)))
+			->andWhere($qb->expr()->isNull('quarantined_at'));
+
+		return $this->findEntities(query: $qb);
+	}//end findBySourceSecretAndTeamFolder()
 }//end class

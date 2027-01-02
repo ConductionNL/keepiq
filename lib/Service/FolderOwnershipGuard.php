@@ -28,6 +28,7 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 
@@ -38,7 +39,8 @@ class FolderOwnershipGuard {
 	/**
 	 * Constructor for FolderOwnershipGuard.
 	 *
-	 * @param FolderMapper $mapper The folder mapper
+	 * @param FolderMapper              $mapper         The folder mapper
+	 * @param TeamFolderSecretExit|null $teamFolderExit Revokes a team folder's copies of a secret moved out of it
 	 *
 	 * @return void
 	 *
@@ -46,6 +48,7 @@ class FolderOwnershipGuard {
 	 */
 	public function __construct(
 		private FolderMapper $mapper,
+		private ?TeamFolderSecretExit $teamFolderExit = null,
 	) {
 	}//end __construct()
 
@@ -75,4 +78,34 @@ class FolderOwnershipGuard {
 
 		return $folder;
 	}//end requireOwned()
+
+	/**
+	 * Refuse a folder move before it is written while a copy it would revoke waits for the quarantine scan.
+	 *
+	 * @param FolderMove $move The secret's folder before and after the update
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function assertMayLeave(FolderMove $move): void {
+		$this->teamFolderExit?->assertMayLeave(move: $move);
+	}//end assertMayLeave()
+
+	/**
+	 * Revoke the copies of the team folders a stored move left.
+	 *
+	 * @param FolderMove $move The secret's folder before and after the update
+	 *
+	 * @return int Rows revoked
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function leave(FolderMove $move): int {
+		return $this->teamFolderExit?->leave(move: $move) ?? 0;
+	}//end leave()
 }//end class

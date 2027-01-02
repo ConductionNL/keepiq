@@ -1240,11 +1240,15 @@ class SecretService implements SecretServiceInterface {
 		$secret = $run->secret;
 		$this->applyDetailFields(run: $run);
 		$this->orgOwnership?->assertKept(secret: $secret, before: $run->preUpdate, userId: $run->userId);
+		$move = new FolderMove(from: $run->preUpdate->getFolderId(), to: $secret->getFolderId(), secretId: (string)$secret->getId());
+		$this->folderOwnership?->assertMayLeave(move: $move);
 		$this->applyChangedKey(secret: $secret, data: $run->data);
 		$this->applyValueFields(run: $run);
 		$credentials = $this->stampCredentials(run: $run);
 
 		$this->store(run: $run);
+		// Only once the move is stored: a refused update keeps the folder's copies.
+		$this->folderOwnership?->leave(move: $move);
 		$this->notifyPartnersOfDetails(run: $run);
 		$this->auditUpdate(run: $run, credentials: $credentials);
 

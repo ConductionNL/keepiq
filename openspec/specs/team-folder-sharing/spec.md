@@ -44,6 +44,7 @@ The system MUST auto-share a secret to a team folder's current recipients when i
 - GIVEN a secret in a shared folder that also has an independent direct share
 - WHEN the owner moves the secret out of the folder
 - THEN all `team_folder_id`-derived copies MUST be revoked and the independent direct share MUST remain intact
+- @e2e exclude covered by tests/Unit/Service/TeamFolderSecretExitTest.php::testLeavingATeamFolderRevokesItsCopiesOfTheSecret and tests/Unit/Db/BulkGrantShareTargetMapperQueriesTest.php::testFindBySourceSecretAndTeamFolder (phpunit): the move-out revokes only rows with the old folder's team_folder_id, so a direct share, which has none, is not selected
 
 ### Requirement: Nested subfolder inheritance
 The system MUST share a secret in a subfolder to the union of every ancestor team folder's recipient set. A subfolder MAY widen membership but MUST NOT narrow it below any ancestor's set in v1.

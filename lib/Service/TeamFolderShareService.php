@@ -312,6 +312,62 @@ class TeamFolderShareService {
 	}//end revokeForTeamFolder()
 
 	/**
+	 * Refuse, before anything is written, a move of a secret out of a team
+	 * folder while a copy that folder made of it waits for the quarantine scan.
+	 *
+	 * @param string $teamFolderId   The TeamFolder UUID
+	 * @param string $sourceSecretId The secret leaving the folder
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function assertSecretMayLeave(string $teamFolderId, string $sourceSecretId): void {
+		$rows = $this->secretRows(teamFolderId: $teamFolderId, sourceSecretId: $sourceSecretId);
+		foreach ($rows->all() as $row) {
+			if ($rows->verdict(row: $row) === ShareQuarantineScanner::HELD_UNJUDGED) {
+				throw $this->scanPending();
+			}
+		}
+	}//end assertSecretMayLeave()
+
+	/**
+	 * Revoke the copies one team folder made of one secret, with their
+	 * recipient Secret copies, for the secret leaving that folder. Direct
+	 * shares of the secret carry no team folder and stay. A row the pending
+	 * quarantine scan quarantines is kept with its copy, and one it cannot
+	 * judge refuses the revoke.
+	 *
+	 * @param string $teamFolderId   The TeamFolder UUID
+	 * @param string $sourceSecretId The secret leaving the folder
+	 *
+	 * @return int Rows revoked
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of the rows
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-add-fans-out-remove-revokes-only-derived-copies
+	 */
+	public function revokeForSecretLeaving(string $teamFolderId, string $sourceSecretId): int {
+		return $this->revokeOrRefuse(rows: $this->secretRows(teamFolderId: $teamFolderId, sourceSecretId: $sourceSecretId));
+	}//end revokeForSecretLeaving()
+
+	/**
+	 * The judged copies one team folder made of one secret.
+	 *
+	 * @param string $teamFolderId   The TeamFolder UUID
+	 * @param string $sourceSecretId The source secret
+	 *
+	 * @return JudgedShareRows
+	 */
+	private function secretRows(string $teamFolderId, string $sourceSecretId): JudgedShareRows {
+		return $this->rowJudge->judgeRows(
+			rows: $this->bulkGrantMapper->findBySourceSecretAndTeamFolder(sourceSecretId: $sourceSecretId, teamFolderId: $teamFolderId)
+		);
+	}//end secretRows()
+
+	/**
 	 * Revoke one user's derived ShareTargets for one team folder, deleting
 	 * their recipient Secret copies too, for an owner or manager removing a
 	 * member. A row the pending quarantine scan quarantines is kept with its
