@@ -30,6 +30,13 @@ describe('the extension workflow on a pull request', () => {
 		}
 	})
 
+	it('builds the Firefox package twice and compares the hashes', () => {
+		expect(job('check-and-build')).toMatch(/run: npm run test:reproducible\n/)
+		const script = readFileSync(resolve(__dirname, 'reproducible-build.sh'), 'utf8')
+		expect(script).toMatch(/wxt zip -b firefox/)
+		expect(script).toMatch(/\[ "\$first" != "\$second" \]/)
+	})
+
 	it('reaches no store credential: no secret, no environment, a read-only token', () => {
 		expect(workflow).toMatch(/\npermissions:\n {2}contents: read\n/)
 		expect(workflow).not.toMatch(/\$\{\{\s*secrets\./)
