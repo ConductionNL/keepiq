@@ -218,6 +218,8 @@ class PasskeyEnrolmentCeremonyTest extends TestCase {
 		return [
 			'no pending challenge' => [null, $dto, 'no pending or an expired enrolment challenge', false],
 			'attestation missing' => [$pending, ['assertion' => ['b' => 2], 'credentialId' => 'cred-1'], 'attestation or assertion missing', false],
+			'assertion missing' => [$pending, ['attestation' => ['a' => 1], 'credentialId' => 'cred-1'], 'attestation or assertion missing', false],
+			'attestation not a list' => [$pending, ['attestation' => 'x', 'assertion' => ['b' => 2], 'credentialId' => 'cred-1'], 'attestation or assertion missing', false],
 			'assertion not a list' => [$pending, ['attestation' => ['a' => 1], 'assertion' => 'x', 'credentialId' => 'cred-1'], 'attestation or assertion missing', false],
 			'credential id differs' => [$pending, ['credentialId' => 'other'] + $dto, 'credential id differs from the attested one', true],
 			'credential id absent' => [$pending, ['attestation' => ['a' => 1], 'assertion' => ['b' => 2]], 'credential id differs from the attested one', true],

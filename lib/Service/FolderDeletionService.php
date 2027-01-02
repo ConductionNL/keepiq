@@ -85,13 +85,7 @@ class FolderDeletionService {
 	public function describeChildren(string $id): array {
 		$subfolders = [];
 		foreach ($this->mapper->findChildren($id) as $child) {
-			$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
-			$subfolders[] = [
-				'id' => $child->getId(),
-				'name' => $child->getName(),
-				'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
-				'subfolderCount' => (count($subtreeIds) - 1),
-			];
+			$subfolders[] = $this->describeSubfolder(child: $child);
 		}
 
 		return [
@@ -99,6 +93,24 @@ class FolderDeletionService {
 			'subfolders' => $subfolders,
 		];
 	}//end describeChildren()
+
+	/**
+	 * One direct subfolder with the secrets and subfolders of its whole subtree.
+	 *
+	 * @param Folder $child The direct subfolder
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function describeSubfolder(Folder $child): array {
+		$subtreeIds = $this->mapper->getSubtreeIds($child->getId());
+
+		return [
+			'id' => $child->getId(),
+			'name' => $child->getName(),
+			'secretCount' => $this->secretMapper->countByFolderIds($subtreeIds),
+			'subfolderCount' => (count($subtreeIds) - 1),
+		];
+	}//end describeSubfolder()
 
 	/**
 	 * Delete a folder, applying the appropriate protocol. Every refusal comes
@@ -119,25 +131,46 @@ class FolderDeletionService {
 		$children = $this->mapper->findChildren($id);
 		$secretCount = $this->secretMapper->countByFolder($id);
 		if ($children === [] && ($secretCount > 0) === false) {
-			// Empty folder — direct delete. No cascade event.
-			$this->mapper->delete($deletion->folder);
-			$this->logger->info("Keepiq: empty folder {$id} deleted by {$deletion->userId}");
+			$this->deleteEmpty(deletion: $deletion);
 			return;
 		}
 
-		if ($children !== []) {
-			$this->deleteBranch(deletion: $deletion, children: $children);
-		}
-
-		if ($children === []) {
-			$this->deleteLeaf(deletion: $deletion);
-		}
-
+		$this->deleteContents(deletion: $deletion, children: $children);
 		$this->auditCascade(
 			deletion: $deletion,
 			metadata: ['secretCount' => $secretCount, 'subfolderCount' => count($children)]
 		);
 	}//end delete()
+
+	/**
+	 * Delete an empty folder directly. No cascade event.
+	 *
+	 * @param FolderDeletion $deletion The deletion request
+	 *
+	 * @return void
+	 */
+	private function deleteEmpty(FolderDeletion $deletion): void {
+		$this->mapper->delete($deletion->folder);
+		$this->logger->info("Keepiq: empty folder {$deletion->folder->getId()} deleted by {$deletion->userId}");
+	}//end deleteEmpty()
+
+	/**
+	 * Delete a folder that holds subfolders or secrets: by its resolution plan
+	 * when it has subfolders, as a leaf otherwise.
+	 *
+	 * @param FolderDeletion $deletion The deletion request
+	 * @param Folder[]       $children The folder's direct subfolders
+	 *
+	 * @return void
+	 */
+	private function deleteContents(FolderDeletion $deletion, array $children): void {
+		if ($children !== []) {
+			$this->deleteBranch(deletion: $deletion, children: $children);
+			return;
+		}
+
+		$this->deleteLeaf(deletion: $deletion);
+	}//end deleteContents()
 
 	/**
 	 * Delete a folder with subfolders by its checked resolution plan.
@@ -307,17 +340,7 @@ class FolderDeletionService {
 	private function deleteWithSubfolders(FolderDeletion $deletion, array $steps): void {
 		$folder = $deletion->folder;
 		$parentId = $folder->getParentId();
-		// The folder's direct secrets are deleted instead of moved only on request.
-		$purgeSecrets = (($deletion->resolution['directSecrets'] ?? 'move') === 'delete');
-
-		if ($purgeSecrets === true) {
-			$this->cascade->purgeSecretsIn(folderId: $folder->getId());
-		}
-
-		if ($purgeSecrets === false) {
-			$this->cascade->moveSecretsFrom(folderId: $folder->getId(), targetId: $parentId);
-		}
-
+		$this->resolveDirectSecrets(folder: $folder, resolution: $deletion->resolution);
 		foreach ($steps as [$child, $action]) {
 			$this->cascade->applySubfolderAction(subfolder: $child, action: $action, deletedParentId: $parentId);
 		}
@@ -325,4 +348,22 @@ class FolderDeletionService {
 		$this->mapper->delete($folder);
 		$this->logger->info("Keepiq: folder {$folder->getId()} deleted with resolution by {$deletion->userId}");
 	}//end deleteWithSubfolders()
+
+	/**
+	 * Move the folder's direct secrets to its parent, or delete them when the
+	 * resolution asks for it (`directSecrets: delete`).
+	 *
+	 * @param Folder              $folder     The folder being deleted
+	 * @param array<string,mixed> $resolution The checked resolution body
+	 *
+	 * @return void
+	 */
+	private function resolveDirectSecrets(Folder $folder, array $resolution): void {
+		if (($resolution['directSecrets'] ?? 'move') === 'delete') {
+			$this->cascade->purgeSecretsIn(folderId: $folder->getId());
+			return;
+		}
+
+		$this->cascade->moveSecretsFrom(folderId: $folder->getId(), targetId: $folder->getParentId());
+	}//end resolveDirectSecrets()
 }//end class

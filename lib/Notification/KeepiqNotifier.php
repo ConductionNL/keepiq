@@ -818,8 +818,54 @@ class KeepiqNotifier implements INotifier {
 				[$granteeName, $waitDays]
 			)
 		);
+		$this->withDeclineAction(r: $r, contactId: (string)$r->notification->getObjectId());
 		return true;
 	}//end renderEmergencyAccessRequested()
+
+	/**
+	 * A Decline action that rejects an emergency access request from the notification itself.
+	 *
+	 * @param SubjectRendering $r The notification being prepared and its translator
+	 * @param string $contactId The emergency contact the request is for; none adds no action
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md
+	 */
+	private function withDeclineAction(SubjectRendering $r, string $contactId): void {
+		$link = $this->declineLink(contactId: $contactId);
+		if ($link === null) {
+			return;
+		}
+
+		$decline = $r->notification->createAction();
+		$decline->setLabel('decline')
+			->setParsedLabel((string)$r->l->t('Decline'))
+			->setLink($link, 'POST')
+			->setPrimary(true);
+		$r->notification->addParsedAction($decline);
+	}//end withDeclineAction()
+
+	/**
+	 * The absolute URL that declines one emergency contact's access request.
+	 *
+	 * @param string $contactId The emergency contact the request is for
+	 *
+	 * @return string|null The URL, or null without a contact id or an app route
+	 */
+	private function declineLink(string $contactId): ?string {
+		if ($contactId === '') {
+			return null;
+		}
+
+		try {
+			$appRoot = $this->url->linkToRoute(AppIdentity::APP_ID . '.dashboard.page');
+		} catch (InvalidArgumentException) {
+			return null;
+		}
+
+		return $this->url->getAbsoluteURL($appRoot . 'api/v1/emergency-access/contacts/' . rawurlencode($contactId) . '/decline');
+	}//end declineLink()
 
 	/**
 	 * Render emergency contacts an administrator removed.

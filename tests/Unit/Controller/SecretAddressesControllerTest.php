@@ -28,6 +28,7 @@ use OCA\Keepiq\Controller\SecretController;
 use OCA\Keepiq\Controller\SecretUpdateController;
 use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -58,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExtensionController::class)]
 #[UsesClass(SecretUrlService::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
 #[UsesClass(PendingAdditionalFields::class)]

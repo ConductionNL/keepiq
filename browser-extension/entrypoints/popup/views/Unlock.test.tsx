@@ -23,6 +23,16 @@ describe('Unlock in a Dutch browser', () => {
 	})
 })
 
+describe('a Keepiq server that is too old', () => {
+	it('is named before anything is typed, and only for an old server', () => {
+		const { unmount } = render(<Unlock account={account({ serverOutdated: true })} dispatch={dispatchReturning()} />)
+		expect(screen.getByRole('alert').textContent).toBe('Keepiq on cloud.example.org is too old for this extension, which needs version 0.3.12 or later. Ask your administrator to update Keepiq.')
+		unmount()
+		render(<Unlock account={account()} dispatch={dispatchReturning()} />)
+		expect(screen.queryByRole('alert')).toBeNull()
+	})
+})
+
 describe('the lock screen generator link', () => {
 	it('opens the generator without unlocking', async () => {
 		const dispatch = dispatchReturning()
@@ -192,5 +202,35 @@ describe('fingerprint or face unlock', () => {
 		cleanup()
 		render(<Unlock account={account()} dispatch={dispatchReturning()} />)
 		expect(screen.queryByRole('button', { name: 'Unlock with fingerprint or face' })).toBeNull()
+	})
+})
+
+describe('unlocking through device approval', () => {
+	it('asks for an approval, then polls until the popup closes', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true })
+		try {
+			const dispatch = dispatchReturning()
+			const { unmount } = render(<Unlock account={account()} dispatch={dispatch} />)
+			await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole('button', { name: 'Approve from another device' }))
+			expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ kind: 'vault.approvalRequest', accountId: account().id }))
+			expect((await screen.findByRole('status')).textContent).toBe('Approve this browser in Keepiq where you are signed in. Waiting…')
+			expect(screen.queryByRole('button', { name: 'Approve from another device' })).toBeNull()
+			await vi.advanceTimersByTimeAsync(3000)
+			expect(dispatch).toHaveBeenCalledWith({ kind: 'vault.approvalPoll', accountId: account().id })
+			const polls = () => (dispatch.mock.calls as unknown as [{ kind: string }][]).filter(([m]) => m.kind === 'vault.approvalPoll').length
+			const before = polls()
+			unmount()
+			await vi.advanceTimersByTimeAsync(9000)
+			expect(polls()).toBe(before)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('does not poll when the request was refused', async () => {
+		const dispatch = dispatchReturning({ ok: false, code: 'unknown' })
+		render(<Unlock account={account()} dispatch={dispatch} />)
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Approve from another device' }))
+		expect(screen.getByRole('button', { name: 'Approve from another device' })).toBeTruthy()
 	})
 })

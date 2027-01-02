@@ -99,15 +99,11 @@ class HandoverItemMapper extends QBMapper {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
+		$ids = array_values(array_unique($handoverIds));
+		$qb  = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'handover_id',
-					$qb->createNamedParameter(array_values(array_unique($handoverIds)), IQueryBuilder::PARAM_STR_ARRAY)
-				)
-			)
+			->where($qb->expr()->in('handover_id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->orderBy('created_at', 'DESC');
 
 		return $this->findEntities(query: $qb);

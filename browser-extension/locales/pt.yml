@@ -79,6 +79,8 @@ unlock:
   submit: Desbloquear
   pin: PIN
   useMasterPassword: Utilizar palavra-passe mestra
+  approveFromDevice: "Aprovar a partir de outro dispositivo"
+  approvalWaiting: "Aprove este navegador no Keepiq onde tem sessão iniciada. A aguardar…"
 
 logInAgain:
   submit: Iniciar sessão

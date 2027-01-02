@@ -24,6 +24,7 @@ use OCA\Keepiq\BackgroundJob\ExpireHandoversJob;
 use OCA\Keepiq\Service\Handover\HandoverExpiry;
 use OCA\Keepiq\Service\Handover\HandoverReminders;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,7 @@ class ExpireHandoversJobTest extends TestCase {
 		$this->reminders = $this->createMock(HandoverReminders::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->job = new ExpireHandoversJob(
-			$this->createMock(ITimeFactory::class),
+			$this->createStub(ITimeFactory::class),
 			$this->expiry,
 			$this->reminders,
 			$this->logger,
@@ -71,7 +72,7 @@ class ExpireHandoversJobTest extends TestCase {
 	}//end testRunsEveryStepOnceAndLogsOnlyWhatChanged()
 
 	public function testAFailingStepIsLoggedAndTheNextStepsStillRun(): void {
-		$this->expiry->method('expireDue')->willThrowException(new RuntimeException('db down'));
+		$this->expiry->expects($this->once())->method('expireDue')->willThrowException(new RuntimeException('db down'));
 		$this->reminders->expects($this->once())->method('remindClients')->willReturn(1);
 		$this->reminders->expects($this->once())->method('remindStaff')->willReturn(0);
 		$errors = [];
@@ -85,6 +86,7 @@ class ExpireHandoversJobTest extends TestCase {
 		$this->assertSame([['Keepiq: handover expiry failed', 'db down']], $errors);
 	}//end testAFailingStepIsLoggedAndTheNextStepsStillRun()
 
+	#[AllowMockObjectsWithoutExpectations]
 	public function testTheJobRunsHourly(): void {
 		$this->assertSame(3600, $this->job->getInterval());
 	}//end testTheJobRunsHourly()

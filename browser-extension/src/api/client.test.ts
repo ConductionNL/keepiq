@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-	ApiError, createClient, KeepiqNotInstalled, NotNextcloud, Offline, SessionRevoked, setUnauthorizedHandler, VaultWriteLocked,
+	ApiError, createClient, KeepiqNotInstalled, NotNextcloud, Offline, REQUEST_SECRET_HEADER, SessionRevoked, setUnauthorizedHandler, VaultWriteLocked,
 } from './client'
 
 const account = { id: 'a1', serverUrl: 'https://cloud.example.org', uid: 'alice', loginName: 'alice@example.org', appPassword: 'secret' }
@@ -146,5 +146,36 @@ describe('avatar', () => {
 		expect(await createClient(account).fetchAvatarDataUrl()).toBeNull()
 		fetchMock.mockRejectedValue(new TypeError())
 		expect(await createClient(account).fetchAvatarDataUrl()).toBeNull()
+	})
+})
+
+describe('device approval', () => {
+	it('asks for an approval as the extension, with the one-time public key', async () => {
+		fetchMock.mockResolvedValue(reply(201, { id: 'r1', requestSecret: 's1', expiresAt: '2027-01-02T06:00:00Z' }))
+		const created = await createClient(account).requestDeviceApproval({ publicKey: 'cGs=', deviceLabel: 'Firefox on Linux' })
+		const [url, init] = fetchMock.mock.calls[0]!
+		expect(url).toBe('https://cloud.example.org/index.php/apps/keepiq/api/v1/device-approvals')
+		expect(init?.method).toBe('POST')
+		expect(JSON.parse(init?.body as string)).toEqual({ publicKey: 'cGs=', deviceLabel: 'Firefox on Linux', clientKind: 'extension' })
+		expect(created).toMatchObject({ id: 'r1', requestSecret: 's1' })
+	})
+
+	it('refuses an answer without an id or a request secret', async () => {
+		fetchMock.mockResolvedValue(reply(201, { id: 'r1' }))
+		await expect(createClient(account).requestDeviceApproval({ publicKey: 'cGs=', deviceLabel: 'x' })).rejects.toBeInstanceOf(ApiError)
+	})
+
+	it('picks up with the request secret in a header, not in the URL', async () => {
+		fetchMock.mockResolvedValue(reply(200, { status: 'approved', sealedUnlockKey: 'c2VhbGVk' }))
+		const state = await createClient(account).fetchDeviceApproval('r/1', 's1')
+		const [url, init] = fetchMock.mock.calls[0]!
+		expect(url).toBe('https://cloud.example.org/index.php/apps/keepiq/api/v1/device-approvals/r%2F1')
+		expect(init?.headers).toMatchObject({ [REQUEST_SECRET_HEADER]: 's1', Authorization: `Basic ${btoa('alice@example.org:secret')}` })
+		expect(state).toEqual({ status: 'approved', sealedUnlockKey: 'c2VhbGVk' })
+	})
+
+	it('reads a pending request as pending, without a key', async () => {
+		fetchMock.mockResolvedValue(reply(200, { status: 'pending' }))
+		expect(await createClient(account).fetchDeviceApproval('r1', 's1')).toEqual({ status: 'pending', sealedUnlockKey: undefined })
 	})
 })

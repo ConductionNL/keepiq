@@ -15,6 +15,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\HandoverRetentionJob;
 use OCA\Keepiq\Service\Handover\HandoverRetention;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,7 +58,7 @@ class HandoverRetentionJobTest extends TestCase {
 		$this->retention = $this->createMock(type: HandoverRetention::class);
 		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->job = new HandoverRetentionJob(
-			time: $this->createMock(type: ITimeFactory::class),
+			time: $this->createStub(type: ITimeFactory::class),
 			retention: $this->retention,
 			logger: $this->logger,
 		);
@@ -77,6 +78,7 @@ class HandoverRetentionJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[AllowMockObjectsWithoutExpectations]
 	public function testItRunsDailyAndIsTimeInsensitive(): void {
 		$this->assertSame(expected: 86400, actual: $this->job->getInterval());
 		$this->assertFalse(condition: $this->job->isTimeSensitive());
@@ -103,7 +105,7 @@ class HandoverRetentionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPurgeThatRemovedNothingLogsNothing(): void {
-		$this->retention->method('purge')->willReturn(0);
+		$this->retention->expects($this->once())->method('purge')->willReturn(0);
 		$this->logger->expects($this->never())->method('info');
 		$this->logger->expects($this->never())->method('error');
 
@@ -117,7 +119,7 @@ class HandoverRetentionJobTest extends TestCase {
 	 */
 	public function testAFailingPurgeIsLoggedAndDoesNotEscape(): void {
 		$failure = new RuntimeException('database gone');
-		$this->retention->method('purge')->willThrowException($failure);
+		$this->retention->expects($this->once())->method('purge')->willThrowException($failure);
 		$this->logger->expects($this->once())
 			->method('error')
 			->with($this->stringContains(string: 'retention purge failed'), ['app' => 'keepiq', 'exception' => $failure]);

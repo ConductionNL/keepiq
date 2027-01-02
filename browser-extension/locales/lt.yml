@@ -79,6 +79,8 @@ unlock:
   submit: Atrakinti
   pin: PIN kodas
   useMasterPassword: Naudoti pagrindinį slaptažodį
+  approveFromDevice: "Patvirtinti kitame įrenginyje"
+  approvalWaiting: "Patvirtinkite šią naršyklę Keepiq ten, kur esate prisijungę. Laukiama…"
 
 logInAgain:
   submit: Prisijungti

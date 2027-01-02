@@ -1,7 +1,7 @@
 # ghcr.io/conductionnl/keepiq-operator. Build from the repository root, because
 # the operator builds against sdk/go in this repository:
 #   docker build -f integrations/kubernetes/Dockerfile .
-FROM golang:1.22 AS build
+FROM golang:1.25 AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev

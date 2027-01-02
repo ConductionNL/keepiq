@@ -101,8 +101,7 @@ class CompromiseNoticeSenderTest extends TestCase {
 			}
 		);
 
-		$tally = ['stamped' => 0, 'notified' => 0, 'failed' => 0];
-		$this->sender()->warnOwners(radius: $radius, suite: $suite, revokedBy: 'admin', tally: $tally);
+		$tally = $this->sender()->warnOwners(radius: $radius, revocation: ['suiteId' => (string)$suite->getId(), 'revokedBy' => 'admin']);
 
 		$this->assertSame(1, $tally['notified']);
 		$this->assertSame(0, $tally['failed']);

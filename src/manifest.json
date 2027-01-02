@@ -448,7 +448,7 @@
 						"backgroundColor": "var(--color-primary-element-light)",
 						"textColor": "var(--color-primary-element-light-text)",
 						"linkType": "route",
-						"linkValue": "/applications?action=register"
+						"linkValue": "/applications?new=1"
 					},
 					{
 						"id": "quick-action-documentation",
@@ -725,18 +725,159 @@
 		{
 			"id": "ApplicationRegister",
 			"route": "/applications",
-			"type": "custom",
+			"type": "index",
 			"title": "Applications",
-			"component": "ApplicationRegisterView",
-			"_note": "Developer-facing app registration page. Owner sees their own apps + can register new ones; the admin approval queue is ApplicationQueueSection in the Keepiq admin settings."
+			"config": {
+				"_note": "declarative-pages (keepiq#2977): the developer-facing app registration page. The owner sees their own applications (GET /api/v1/applications, scoped by the server) and registers a new one in the application-register modal, which reloads the list when it saved. The admin approval queue is ApplicationQueueSection in the Keepiq admin settings. The status label comes from the applicationStatus formatter registered in src/utils/applicationFormatters.js.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/applications",
+					"searchParam": "search",
+					"searchFields": { "name": "name" }
+				},
+				"rowKey": "id",
+				"rowRoute": "ApplicationDetail",
+				"createModal": "application-register",
+				"addLabel": "Register application",
+				"inlineSearch": true,
+				"searchPlaceholder": "Search applications",
+				"selectable": false,
+				"emptyText": "You have not registered any applications yet.",
+				"columns": [
+					{ "key": "name", "label": "Name" },
+					{ "key": "description", "label": "Description" },
+					{ "key": "type", "label": "Type" },
+					{
+						"key": "status",
+						"label": "Status",
+						"widget": "badge",
+						"formatter": "applicationStatus",
+						"widgetProps": { "colorMap": { "active": "success", "pending": "warning", "rejected": "error" } }
+					}
+				]
+			}
 		},
 		{
 			"id": "ApplicationDetail",
 			"route": "/applications/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Application",
-			"component": "ApplicationDetail",
-			"_note": "Per-application detail page. Shows metadata, EncryptionSuite info, application-attributed secrets list, and the write-secret-for-app dialog. Owner sees own + active; admin sees all (server enforces)."
+			"_note": "Per-application detail page over the app's own endpoint (GET /api/v1/applications/{id}; the owner sees their own and active applications, an admin sees all, otherwise the server answers 403 or 404 and the page shows its not-found state). The metadata is a facts widget; the certificate, secrets (with the write-secret dialog), leases and outstanding-requests cards are the application-* registry widgets; delete is an api-call on DELETE /api/v1/applications/{id}, which the server allows to an admin only. See declarative-pages-g2-application-detail.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/applications/{id}"
+				},
+				"titleField": "name",
+				"subtitleField": "description",
+				"showEditAction": false,
+				"headerActions": [
+					{
+						"id": "application-delete",
+						"label": "Delete application",
+						"icon": "TrashCanOutline",
+						"type": "api-call",
+						"url": "/apps/keepiq/api/v1/applications/@objectId",
+						"method": "DELETE",
+						"variant": "error",
+						"confirm": true,
+						"confirmTitle": "Delete application",
+						"confirmMessage": "Delete this application? This cascades to its secrets.",
+						"confirmLabel": "Delete"
+					}
+				],
+				"widgets": [
+					{
+						"id": "facts",
+						"type": "facts",
+						"title": "Application",
+						"content": {
+							"fields": [
+								{
+									"label": "Status",
+									"path": "status",
+									"map": {
+										"active": "Active",
+										"pending": "Pending"
+									}
+								},
+								{
+									"label": "Type",
+									"path": "type"
+								},
+								{
+									"label": "Registered by",
+									"path": "registered_by"
+								},
+								{
+									"label": "Approved by",
+									"path": "approved_by"
+								},
+								{
+									"label": "Created at",
+									"path": "created_at",
+									"format": "date"
+								},
+								{
+									"label": "Approved at",
+									"path": "approved_at",
+									"format": "date"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "facts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				],
+				"bodyWidgets": [
+					{
+						"id": "certificate",
+						"component": "application-certificate",
+						"title": "Encryption suite",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "secrets",
+						"component": "application-secrets",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "leases",
+						"component": "application-leases",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "requests",
+						"component": "application-requests",
+						"title": "Outstanding secret requests",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "SecretRequestFill",

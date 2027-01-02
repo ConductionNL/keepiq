@@ -1,0 +1,10 @@
+{
+  "change": "handover-done-record",
+  "tracking_issue": 2673,
+  "feature_branch": "feature/2673/handover-done-record",
+  "tasks": [
+    { "id": 1, "title": "confirmCredential says thenOpen record", "status": "done" },
+    { "id": 2, "title": "source idField and the page's record collection", "status": "done" },
+    { "id": 3, "title": "PortalContributionProviderTest asserts all three", "status": "done" }
+  ]
+}

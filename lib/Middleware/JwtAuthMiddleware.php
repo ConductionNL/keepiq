@@ -78,6 +78,44 @@ class JwtAuthMiddleware extends Middleware {
 			return;
 		}
 
+		$token = $this->bearerToken(methodName: $methodName);
+		$application = $this->service->validateAccessToken($token);
+		if ($application === null) {
+			throw new RuntimeException(message: 'Invalid or expired access token');
+		}
+
+		$controller->setApplication($application);
+	}//end beforeController()
+
+	/**
+	 * Read the Bearer token of the current request.
+	 *
+	 * @param string $methodName The controller method about to run, for the log
+	 *
+	 * @return string The token
+	 *
+	 * @throws RuntimeException When the header is missing, malformed or empty.
+	 */
+	private function bearerToken(string $methodName): string {
+		$header = $this->bearerHeader(methodName: $methodName);
+		$token = trim(substr($header, 7));
+		if ($token === '') {
+			throw new RuntimeException(message: 'Empty Bearer token');
+		}
+
+		return $token;
+	}//end bearerToken()
+
+	/**
+	 * Read the Authorization header, which must start with "Bearer ".
+	 *
+	 * @param string $methodName The controller method about to run, for the log
+	 *
+	 * @return string The header
+	 *
+	 * @throws RuntimeException When the header is missing or malformed.
+	 */
+	private function bearerHeader(string $methodName): string {
 		$header = $this->request->getHeader('Authorization');
 		if ($header === '' || stripos($header, 'Bearer ') !== 0) {
 			$this->logger->info(
@@ -89,18 +127,8 @@ class JwtAuthMiddleware extends Middleware {
 			);
 		}
 
-		$token = trim(substr($header, 7));
-		if ($token === '') {
-			throw new RuntimeException(message: 'Empty Bearer token');
-		}
-
-		$application = $this->service->validateAccessToken($token);
-		if ($application === null) {
-			throw new RuntimeException(message: 'Invalid or expired access token');
-		}
-
-		$controller->setApplication($application);
-	}//end beforeController()
+		return $header;
+	}//end bearerHeader()
 
 	/**
 	 * Translate auth errors raised by beforeController into a 401 JSON

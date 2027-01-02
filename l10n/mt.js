@@ -2435,7 +2435,9 @@ OC.L10N.register(
         "Open Send links in the iOS app": "Iftaħ il-links tas-Send fl-app tal-iOS",
         "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app.",
         "Where should the import land?": "Fejn għandu jispiċċa l-importazzjoni?",
-        "Keep the source folders in my own vault": "Żomm il-folders tas-sors fil-kassaforti tiegħi stess"
+        "Keep the source folders in my own vault": "Żomm il-folders tas-sors fil-kassaforti tiegħi stess",
+        "No access": "L-ebda aċċess",
+        "Application": "Applikazzjoni"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

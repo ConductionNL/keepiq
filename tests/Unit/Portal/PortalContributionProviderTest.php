@@ -58,7 +58,7 @@ class PortalContributionProviderTest extends TestCase {
 				[
 					'id' => 'credentialHandovers',
 					'label' => 'Toegangsgegevens',
-					'source' => ['action' => 'listCredentialHandovers'],
+					'source' => ['action' => 'listCredentialHandovers', 'idField' => 'itemId'],
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
@@ -68,8 +68,27 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
 		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
+		$this->assertSame(expected: ['collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['record']);
 		$this->assertSame(expected: ['type' => 'action', 'action' => 'rotateCredential'], actual: $manifest['pages'][0]['blocks'][2]);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * Only confirming opens the row's own page afterwards (the done step,
+	 * boards PtCredentialDone); every other action keeps the list.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheConfirmOpensTheRowsOwnPage(): void {
+		$actions = $this->provider()->getContribution(subject: ['audience' => 'client'])['actions'];
+		$opening = [];
+		foreach ($actions as $action) {
+			if (($action['thenOpen'] ?? null) !== null) {
+				$opening[$action['id']] = $action['thenOpen'];
+			}
+		}
+
+		$this->assertSame(expected: ['confirmCredential' => 'record'], actual: $opening);
+	}//end testOnlyTheConfirmOpensTheRowsOwnPage()
 
 	/**
 	 * An item someone revealed reads "Bekeken, nog niet bevestigd" with who revealed it and when,
@@ -86,7 +105,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '{label}', actual: $block['titleTemplate']);
 		$this->assertSame(expected: 'status', actual: $block['statusField']);
 		$this->assertSame(expected: ['shown' => 'Bekeken, nog niet bevestigd'], actual: $block['statusLabels']);
-		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt}'], actual: $block['subtitleTemplates']);
+		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt:time}'], actual: $block['subtitleTemplates']);
 
 		// Every place in the sentences is a field the list answers on each row.
 		$row = [
@@ -96,7 +115,7 @@ class PortalContributionProviderTest extends TestCase {
 			'revealedByName' => 'Fatima el Idrissi',
 			'revealedAt'     => '2026-12-12T09:48:12+00:00',
 		];
-		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
+		preg_match_all('/\\{([A-Za-z]+)(?::time)?\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
 		$this->assertSame(expected: ['label', 'revealedByName', 'revealedAt'], actual: $places[1]);
 		foreach ($places[1] as $field) {
 			$this->assertArrayHasKey(key: $field, array: $row, message: $field);

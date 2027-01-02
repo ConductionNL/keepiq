@@ -248,13 +248,40 @@ class PortalHandoverController extends Controller {
 		);
 
 		if ($action === PortalRequestGate::ACTION_REVEAL && $itemId !== '') {
-			if ($refused->getStatus() === Http::STATUS_TOO_MANY_REQUESTS) {
-				$this->service->recordThrottledReveal(itemId: $itemId);
-			} else if ($refused->getContext() !== []) {
-				$this->service->recordRefusedReveal(itemId: $itemId, context: $refused->getContext(), check: $refused->getCheck());
-			}
+			$this->recordRevealRefusal(itemId: $itemId, refused: $refused);
 		}
 
+		return $this->refusalResponse(refused: $refused);
+	}//end refused()
+
+	/**
+	 * Record a refused or throttled reveal against its item.
+	 *
+	 * @param string            $itemId  The item the request names
+	 * @param HandoverException $refused The refusal
+	 *
+	 * @return void
+	 */
+	private function recordRevealRefusal(string $itemId, HandoverException $refused): void {
+		if ($refused->getStatus() === Http::STATUS_TOO_MANY_REQUESTS) {
+			$this->service->recordThrottledReveal(itemId: $itemId);
+			return;
+		}
+
+		if ($refused->getContext() !== []) {
+			$this->service->recordRefusedReveal(itemId: $itemId, context: $refused->getContext(), check: $refused->getCheck());
+		}
+	}//end recordRevealRefusal()
+
+	/**
+	 * The response for a refusal: too many requests, an unprocessable one, or
+	 * a plain not found that says nothing else.
+	 *
+	 * @param HandoverException $refused The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusalResponse(HandoverException $refused): JSONResponse {
 		if ($refused->getStatus() === Http::STATUS_TOO_MANY_REQUESTS) {
 			return new JSONResponse(data: ['message' => 'Too many requests'], statusCode: Http::STATUS_TOO_MANY_REQUESTS);
 		}
@@ -264,7 +291,7 @@ class PortalHandoverController extends Controller {
 		}
 
 		return new JSONResponse(data: ['message' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
-	}//end refused()
+	}//end refusalResponse()
 
 	/**
 	 * No caching anywhere, no referrer, no sniffing, and a policy that
