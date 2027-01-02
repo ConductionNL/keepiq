@@ -38,19 +38,20 @@ final class RotationStepProgress {
 	];
 
 	/**
-	 * The steps and the one the request waits on, for the page's step progress.
+	 * The steps, the one the request waits on, and whether the vault and target steps are done.
 	 *
 	 * Skipped steps count as done, so a skipped request waits on the handover; once
 	 * all three are done the current step is ''.
 	 *
 	 * @param RotationRequest $request The request
 	 *
-	 * @return array{steps: list<array{id: string, name: string}>, currentStep: string}
+	 * @return array{steps: list<array{id: string, name: string}>, currentStep: string, vaultDone: bool, targetDone: bool}
 	 *
 	 * @spec openspec/changes/declarative-pages-g2-handover-rotation/specs/declarative-pages/spec.md#scenario-the-page-is-a-detail-page-over-the-rotation-request-endpoint
 	 */
 	public function forRequest(RotationRequest $request): array {
-		$current = array_search(needle: false, haystack: $this->doneSteps(request: $request), strict: true);
+		$done    = $this->doneSteps(request: $request);
+		$current = array_search(needle: false, haystack: $done, strict: true);
 		if (is_string($current) === false) {
 			$current = '';
 		}
@@ -58,6 +59,8 @@ final class RotationStepProgress {
 		return [
 			'steps'       => self::STEPS,
 			'currentStep' => $current,
+			'vaultDone'   => $done['vault'],
+			'targetDone'  => $done['target'],
 		];
 	}//end forRequest()
 

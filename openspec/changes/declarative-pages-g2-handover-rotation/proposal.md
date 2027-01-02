@@ -22,7 +22,10 @@ The pinned release does not carry decline-with-reason. In 2.313.0-dev.18 the act
 | Target step done | `POST .../target` | step action |
 | Decline with reason | `POST .../decline` `{reason}` | header action with `reason` |
 | Open secret | route `SecretList` `{id: secret.id}` | header action |
-| Continue to handover | route `HandoverNew` `?rotationRequestId&note` | header action, shown when both steps are done and a secret is set |
+| Continue to handover | route `HandoverNew` `?rotationRequestId&note` | header action, shown when both steps are done (skipped counts as done, through the answer's `vaultDone` / `targetDone`) and a secret is set. It passes `rotationRequestId` only: the "Message to the client" box of the old view is not on this page, so the message is written on the handover form itself |
+| Agreement and deadline | `agreementLabel`, `deadlineAt` | header chips |
+| Incident badge | `incident` | not carried in this change; follow-up story ConductionNL/keepiq#3300 |
+| Notify list | `notify[].name` | not carried in this change; follow-up story ConductionNL/keepiq#3300 |
 | Back | route `Handovers` | header link |
 
 The rights checks stay on the controller (`HandoverRotationController`); the page only hides controls.

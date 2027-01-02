@@ -748,6 +748,9 @@
 						"key": "environmentLabel"
 					},
 					{
+						"key": "agreementLabel"
+					},
+					{
 						"key": "deadlineAt",
 						"format": "date"
 					}
@@ -777,8 +780,9 @@
 									"value": true
 								},
 								{
-									"field": "stepVaultAt",
-									"op": "empty"
+									"field": "vaultDone",
+									"op": "eq",
+									"value": false
 								}
 							]
 						}
@@ -801,8 +805,9 @@
 									]
 								},
 								{
-									"field": "stepVaultAt",
-									"op": "empty"
+									"field": "vaultDone",
+									"op": "eq",
+									"value": false
 								}
 							]
 						}
@@ -825,12 +830,14 @@
 									]
 								},
 								{
-									"field": "stepVaultAt",
-									"op": "notEmpty"
+									"field": "vaultDone",
+									"op": "eq",
+									"value": true
 								},
 								{
-									"field": "stepTargetAt",
-									"op": "empty"
+									"field": "targetDone",
+									"op": "eq",
+									"value": false
 								}
 							]
 						}
@@ -878,14 +885,14 @@
 						"icon": "ArrowRight",
 						"route": "HandoverNew",
 						"query": {
-							"rotationRequestId": "{id}",
-							"note": "{note}"
+							"rotationRequestId": "{id}"
 						},
 						"visibleWhen": {
 							"all": [
 								{
-									"field": "stepTargetAt",
-									"op": "notEmpty"
+									"field": "targetDone",
+									"op": "eq",
+									"value": true
 								},
 								{
 									"field": "secret.id",

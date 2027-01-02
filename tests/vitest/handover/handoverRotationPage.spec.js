@@ -52,8 +52,21 @@ describe('the HandoverRotation page', () => {
 
 	it('offers the target step only after the vault step', () => {
 		const conditions = action('target-step').visibleWhen.all
-		expect(conditions).toContainEqual({ field: 'stepVaultAt', op: 'notEmpty' })
-		expect(conditions).toContainEqual({ field: 'stepTargetAt', op: 'empty' })
+		expect(conditions).toContainEqual({ field: 'vaultDone', op: 'eq', value: true })
+		expect(conditions).toContainEqual({ field: 'targetDone', op: 'eq', value: false })
+	})
+
+	it('treats skipped steps as done: the step actions go away and the handover opens', () => {
+		// After a skip the service answers vaultDone and targetDone true, with the step dates empty.
+		for (const id of ['skip-steps', 'vault-step']) {
+			expect(action(id).visibleWhen.all).toContainEqual({ field: 'vaultDone', op: 'eq', value: false })
+		}
+		expect(action('target-step').visibleWhen.all).toContainEqual({ field: 'targetDone', op: 'eq', value: false })
+		expect(action('continue-handover').visibleWhen.all).toContainEqual({ field: 'targetDone', op: 'eq', value: true })
+		const dateConditions = page.config.headerActions
+			.flatMap((entry) => entry.visibleWhen?.all ?? [])
+			.filter((condition) => ['stepVaultAt', 'stepTargetAt'].includes(condition.field))
+		expect(dateConditions).toEqual([])
 	})
 
 	it('shows the item\'s timeline from the record\'s timeline list', () => {
@@ -67,7 +80,7 @@ describe('the HandoverRotation page', () => {
 		expect(action('continue-handover')).toMatchObject({
 			type: 'navigate',
 			route: 'HandoverNew',
-			query: { rotationRequestId: '{id}', note: '{note}' },
+			query: { rotationRequestId: '{id}' },
 		})
 		expect(action('back')).toMatchObject({ type: 'navigate', route: 'Handovers' })
 	})

@@ -59,6 +59,23 @@ final class RotationStepProgressTest extends TestCase {
 		$request = new RotationRequest();
 		$request->setStepsSkipped(true);
 
-		$this->assertSame(expected: 'handover', actual: (new RotationStepProgress())->forRequest(request: $request)['currentStep']);
+		$progress = (new RotationStepProgress())->forRequest(request: $request);
+		$this->assertSame(expected: 'handover', actual: $progress['currentStep']);
+		$this->assertTrue(condition: $progress['vaultDone']);
+		$this->assertTrue(condition: $progress['targetDone']);
 	}//end testSkippedStepsWaitOnTheHandover()
+
+	/**
+	 * The done flags follow the step dates when nothing was skipped.
+	 *
+	 * @return void
+	 */
+	public function testTheDoneFlagsFollowTheStepDates(): void {
+		$request = new RotationRequest();
+		$request->setStepVaultAt(new DateTime());
+
+		$progress = (new RotationStepProgress())->forRequest(request: $request);
+		$this->assertTrue(condition: $progress['vaultDone']);
+		$this->assertFalse(condition: $progress['targetDone']);
+	}//end testTheDoneFlagsFollowTheStepDates()
 }//end class
