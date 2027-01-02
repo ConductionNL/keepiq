@@ -55,26 +55,31 @@ async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Bytes> {
 	return new Uint8Array(await crypto.subtle.sign('HMAC', k, data as Bytes))
 }
 
-async function expand(prk: Uint8Array, info: Uint8Array, length: number): Promise<Bytes> {
+interface Labeled {
+	suite: Uint8Array
+	label: string
+}
+
+async function expand(prk: Uint8Array, { info, length }: { info: Uint8Array; length: number }): Promise<Bytes> {
 	if (length > NH) {
 		throw new Error('hpke: expand length exceeds one block')
 	}
 	return (await hmacSha256(prk, concat(info, Uint8Array.of(1)))).slice(0, length)
 }
 
-function labeledExtract(suite: Uint8Array, salt: Uint8Array, label: string, ikm: Uint8Array): Promise<Bytes> {
+function labeledExtract({ suite, label, salt }: Labeled & { salt: Uint8Array }, ikm: Uint8Array): Promise<Bytes> {
 	return hmacSha256(salt, concat(HPKE_V1, suite, strToBytes(label), ikm))
 }
 
-function labeledExpand(suite: Uint8Array, prk: Uint8Array, label: string, info: Uint8Array, length: number): Promise<Bytes> {
-	return expand(prk, concat(i2osp(length, 2), HPKE_V1, suite, strToBytes(label), info), length)
+function labeledExpand({ suite, label, length, prk }: Labeled & { length: number; prk: Uint8Array }, info: Uint8Array): Promise<Bytes> {
+	return expand(prk, { info: concat(i2osp(length, 2), HPKE_V1, suite, strToBytes(label), info), length })
 }
 
 const EMPTY = new Uint8Array(0)
 
 async function extractAndExpand(dh: Uint8Array, kemContext: Uint8Array): Promise<Bytes> {
-	const eaePrk = await labeledExtract(KEM_SUITE_ID, EMPTY, 'eae_prk', dh)
-	return labeledExpand(KEM_SUITE_ID, eaePrk, 'shared_secret', kemContext, NSECRET)
+	const eaePrk = await labeledExtract({ suite: KEM_SUITE_ID, label: 'eae_prk', salt: EMPTY }, dh)
+	return labeledExpand({ suite: KEM_SUITE_ID, label: 'shared_secret', length: NSECRET, prk: eaePrk }, kemContext)
 }
 
 async function dh(privateKey: CryptoKey, publicKey: CryptoKey): Promise<Bytes> {
@@ -99,13 +104,14 @@ export async function generateRecipientKeyPair(): Promise<RecipientKeyPair> {
 }
 
 async function keySchedule(sharedSecret: Uint8Array, info: Uint8Array): Promise<{ key: Bytes, baseNonce: Bytes }> {
-	const pskIdHash = await labeledExtract(HPKE_SUITE_ID, EMPTY, 'psk_id_hash', EMPTY)
-	const infoHash = await labeledExtract(HPKE_SUITE_ID, EMPTY, 'info_hash', info)
+	const suite = HPKE_SUITE_ID
+	const pskIdHash = await labeledExtract({ suite, label: 'psk_id_hash', salt: EMPTY }, EMPTY)
+	const infoHash = await labeledExtract({ suite, label: 'info_hash', salt: EMPTY }, info)
 	const context = concat(Uint8Array.of(0x00), pskIdHash, infoHash)
-	const secret = await labeledExtract(HPKE_SUITE_ID, sharedSecret, 'secret', EMPTY)
+	const secret = await labeledExtract({ suite, label: 'secret', salt: sharedSecret }, EMPTY)
 	return {
-		key: await labeledExpand(HPKE_SUITE_ID, secret, 'key', context, NK),
-		baseNonce: await labeledExpand(HPKE_SUITE_ID, secret, 'base_nonce', context, NN),
+		key: await labeledExpand({ suite, label: 'key', length: NK, prk: secret }, context),
+		baseNonce: await labeledExpand({ suite, label: 'base_nonce', length: NN, prk: secret }, context),
 	}
 }
 
@@ -113,8 +119,15 @@ function aeadKey(key: Bytes): Promise<CryptoKey> {
 	return crypto.subtle.importKey('raw', key, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
 }
 
+export interface SealInput {
+	pkRraw: Uint8Array
+	info: Uint8Array
+	aad: Uint8Array
+	plaintext: Uint8Array
+}
+
 /** Seal `plaintext` to the recipient's raw X25519 public key. */
-export async function seal(pkRraw: Uint8Array, info: Uint8Array, aad: Uint8Array, plaintext: Uint8Array): Promise<{ enc: Bytes, ciphertext: Bytes }> {
+export async function seal({ pkRraw, info, aad, plaintext }: SealInput): Promise<{ enc: Bytes, ciphertext: Bytes }> {
 	const eph = (await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits'])) as CryptoKeyPair
 	const enc = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey))
 	const sharedSecret = await extractAndExpand(await dh(eph.privateKey, await importPublicKeyRaw(pkRraw)), concat(enc, pkRraw))
@@ -140,6 +153,6 @@ export async function open({ skR, pkRraw, enc, info, aad, ciphertext }: OpenInpu
 }
 
 /** DHKEM's ExtractAndExpand over `enc || pkR`, exposed for the RFC 9180 A.1 known-answer test. */
-export function deriveSharedSecret(dhBytes: Uint8Array, enc: Uint8Array, pkRraw: Uint8Array): Promise<Bytes> {
+export function deriveSharedSecret(dhBytes: Uint8Array, { enc, pkRraw }: { enc: Uint8Array; pkRraw: Uint8Array }): Promise<Bytes> {
 	return extractAndExpand(dhBytes, concat(enc, pkRraw))
 }

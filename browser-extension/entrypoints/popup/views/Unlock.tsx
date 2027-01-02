@@ -35,6 +35,22 @@ function useDeviceApproval(account: AccountSummary, dispatch: Dispatch) {
 	return { waiting, ask }
 }
 
+/** The unlocks that need no master password: a passkey, or approval from another device. */
+function OtherUnlocks({ account, dispatch }: { account: AccountSummary; dispatch: Dispatch }) {
+	const support = usePasskeySupport()
+	const approval = useDeviceApproval(account, dispatch)
+	return (
+		<>
+			{account.passkeyUnlock && support === 'supported' && (
+				<Button variant="secondary" onClick={() => void openVaultPasskeyWindow(account.id, 'unlock')}>{i18n.t('vaultPasskey.unlock')}</Button>
+			)}
+			{approval.waiting
+				? <p className="hint" role="status">{i18n.t('unlock.approvalWaiting')}</p>
+				: <Button variant="secondary" onClick={() => void approval.ask()}>{i18n.t('unlock.approveFromDevice')}</Button>}
+		</>
+	)
+}
+
 interface Props {
 	account: AccountSummary
 	notice?: NoticeCode | null
@@ -48,8 +64,6 @@ interface Props {
 export function Unlock({ account, notice = null, dispatch, onGenerate, focusGenerate = false }: Props) {
 	const { secret, setSecret, switched, withPin, afterRestart, error, busy, field, switchToMasterPassword, submit: unlock } = useSecretEntry(account)
 	const logOut = useLogOutConfirm()
-	const support = usePasskeySupport()
-	const approval = useDeviceApproval(account, dispatch)
 
 	function submit(event: FormEvent) {
 		event.preventDefault()
@@ -66,12 +80,7 @@ export function Unlock({ account, notice = null, dispatch, onGenerate, focusGene
 			<ErrorBanner>{error}</ErrorBanner>
 			{withPin && <Button variant="link" onClick={switchToMasterPassword}>{i18n.t('unlock.useMasterPassword')}</Button>}
 			<Button type="submit" busy={busy} disabled={!secret}>{i18n.t('unlock.submit')}</Button>
-			{account.passkeyUnlock && support === 'supported' && (
-				<Button variant="secondary" onClick={() => void openVaultPasskeyWindow(account.id, 'unlock')}>{i18n.t('vaultPasskey.unlock')}</Button>
-			)}
-			{approval.waiting
-				? <p className="hint" role="status">{i18n.t('unlock.approvalWaiting')}</p>
-				: <Button variant="secondary" onClick={() => void approval.ask()}>{i18n.t('unlock.approveFromDevice')}</Button>}
+			<OtherUnlocks account={account} dispatch={dispatch} />
 			{onGenerate && <Button variant="link" onClick={onGenerate} autoFocus={focusGenerate}>{i18n.t('generator.generatePasswordLink')}</Button>}
 			{logOut.confirming
 				? <LogOutConfirm account={account} onConfirm={() => void dispatch({ kind: 'accounts.remove', accountId: account.id })} onCancel={logOut.cancel} />

@@ -19,7 +19,7 @@ describe('HPKE', () => {
 		const skEm = await crypto.subtle.importKey('pkcs8', pkcs8, { name: 'X25519' }, false, ['deriveBits'])
 		const pkR = await crypto.subtle.importKey('raw', hex(A1.pkRm), { name: 'X25519' }, true, [])
 		const dh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'X25519', public: pkR }, skEm, 256))
-		expect(toHex(await deriveSharedSecret(dh, hex(A1.enc), hex(A1.pkRm)))).toBe(A1.sharedSecret)
+		expect(toHex(await deriveSharedSecret(dh, { enc: hex(A1.enc), pkRraw: hex(A1.pkRm) }))).toBe(A1.sharedSecret)
 	})
 })
 
@@ -34,7 +34,7 @@ describe('device approval', () => {
 	it('opens the unlock key the web app sealed to the request key', async () => {
 		const key = await approvalKey()
 		const sealed = await sealUnlockKey(unlockKey, key.publicKeyBase64, 'req-1')
-		expect(await openUnlockKey(sealed, key, 'req-1')).toEqual(unlockKey)
+		expect(await openUnlockKey(sealed, { key, requestId: 'req-1' })).toEqual(unlockKey)
 	})
 
 	it('keeps the private key out of reach', async () => {
@@ -45,22 +45,22 @@ describe('device approval', () => {
 	it('refuses a sealed key bound to another request', async () => {
 		const key = await approvalKey()
 		const sealed = await sealUnlockKey(unlockKey, key.publicKeyBase64, 'req-1')
-		await expect(openUnlockKey(sealed, key, 'req-2')).rejects.toThrow()
+		await expect(openUnlockKey(sealed, { key, requestId: 'req-2' })).rejects.toThrow()
 	})
 
 	it('refuses a key sealed to another device', async () => {
 		const mine = await approvalKey()
 		const other = await approvalKey()
 		const sealed = await sealUnlockKey(unlockKey, other.publicKeyBase64, 'req-1')
-		await expect(openUnlockKey(sealed, mine, 'req-1')).rejects.toThrow()
+		await expect(openUnlockKey(sealed, { key: mine, requestId: 'req-1' })).rejects.toThrow()
 	})
 
 	it('refuses a key sealed for another purpose', async () => {
 		const key = await approvalKey()
 		const enc = new TextEncoder()
-		const { enc: e, ciphertext } = await seal(key.publicKeyRaw, enc.encode(`${DEVICE_APPROVAL_INFO}-other`), enc.encode('req-1'), unlockKey)
+		const { enc: e, ciphertext } = await seal({ pkRraw: key.publicKeyRaw, info: enc.encode(`${DEVICE_APPROVAL_INFO}-other`), aad: enc.encode('req-1'), plaintext: unlockKey })
 		const toB64 = (b: Uint8Array) => btoa(String.fromCharCode(...b))
 		const sealed = btoa(JSON.stringify({ enc: toB64(e), ciphertext: toB64(ciphertext) }))
-		await expect(openUnlockKey(sealed, key, 'req-1')).rejects.toThrow()
+		await expect(openUnlockKey(sealed, { key, requestId: 'req-1' })).rejects.toThrow()
 	})
 })

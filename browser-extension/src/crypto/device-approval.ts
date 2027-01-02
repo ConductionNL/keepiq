@@ -28,15 +28,17 @@ export async function approvalKey(): Promise<ApprovalKey> {
 	return { ...pair, publicKeyBase64: toBase64(pair.publicKeyRaw) }
 }
 
+/** The request an unlock key was sealed for: its one-time key pair and its id, bound in as the AAD. */
+export interface ApprovalRequest {
+	key: RecipientKeyPair
+	requestId: string
+}
+
 /**
- * Open the sealed unlock key from the pickup with the request's key pair.
- *
- * @param sealed The sealed key, base64 JSON `{enc, ciphertext}`.
- * @param key The request's one-time key pair.
- * @param requestId The request id, bound in as the AAD.
- * @return The raw unlock key. Throws when the sealed value was not made for this key and request.
+ * Open the sealed unlock key (base64 JSON `{enc, ciphertext}`) from the pickup.
+ * Throws when the sealed value was not made for this key and request.
  */
-export async function openUnlockKey(sealed: string, key: RecipientKeyPair, requestId: string): Promise<Uint8Array<ArrayBuffer>> {
+export async function openUnlockKey(sealed: string, { key, requestId }: ApprovalRequest): Promise<Uint8Array<ArrayBuffer>> {
 	const { enc, ciphertext } = JSON.parse(atob(sealed)) as { enc: string, ciphertext: string }
 	return open({
 		skR: key.privateKey,

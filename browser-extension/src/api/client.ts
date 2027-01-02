@@ -60,19 +60,45 @@ export interface DeviceApprovalState {
 	sealedUnlockKey?: string
 }
 
+type KeepiqCall = <T>(method: string, path: string, body?: unknown, headers?: Record<string, string>) => Promise<T>
+
+/** The device-approval routes (new-device-approval); the pickup carries the request secret in a header, never in the URL. */
+function deviceApprovalCalls(keepiq: KeepiqCall) {
+	return {
+		/** Ask for a device approval with this request's one-time public key. */
+		async requestDeviceApproval(request: DeviceApprovalRequest): Promise<DeviceApprovalCreated> {
+			const created = await keepiq<Partial<DeviceApprovalCreated>>('POST', '/api/v1/device-approvals', { ...request, clientKind: 'extension' })
+			if (typeof created?.id !== 'string' || typeof created.requestSecret !== 'string') throw new ApiError(200, 'Unexpected device approval response')
+			return created as DeviceApprovalCreated
+		},
+
+		/** The request's state; an approved one carries the sealed unlock key, once. */
+		async fetchDeviceApproval(id: string, requestSecret: string): Promise<DeviceApprovalState> {
+			const state = await keepiq<Partial<DeviceApprovalState>>('GET', `/api/v1/device-approvals/${encodeURIComponent(id)}`, undefined, { [REQUEST_SECRET_HEADER]: requestSecret })
+			return { status: typeof state?.status === 'string' ? state.status : 'pending', sealedUnlockKey: typeof state?.sealedUnlockKey === 'string' ? state.sealedUnlockKey : undefined }
+		},
+	}
+}
+
+interface SendInit { method?: string; body?: unknown; accept?: string; headers?: Record<string, string> }
+
+function requestHeaders({ loginName, appPassword }: { loginName: string; appPassword: string }, init: SendInit): Record<string, string> {
+	return {
+		// btoa only takes Latin-1, and uids and app passwords may not be.
+		Authorization: `Basic ${toBase64(new TextEncoder().encode(`${loginName}:${appPassword}`))}`,
+		'OCS-APIRequest': 'true',
+		Accept: init.accept ?? 'application/json',
+		...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+		...init.headers,
+	}
+}
+
 export function createClient(account: ClientAccount) {
 	const keepiqBase = `${account.serverUrl}/index.php/apps/keepiq`
 
-	async function send(url: string, init: { method?: string; body?: unknown; accept?: string; headers?: Record<string, string> } = {}): Promise<Response> {
+	async function send(url: string, init: SendInit = {}): Promise<Response> {
 		if (account.appPassword === null) throw new SessionRevoked()
-		const headers: Record<string, string> = {
-			// btoa only takes Latin-1, and uids and app passwords may not be.
-			Authorization: `Basic ${toBase64(new TextEncoder().encode(`${account.loginName}:${account.appPassword}`))}`,
-			'OCS-APIRequest': 'true',
-			Accept: init.accept ?? 'application/json',
-			...init.headers,
-		}
-		if (init.body !== undefined) headers['Content-Type'] = 'application/json'
+		const headers = requestHeaders({ loginName: account.loginName, appPassword: account.appPassword }, init)
 		let response: Response
 		try {
 			response = await fetch(url, {
@@ -108,20 +134,7 @@ export function createClient(account: ClientAccount) {
 	}
 
 	return {
-		keepiq,
-
-		/** Ask for a device approval with this request's one-time public key. */
-		async requestDeviceApproval(request: DeviceApprovalRequest): Promise<DeviceApprovalCreated> {
-			const created = await keepiq<Partial<DeviceApprovalCreated>>('POST', '/api/v1/device-approvals', { ...request, clientKind: 'extension' })
-			if (typeof created?.id !== 'string' || typeof created.requestSecret !== 'string') throw new ApiError(200, 'Unexpected device approval response')
-			return created as DeviceApprovalCreated
-		},
-
-		/** The request's state; an approved one carries the sealed unlock key, once. */
-		async fetchDeviceApproval(id: string, requestSecret: string): Promise<DeviceApprovalState> {
-			const state = await keepiq<Partial<DeviceApprovalState>>('GET', `/api/v1/device-approvals/${encodeURIComponent(id)}`, undefined, { [REQUEST_SECRET_HEADER]: requestSecret })
-			return { status: typeof state?.status === 'string' ? state.status : 'pending', sealedUnlockKey: typeof state?.sealedUnlockKey === 'string' ? state.sealedUnlockKey : undefined }
-		},
+		keepiq, ...deviceApprovalCalls(keepiq),
 
 		async listSuites(): Promise<SuiteRow[]> {
 			const rows = await keepiq<unknown>('GET', '/api/v1/suites')
