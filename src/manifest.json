@@ -992,10 +992,124 @@
 		{
 			"id": "ApplicationDetail",
 			"route": "/applications/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Application",
-			"component": "ApplicationDetail",
-			"_note": "Per-application detail page. Shows metadata, EncryptionSuite info, application-attributed secrets list, and the write-secret-for-app dialog. Owner sees own + active; admin sees all (server enforces)."
+			"_note": "Per-application detail page over the app's own endpoint (GET /api/v1/applications/{id}; the owner sees their own and active applications, an admin sees all, otherwise the server answers 403 or 404 and the page shows its not-found state). The metadata is a facts widget; the certificate, secrets (with the write-secret dialog), leases and outstanding-requests cards are the application-* registry widgets; delete is an api-call on DELETE /api/v1/applications/{id}, which the server allows to an admin only. See declarative-pages-g2-application-detail.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/v1/applications/{id}"
+				},
+				"titleField": "name",
+				"subtitleField": "description",
+				"showEditAction": false,
+				"headerActions": [
+					{
+						"id": "application-delete",
+						"label": "Delete application",
+						"icon": "TrashCanOutline",
+						"type": "api-call",
+						"url": "/apps/keepiq/api/v1/applications/@objectId",
+						"method": "DELETE",
+						"variant": "error",
+						"confirm": true,
+						"confirmTitle": "Delete application",
+						"confirmMessage": "Delete this application? This cascades to its secrets.",
+						"confirmLabel": "Delete"
+					}
+				],
+				"widgets": [
+					{
+						"id": "facts",
+						"type": "facts",
+						"title": "Application",
+						"content": {
+							"fields": [
+								{
+									"label": "Status",
+									"path": "status",
+									"map": {
+										"active": "Active",
+										"pending": "Pending"
+									}
+								},
+								{
+									"label": "Type",
+									"path": "type"
+								},
+								{
+									"label": "Registered by",
+									"path": "registered_by"
+								},
+								{
+									"label": "Approved by",
+									"path": "approved_by"
+								},
+								{
+									"label": "Created at",
+									"path": "created_at",
+									"format": "date"
+								},
+								{
+									"label": "Approved at",
+									"path": "approved_at",
+									"format": "date"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "facts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				],
+				"bodyWidgets": [
+					{
+						"id": "certificate",
+						"component": "application-certificate",
+						"title": "Encryption suite",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "secrets",
+						"component": "application-secrets",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "leases",
+						"component": "application-leases",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					},
+					{
+						"id": "requests",
+						"component": "application-requests",
+						"title": "Outstanding secret requests",
+						"placement": "after-data",
+						"colSpan": 12,
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "SecretRequestFill",

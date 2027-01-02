@@ -10,27 +10,7 @@
 
 import { describe, expect, it } from 'vitest'
 import SecretRequestList from '../../src/components/secretRequest/SecretRequestList.vue'
-import ApplicationDetail from '../../src/views/ApplicationDetail.vue'
 import SecretRequestFill from '../../src/views/SecretRequestFill.vue'
-
-describe('ApplicationDetail statusLabel', () => {
-	const label = (application) =>
-		ApplicationDetail.computed.statusLabel.call({
-			application,
-			t: (app, text) => `${app}:${text}`,
-		})
-
-	it('labels the known statuses and passes any other one through', () => {
-		expect(label({ status: 'active' })).toBe('keepiq:Active')
-		expect(label({ status: 'pending' })).toBe('keepiq:Pending')
-		expect(label({ status: 'revoked' })).toBe('revoked')
-		expect(label({ status: 'toString' })).toBe('toString')
-		expect(label({ status: '' })).toBe('')
-		expect(label({})).toBe('')
-		expect(label(null)).toBe('')
-		expect(label(undefined)).toBe('')
-	})
-})
 
 describe('SecretRequestList statusLabel', () => {
 	const label = (status) => SecretRequestList.methods.statusLabel(status)
