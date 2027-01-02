@@ -367,7 +367,7 @@ export default {
 		/**
 		 * Format an ISO timestamp for display.
 		 *
-		 * Matches ApplicationDetail's helper: the browser's locale formatting, and
+		 * The browser's locale formatting, and
 		 * the raw value rather than an empty cell if it cannot be parsed — a
 		 * malformed date is information, a blank is not.
 		 *

@@ -46,19 +46,19 @@ The system MUST return the Keepiq server version as `serverVersion` from `POST /
 - **WHEN** the extension pairs
 - **THEN** the response MUST carry `serverVersion` `0.3.4`
 
-### Requirement: The extension is published in the browser stores (planned)
+### Requirement: The extension is published in the browser stores
 
-This requirement is planned and not built: the repository has no tag publish job, no protected `extension-stores` environment and no signed-Firefox follow-up job. The system MUST publish the browser extension to the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons from a CI job that runs on an `extension-v<semver>` tag, and MUST attach the built packages, including a signed Firefox package for self-hosting, to a GitHub release for that tag. The publishing job MUST run in a protected GitHub environment that a maintainer approves.
+The workflow `.github/workflows/extension-release.yml` builds this from an `extension-v<semver>` tag, in the protected `extension-stores` environment, with a daily signed-Firefox follow-up job. The system MUST publish the browser extension to the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons from a CI job that runs on an `extension-v<semver>` tag, and MUST attach the built packages, including a signed Firefox package for self-hosting, to a GitHub release for that tag. The publishing job MUST run in a protected GitHub environment that a maintainer approves.
 
 #### Scenario: A tag ships to the stores
-@e2e exclude planned, not built: there is no tag publish job yet, so there is nothing to test
+@e2e exclude covered by browser-extension/scripts/workflow-release.test.ts (vitest): the tag check, the packaging without secrets, the submit to all three stores behind `extension-stores` and the release with the Chrome zip and the Firefox package are read from the workflow; the store uploads themselves need the store secrets and are not run here
 - **GIVEN** a maintainer pushes the tag `extension-v1.2.0`
 - **WHEN** a maintainer approves the `extension-stores` environment for the release job
 - **THEN** the job MUST submit the Chrome package to the Chrome Web Store, the Firefox package to Firefox Add-ons and the Chrome package to Edge Add-ons
 - **AND** the GitHub release `extension-v1.2.0` MUST hold the Chrome zip and the Firefox package
 
 #### Scenario: The signed Firefox file follows the review
-@e2e exclude planned, not built: there is no follow-up job yet, so there is nothing to test
+@e2e exclude covered by browser-extension/scripts/signed-firefox.test.ts (vitest): the approved file of a version is picked, an unreviewed one is refused, a hash that differs is refused and a difference outside `META-INF/` is named; the daily job is read from browser-extension/scripts/workflow-release.test.ts
 - **GIVEN** the release `extension-v1.2.0` exists and Firefox Add-ons has approved version 1.2.0
 - **WHEN** the daily follow-up job runs, or a maintainer runs it for version 1.2.0
 - **THEN** the job MUST attach the file Firefox Add-ons signed to the release `extension-v1.2.0`
@@ -89,7 +89,7 @@ The manifest MUST NOT request a permission that no extension code uses.
 This requirement is planned and not built: the extension reads the server version (`fetchVersion`) but no popup view tells a vault owner that an old server needs an update. The extension MUST show an update message instead of the vault view when the server version is below the extension's minimum.
 
 #### Scenario: Old server, new extension
-@e2e exclude covered in part by browser-extension/src/vault/unlock.test.ts 'refuses a Keepiq older than the minimum and stays locked' and 'refuses a stored old version offline, but not a missing one' (a server below `MIN_KEEPIQ_VERSION` makes unlock fail with `keepiq_outdated` and keeps the vault locked) and by browser-extension/src/api/keepiq-version.test.ts (the version comparison) (vitest); the popup wording and the absence of a call to `GET /api/v1/extension/match` are not asserted by any test yet
+@e2e exclude covered in part by browser-extension/src/vault/unlock.test.ts 'refuses a Keepiq older than the minimum and stays locked' and 'refuses a stored old version offline, but not a missing one' (a server below `MIN_KEEPIQ_VERSION` makes unlock fail with `keepiq_outdated` and keeps the vault locked) and by browser-extension/src/api/keepiq-version.test.ts (the version comparison) (vitest) and by browser-extension/entrypoints/popup/views/Unlock.test.tsx 'is named before anything is typed, and only for an old server' (the popup wording) and browser-extension/src/background/router.test.ts 'is reported on the account from its stored version' (the flag the popup reads); the extension's source has no call to `GET /api/v1/extension/match` at all, so that half holds by absence and no test asserts it
 - **GIVEN** a store-updated extension whose minimum server version is newer than the paired Keepiq server
 - **WHEN** a vault owner opens the popup
 - **THEN** the popup MUST say the Keepiq server needs an update

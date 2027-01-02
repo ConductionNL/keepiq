@@ -319,35 +319,35 @@ function taggedStatuses(string $doc, string $tag, string $where, array &$problem
 			continue;
 		}
 
-		$codes += listedStatusCodes(list: $list, tag: $tag, where: $where, problems: $problems);
+		[$listed, $unknown] = listedStatusCodes(list: $list);
+		$codes += $listed;
+		array_push($problems, ...array_map(fn (string $code): string => "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list", $unknown));
 	}
 
 	return $codes;
 }
 
 /**
- * The status codes one tag line lists, recording each entry that is not a known status code.
+ * The status codes one tag line lists, and the entries that are not a known status code.
  *
- * @param string       $list     The text after the tag
- * @param string       $tag      The tag name, for the error
- * @param string       $where    Class::method, for the error
- * @param list<string> $problems Collects the errors
+ * @param string $list The text after the tag
  *
- * @return array<int,true>
+ * @return array{0: array<int,true>, 1: list<string>} The known codes, then the unknown entries
  */
-function listedStatusCodes(string $list, string $tag, string $where, array &$problems): array
+function listedStatusCodes(string $list): array
 {
-	$codes = [];
+	$codes   = [];
+	$unknown = [];
 	foreach (preg_split('/\s+/', $list) as $code) {
 		if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
-			$problems[] = "$where: @$tag names '$code', which is not a status code in this script's DESCRIPTIONS list";
+			$unknown[] = $code;
 			continue;
 		}
 
 		$codes[(int) $code] = true;
 	}
 
-	return $codes;
+	return [$codes, $unknown];
 }
 
 /**

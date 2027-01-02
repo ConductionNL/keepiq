@@ -573,6 +573,8 @@ export interface AccountSummary {
 	pinAfterRestart: boolean
 	/** A passkey was enrolled for this extension and the server still offered it at the last look. */
 	passkeyUnlock: boolean
+	/** The paired server's last known Keepiq version is older than `MIN_KEEPIQ_VERSION`, so the popup says so before anything is asked of it. */
+	serverOutdated?: boolean
 }
 
 export type PopupScreen = 'add_account' | 'reauthenticate' | 'unlock' | 'unlocked'
