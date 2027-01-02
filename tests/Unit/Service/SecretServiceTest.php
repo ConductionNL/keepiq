@@ -435,6 +435,83 @@ class SecretServiceTest extends TestCase {
 	}//end testGetForeignSecretForbidden()
 
 	/**
+	 * A link preview reads an owned secret without an audit entry or a use mark.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reference-provider/specs/link-references/spec.md#requirement-keepiq-links-resolve-to-cards-that-never-expose-a-secret
+	 */
+	public function testFindReadableReturnsAnOwnedSecretWithoutAuditOrUseMark(): void {
+		$this->mapper->method('findById')->willReturn($this->makeSecret());
+		$this->mapper->expects($this->never())->method('markUsed');
+		$audit = $this->createMock(\OCA\Keepiq\Service\AuditService::class);
+		$audit->expects($this->never())->method('record');
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method($this->anything());
+		$service = $this->serviceWithAudit(audit: $audit, dispatcher: $dispatcher);
+
+		$secret = $service->findReadable(id: 's-1', userId: 'alice');
+
+		$this->assertSame('s-1', $secret->getId());
+	}//end testFindReadableReturnsAnOwnedSecretWithoutAuditOrUseMark()
+
+	/**
+	 * A link preview of another user's secret is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reference-provider/specs/link-references/spec.md#requirement-keepiq-links-resolve-to-cards-that-never-expose-a-secret
+	 */
+	public function testFindReadableRefusesAForeignSecret(): void {
+		$this->mapper->method('findById')->willReturn($this->makeSecret(ownerId: 'bob'));
+
+		$this->expectException(ForbiddenException::class);
+		$this->service->findReadable(id: 's-1', userId: 'alice');
+	}//end testFindReadableRefusesAForeignSecret()
+
+	/**
+	 * A link preview of a copy whose access ended answers as a missing secret.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reference-provider/specs/link-references/spec.md#requirement-keepiq-links-resolve-to-cards-that-never-expose-a-secret
+	 */
+	public function testFindReadableTreatsAnEndedCopyAsMissing(): void {
+		$secret = $this->makeSecret();
+		$secret->setAccessExpiresAt(new \DateTime('-1 hour'));
+		$this->mapper->method('findById')->willReturn($secret);
+
+		$this->expectException(NotFoundException::class);
+		$this->service->findReadable(id: 's-1', userId: 'alice');
+	}//end testFindReadableTreatsAnEndedCopyAsMissing()
+
+	/**
+	 * The service with an audit recorder and an event dispatcher wired.
+	 *
+	 * @param \OCA\Keepiq\Service\AuditService        $audit      The audit recorder
+	 * @param \OCP\EventDispatcher\IEventDispatcher $dispatcher The event bus
+	 *
+	 * @return SecretService
+	 */
+	private function serviceWithAudit(\OCA\Keepiq\Service\AuditService $audit, \OCP\EventDispatcher\IEventDispatcher $dispatcher): SecretService {
+		return new SecretService(
+			mapper: $this->mapper,
+			typeService: $this->typeService,
+			suiteMapper: $this->suiteMapper,
+			migrationService: $this->migrationService,
+			linkShareService: $this->linkShareService,
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(\OCP\IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
+			folderOwnership: $this->folderOwnership,
+			deleteCascade: $this->createStub(SecretDeleteCascade::class),
+			eventDispatcher: $dispatcher,
+			auditService: $audit,
+		);
+	}//end serviceWithAudit()
+
+	/**
 	 * Reading a missing secret throws NotFound.
 	 *
 	 * @return void
