@@ -29,21 +29,16 @@
 <script>
 import ApplicationSecretsPanel from '../../components/application/ApplicationSecretsPanel.vue'
 import WriteSecretForAppDialog from '../../dialogs/WriteSecretForAppDialog.vue'
+import applicationIdFromRecord from './applicationIdFromRecord.js'
 
 export default {
 	name: 'ApplicationSecretsWidget',
 
 	components: { ApplicationSecretsPanel, WriteSecretForAppDialog },
 
-	props: {
-		/**
-		 * The application's id, bound by the detail page from the route.
-		 */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
+	mixins: [applicationIdFromRecord],
 
+	props: {
 		/**
 		 * The loaded application record, null while it is being fetched.
 		 */
@@ -60,13 +55,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @spec exclude Trivial getter: the id as the string the panel expects.
-		 */
-		applicationId() {
-			return this.objectId ? String(this.objectId) : ''
-		},
-
 		/**
 		 * Only an active application can hold secrets; a pending one shows the panel's empty note.
 		 *

@@ -27,30 +27,16 @@
 <script>
 import SecretRequestList from '../../components/secretRequest/SecretRequestList.vue'
 import { useSettingsStore } from '../../store/modules/settings.js'
+import applicationIdFromRecord from './applicationIdFromRecord.js'
 
 export default {
 	name: 'ApplicationRequestsWidget',
 
 	components: { SecretRequestList },
 
-	props: {
-		/**
-		 * The application's id, bound by the detail page from the route.
-		 */
-		objectId: {
-			type: [String, Number],
-			default: '',
-		},
-	},
+	mixins: [applicationIdFromRecord],
 
 	computed: {
-		/**
-		 * @spec exclude Trivial getter: the id as the string the list expects.
-		 */
-		applicationId() {
-			return this.objectId ? String(this.objectId) : ''
-		},
-
 		/**
 		 * Whether to render the card: an id is known and the reader holds the Applications area.
 		 *
