@@ -108,7 +108,7 @@ class PasskeyEnrolmentCeremony {
 			$this->refuse(uid: $uid, reason: 'no pending or an expired enrolment challenge');
 		}
 
-		$proof    = $this->proofOf(uid: $uid, pending: $pending, dto: $dto);
+		$proof    = $this->proofOf(pending: $pending, dto: $dto) ?? $this->refuse(uid: $uid, reason: 'attestation or assertion missing');
 		$verified = $this->verifiedOrRefused(
 			uid: $uid,
 			verification: fn (): VerifiedPasskey => $this->verifier->verifyEnrolment(
@@ -118,27 +118,22 @@ class PasskeyEnrolmentCeremony {
 			)
 		);
 
-		$this->assertSameCredential(uid: $uid, verified: $verified, dto: $dto);
-
-		return $verified;
+		return $this->sameCredential(verified: $verified, dto: $dto) ?? $this->refuse(uid: $uid, reason: 'credential id differs from the attested one');
 	}//end verify()
 
 	/**
-	 * The enrolment proof of a request, refusing it when the attestation or assertion is missing.
+	 * The enrolment proof of a request, or null when the attestation or assertion is missing.
 	 *
-	 * @param string                                        $uid     The calling owner
 	 * @param array{challenge: string, assertionChallenge: string} $pending The taken challenge pair
-	 * @param array<string,mixed>                           $dto     The enrolment request
+	 * @param array<string,mixed>                                  $dto     The enrolment request
 	 *
-	 * @return EnrolmentProof
-	 *
-	 * @throws InvalidArgumentException When the attestation or assertion is missing
+	 * @return EnrolmentProof|null
 	 */
-	private function proofOf(string $uid, array $pending, array $dto): EnrolmentProof {
+	private function proofOf(array $pending, array $dto): ?EnrolmentProof {
 		$attestation = $dto['attestation'] ?? null;
 		$assertion   = $dto['assertion'] ?? null;
 		if (is_array($attestation) === false || is_array($assertion) === false) {
-			$this->refuse(uid: $uid, reason: 'attestation or assertion missing');
+			return null;
 		}
 
 		return new EnrolmentProof(
@@ -150,21 +145,20 @@ class PasskeyEnrolmentCeremony {
 	}//end proofOf()
 
 	/**
-	 * Refuse an enrolment whose credential id differs from the attested one.
+	 * The verified passkey when the request names the attested credential id, else null.
 	 *
-	 * @param string              $uid      The calling owner
 	 * @param VerifiedPasskey     $verified The verified passkey
 	 * @param array<string,mixed> $dto      The enrolment request
 	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the ids differ
+	 * @return VerifiedPasskey|null
 	 */
-	private function assertSameCredential(string $uid, VerifiedPasskey $verified, array $dto): void {
+	private function sameCredential(VerifiedPasskey $verified, array $dto): ?VerifiedPasskey {
 		if (hash_equals($verified->credentialId, (string)($dto['credentialId'] ?? '')) === false) {
-			$this->refuse(uid: $uid, reason: 'credential id differs from the attested one');
+			return null;
 		}
-	}//end assertSameCredential()
+
+		return $verified;
+	}//end sameCredential()
 
 	/**
 	 * Run the verifier on the enrolment proof, refusing it when the verifier does.
