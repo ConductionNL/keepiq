@@ -92,16 +92,29 @@ class ApplicationController extends OCSController {
 		$uid = $user->getUID();
 		$isAdmin = $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
 
-		$apps = $this->service->listForUser($uid, $isAdmin);
-		$term = mb_strtolower(trim($search));
-		if ($term !== '') {
-			$apps = array_values(array_filter($apps, static fn (Application $a): bool => str_contains(mb_strtolower($a->getName()), $term)));
-		}
+		$apps = $this->namedLike(apps: $this->service->listForUser($uid, $isAdmin), search: $search);
 
 		return new JSONResponse(
 			data: array_map(static fn (Application $a) => $a->jsonSerialize(), $apps)
 		);
 	}//end index()
+
+	/**
+	 * Keep the applications whose name contains the search term, ignoring case.
+	 *
+	 * @param array<int, Application> $apps   The applications.
+	 * @param string                  $search The term; empty keeps every application.
+	 *
+	 * @return array<int, Application>
+	 */
+	private function namedLike(array $apps, string $search): array {
+		$term = mb_strtolower(trim($search));
+		if ($term === '') {
+			return $apps;
+		}
+
+		return array_values(array_filter($apps, static fn (Application $a): bool => str_contains(mb_strtolower($a->getName()), $term)));
+	}//end namedLike()
 
 	/**
 	 * List pending applications (admin-only).
