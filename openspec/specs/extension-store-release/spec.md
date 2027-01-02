@@ -64,12 +64,12 @@ The workflow `.github/workflows/extension-release.yml` builds this from an `exte
 - **THEN** the job MUST attach the file Firefox Add-ons signed to the release `extension-v1.2.0`
 - **AND** it MUST refuse to attach a file whose hash differs from the one Firefox Add-ons publishes, or whose files other than the signature differ from the release's Firefox package
 
-### Requirement: Two builds of one commit match (planned)
+### Requirement: Two builds of one commit match
 
-This requirement is planned and not built: the workflow builds the Firefox target once. The system MUST fail the workflow when two builds of the same commit produce different packages.
+The system MUST fail the workflow when two builds of the same commit produce different packages.
 
 #### Scenario: Two builds match
-@e2e exclude planned, not built: the workflow does not build twice or compare hashes yet
+@e2e exclude covered by browser-extension/scripts/reproducible-build.sh, run by the extension workflow as `npm run test:reproducible`, and by browser-extension/scripts/workflow-pull-request.test.ts 'builds the Firefox package twice and compares the hashes' (vitest)
 - **GIVEN** the extension workflow on any commit
 - **WHEN** it builds the Firefox target twice
 - **THEN** the two package hashes MUST be equal, or the workflow MUST fail

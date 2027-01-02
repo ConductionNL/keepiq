@@ -479,6 +479,7 @@ import { useEncryptionSuiteStore } from './store/modules/encryptionSuite.js'
 import { useOfflineStore } from './store/modules/offline.js'
 import { useSessionStore } from './store/modules/session.js'
 import { initializeStores } from './store/store.js'
+import { applicationFormatters } from './utils/applicationFormatters.js'
 import { auditFormatters } from './utils/auditFormatters.js'
 import { activeDetailSecretId, closeDetailLocation } from './utils/detailRoute.js'
 import {
@@ -631,7 +632,7 @@ export default {
 		 * @spec exclude Shell plumbing: hands the audit formatters to the app shell; the formatters carry the spec.
 		 */
 		auditFormatters() {
-			return auditFormatters
+			return { ...auditFormatters, ...applicationFormatters }
 		},
 
 		/**

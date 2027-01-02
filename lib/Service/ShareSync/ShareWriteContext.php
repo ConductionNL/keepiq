@@ -42,6 +42,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 class ShareWriteContext {
 
 	/**
+	 * The write context that names no source: the holder saves their own row alone.
+	 *
+	 * @var array{sourceSecretId:null, effectiveGrade:string, ownerCertificate:null, sourceUpdatedAt:null}
+	 */
+	private const NO_SOURCE = [
+		'sourceSecretId' => null,
+		'effectiveGrade' => 'none',
+		'ownerCertificate' => null,
+		'sourceUpdatedAt' => null,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ShareRowJudge $rowJudge Judged share rows (ShareRowJudge); every lookup of a share row goes through it
@@ -163,11 +175,8 @@ class ShareWriteContext {
 		$verdict = $this->rowJudge->forCopy(copy: $secret);
 		$source = $this->sourceOf(secret: $secret, verdict: $verdict);
 		if ($source === null) {
-			return $this->ownRowContext(
-				row: $secret,
-				userId: $userId,
-				unjudged: ($verdict->state === ShareRowVerdict::UNJUDGED)
-			);
+			$unjudged = ($verdict->state === ShareRowVerdict::UNJUDGED);
+			return $this->ownRowContext(row: $secret, userId: $userId, unjudged: $unjudged);
 		}
 
 		$grade = $this->standingOn(source: $source, userId: $userId)['grade'];
@@ -175,13 +184,25 @@ class ShareWriteContext {
 			return $this->ownRowContext(row: $secret, userId: $userId, unjudged: false);
 		}
 
+		return $this->sourceContext(source: $source, grade: $grade);
+	}//end writeContext()
+
+	/**
+	 * The write context of a caller who stands on a source with a grade.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $grade  The caller's grade on it
+	 *
+	 * @return array{sourceSecretId:string|null, effectiveGrade:string, ownerCertificate:string|null, sourceUpdatedAt:string|null}
+	 */
+	private function sourceContext(Secret $source, string $grade): array {
 		return [
 			'sourceSecretId' => $source->getId(),
 			'effectiveGrade' => $grade,
 			'ownerCertificate' => $this->ownerCertificateFor(source: $source, grade: $grade),
 			'sourceUpdatedAt' => $source->getUpdatedAt()?->format(DateTime::ATOM),
 		];
-	}//end writeContext()
+	}//end sourceContext()
 
 	/**
 	 * The source owner's certificate for a caller who writes the source: the
@@ -277,12 +298,7 @@ class ShareWriteContext {
 			throw new InvalidArgumentException(message: 'Secret not found');
 		}
 
-		return [
-			'sourceSecretId' => null,
-			'effectiveGrade' => 'none',
-			'ownerCertificate' => null,
-			'sourceUpdatedAt' => null,
-		];
+		return self::NO_SOURCE;
 	}//end ownRowContext()
 
 	/**

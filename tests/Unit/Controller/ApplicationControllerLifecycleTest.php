@@ -184,6 +184,23 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	}//end testIndexListsWithTheCallersAreaAnswer()
 
 	/**
+	 * A search keeps the applications whose name contains it, ignoring case.
+	 *
+	 * @return void
+	 */
+	public function testIndexKeepsTheApplicationsWhoseNameMatchesTheSearch(): void {
+		$this->signIn(isAdmin: false);
+		$this->service->method('listForUser')
+			->willReturn([$this->application(name: 'CI runner'), $this->application(name: 'Backup agent')]);
+
+		$data = $this->controller->index(search: ' RUNNER ')->getData();
+
+		$this->assertCount(expectedCount: 1, haystack: $data);
+		$this->assertSame(expected: 'CI runner', actual: $data[0]['name']);
+		$this->assertCount(expectedCount: 2, haystack: $this->controller->index()->getData());
+	}//end testIndexKeepsTheApplicationsWhoseNameMatchesTheSearch()
+
+	/**
 	 * The pending queue answers 403 when the service refuses a non-admin.
 	 *
 	 * @return void
