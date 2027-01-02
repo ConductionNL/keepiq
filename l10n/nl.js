@@ -4184,7 +4184,6 @@ OC.L10N.register(
         "This card could not be moved.": "Deze kaart kon niet worden verplaatst.",
         "The move was cancelled.": "Het verplaatsen is geannuleerd.",
         "At most {max} links can be added": "Er kunnen maximaal {max} links worden toegevoegd",
-        "No access": "Geen toegang",
         "Add pasted link": "Geplakte link toevoegen",
         "Paste a link": "Plak een link",
         "Open in a new tab": "Openen in een nieuw tabblad",
