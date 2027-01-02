@@ -25,6 +25,11 @@
  */
 
 import {
+	parsePayload,
+	serializeCard,
+	serializeIdentity,
+} from '../cardIdentity/cardIdentity.js'
+import {
 	attachPasskeys,
 	attachTotp,
 	SECOND_PASSKEY_REASON,
@@ -287,6 +292,102 @@ function wifiFields(credential, title) {
 	}
 }
 
+/**
+ * A CXF card expiry as MM/YY. CXF writes `YYYY-MM`; a value already in
+ * MM/YY is kept, anything else reads as no expiry.
+ *
+ * @param {string} value The CXF expiry.
+ * @return {string} MM/YY, '' when unreadable.
+ */
+function cardExpiryOf(value) {
+	const iso = /^(\d{4})-(\d{2})$/.exec(value)
+	if (iso !== null) {
+		return `${iso[2]}/${iso[1].slice(-2)}`
+	}
+	return /^\d{2}\/\d{2}$/.test(value) ? value : ''
+}
+
+/**
+ * The CXF `YYYY-MM` of a card expiry stored as MM/YY.
+ *
+ * @param {string} expiry The stored expiry.
+ * @return {string} `YYYY-MM`, '' when the expiry is not MM/YY.
+ */
+function cardExpiryToCxf(expiry) {
+	const match = /^(\d{2})\/(\d{2})$/.exec(expiry)
+	return match === null ? '' : `20${match[2]}-${match[1]}`
+}
+
+/**
+ * Row fields of a credit-card credential: the cardholder, number, expiry,
+ * verification number and PIN go in the encrypted card payload.
+ *
+ * @param {object} credential The CXF credential entity.
+ * @param {string} title The parent item's title ('' when absent).
+ * @return {object} The row fields, without folder.
+ */
+function creditCardFields(credential, title) {
+	return {
+		name: title !== '' ? title : 'Payment card',
+		password: serializeCard({
+			number: fieldValue(credential.number),
+			expiry: cardExpiryOf(fieldValue(credential.expiryDate)),
+			cvv: fieldValue(credential.verificationNumber),
+			pin: fieldValue(credential.pin),
+			cardholder:
+				fieldValue(credential.fullName)
+				|| fieldValue(credential.cardholderName),
+		}),
+		type: 'card',
+	}
+}
+
+/** The identity document members kept as additional fields, by CXF field name. */
+const IDENTITY_DOCUMENT_MEMBERS = {
+	identificationNumber: 'documentNumber',
+	issuingCountry: 'issuingCountry',
+	issueDate: 'issueDate',
+	expiryDate: 'expiryDate',
+}
+
+/**
+ * Row fields of an identity-document credential: the holder's name goes in
+ * the encrypted identity payload (first word the first name, the rest the
+ * last name), the document number, issuing country and dates stay as
+ * additional fields.
+ *
+ * @param {object} credential The CXF credential entity.
+ * @param {string} title The parent item's title ('' when absent).
+ * @return {object} The row fields, without folder.
+ */
+function identityDocumentFields(credential, title) {
+	const [firstName, ...rest] = fieldValue(credential.fullName).trim().split(/\s+/)
+	const members = documentMembersOf(credential)
+	return {
+		name: title !== '' ? title : 'Identity document',
+		password: serializeIdentity({ firstName, lastName: rest.join(' ') }),
+		type: 'identity',
+		additionalFields: Object.keys(members).length > 0 ? members : null,
+	}
+}
+
+/**
+ * The identity document members of a CXF identity-document, left out when empty.
+ *
+ * @param {object} credential The CXF credential entity.
+ * @return {object} The additional fields, by member name.
+ */
+function documentMembersOf(credential) {
+	const members = {}
+	for (const [cxfName, member] of Object.entries(IDENTITY_DOCUMENT_MEMBERS)) {
+		const value = fieldValue(credential[cxfName])
+		if (value !== '') {
+			members[member] = value
+		}
+	}
+	return members
+}
+
 /** The row fields of each supported CXF credential type. */
 const CREDENTIAL_FIELDS = new Map([
 	['basic-auth', loginFields],
@@ -296,6 +397,8 @@ const CREDENTIAL_FIELDS = new Map([
 	['api-key', apiKeyFields],
 	['ssh-key', sshKeyFields],
 	['wifi', wifiFields],
+	['credit-card', creditCardFields],
+	['identity-document', identityDocumentFields],
 ])
 
 /**
@@ -784,6 +887,85 @@ function memberText(row, name) {
 }
 
 /**
+ * The CXF credit-card entity of a card row, or null when its payload cannot be read.
+ *
+ * @param {object} row The serialized secret.
+ * @param {Array<string>} unmapped The unmapped-item report (appended to).
+ * @return {object|null}
+ */
+function creditCardCredential(row, unmapped) {
+	const card = readPayload(row, { kind: 'card', unmapped })
+	if (card === null) {
+		return null
+	}
+	return cxfEntity('credit-card', [
+		['number', card.number, 'string'],
+		['fullName', card.cardholder, 'string'],
+		['expiryDate', cardExpiryToCxf(card.expiry ?? ''), 'string'],
+		['verificationNumber', card.cvv, 'concealed-string'],
+		['pin', card.pin, 'concealed-string'],
+	])
+}
+
+/**
+ * The CXF identity-document entity of an identity row, or null when its payload cannot be read.
+ *
+ * @param {object} row The serialized secret.
+ * @param {Array<string>} unmapped The unmapped-item report (appended to).
+ * @return {object|null}
+ */
+function identityDocumentCredential(row, unmapped) {
+	const identity = readPayload(row, { kind: 'identity', unmapped })
+	if (identity === null) {
+		return null
+	}
+	const fullName = [identity.firstName, identity.lastName]
+		.filter(Boolean)
+		.join(' ')
+	const members = Object.entries(IDENTITY_DOCUMENT_MEMBERS).map(
+		([cxfName, member]) => [cxfName, memberText(row, member), 'string'],
+	)
+	return cxfEntity('identity-document', [
+		['fullName', fullName, 'string'],
+		...members,
+	])
+}
+
+/**
+ * The decrypted card or identity payload of a row, or null (reported as unmapped) when unreadable.
+ *
+ * @param {object} row The serialized secret.
+ * @param {{kind: string, unmapped: Array<string>}} context The payload kind and the unmapped-item report.
+ * @return {object|null}
+ */
+function readPayload(row, context) {
+	const payload = parsePayload(row.password ?? '')
+	if (payload === null) {
+		context.unmapped.push(
+			`${row.name}: stored ${context.kind} is not readable — not exported`,
+		)
+	}
+	return payload
+}
+
+/**
+ * A CXF entity of the given type holding each non-empty field.
+ *
+ * @param {string} type The CXF credential type.
+ * @param {Array<[string, *, string]>} fields The CXF name, the value and the CXF field type.
+ * @return {object}
+ */
+function cxfEntity(type, fields) {
+	const entity = { type }
+	for (const [name, value, fieldType] of fields) {
+		if (typeof value === 'string' && value !== '') {
+			entity[name] = { fieldType, value }
+		}
+	}
+	return entity
+}
+
+/**
  * A certificate row: it has no CXF entity.
  *
  * @param {object} row The serialized secret.
@@ -807,6 +989,8 @@ const ROW_CREDENTIALS = new Map([
 	['api_key', apiKeyCredential],
 	['ssh_key', sshKeyCredential],
 	['certificate', certificateCredential],
+	['card', creditCardCredential],
+	['identity', identityDocumentCredential],
 ])
 
 /**
@@ -839,6 +1023,8 @@ const TYPE_NAMES = new Set([
 	'database',
 	'totp',
 	'passkey',
+	'card',
+	'identity',
 ])
 
 /**
@@ -868,9 +1054,7 @@ export function buildCxfDocument(serializedSecrets, options = {}) {
 		// The SSH key entity carries the public key itself.
 		const custom = customFieldsCredential(
 			row.additionalFields,
-			credential.type === 'ssh-key'
-				? [SSH_PUBLIC_KEY_MEMBER, SSH_FINGERPRINT_MEMBER]
-				: [],
+			usedMembers(credential),
 			typeName,
 		)
 		items.push({
@@ -890,6 +1074,23 @@ export function buildCxfDocument(serializedSecrets, options = {}) {
 		unmapped,
 		itemCount: items.length,
 	}
+}
+
+/**
+ * The additional fields a credential already carries itself, so the
+ * custom-fields entity leaves them out.
+ *
+ * @param {object} credential The CXF credential entity.
+ * @return {Array<string>} The member names.
+ */
+function usedMembers(credential) {
+	if (credential.type === 'ssh-key') {
+		return [SSH_PUBLIC_KEY_MEMBER, SSH_FINGERPRINT_MEMBER]
+	}
+	if (credential.type === 'identity-document') {
+		return Object.values(IDENTITY_DOCUMENT_MEMBERS)
+	}
+	return []
 }
 
 /**
