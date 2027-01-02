@@ -79,6 +79,8 @@ unlock:
   submit: Deblocare
   pin: PIN
   useMasterPassword: Folosire parolă principală
+  approveFromDevice: "Aprobă de pe alt dispozitiv"
+  approvalWaiting: "Aprobă acest browser în Keepiq acolo unde ești conectat. Se așteaptă…"
 
 logInAgain:
   submit: Autentificare

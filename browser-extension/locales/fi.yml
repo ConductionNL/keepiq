@@ -79,6 +79,8 @@ unlock:
   submit: Avaa lukitus
   pin: PIN-koodi
   useMasterPassword: Käytä pääsalasanaa
+  approveFromDevice: "Hyväksy toiselta laitteelta"
+  approvalWaiting: "Hyväksy tämä selain Keepiqissä, jossa olet kirjautuneena. Odotetaan…"
 
 logInAgain:
   submit: Kirjaudu

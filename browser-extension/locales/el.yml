@@ -79,6 +79,8 @@ unlock:
   submit: Ξεκλείδωμα
   pin: PIN
   useMasterPassword: Χρήση κύριου κωδικού πρόσβασης
+  approveFromDevice: "Έγκριση από άλλη συσκευή"
+  approvalWaiting: "Εγκρίνετε αυτό το πρόγραμμα περιήγησης στο Keepiq όπου είστε συνδεδεμένοι. Αναμονή…"
 
 logInAgain:
   submit: Σύνδεση

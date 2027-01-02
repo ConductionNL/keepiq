@@ -79,6 +79,8 @@ unlock:
   submit: Ontgrendelen
   pin: Pincode
   useMasterPassword: Hoofdwachtwoord gebruiken
+  approveFromDevice: "Goedkeuren vanaf een ander apparaat"
+  approvalWaiting: "Keur deze browser goed in Keepiq waar je bent aangemeld. Wachten…"
 
 logInAgain:
   submit: Inloggen

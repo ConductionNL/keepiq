@@ -79,6 +79,8 @@ unlock:
   submit: Lås op
   pin: PIN
   useMasterPassword: Brug hovedadgangskode
+  approveFromDevice: "Godkend fra en anden enhed"
+  approvalWaiting: "Godkend denne browser i Keepiq, hvor du er logget ind. Venter…"
 
 logInAgain:
   submit: Log ind
