@@ -10,6 +10,7 @@ import { verifyCredentials } from '@/src/accounts/verify'
 import { readLastTab } from '@/src/background/requests'
 import { Failure } from '@/src/failure'
 import type { AccountSummary, NoticeCode, PopupScreen, PopupState, PopupToBackground, Result } from '@/src/messages'
+import { supportedKeepiq } from '@/src/api/keepiq-version'
 import { enforce, syncAlarm, touch } from '@/src/vault/timeout'
 import { hasPin, hasSeal } from '@/src/vault/pin'
 import { refreshPolicy, sync } from '@/src/vault/sync'
@@ -38,6 +39,7 @@ async function accountSummary(account: AccountRecord, activeId: string | null): 
 		pin,
 		pinAfterRestart: !pin && await hasSeal(account.id),
 		passkeyUnlock: account.passkeyUnlock === true,
+		serverOutdated: Boolean(account.keepiqVersion) && !supportedKeepiq(account.keepiqVersion),
 	}
 }
 
