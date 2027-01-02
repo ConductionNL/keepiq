@@ -159,6 +159,7 @@ class SecretService implements SecretServiceInterface {
 	 *                                                without it a delete is refused
 	 * @param PrivilegedCopyGate|null $privilegedGate Withholds a privileged copy outside its approved window
 	 * @param BrokerMintRecorder|null $brokerMints Stores a broker mint's notAfter and who it was minted for
+	 * @param TeamFolderSecretExit|null $teamFolderExit Revokes a team folder's copies of a secret moved out of it
 	 *
 	 * @return void
 	 */
@@ -190,6 +191,7 @@ class SecretService implements SecretServiceInterface {
 		private ?SecretDeleteCascade $deleteCascade = null,
 		private ?PrivilegedCopyGate $privilegedGate = null,
 		private ?BrokerMintRecorder $brokerMints = null,
+		private ?TeamFolderSecretExit $teamFolderExit = null,
 	) {
 	}//end __construct()
 
@@ -1298,6 +1300,7 @@ class SecretService implements SecretServiceInterface {
 		$folderId = $this->nullableString(value: $run->data['folderId']);
 		if ($folderId !== $run->secret->getFolderId()) {
 			$this->requireFolderOwnedBy(folderId: $folderId, userId: $run->userId);
+			$this->teamFolderExit?->leave(oldFolderId: $run->secret->getFolderId(), newFolderId: $folderId, secretId: (string)$run->secret->getId());
 		}
 
 		$run->secret->setFolderId($folderId);
