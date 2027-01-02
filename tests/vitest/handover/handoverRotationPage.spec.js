@@ -76,6 +76,7 @@ describe('the HandoverRotation page', () => {
 		}
 		expect(action('target-step').visibleWhen.all).toContainEqual({ field: 'targetDone', op: 'eq', value: false })
 		expect(action('continue-handover').visibleWhen.all).toContainEqual({ field: 'targetDone', op: 'eq', value: true })
+		expect(action('continue-handover').visibleWhen.all).toContainEqual({ field: 'state', op: 'in', value: ['open', 'in_progress'] })
 		const dateConditions = page.config.headerActions
 			.flatMap((entry) => entry.visibleWhen?.all ?? [])
 			.filter((condition) => ['stepVaultAt', 'stepTargetAt'].includes(condition.field))

@@ -908,6 +908,14 @@
 						"visibleWhen": {
 							"all": [
 								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
 									"field": "targetDone",
 									"op": "eq",
 									"value": true
