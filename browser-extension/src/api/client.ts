@@ -41,16 +41,36 @@ export function setUnauthorizedHandler(handler: (accountId: string) => Promise<v
 
 export type Client = ReturnType<typeof createClient>
 
+/** The header the pickup carries the request secret in, as the server reads it. */
+export const REQUEST_SECRET_HEADER = 'X-Keepiq-Request-Secret'
+
+export interface DeviceApprovalRequest {
+	publicKey: string
+	deviceLabel: string
+}
+
+export interface DeviceApprovalCreated {
+	id: string
+	requestSecret: string
+	expiresAt?: string
+}
+
+export interface DeviceApprovalState {
+	status: string
+	sealedUnlockKey?: string
+}
+
 export function createClient(account: ClientAccount) {
 	const keepiqBase = `${account.serverUrl}/index.php/apps/keepiq`
 
-	async function send(url: string, init: { method?: string; body?: unknown; accept?: string } = {}): Promise<Response> {
+	async function send(url: string, init: { method?: string; body?: unknown; accept?: string; headers?: Record<string, string> } = {}): Promise<Response> {
 		if (account.appPassword === null) throw new SessionRevoked()
 		const headers: Record<string, string> = {
 			// btoa only takes Latin-1, and uids and app passwords may not be.
 			Authorization: `Basic ${toBase64(new TextEncoder().encode(`${account.loginName}:${account.appPassword}`))}`,
 			'OCS-APIRequest': 'true',
 			Accept: init.accept ?? 'application/json',
+			...init.headers,
 		}
 		if (init.body !== undefined) headers['Content-Type'] = 'application/json'
 		let response: Response
@@ -71,8 +91,8 @@ export function createClient(account: ClientAccount) {
 		return response
 	}
 
-	async function keepiq<T>(method: string, path: string, body?: unknown): Promise<T> {
-		const response = await send(`${keepiqBase}${path}`, { method, body })
+	async function keepiq<T>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+		const response = await send(`${keepiqBase}${path}`, { method, body, headers })
 		const json: unknown = await response.json().catch(() => undefined)
 		if (response.ok) return json as T
 		const message = typeof (json as { message?: unknown })?.message === 'string'
@@ -89,6 +109,19 @@ export function createClient(account: ClientAccount) {
 
 	return {
 		keepiq,
+
+		/** Ask for a device approval with this request's one-time public key. */
+		async requestDeviceApproval(request: DeviceApprovalRequest): Promise<DeviceApprovalCreated> {
+			const created = await keepiq<Partial<DeviceApprovalCreated>>('POST', '/api/v1/device-approvals', { ...request, clientKind: 'extension' })
+			if (typeof created?.id !== 'string' || typeof created.requestSecret !== 'string') throw new ApiError(200, 'Unexpected device approval response')
+			return created as DeviceApprovalCreated
+		},
+
+		/** The request's state; an approved one carries the sealed unlock key, once. */
+		async fetchDeviceApproval(id: string, requestSecret: string): Promise<DeviceApprovalState> {
+			const state = await keepiq<Partial<DeviceApprovalState>>('GET', `/api/v1/device-approvals/${encodeURIComponent(id)}`, undefined, { [REQUEST_SECRET_HEADER]: requestSecret })
+			return { status: typeof state?.status === 'string' ? state.status : 'pending', sealedUnlockKey: typeof state?.sealedUnlockKey === 'string' ? state.sealedUnlockKey : undefined }
+		},
 
 		async listSuites(): Promise<SuiteRow[]> {
 			const rows = await keepiq<unknown>('GET', '/api/v1/suites')
