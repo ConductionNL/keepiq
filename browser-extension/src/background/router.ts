@@ -14,6 +14,7 @@ import { enforce, syncAlarm, touch } from '@/src/vault/timeout'
 import { hasPin, hasSeal } from '@/src/vault/pin'
 import { refreshPolicy, sync } from '@/src/vault/sync'
 import { checkSuite, lock, lockAll, unlock } from '@/src/vault/unlock'
+import { forgetApproval, pollApproval, requestApproval } from '@/src/vault/device-approval'
 
 const SCREENS: Record<AccountSummary['status'], PopupScreen> = { logged_out: 'reauthenticate', locked: 'unlock', unlocked: 'unlocked' }
 
@@ -179,8 +180,17 @@ const ACTIONS: { [K in PopupToBackground['kind']]: (message: PopupMessage<K>) =>
 		// Not awaited: the vault shows the cached snapshot while this runs.
 		void sync(message.accountId, 'full')
 	},
-	'vault.lock': (message) => lock(message.accountId),
+	'vault.lock': (message) => {
+		forgetApproval(message.accountId)
+		return lock(message.accountId)
+	},
 	'vault.lockAll': () => lockAll(),
+	'vault.approvalRequest': async (message) => {
+		await requestApproval(message.accountId, message.deviceLabel)
+	},
+	'vault.approvalPoll': async (message) => {
+		if (await pollApproval(message.accountId) === 'unlocked') void sync(message.accountId, 'full')
+	},
 }
 
 async function perform(message: PopupToBackground): Promise<void> {

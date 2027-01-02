@@ -636,12 +636,16 @@ export type PopupToBackground =
 	| { kind: 'vault.unlock'; accountId: string; method: UnlockMethod }
 	| { kind: 'vault.lock'; accountId: string }
 	| { kind: 'vault.lockAll' }
+	/** Unlock through approval from the unlocked web app (new-device-approval); an approval unlocks on the poll that finds it. */
+	| { kind: 'vault.approvalRequest'; accountId: string; deviceLabel: string }
+	| { kind: 'vault.approvalPoll'; accountId: string }
 	/** `passive`: the popup reacting to the background, which must not count as interaction. */
 	| { kind: 'vault.status'; passive?: boolean }
 
 export const POPUP_MESSAGE_KINDS = kindSet<PopupToBackground['kind']>({
 	'accounts.list': true, 'accounts.add': true, 'accounts.loginFlow': true, 'accounts.reauthenticate': true, 'accounts.remove': true, 'accounts.removeAll': true,
 	'accounts.switch': true, 'vault.unlock': true, 'vault.lock': true, 'vault.lockAll': true, 'vault.status': true,
+	'vault.approvalRequest': true, 'vault.approvalPoll': true,
 })
 
 export type PopupTab = 'vault' | 'generator' | 'send' | 'settings'
