@@ -94,7 +94,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 			$class = \Doctrine\DBAL\Schema\Table::class;
 		}
 
-		$mock = $this->createMock($class);
+		$mock = $this->createStub($class);
 		$mock->method('hasIndex')->willReturnCallback(
 			static fn (string $name): bool => ($hasIndex[$name] ?? false)
 		);
@@ -119,7 +119,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 			$columnClass = \Doctrine\DBAL\Schema\Column::class;
 		}
 
-		$column = $this->createMock($columnClass);
+		$column = $this->createStub($columnClass);
 		$mock->method('addColumn')->willReturnCallback(
 			function (string $name) use ($column): object {
 				$this->recorded['columns'][] = $name;
@@ -139,12 +139,12 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 	 * @return ISchemaWrapper|null
 	 */
 	private function changeSchema(array $hasIndex, array $hasColumn = []): ?ISchemaWrapper {
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(true);
 		$schema->method('getTable')->willReturn($this->table($hasIndex, $hasColumn));
 
-		return (new Version001015Date20261021120000($this->createMock(IDBConnection::class)))
-			->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+		return (new Version001015Date20261021120000($this->createStub(IDBConnection::class)))
+			->changeSchema($this->createStub(IOutput::class), static fn () => $schema, []);
 	}
 
 	/**
@@ -153,12 +153,12 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 	 * @return void
 	 */
 	private function preSchemaChange(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string|\Stringable $message, array $context = []): void {
 			$this->logged[] = (string)$message;
 		});
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 
 		(new Version001015Date20261021120000($db, $logger))
@@ -171,7 +171,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function outputDouble(): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});
@@ -187,7 +187,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function tableSchema(bool $hasColumn): ISchemaWrapper {
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(true);
 		$schema->method('getTable')->willReturn($this->table([], ['quarantined_at' => $hasColumn]));
 		return $schema;
@@ -207,7 +207,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 			'whereCol' => null,
 			'params' => [],
 		];
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		foreach (['select', 'having', 'orderBy', 'addOrderBy', 'setMaxResults', 'where', 'andWhere'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
@@ -230,7 +230,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 			return ':p' . count($state->params);
 		});
 
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(function (string $column) use ($state): string {
 			$state->whereCol = $column;
 			return 'eq';
@@ -238,8 +238,8 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 		$expr->method('gt')->willReturn('gt');
 		$qb->method('expr')->willReturn($expr);
 
-		$func = $this->createMock(IFunctionBuilder::class);
-		$func->method('count')->willReturn($this->createMock(IQueryFunction::class));
+		$func = $this->createStub(IFunctionBuilder::class);
+		$func->method('count')->willReturn($this->createStub(IQueryFunction::class));
 		$qb->method('func')->willReturn($func);
 
 		$qb->method('executeQuery')->willReturnCallback(fn (): IResult => $this->answer(state: $state));
@@ -301,7 +301,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 			}
 		}//end if
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		return $result;
 	}
@@ -450,11 +450,11 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostSchemaChangeRunsTheQuarantineScan(): void {
-		$output  = $this->createMock(IOutput::class);
+		$output  = $this->createStub(IOutput::class);
 		$scanner = $this->createMock(ShareQuarantineScanner::class);
 		$scanner->expects($this->once())->method('run')->with($output)->willReturn(false);
 
-		(new Version001015Date20261021120000($this->createMock(IDBConnection::class), null, $scanner))
+		(new Version001015Date20261021120000($this->createStub(IDBConnection::class), null, $scanner))
 			->postSchemaChange($output, fn () => $this->tableSchema(true), []);
 	}
 
@@ -468,7 +468,7 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains('ShareQuarantineScanJob'));
 
-		(new Version001015Date20261021120000($this->createMock(IDBConnection::class), null, null))
+		(new Version001015Date20261021120000($this->createStub(IDBConnection::class), null, null))
 			->postSchemaChange($output, fn () => $this->tableSchema(true), []);
 	}
 
@@ -482,8 +482,8 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 		$scanner = $this->createMock(ShareQuarantineScanner::class);
 		$scanner->expects($this->never())->method('run');
 
-		(new Version001015Date20261021120000($this->createMock(IDBConnection::class), null, $scanner))
-			->postSchemaChange($this->createMock(IOutput::class), fn () => $this->tableSchema(false), []);
+		(new Version001015Date20261021120000($this->createStub(IDBConnection::class), null, $scanner))
+			->postSchemaChange($this->createStub(IOutput::class), fn () => $this->tableSchema(false), []);
 	}
 
 	/**
@@ -538,10 +538,10 @@ class ShareTargetCopyUniqueMigrationTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 
-		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema = $this->createStub(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(false);
 
 		(new Version001015Date20261021120000($db))
-			->preSchemaChange($this->createMock(IOutput::class), static fn () => $schema, []);
+			->preSchemaChange($this->createStub(IOutput::class), static fn () => $schema, []);
 	}
 }

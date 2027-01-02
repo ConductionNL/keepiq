@@ -29,11 +29,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the GDPR metadata + account-deletion endpoints.
  */
+#[AllowMockObjectsWithoutExpectations]
 class GdprControllerTest extends TestCase {
 	/**
 	 * Build the controller + collaborators.
@@ -46,11 +48,11 @@ class GdprControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$gdpr = $this->createMock(GdprService::class);
 		$deletion = $this->createMock(AccountDeletionService::class);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$session->method('getUser')->willReturn($user);
 		} else {
@@ -69,7 +71,7 @@ class GdprControllerTest extends TestCase {
 	 */
 	public function testMetadataSelfScopedAndEmitsEvent(): void {
 		[$controller, $request, $gdpr, , $dispatcher] = $this->build('alice');
-		$request->method('getParam')->with('includesVault', 'false')->willReturn('true');
+		$request->method('getParam')->willReturnMap([['includesVault', 'false', 'true']]);
 		$gdpr->expects($this->once())->method('collectMetadata')->with('alice')->willReturn(['format' => 'x']);
 
 		$dispatcher->expects($this->once())
@@ -98,7 +100,7 @@ class GdprControllerTest extends TestCase {
 	 */
 	public function testDeleteRequiresConfirmationPhrase(): void {
 		[$controller, $request, , $deletion] = $this->build('alice');
-		$request->method('getParam')->with('confirmation', '')->willReturn('nope');
+		$request->method('getParam')->willReturnMap([['confirmation', '', 'nope']]);
 		$deletion->expects($this->never())->method('deleteAllFor');
 
 		$response = $controller->deleteAccountData();
@@ -126,7 +128,7 @@ class GdprControllerTest extends TestCase {
 
 	public function testDeleteRunsCascadeWithCorrectPhrase(): void {
 		[$controller, $request, , $deletion] = $this->build('alice');
-		$request->method('getParam')->with('confirmation', '')->willReturn(GdprController::CONFIRMATION_PHRASE);
+		$request->method('getParam')->willReturnMap([['confirmation', '', GdprController::CONFIRMATION_PHRASE]]);
 
 		$report = new DeletionReport();
 		$report->secretsDeleted = 5;

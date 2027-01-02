@@ -139,6 +139,11 @@ export async function deleteUsers(
 /**
  * A fresh browser context, signed in as the account.
  *
+ * The first-visit support dialog is settled before the first page loads, as
+ * global-setup.ts does for the admin: it is an `aria-modal` overlay that
+ * takes clicks and `getByRole('dialog')` from whatever the spec opens next.
+ * The walkthrough is left alone, because its own spec signs in through here.
+ *
  * @param browser The Playwright browser.
  * @param user The account.
  * @return The context and its first page.
@@ -150,6 +155,13 @@ export async function signedInContext(
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 		viewport: { width: 1600, height: 1000 },
+	})
+	await context.addInitScript(() => {
+		try {
+			window.localStorage.setItem('cn-support-dialog-shown:keepiq', '1')
+		} catch {
+			// Site data blocked: the dialog then shows, and the spec says so.
+		}
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/login', { waitUntil: 'domcontentloaded' })

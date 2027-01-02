@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Search;
 
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Search\SecretSearchProvider;
@@ -26,9 +27,11 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,32 +40,34 @@ use PHPUnit\Framework\TestCase;
  * subline, a path deep link into the SPA).
  */
 #[CoversClass(SecretSearchProvider::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(Secret::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretSearchProviderTest extends TestCase {
 	private SecretMapper&MockObject $mapper;
-	private IURLGenerator&MockObject $urlGenerator;
+	private IURLGenerator&Stub $urlGenerator;
 	private SecretSearchProvider $provider;
 
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
-		$this->urlGenerator = $this->createMock(IURLGenerator::class);
-		$l10n = $this->createMock(IL10N::class);
+		$this->urlGenerator = $this->createStub(IURLGenerator::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
-		$this->urlGenerator->method('linkToRouteAbsolute')->with('keepiq.dashboard.page')->willReturn('https://cloud/apps/keepiq/');
-		$this->urlGenerator->method('imagePath')->with('keepiq', 'app.svg')->willReturn('/apps/keepiq/img/app.svg');
+		$this->urlGenerator->method('linkToRouteAbsolute')->willReturnMap([['keepiq.dashboard.page', 'https://cloud/apps/keepiq/']]);
+		$this->urlGenerator->method('imagePath')->willReturnMap([['keepiq', 'app.svg', '/apps/keepiq/img/app.svg']]);
 
 		$this->provider = new SecretSearchProvider(mapper: $this->mapper, urlGenerator: $this->urlGenerator, l10n: $l10n);
 	}
 
 	private function query(string $term): ISearchQuery {
-		$query = $this->createMock(ISearchQuery::class);
+		$query = $this->createStub(ISearchQuery::class);
 		$query->method('getTerm')->willReturn($term);
 
 		return $query;
 	}
 
 	private function user(): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
 		return $user;

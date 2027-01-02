@@ -19,18 +19,22 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\SecretTag;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * SecretTagMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\SecretTagMapper
- * @uses   \OCA\Keepiq\Db\SecretTag
  */
+#[CoversClass(SecretTagMapper::class)]
+#[UsesClass(SecretTag::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretTagMapperTest extends TestCase {
 	use RecordingDatabase;
 

@@ -37,7 +37,7 @@ The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON 
 
 ### Requirement: Passwork vaults stay separate and can become team folders
 
-The Passwork importer MUST key each vault by its Passwork id, not by its name: two vaults with the same name MUST land in two separate top-level folders, the second and later ones named with a ` (2)`, ` (3)` suffix in export order. The import wizard MUST offer, for a Passwork export, the option "Import each Passwork vault as a team folder", on by default. With the option on, each vault's top-level folder MUST be shared as a team folder (team-folder-sharing) with the importing user as its owner, and the wizard MUST let the user pick Nextcloud users and groups as members per vault before the commit; a vault with no members picked MUST still become a team folder with only its owner. Sharing MUST use the existing team folder fan-out (per-recipient RSA copies, ADR-003), never a shared symmetric key, and MUST happen after the items are created, so a failed share leaves the imported items in the owner's folder. The JSON export carries no vault permissions; when the Passwork sync (passwork-sync) is configured and can read a vault's members, the wizard MAY prefill that vault's members from it, and the user MUST still confirm them. With the option off, the vaults MUST be plain private folders of the importing user, still kept separate.
+The Passwork importer MUST key each vault by its Passwork id, not by its name: two vaults with the same name MUST land in two separate top-level folders, the second and later ones named with a ` (2)`, ` (3)` suffix in export order. The import wizard MUST offer, for a Passwork export, the option "Import each Passwork vault as a team folder", on by default. With the option on, each vault's top-level folder MUST be shared as a team folder (team-folder-sharing) with the importing user as its owner, and the wizard MUST let the user pick Nextcloud users and groups as members per vault before the commit; a vault with no members picked MUST still become a team folder with only its owner. Sharing MUST use the existing team folder fan-out (per-recipient RSA copies, ADR-003), never a shared symmetric key, and MUST happen after the items are created, so a failed share leaves the imported items in the owner's folder. The JSON export carries no vault permissions; when the Passwork sync (passwork-sync) is configured and can read a vault's members, the wizard MAY prefill that vault's members from it, and the user MUST still confirm them. With the option on, each vault MUST be shown as a named row with a destination: the team folder the importer can write to whose name matches the vault's, else a new team folder named after the vault; the importer MUST be able to change any row to another existing team folder, a new team folder with a name of their own, or no team folder, and the wizard MUST NOT let two rows land in one place without the importer confirming it (keepiq#2962). With the option off, the vaults MUST be plain private folders of the importing user, still kept separate.
 
 #### Scenario: Two vaults with the same name stay separate
 @e2e exclude Pure parser mapping; covered by tests/vitest/import-passwork-json.spec.js 'keeps two same-named vaults apart' (vitest).
@@ -61,3 +61,42 @@ The Passwork importer MUST key each vault by its Passwork id, not by its name: t
 #### Scenario: The option off imports private folders
 - **WHEN** the user switches the option off and commits
 - **THEN** every vault MUST be a private folder of the importing user, and same-named vaults MUST still be separate
+
+#### Scenario: Every vault is a named row
+- **GIVEN** a Passwork export with the vaults `Algemeen` and `Backoffice`
+- **WHEN** the wizard reaches the folders step with "Import each Passwork vault as a team folder" on
+- **THEN** the step MUST show a table with one row per vault: the vault name, its number of passwords, the destination and the members
+- **AND** no control MUST be shown without the name of the vault it belongs to
+
+#### Scenario: A vault is matched to an existing team folder by name
+- **GIVEN** the importer can write to a team folder named `Algemeen`
+- **WHEN** the step opens
+- **THEN** the row for `Algemeen` MUST propose "Existing: Algemeen" and show that folder's current members, read-only
+
+#### Scenario: A vault without a match proposes a new team folder
+- **GIVEN** no team folder is named `Backoffice`
+- **WHEN** the step opens
+- **THEN** the row for `Backoffice` MUST propose "New: Backoffice", with the name editable and a member picker (users and groups)
+
+#### Scenario: The proposal can be changed
+- **GIVEN** any row
+- **WHEN** the importer opens its destination
+- **THEN** they MUST be able to pick another existing team folder, switch to a new one with a name of their own, or choose not to share the vault (it stays a folder in their own vault)
+
+#### Scenario: Two vaults cannot silently land in one place
+- **GIVEN** two rows that point at the same existing team folder, or two new rows with the same name
+- **WHEN** the importer goes on
+- **THEN** the step MUST say which rows collide and ask to confirm the merge or change one
+
+#### Scenario: Two new team folders with the same name become one
+- **GIVEN** two rows whose destination is a new team folder with the same name, and the importer confirmed the merge
+- **WHEN** the import commits
+- **THEN** the first vault MUST be shared as the team folder with its picked members, and the second vault's items and sub-folders MUST move into that team folder, so no two team folders carry one name
+- **AND** the summary MUST count one new team folder and list the second vault as placed in it (keepiq#3000)
+- **AND** if the second vault's items cannot move, the summary MUST list that vault as failed and its items stay where they are
+
+#### Scenario: The commit follows the rows
+- **GIVEN** the rows as confirmed
+- **WHEN** the import commits
+- **THEN** the items of a vault matched to an existing team folder MUST be created in that team folder, a new team folder MUST be created and shared with its picked members
+- **AND** the summary MUST list per vault where it went and which failed

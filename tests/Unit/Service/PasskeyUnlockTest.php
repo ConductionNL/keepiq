@@ -24,26 +24,26 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\EnrolmentProof;
-use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\EnrolmentProof;
+use OCA\Keepiq\Service\ExtensionCeremonySteps;
+use OCA\Keepiq\Service\ExtensionPasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyService;
 use OCA\Keepiq\Service\PasskeyUnlockCeremony;
-use OCA\Keepiq\Service\ExtensionCeremonySteps;
-use OCA\Keepiq\Service\ExtensionPasskeyCeremony;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCA\Keepiq\Tests\Support\WebAuthnFixture;
-use OCP\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\ISession;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -96,11 +96,11 @@ class PasskeyUnlockTest extends TestCase {
 			$this->markTestSkipped('Needs the WebAuthn library from the Nextcloud server (3rdparty)');
 		}
 
-		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createMock(originalClassName: IAppConfig::class))));
+		$this->verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: new TrustedExtensionOrigins(appConfig: $this->createStub(IAppConfig::class))));
 		$this->passkey = new WebAuthnFixture();
 		$this->credential = $this->enrolled(passkey: $this->passkey);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = $this->service(credentials: [$this->credential]);
 	}//end setUp()
 
@@ -144,7 +144,7 @@ class PasskeyUnlockTest extends TestCase {
 	 * @return PasskeyService
 	 */
 	private function service(array $credentials): PasskeyService {
-		$session = $this->createMock(originalClassName: ISession::class);
+		$session = $this->createStub(ISession::class);
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->session[$key] = $value;
 		});
@@ -152,14 +152,14 @@ class PasskeyUnlockTest extends TestCase {
 		$session->method('remove')->willReturnCallback(function (string $key): void {
 			unset($this->session[$key]);
 		});
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$challenges = new PasskeyChallengeStore(session: $session, timeFactory: $clock);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getServerHost')->willReturn(WebAuthnFixture::RP_ID . ':443');
 
-		$mapper = $this->createMock(originalClassName: PasskeyMapper::class);
+		$mapper = $this->createMock(PasskeyMapper::class);
 		$mapper->method('findActiveByOwner')->willReturn($credentials);
 		$mapper->method('update')->willReturnCallback(function (PasskeyCredential $credential): PasskeyCredential {
 			$this->updated[] = $credential;
@@ -169,7 +169,7 @@ class PasskeyUnlockTest extends TestCase {
 
 		$suite = new EncryptionSuite();
 		$suite->setUnlockKeyEpoch(3);
-		$suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
 		$enrolment = new PasskeyEnrolmentCeremony(challenges: $challenges, verifier: $this->verifier, request: $request, logger: $this->logger);
@@ -184,7 +184,7 @@ class PasskeyUnlockTest extends TestCase {
 				enrolment: $enrolment,
 				logger: $this->logger,
 			),
-			extension: $this->createMock(originalClassName: ExtensionPasskeyCeremony::class),
+			extension: $this->createStub(ExtensionPasskeyCeremony::class),
 		);
 	}//end service()
 

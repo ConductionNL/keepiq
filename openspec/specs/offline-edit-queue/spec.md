@@ -16,6 +16,7 @@ When the administrator setting `offline_edits_enabled` is true and the vault is 
 
 #### Scenario: A field worker rotates a password with no signal
 
+@e2e tests/e2e/workflows/share-save.spec.ts
 - **GIVEN** a vault owner reading their vault offline with offline edits enabled
 - **WHEN** they edit the password of the secret "Pump station router" in the secret list at /secrets and save
 - **THEN** the secret MUST show the new value marked "Not synced yet"
@@ -23,6 +24,7 @@ When the administrator setting `offline_edits_enabled` is true and the vault is 
 
 #### Scenario: Offline edits disabled keeps the cache read-only
 
+@e2e tests/e2e/workflows/share-save.spec.ts
 - **GIVEN** offline edits are disabled by the administrator
 - **WHEN** a vault owner reading offline tries to edit a secret
 - **THEN** the action MUST be prevented with an explanation that Keepiq is read-only offline
@@ -40,6 +42,7 @@ The web app MUST keep sharing, unsharing, link shares, sends, team-folder member
 
 #### Scenario: Share is disabled offline
 
+@e2e tests/e2e/workflows/share-save.spec.ts
 - **GIVEN** a vault owner reading offline with offline edits enabled
 - **WHEN** they open the share dialog for a secret
 - **THEN** the share action MUST be disabled with an explanation that sharing needs a connection
@@ -143,6 +146,7 @@ The system MUST provide an admin setting `offline_edits_enabled`, default false,
 
 #### Scenario: Administrator enables offline edits
 
+@e2e tests/e2e/workflows/share-save.spec.ts
 - **GIVEN** an administrator on the offline cache section of the Keepiq admin settings
 - **WHEN** they turn on offline edits and a user next syncs online
 - **THEN** the offline manifest MUST report `offlineEditsEnabled` true and the user's offline view MUST allow edits
@@ -153,6 +157,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 
 #### Scenario: A shared secret edited offline reaches every copy
 
+@e2e tests/e2e/workflows/share-save.spec.ts
 - **GIVEN** an owner who changed the password of a shared secret offline
 - **WHEN** the owner reconnects and unlocks
 - **THEN** the replay MUST save the owner's row and every copy in one share-save, or save nothing

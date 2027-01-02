@@ -63,12 +63,7 @@ class SiemAuditTrail {
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
 	 */
 	public function recordSinkCreated(string $actorId, string $sinkId, string $type): void {
-		$this->dispatch(
-			actorId: $actorId,
-			eventType: AuditEventTypes::SIEM_SINK_CREATED,
-			sinkId: $sinkId,
-			extra: ['type' => $type],
-		);
+		$this->dispatch(actorId: $actorId, event: ['eventType' => AuditEventTypes::SIEM_SINK_CREATED, 'sinkId' => $sinkId, 'type' => $type]);
 	}//end recordSinkCreated()
 
 	/**
@@ -83,13 +78,13 @@ class SiemAuditTrail {
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
 	 */
 	public function recordSinkUpdated(string $actorId, string $sinkId, string $type = ''): void {
-		$extra = [];
+		$event = ['eventType' => AuditEventTypes::SIEM_SINK_UPDATED, 'sinkId' => $sinkId];
 		if ($type !== '') {
 			// The connector type is an identifier; the credential never is.
-			$extra['type'] = $type;
+			$event['type'] = $type;
 		}
 
-		$this->dispatch(actorId: $actorId, eventType: AuditEventTypes::SIEM_SINK_UPDATED, sinkId: $sinkId, extra: $extra);
+		$this->dispatch(actorId: $actorId, event: $event);
 	}//end recordSinkUpdated()
 
 	/**
@@ -103,7 +98,7 @@ class SiemAuditTrail {
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
 	 */
 	public function recordSinkDeleted(string $actorId, string $sinkId): void {
-		$this->dispatch(actorId: $actorId, eventType: AuditEventTypes::SIEM_SINK_DELETED, sinkId: $sinkId);
+		$this->dispatch(actorId: $actorId, event: ['eventType' => AuditEventTypes::SIEM_SINK_DELETED, 'sinkId' => $sinkId]);
 	}//end recordSinkDeleted()
 
 	/**
@@ -118,33 +113,31 @@ class SiemAuditTrail {
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-backpressure-and-observability
 	 */
 	public function recordSinkTested(string $actorId, string $sinkId, string $outcome): void {
-		$this->dispatch(
-			actorId: $actorId,
-			eventType: AuditEventTypes::SIEM_SINK_TESTED,
-			sinkId: $sinkId,
-			extra: ['outcome' => $outcome],
-		);
+		$this->dispatch(actorId: $actorId, event: ['eventType' => AuditEventTypes::SIEM_SINK_TESTED, 'sinkId' => $sinkId, 'outcome' => $outcome]);
 	}//end recordSinkTested()
 
 	/**
 	 * Dispatch a SIEM audit event (identifiers only), fail-soft.
 	 *
+	 * The event names its type and its sink; every other key is whitelisted
+	 * metadata, recorded after the sink id.
+	 *
 	 * @param string $actorId The admin actor
-	 * @param string $eventType The event type
-	 * @param string $sinkId The sink id
-	 * @param array<string,mixed> $extra Additional whitelisted metadata
+	 * @param array{eventType: string, sinkId: string}&array<string,mixed> $event The event type, the sink id and extra metadata
 	 *
 	 * @return void
 	 */
-	private function dispatch(string $actorId, string $eventType, string $sinkId, array $extra = []): void {
+	private function dispatch(string $actorId, array $event): void {
+		$eventType = $event['eventType'];
+		unset($event['eventType']);
 		$this->eventDispatcher?->dispatchTyped(
 			$this->auditEvents->forUser(
 				actorId: $actorId,
 				eventType: $eventType,
 				objectType: 'siem_sink',
-				objectId: $sinkId,
+				objectId: $event['sinkId'],
 				objectName: '',
-				metadata: array_merge(['sinkId' => $sinkId], $extra),
+				metadata: $event,
 			)
 		);
 	}//end dispatch()

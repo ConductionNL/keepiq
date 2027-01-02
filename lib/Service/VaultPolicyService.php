@@ -213,10 +213,19 @@ class VaultPolicyService implements VaultPolicyServiceInterface {
 		}
 
 		$groups = $this->readList(key: $policy . '_groups', default: []);
-		if ($groups === []) {
-			return true;
-		}
 
+		return $groups === [] || $this->userInAnyGroup(userId: $userId, groups: $groups);
+	}//end appliesTo()
+
+	/**
+	 * Whether the user is a member of at least one of the groups.
+	 *
+	 * @param string $userId The user
+	 * @param array<int,string> $groups The group ids
+	 *
+	 * @return bool
+	 */
+	private function userInAnyGroup(string $userId, array $groups): bool {
 		foreach ($groups as $groupId) {
 			if ($this->groupManager->isInGroup($userId, $groupId) === true) {
 				return true;
@@ -224,7 +233,7 @@ class VaultPolicyService implements VaultPolicyServiceInterface {
 		}
 
 		return false;
-	}//end appliesTo()
+	}//end userInAnyGroup()
 
 	/**
 	 * The effective policies for one user, as the browser may see them:

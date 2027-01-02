@@ -36,6 +36,7 @@ use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEvent::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedCopyAttachmentsTest extends TestCase {
 
 	/**
@@ -115,7 +117,7 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 		$this->attachments->method('findById')->willReturn($attachment);
 		$this->attachments->method('findBySourceSecret')->willReturn([$attachment]);
 		$this->grants = $this->createMock(AttachmentGrantMapper::class);
-		$this->grants->method('findForRecipient')->with('att-1', 'bob')->willReturn($grant);
+		$this->grants->method('findForRecipient')->willReturnMap([['att-1', 'bob', $grant]]);
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->gate    = $this->createMock(PrivilegedCopyGate::class);
 		$this->folder  = $this->createMock(ISimpleFolder::class);
@@ -127,7 +129,7 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 	 * @return AttachmentService
 	 */
 	private function service(): AttachmentService {
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($this->folder);
 		$factory = $this->createMock(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
@@ -136,10 +138,10 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 			mapper: $this->attachments,
 			grantMapper: $this->grants,
 			secretMapper: $this->secrets,
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $this->createStub(EncryptionSuiteMapper::class),
 			appDataFactory: $factory,
-			appConfig: $this->createMock(IAppConfig::class),
-			writeLockService: $this->createMock(WriteLockService::class),
+			appConfig: $this->createStub(IAppConfig::class),
+			writeLockService: $this->createStub(WriteLockService::class),
 			eventDispatcher: null,
 			privilegedGate: $this->gate,
 		);
@@ -151,7 +153,7 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADownloadOutsideTheWindowIsRefused(): void {
-		$this->secrets->method('findById')->with('c1')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['c1', $this->copy]]);
 		$this->gate->expects($this->once())->method('allows')
 			->with($this->copy, 'bob', 'web', true)
 			->willReturn(false);
@@ -168,9 +170,9 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADownloadInsideTheWindowIsServed(): void {
-		$this->secrets->method('findById')->with('c1')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['c1', $this->copy]]);
 		$this->gate->method('allows')->willReturn(true);
-		$file = $this->createMock(ISimpleFile::class);
+		$file = $this->createStub(ISimpleFile::class);
 		$file->method('getContent')->willReturn('CIPHERTEXT');
 		$this->folder->method('getFile')->willReturn($file);
 
@@ -196,7 +198,7 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListingOutsideTheWindowLeavesTheKeyOut(): void {
-		$this->secrets->method('findById')->with('c1')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['c1', $this->copy]]);
 		$this->gate->expects($this->once())->method('allows')
 			->with($this->copy, 'bob', 'web', false)
 			->willReturn(false);
@@ -210,7 +212,7 @@ class PrivilegedCopyAttachmentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListingInsideTheWindowCarriesTheKey(): void {
-		$this->secrets->method('findById')->with('c1')->willReturn($this->copy);
+		$this->secrets->method('findById')->willReturnMap([['c1', $this->copy]]);
 		$this->gate->method('allows')->willReturn(true);
 
 		$listed = $this->service()->listForSecret(secretId: 's1', userId: 'bob');

@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Tests\Unit\Attribute;
 use Error;
 use OCA\Keepiq\Attribute\VaultKeyProofRequired;
 use OCA\Keepiq\Service\KnownShareRecipientExemption;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -33,9 +34,8 @@ use ReflectionMethod;
  * attribute: bind order, subject, purpose and exemption survive reflection,
  * the defaults bind to the challenge alone on the active suite, and the
  * attribute is accepted on methods only, once per method.
- *
- * @covers \OCA\Keepiq\Attribute\VaultKeyProofRequired
  */
+#[CoversClass(VaultKeyProofRequired::class)]
 class VaultKeyProofRequiredTest extends TestCase {
 
 	/**

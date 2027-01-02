@@ -39,6 +39,7 @@ Disconnecting an account MUST delete its app password in Nextcloud with that sam
 - **GIVEN** a paired account
 - **WHEN** the user disconnects it
 - **THEN** the app password is deleted in Nextcloud and the pairing is gone
+- @e2e exclude covered by browser-extension/src/background/router.test.ts 'deletes the app password in Nextcloud on Log out, of that account only' (the DELETE of that account's app password is sent, the account is gone, the other stays) (vitest, run green locally)
 
 ### Requirement: One account per user and server
 The extension MUST refuse to pair the same user on the same server twice, whatever trailing slash the address has.
@@ -46,7 +47,8 @@ The extension MUST refuse to pair the same user on the same server twice, whatev
 #### Scenario: Pair again
 - **GIVEN** a paired account
 - **WHEN** the same user pairs the same server again
-- **THEN** the extension says "This account is already connected."
+- **THEN** the extension says "This account is already added."
+- @e2e exclude covered by browser-extension/src/background/router.test.ts 'rejects a duplicate' and 'rejects the same user on the same server whatever trailing slash the address has', and browser-extension/entrypoints/popup/errors.test.ts (the duplicate code maps to errors.duplicate) (vitest, run green locally, mutation caught)
 
 ### Requirement: An idle lock locks and never logs out
 The idle delay MUST be one of 1, 5, 15, 30, 60 or 240 minutes, capped by the organisation's maximum. Immediately, Never and a custom delay are not offered: Never would outlive any organisation maximum, and the popup closes on every click, so Immediately would lock on each use. A system lock MUST lock every account. Locking MUST keep the pairing; only a revoked app password logs an account out.
@@ -55,15 +57,28 @@ The idle delay MUST be one of 1, 5, 15, 30, 60 or 240 minutes, capped by the org
 - **GIVEN** two unlocked accounts
 - **WHEN** one account's timer expires, and later the system locks
 - **THEN** only that account locks first, then both, and both stay paired
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts::locks the account on a timer first, then the one on system lock, and keeps both paired (extension vitest, run with npm test in browser-extension)
 
-### Requirement: One match rule
-Autofill MUST rank logins with one fixed rule: the exact host first, then the same registrable domain, then a name match. There are no per-item match rules.
+### Requirement: Autofill matches by the account's rule and ranks by fit
+Autofill MUST match a login to a page by the URI match rule chosen for the paired account (base domain, host, starts with, exact, regular expression, or never), applied to each of the login's addresses, as implemented in `browser-extension/src/autofill/matcher.ts`. There are no per-item match rules. It MUST rank the matches by fit: a login with an address on the exact host first, then one whose address matches under the rule, then a login without any address whose name contains the page's domain label. Within one rank it MUST put the most recently used first, then sort by name. A lower rank is never lifted above a higher one by recent use.
 
 #### Scenario: Ranking
 - **GIVEN** logins for the exact host, the same site and a name match
 - **WHEN** the popup asks for matches
 - **THEN** they come back in that order
 @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::ranks the exact host, then the same site, then a name match (extension vitest, run with npm test in browser-extension)
+
+#### Scenario: Recent use orders a rank, not the ranks
+- **GIVEN** a login for the exact host and two logins for the same site, one of them used more recently
+- **WHEN** the popup asks for matches
+- **THEN** the exact-host login comes first, then the recently used site login, then the other
+@e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::keeps last used first within a rank, without lifting a lower rank above a higher one (extension vitest, run with npm test in browser-extension)
+
+#### Scenario: The account's rule decides whether a login matches
+- **GIVEN** an account whose match rule is Host, and a login with the URL `https://example.test/`
+- **WHEN** the page is `https://www.example.test/`
+- **THEN** the login does not match
+@e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::does not match another subdomain (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: No site icons are fetched
 The extension MUST NOT fetch favicons or other site icons, from the sites or from an icon service. Either would tell a third party which sites the user has accounts on.

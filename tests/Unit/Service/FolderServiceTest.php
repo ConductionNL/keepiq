@@ -38,19 +38,27 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Psr\Log\LoggerInterface;
+use OCA\Keepiq\Reference\KeepiqLink;
+use OCA\Keepiq\Reference\KeepiqReferenceCache;
+
 
 /**
  * Tests for FolderService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class FolderServiceTest extends TestCase {
 
 	/**
 	 * @var FolderService
 	 */
 	private FolderService $service;
+
+	/** @var KeepiqReferenceCache&\PHPUnit\Framework\MockObject\MockObject */
+	private $referenceCache;
 
 	/**
 	 * @var FolderMapper
@@ -76,11 +84,13 @@ class FolderServiceTest extends TestCase {
 		$this->mapper = $this->createMock(FolderMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$nameGuard = new FolderNameGuard(mapper: $this->mapper);
 		$childData = new SecretChildDataCleaner(secretMapper: $this->secretMapper);
 		$ownership = new FolderOwnershipGuard(mapper: $this->mapper);
+
+		$this->referenceCache = $this->createMock(KeepiqReferenceCache::class);
 
 		$this->service = new FolderService(
 			mapper: $this->mapper,
@@ -104,6 +114,7 @@ class FolderServiceTest extends TestCase {
 				logger: $logger,
 				eventDispatcher: null,
 			),
+			referenceCache: $this->referenceCache,
 		);
 	}//end setUp()
 
@@ -188,6 +199,18 @@ class FolderServiceTest extends TestCase {
 	}//end testRename()
 
 	/**
+	 * A rename drops the folder's cached reference cards.
+	 *
+	 * @return void
+	 */
+	public function testRenameForgetsTheFolderReferenceCards(): void {
+		$this->mapper->method('findById')->willReturn($this->makeFolder());
+		$this->referenceCache->expects($this->once())->method('forget')->with(KeepiqLink::KIND_FOLDER, 'f-1');
+
+		$this->service->rename(id: 'f-1', name: 'Renamed', userId: 'alice');
+	}//end testRenameForgetsTheFolderReferenceCards()
+
+	/**
 	 * Moving into own subtree is rejected.
 	 *
 	 * @return void
@@ -232,6 +255,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=delete removes the folder and its secrets.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-delete
 	 */
 	public function testDeleteCascadeDelete(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder());
@@ -247,6 +272,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=move re-parents secrets to the folder's parent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-move
 	 */
 	public function testDeleteCascadeMove(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: 'parent'));
@@ -255,9 +282,28 @@ class FolderServiceTest extends TestCase {
 		$this->secretMapper->expects($this->once())
 			->method('updateFolderForSecrets')
 			->with('f-1', 'parent');
+		$this->mapper->expects($this->once())->method('delete');
 
 		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
 	}//end testDeleteCascadeMove()
+
+	/**
+	 * cascade=move on a root folder moves its secrets to the root (no parent).
+	 *
+	 * @return void
+	 */
+	public function testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot(): void {
+		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: null));
+		$this->mapper->method('findChildren')->willReturn([]);
+		$this->secretMapper->method('countByFolder')->willReturn(2);
+		$this->secretMapper->expects($this->once())
+			->method('updateFolderForSecrets')
+			->with('f-1', null);
+		$this->secretMapper->expects($this->never())->method('deleteByFolderId');
+		$this->mapper->expects($this->once())->method('delete');
+
+		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
+	}//end testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot()
 
 	/**
 	 * Deleting a folder with subfolders requires a resolution body.
@@ -379,8 +425,7 @@ class FolderServiceTest extends TestCase {
 
 		$this->mapper->method('findById')->willReturn($folder);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'New Name', 'f-1')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'New Name', 'f-1'] ? true : null);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->expectException(DuplicateFolderNameException::class);
@@ -405,8 +450,7 @@ class FolderServiceTest extends TestCase {
 		);
 		$this->mapper->method('getSubtreeIds')->willReturn(['f-1']);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-folder-id'), 'Folder f-1', 'f-1')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-folder-id'), 'Folder f-1', 'f-1'] ? true : null);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->expectException(DuplicateFolderNameException::class);
@@ -560,8 +604,7 @@ class FolderServiceTest extends TestCase {
 		$this->mapper->method('findChildren')->willReturn([$sub]);
 		$this->secretMapper->method('countByFolder')->willReturn(0);
 		$this->mapper->method('existsInParent')
-			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'grandparent-1'), 'Folder sub', 'sub')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 3) == [new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'grandparent-1'), 'Folder sub', 'sub'] ? true : null);
 
 		$this->expectException(DuplicateFolderNameException::class);
 

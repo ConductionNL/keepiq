@@ -24,13 +24,13 @@ use OCP\AppFramework\Http;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Storing a preference without a session is refused with 401.
- *
- * @covers \OCA\Keepiq\Controller\PreferencesController
  */
+#[CoversClass(PreferencesController::class)]
 final class PreferencesControllerLoggedOutTest extends TestCase {
 	/**
 	 * No user, no write.
@@ -40,11 +40,11 @@ final class PreferencesControllerLoggedOutTest extends TestCase {
 	public function testSetPreferenceWithoutAUserIsUnauthorized(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->never())->method($this->anything());
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$controller = new PreferencesController(request: $this->createMock(IRequest::class), config: $config, userSession: $session);
-		$response   = $controller->setPreference(key: 'theme', value: 'dark');
+		$controller = new PreferencesController(request: $this->createStub(IRequest::class), config: $config, userSession: $session);
+		$response = $controller->setPreference(key: 'theme', value: 'dark');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		$this->assertSame(expected: ['message' => 'Not logged in'], actual: $response->getData());

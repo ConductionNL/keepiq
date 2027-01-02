@@ -11,12 +11,14 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 
 #### Scenario: Administrator adds a partner
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** an administrator on the federation section of the Keepiq admin settings on Nextcloud 33
 - **WHEN** they add `https://cloud.partner.example`, compare the shown fingerprint with the partner's administrator, and allow outbound and inbound
 - **THEN** the partner MUST be stored with the pinned fingerprint and both permissions
 
 #### Scenario: Administrator re-pins a renewed partner root
 
+@e2e tests/e2e/workflows/federated-sharing-renewal.spec.ts
 - **GIVEN** a partner `cloud.partner.example` whose administrator renewed its Keepiq root
 - **WHEN** an administrator here chooses Re-pin on that partner, compares the shown new fingerprint with the partner's administrator, and confirms it with their password
 - **THEN** the partner MUST be stored with the new fingerprint, keeping its outbound and inbound permissions
@@ -32,12 +34,14 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 
 #### Scenario: Nothing to re-pin
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a partner that still publishes the pinned fingerprint
 - **WHEN** an administrator chooses Re-pin on it
 - **THEN** the system MUST say the partner still publishes the pinned root and MUST NOT offer to confirm
 
 #### Scenario: No partner, no federation
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** an instance with no partner
 - **WHEN** a vault owner opens the share dialog
 - **THEN** the dialog MUST NOT offer a federated recipient
@@ -48,36 +52,42 @@ The system MUST fetch a federated recipient's certificate only from an outbound 
 
 #### Scenario: A verified remote certificate
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a vault owner on an instance that pinned `cloud.partner.example`, and `bob@cloud.partner.example` who allows receiving
 - **WHEN** the owner enters Bob's cloud id in the share dialog
 - **THEN** the browser MUST verify Bob's certificate against the pinned root and show its fingerprint
 
 #### Scenario: A certificate from another root is refused
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** a lookup answer whose chain ends at a root other than the pinned one
 - **WHEN** the browser checks it
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: An answer for another account is refused
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** the owner enters `bob@cloud.partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `mallory@cloud.partner.example`
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: A cloud id names the same user everywhere
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** the owner enters `alice@example.com@Cloud.Partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `alice@example.com@cloud.partner.example`
 - **THEN** the browser MUST accept it as the user `alice@example.com` on `cloud.partner.example`, as Nextcloud reads it
 
 #### Scenario: A cloud id whose remote holds an `@` is refused
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** `bob@cloud.partner.example` who allows receiving, and the owner enters `bob@hostB:443@cloud.partner.example`
 - **WHEN** the partner answers with Bob's verifying certificate
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: The path of a cloud id keeps its case
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** the owner enters `bob@cloud.partner.example/nc`
 - **WHEN** the lookup answers with a verifying certificate for `bob@cloud.partner.example/NC`
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
@@ -136,6 +146,7 @@ The owner's browser MUST encrypt the value, login and additional fields, and the
 
 #### Scenario: Bob accepts a shared login
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a pending federated share from `alice@cloud.city.example` to Bob
 - **WHEN** Bob accepts it under "Incoming from other organisations"
 - **THEN** his server MUST pull the ciphertext and store a read-only secret in Bob's vault marked as coming from `alice@cloud.city.example`
@@ -154,12 +165,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 
 #### Scenario: A password change reaches Bob
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice changes the password in her vault
 - **THEN** Bob's copy MUST show the new password after his server pulls the update
 
 #### Scenario: A new name reaches Bob
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice renames the secret or changes its URL, and nothing else
 - **THEN** Alice's server MUST send one `SHARE_UPDATED` for Bob's share
@@ -167,12 +180,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 
 #### Scenario: Revocation removes Bob's copy
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: Deleting the secret for good removes Bob's copy
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
 - **THEN** Alice's server MUST send `SHARE_UNSHARED` for Bob's share, and retry it for at least 30 days while Bob's server cannot be reached
@@ -221,6 +236,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's server MUST NOT count it as a failed request against Alice's server
 
 #### Scenario: Bob's share follows the secret to a new owner
+@e2e exclude Ownership passes in the data layer with no screen of its own; covered in part by PartnerShareOwnerTransferTest::testATransferHandsThePartnerSharesToTheNewOwner (Bob's share becomes Dave's, and Dave can then suspend it) and SecretOwnerTransferServiceTest::testTheSecretAndItsSharesChangeOwnerInOneTransaction (phpunit). No test saves the secret again as Dave and reads Bob's share, or checks that Bob's server keeps pulling, so those two ANDs are not asserted.
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret passes to Dave, through Alice's delegation when her account is deleted or through team offboarding
@@ -230,6 +246,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 
 #### Scenario: A removed partner suspends the share
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator removes that partner and Alice then saves a new password
 - **THEN** Alice's lookup MUST answer `not_a_partner` with 403
@@ -257,6 +274,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 
 #### Scenario: Bob files his copy in a folder
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a read-only federated copy in Bob's vault and a folder of Bob's
 - **WHEN** Bob moves the copy to that folder
 - **THEN** the system MUST store the new folder and leave the value, name and sharing as the owner sent them
@@ -264,6 +282,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 
 #### Scenario: Bob deletes his copy
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Bob moves his copy to the trash
 - **THEN** Bob's server MUST mark the share declined and send `SHARE_DECLINED` to Alice's instance
@@ -278,6 +297,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 
 #### Scenario: Bob declines a pending share
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a pending federated share from Alice under Bob's "Incoming from other organisations"
 - **WHEN** Bob declines it
 - **THEN** Bob's server MUST send `SHARE_DECLINED` to Alice's instance
@@ -285,6 +305,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 
 #### Scenario: Bob restores his copy
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a copy Bob moved to the trash, whose share is declined on both sides
 - **WHEN** Bob restores the copy from the trash
 - **THEN** Bob's server MUST send `SHARE_ACCEPTED` to Alice's instance and mark the share accepted again
@@ -293,6 +314,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 
 #### Scenario: The owner revoked the share meanwhile
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a copy Bob moved to the trash, and Alice revoked the share afterwards
 - **WHEN** Bob restores the copy from the trash
 - **THEN** the copy MUST come back read-only with the value it had
@@ -305,6 +327,7 @@ Each user MUST have a personal setting "Receive secrets from other organisations
 
 #### Scenario: Opted-out user cannot be found
 
+@e2e tests/e2e/workflows/federated-sharing.spec.ts
 - **GIVEN** `carol@cloud.partner.example` who has not opted in
 - **WHEN** a partner looks up her certificate
 - **THEN** the answer MUST be the unknown-user answer
@@ -359,6 +382,7 @@ When the partner certificate lookup for an active partner share answers that the
 
 #### Scenario: Bob's partner renewed its root
 
+@e2e tests/e2e/workflows/federated-sharing-renewal.spec.ts
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`, whose administrator renewed its Keepiq root after it was pinned here
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be told that the partner's certificate no longer matches the one pinned here, that this can mean the partner renewed it, and that an administrator has to check it with the partner
@@ -366,6 +390,7 @@ When the partner certificate lookup for an active partner share answers that the
 
 #### Scenario: Sharing to Bob's partner is turned off
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
 - **THEN** the lookup MUST answer `outbound_disabled` with 403, nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be told that sharing to that organisation is turned off
@@ -380,6 +405,7 @@ When the partner certificate lookup for an active partner share answers that the
 
 #### Scenario: Alice's clock is wrong
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** a secret shared with Bob on a partner instance, and Alice's device clock set a year ahead
 - **WHEN** Alice saves a new password in the web app
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be asked to check her device's date and time
@@ -394,6 +420,7 @@ When the partner certificate lookup for an active partner share answers that the
 
 #### Scenario: A decline while suspended ends the share
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** Alice's share with Bob is suspended
 - **WHEN** Bob's server sends `SHARE_DECLINED` for it, and later `SHARE_ACCEPTED`
 - **THEN** Alice's share MUST be declined and MUST hold no ciphertext any more
@@ -403,12 +430,14 @@ When the partner certificate lookup for an active partner share answers that the
 
 #### Scenario: A local error never suspends a partner
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** a secret shared with Bob on a partner instance
 - **WHEN** Alice's own server answers the certificate lookup with an error
 - **THEN** the save MUST fail with an ordinary error and Bob's share MUST stay active
 
 #### Scenario: A gone reason with another status is a local error
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** a secret shared with Bob on a partner instance
 - **WHEN** a proxy in front of Alice's server answers the certificate lookup with a 500 whose message is `not_a_partner` or `outbound_disabled`
 - **THEN** the save MUST fail with an ordinary error and Bob's share MUST stay active
@@ -426,6 +455,7 @@ The owner MUST be able to resume their own suspended partner share from the shar
 
 #### Scenario: Alice resumes Bob's share once his server is back
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** Alice saved without Bob while his server was down, so his share is suspended with the old value
 - **WHEN** Alice chooses Resume on Bob's share
 - **THEN** her browser MUST verify Bob's certificate again and encrypt the current value for it
@@ -441,12 +471,14 @@ The owner MUST be able to resume their own suspended partner share from the shar
 
 #### Scenario: A certificate that no longer verifies resumes nothing
 
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts
 - **GIVEN** Bob's share is suspended
 - **WHEN** Alice chooses Resume and Bob's certificate does not chain to the pinned partner root
 - **THEN** nothing MUST be encrypted or sent, and Alice MUST be told why
 
 #### Scenario: Only a suspended share resumes
 
+@e2e tests/e2e/workflows/federated-sharing-lifecycle.spec.ts
 - **GIVEN** a partner share that is active, declined, failed or revoked
 - **THEN** the sharing sidebar MUST offer no Resume for it
 - **AND** a resume request for it MUST be answered "share not found" with nothing changed
@@ -543,6 +575,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the partner share of Carol's copy MUST NOT be counted in Bob's answer
 
 #### Scenario: The extension tells the user on every path that saves an item
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the bar), browser-extension/entrypoints/popup/views/PasskeyWindow.test.tsx::shows what the save to a login left to partner shares instead of closing, until Close (saving a passkey) and ::shows what the counter save left to partner shares instead of closing, through a vault change, until Close (signing in, with a paused partner share) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Bob shared his copy of Alice's login with a partner before such shares were refused
 - **WHEN** Alice updates the login's password from the notification bar, saves a passkey to the login, or signs in with a passkey of the login, whose counter save is a share-save
@@ -551,6 +584,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the bar and the passkey window MUST also show the partner shares the save suspended or paused
 
 #### Scenario: A non-owner editor hears of the owner's next save from the extension, except on a sign-in
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the owner's next save on an update), browser-extension/src/passkey/create.test.ts::keeps the owner's next save on the note of a write-grade editor's save to a login, unlike a sign-in, and browser-extension/src/passkey/sign.test.ts::lets the window close on a counter save whose only note is the owner's next save and ::leaves the owner's next save out of a counter save's note that also names partner recipients left behind (the sign-in) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Carol is the delegate of Alice, and Alice's login is shared with a partner organisation
 - **WHEN** Carol updates the login's password from the notification bar, or saves a passkey to the login
@@ -563,6 +597,7 @@ When an instance renews its Keepiq root, it MUST sign the new root's DER with th
 
 #### Scenario: The partner renews its root
 
+@e2e tests/e2e/workflows/federated-sharing-renewal.spec.ts
 - **GIVEN** `cloud.partner.example` is a partner of `cloud.example`, which pinned its root
 - **WHEN** the administrator of `cloud.partner.example` renews its Keepiq root
 - **THEN** its discovery document and its certificate lookup answers MUST carry the new root, the previous root and the previous root's signature over the new root
@@ -583,6 +618,7 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 
 #### Scenario: An administrator accepts a verified renewal
 
+@e2e tests/e2e/workflows/federated-sharing-renewal.spec.ts
 - **GIVEN** `cloud.partner.example` renewed its root and announced it, and the previous root it publishes is the one pinned at `cloud.example`
 - **WHEN** `cloud.example` receives the notification
 - **THEN** its administrators MUST be notified to accept the renewed certificate
@@ -590,12 +626,14 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 
 #### Scenario: A delegated administrator is told
 
+@e2e tests/e2e/workflows/federated-sharing-renewal-notifications.spec.ts
 - **GIVEN** Dana, who is not in the `admin` group, is in a group delegated Keepiq's general admin settings, and Erik is in both
 - **WHEN** a renewal from `cloud.partner.example` is offered
 - **THEN** Dana and Erik MUST each get one notification to accept it, and the same for each reminder
 
 #### Scenario: The notifications go when the offer goes
 
+@e2e tests/e2e/workflows/federated-sharing-renewal-notifications.spec.ts
 - **GIVEN** a renewal offered for `cloud.partner.example`, about which the administrators were notified
 - **WHEN** an administrator accepts it, the partner's discovery document stops checking out, a newer announcement replaces it, the 30 days end, or the partner is re-pinned by hand or removed
 - **THEN** the notifications about that offer MUST be removed for every administrator

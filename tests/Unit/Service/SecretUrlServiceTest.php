@@ -33,28 +33,29 @@ use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SecretUrlService over a mocked mapper.
- *
- * @covers \OCA\Keepiq\Service\SecretUrlService
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(SecretUrlService::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareRowVerdict::class)]
 class SecretUrlServiceTest extends TestCase {
 
 	/**
 	 * A login owned by the given user.
 	 *
 	 * @param string $ownerType The owner type
-	 * @param string $ownerId   The owner
+	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
 	 */
-	private function secret(string $ownerType='user', string $ownerId='alice'): Secret {
+	private function secret(string $ownerType = 'user', string $ownerId = 'alice'): Secret {
 		$secret = new Secret();
 		$secret->setId('s1');
 		$secret->setOwnerType($ownerType);
@@ -69,7 +70,7 @@ class SecretUrlServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListIsTrimmedWithoutEmptiesOrRepeats(): void {
-		$service = new SecretUrlService($this->createMock(SecretUrlMapper::class));
+		$service = new SecretUrlService($this->createStub(SecretUrlMapper::class));
 
 		$this->assertSame(
 			['https://login.example.net', 'https://example.org'],
@@ -85,7 +86,7 @@ class SecretUrlServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMoreThanTwentyAddressesAreRefused(): void {
-		$service = new SecretUrlService($this->createMock(SecretUrlMapper::class));
+		$service = new SecretUrlService($this->createStub(SecretUrlMapper::class));
 		$twenty = array_map(static fn (int $i): string => 'https://site' . $i . '.example', range(1, 20));
 
 		$this->assertCount(20, $service->normalise(urls: $twenty));
@@ -101,7 +102,7 @@ class SecretUrlServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryThatIsNotTextIsRefused(): void {
-		$service = new SecretUrlService($this->createMock(SecretUrlMapper::class));
+		$service = new SecretUrlService($this->createStub(SecretUrlMapper::class));
 
 		$this->expectException(InvalidArgumentException::class);
 		$service->normalise(urls: ['https://a.example', ['nested']]);
@@ -113,7 +114,7 @@ class SecretUrlServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOverlongAddressIsRefused(): void {
-		$service = new SecretUrlService($this->createMock(SecretUrlMapper::class));
+		$service = new SecretUrlService($this->createStub(SecretUrlMapper::class));
 
 		$this->expectException(InvalidArgumentException::class);
 		$service->normalise(urls: ['https://' . str_repeat('a', 510) . '.example']);
@@ -156,8 +157,8 @@ class SecretUrlServiceTest extends TestCase {
 	/**
 	 * A share row from the source s1 to a recipient's copy.
 	 *
-	 * @param string $id       The row
-	 * @param string $copyId   The copy it names
+	 * @param string $id The row
+	 * @param string $copyId The copy it names
 	 * @param string $targetId The recipient
 	 *
 	 * @return ShareTarget
@@ -188,10 +189,10 @@ class SecretUrlServiceTest extends TestCase {
 		];
 		$judge = $this->createMock(ShareRowJudge::class);
 		$judge->method('forCopy')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::NONE));
-		$judge->method('rowsOfSource')->with('s1')->willReturn(
+		$judge->expects($this->once())->method('rowsOfSource')->with('s1')->willReturn(
 			new JudgedShareRows(rows: $rows, judge: static fn (ShareTarget $row): ?string => ($row->getId() === 'r2' ? 'quarantined' : null))
 		);
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			function (string $id): Secret {
 				if ($id === 'c4') {
@@ -205,7 +206,7 @@ class SecretUrlServiceTest extends TestCase {
 				return $copy;
 			}
 		);
-		$mapper = $this->createMock(SecretUrlMapper::class);
+		$mapper = $this->createStub(SecretUrlMapper::class);
 		$written = [];
 		$mapper->method('replaceForSecret')->willReturnCallback(
 			function (string $secretId, string $ownerId, array $urls) use (&$written): void {
@@ -236,7 +237,7 @@ class SecretUrlServiceTest extends TestCase {
 		$judge->expects($this->never())->method('rowsOfSource');
 		$mapper = $this->createMock(SecretUrlMapper::class);
 		$mapper->expects($this->never())->method('replaceForSecret');
-		$service = new SecretUrlService(mapper: $mapper, rowJudge: $judge, secretMapper: $this->createMock(SecretMapper::class));
+		$service = new SecretUrlService(mapper: $mapper, rowJudge: $judge, secretMapper: $this->createStub(SecretMapper::class));
 
 		$this->expectException(ForbiddenException::class);
 		$this->expectExceptionMessage('The addresses of a shared login are changed by its owner');
@@ -250,7 +251,7 @@ class SecretUrlServiceTest extends TestCase {
 	 */
 	public function testANewCopyGetsItsSourcesList(): void {
 		$mapper = $this->createMock(SecretUrlMapper::class);
-		$mapper->method('findUrlsBySecretIds')->with(['s1'])->willReturn(['s1' => ['https://login.example.net']]);
+		$mapper->method('findUrlsBySecretIds')->willReturnMap([[['s1'], ['s1' => ['https://login.example.net']]]]);
 		$mapper->expects($this->once())->method('replaceForSecret')->with('c1', 'bob', ['https://login.example.net']);
 		$copy = $this->secret(ownerId: 'bob');
 		$copy->setId('c1');

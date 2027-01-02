@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -55,6 +56,7 @@ use RuntimeException;
 #[UsesClass(TeamFolder::class)]
 #[UsesClass(TeamFolderMember::class)]
 #[UsesClass(Secret::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ExpiredGrantRemoverEdgesTest extends TestCase {
 
 	/**
@@ -89,7 +91,9 @@ class ExpiredGrantRemoverEdgesTest extends TestCase {
 			'teamFolderService' => TeamFolderService::class,
 		];
 		foreach ($classes as $name => $class) {
-			$this->doubles[$name] = $this->createMock($class);
+			$this->doubles[$name] = \in_array($name, ['restrictions', 'revocation', 'groupShareService', 'teamFolderService'], true)
+				? $this->createMock($class)
+				: $this->createStub($class);
 		}
 
 		foreach (['targets', 'groupShares', 'members'] as $name) {

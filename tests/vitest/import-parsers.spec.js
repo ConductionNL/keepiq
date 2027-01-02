@@ -66,6 +66,7 @@ describe('CSV parser', () => {
 		expect(rows[1].errors).toContain('Missing name')
 	})
 
+	// @spec openspec/specs/portability-import-mapping/spec.md#scenario-a-user-fixes-a-wrong-guess
 	it('applies an explicit remap (password column corrected)', () => {
 		const csv = 'name,secretvalue\r\nThing,topsecret\r\n'
 		const mapping = [

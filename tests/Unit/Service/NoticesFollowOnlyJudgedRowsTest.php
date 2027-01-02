@@ -50,6 +50,7 @@ use OCA\Keepiq\Service\VaultPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Authentication\Token\IProvider;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -59,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * and shared V with Carol (copy C_c). A row `{S_a, bob, V}` names V as
  * Bob's copy of S_a.
  */
+#[AllowMockObjectsWithoutExpectations]
 class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 
 	/**
@@ -165,7 +167,7 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 		$recorder = new UseOnlyUseRecorder(
 			secretMapper: $secrets,
 			rowJudge: new ShareRowJudge(targets: $this->targets(), secrets: $secrets, scanner: $scanner),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 		);
 
 		$this->expectException(NotFoundException::class);
@@ -334,10 +336,10 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 		return new CompromiseContainmentService(
 			secretMapper: $secrets,
 			contactMapper: $contacts,
-			notificationService: $this->createMock(NotificationService::class),
-			migrationService: $this->createMock(MigrationService::class),
-			tokenProvider: $this->createMock(IProvider::class),
-			logger: $this->createMock(LoggerInterface::class),
+			notificationService: $this->createStub(NotificationService::class),
+			migrationService: $this->createStub(MigrationService::class),
+			tokenProvider: $this->createStub(IProvider::class),
+			logger: $this->createStub(LoggerInterface::class),
 			rowJudge: $this->judge(verdict: $verdict, secrets: $secrets),
 		);
 	}//end containment()
@@ -353,7 +355,7 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 		$this->secrets['V']->setUseOnly(true);
 		$secrets = $this->secretMapper();
 		$events  = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (AuditEvent $event) use (&$events): void {
 				$events[] = $event;
@@ -386,7 +388,7 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 		$secrets->method('findAccessEndingBetween')->willReturn([$copy]);
 
 		$sent = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId) use (&$sent): bool {
 				$sent[] = [$subject, $recipientId];
@@ -397,8 +399,8 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 		(new ShareExpiryService(
 			secretMapper: $secrets,
 			targetMapper: $this->targets(),
-			restrictions: $this->createMock(ShareRestrictionResolver::class),
-			remover: $this->createMock(ExpiredGrantRemover::class),
+			restrictions: $this->createStub(ShareRestrictionResolver::class),
+			remover: $this->createStub(ExpiredGrantRemover::class),
 			notifications: $notifications,
 			rowJudge: $this->judge(verdict: $verdict, secrets: $secrets),
 		))->expire(now: new DateTime());
@@ -417,17 +419,17 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 	private function findingsOf(?string $verdict): array {
 		$secrets = $this->secretMapper();
 		$secrets->method('findByOwner')->willReturn([$this->secrets['V']]);
-		$policies = $this->createMock(VaultPolicyService::class);
+		$policies = $this->createStub(VaultPolicyService::class);
 		$policies->method('appliesTo')->willReturn(true);
 		$policies->method('ownershipTypes')->willReturn(['login']);
 		$type = new SecretType();
 		$type->setName('login');
-		$types = $this->createMock(SecretTypeMapper::class);
+		$types = $this->createStub(SecretTypeMapper::class);
 		$types->method('findById')->willReturn($type);
 
 		$guard = new OrgOwnershipGuard(
 			policies: $policies,
-			teamFolders: $this->createMock(TeamFolderQueryService::class),
+			teamFolders: $this->createStub(TeamFolderQueryService::class),
 			typeMapper: $types,
 			secretMapper: $secrets,
 			rowJudge: $this->judge(verdict: $verdict, secrets: $secrets),

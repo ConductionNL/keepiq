@@ -36,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * certificate (no active EncryptionSuite) — each map to their own status code.
  *
  */
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationControllerCertificateTest extends TestCase {
 	use AdminAreaFixture;
 
@@ -91,17 +93,17 @@ class ApplicationControllerCertificateTest extends TestCase {
 		if ($userId === null) {
 			$this->session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->session->method('getUser')->willReturn($user);
 		}
 
 		return new ApplicationController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 			areas: $this->areaAuthorizer(),
-			appConfig: $this->createMock(IAppConfig::class)
+			appConfig: $this->createStub(IAppConfig::class)
 		);
 	}//end controller()
 
@@ -198,6 +200,7 @@ class ApplicationControllerCertificateTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.2
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-applications-holder-approves-an-application
 	 */
 	public function testAnApplicationsAreaHolderApprovesAndIsRecordedAsApprover(): void {
 		$this->delegatedAreas = [ApplicationAdminSettings::class];

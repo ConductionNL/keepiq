@@ -43,6 +43,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Updates one secret.
@@ -98,7 +99,7 @@ class SecretUpdateController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 403 423
+	 * @openapi-status 400 403 404 409 423
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
@@ -113,26 +114,81 @@ class SecretUpdateController extends OCSController {
 
 		try {
 			$data = $this->updatedData(id: $id, userId: $user->getUID());
-		} catch (StaleWriteException $e) {
-			return new JSONResponse(
-				data: ['message' => $e->getMessage(), 'current' => $this->serialised(secret: $e->getCurrent(), userId: $user->getUID())],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (ShareSaveRequiredException $e) {
-			$code = ShareSaveRequiredException::CODE;
-			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return $this->forbidden(exception: $e);
-		} catch (WriteLockedException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: self::STATUS_LOCKED);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (
+			StaleWriteException | ShareSaveRequiredException | NotFoundException
+			| ForbiddenException | WriteLockedException | InvalidArgumentException $e
+		) {
+			return $this->refusal(exception: $e, userId: $user->getUID());
 		}//end try
 
 		return new JSONResponse(data: $data);
 	}//end update()
+
+	/**
+	 * The response of an update that was refused, by the kind of refusal.
+	 *
+	 * @param Throwable $exception The refusal
+	 * @param string    $userId    The requesting user
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function refusal(Throwable $exception, string $userId): JSONResponse {
+		if ($exception instanceof StaleWriteException) {
+			return $this->staleWrite(exception: $exception, userId: $userId);
+		}
+
+		if ($exception instanceof ShareSaveRequiredException) {
+			$code = ShareSaveRequiredException::CODE;
+			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		if ($exception instanceof ForbiddenException) {
+			return $this->forbidden(exception: $exception);
+		}
+
+		return $this->plainRefusal(exception: $exception);
+	}//end refusal()
+
+	/**
+	 * The conflict response of a write against a newer server copy, with that copy.
+	 *
+	 * @param StaleWriteException $exception The refusal
+	 * @param string              $userId    The requesting user
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function staleWrite(StaleWriteException $exception, string $userId): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => $exception->getMessage(), 'current' => $this->serialised(secret: $exception->getCurrent(), userId: $userId)],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end staleWrite()
+
+	/**
+	 * The response of a refusal that carries only its message.
+	 *
+	 * @param Throwable $exception The refusal
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function plainRefusal(Throwable $exception): JSONResponse {
+		$status = Http::STATUS_BAD_REQUEST;
+		if ($exception instanceof NotFoundException) {
+			$status = Http::STATUS_NOT_FOUND;
+		}
+
+		if ($exception instanceof WriteLockedException) {
+			$status = self::STATUS_LOCKED;
+		}
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end plainRefusal()
 
 	/**
 	 * Apply the requested changes and return the serialised secret.

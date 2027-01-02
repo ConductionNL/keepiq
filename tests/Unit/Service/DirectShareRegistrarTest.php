@@ -47,6 +47,7 @@ use OCP\DB\Exception as DbException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Keepiq\Tests\Support\SecretVersionLockDouble;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for DirectShareRegistrar.
  */
+#[AllowMockObjectsWithoutExpectations]
 class DirectShareRegistrarTest extends TestCase {
 	use SecretVersionLockDouble;
 	use ShareRowJudgeFixture;
@@ -269,7 +271,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->copyFactory->expects($this->once())->method('createCopy')
 			->willReturn($this->recipientCopy('copy-1', 'bob'));
 
-		$violation = $this->createMock(DbException::class);
+		$violation = $this->createStub(DbException::class);
 		$violation->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 		$this->mapper->method('insert')->willThrowException($violation);
 
@@ -297,7 +299,7 @@ class DirectShareRegistrarTest extends TestCase {
 			->willThrowException(new DoesNotExistException('none'));
 		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 
-		$failure = $this->createMock(DbException::class);
+		$failure = $this->createStub(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_CONNECTION_LOST);
 		$this->mapper->method('insert')->willThrowException($failure);
 
@@ -617,7 +619,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$events = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (AuditEvent $event) use (&$events): void {
 			$events[] = $event;
 		});
@@ -634,6 +636,64 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->assertSame(AuditEventTypes::SHARE_GRANTED, $events[0]->getEventType());
 		$this->assertSame('src-1', $events[0]->getObjectId());
 	}//end testADelegatesGrantIsAuditedOnTheSource()
+
+	/**
+	 * A shared card reaches the recipient's copy as the ciphertext the owner's
+	 * browser made for them, and its audit entry holds none of it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/card-identity-items/spec.md#scenario-shared-card-keeps-its-payload-ciphertext-and-out-of-audit
+	 */
+	public function testASharedCardKeepsItsCiphertextAndStaysOutOfTheAudit(): void {
+		$cardKey = 'CARD-PAYLOAD-FOR-BOB-9f2c';
+		$cardExtras = 'CARD-EXTRAS-FOR-BOB-41aa';
+		$card = $this->ownerSecret('card-1', 'alice');
+		$card->setTypeId('card');
+		$card->setName('Company Amex');
+		$this->secretMapper->method('findById')->willReturn($card);
+		$this->mapper->method('findBySourceSecretAndTargetUser')
+			->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->copyFactory->expects($this->once())->method('createCopy')
+			->with(
+				$card,
+				$this->callback(
+					static fn (RecipientCiphertext $ciphertext): bool => $ciphertext->recipientId === 'bob'
+						&& $ciphertext->key === $cardKey
+						&& $ciphertext->login === null
+						&& $ciphertext->additionalFields === $cardExtras
+						&& $ciphertext->totp === null
+						&& $ciphertext->passkeys === null
+				)
+			)
+			->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$events = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (AuditEvent $event) use (&$events): void {
+			$events[] = $event;
+		});
+
+		$report = $this->registrar(auditTrail: new ShareAuditTrail(eventDispatcher: $dispatcher))->registerDirectShares(
+			userId: 'alice',
+			shares: [[
+				'sourceSecretId' => 'card-1',
+				'targetUserId' => 'bob',
+				'encryptedKey' => $cardKey,
+				'encryptedAdditionalFields' => $cardExtras,
+			]]
+		);
+
+		$this->assertSame('created', $report[0]['status']);
+		$this->assertCount(1, $events);
+		$this->assertSame(AuditEventTypes::SHARE_GRANTED, $events[0]->getEventType());
+		$audited = (string)json_encode(
+			[$events[0]->getObjectId(), $events[0]->getObjectName(), $events[0]->getMetadata()]
+		);
+		$this->assertStringNotContainsString($cardKey, $audited);
+		$this->assertStringNotContainsString($cardExtras, $audited);
+		$this->assertArrayNotHasKey('key', $events[0]->getMetadata());
+	}//end testASharedCardKeepsItsCiphertextAndStaysOutOfTheAudit()
 
 	/**
 	 * A delegate naming their own copy for a recipient who already holds a
@@ -705,7 +765,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$groupShare = new GroupShare();
 		$groupShare->setId('gs-1');
 		$groupShare->setSecretId('src-1');
-		$groupShareMapper = $this->createMock(GroupShareMapper::class);
+		$groupShareMapper = $this->createStub(GroupShareMapper::class);
 		$groupShareMapper->method('findById')->willReturnCallback(
 			static fn (string $id): GroupShare => ($id === 'gs-1' ? $groupShare : throw new DoesNotExistException('none'))
 		);
@@ -835,7 +895,7 @@ class DirectShareRegistrarTest extends TestCase {
 				: throw new DoesNotExistException('none'))
 		);
 		$this->mapper->expects($this->never())->method('insert');
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn(ShareQuarantineScanner::HELD_UNJUDGED);
 
 		$report = $this->registrar(
@@ -971,11 +1031,11 @@ class DirectShareRegistrarTest extends TestCase {
 		$groupShare->setSecretId('src-1');
 		$groupShare->setGroupId('team');
 		$groupShare->setUseOnly(true);
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturn([$groupShare]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $userId, string $groupId): bool => $userId === 'dave' && $groupId === 'team');
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 		$grants = new ShareGrantReader(
 			secretMapper: $this->secretMapper,

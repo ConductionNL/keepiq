@@ -182,22 +182,38 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md
 	 */
 	public function reminderDaysFor(Secret $secret): ?array {
-		$days = null;
+		$lists = [];
 		foreach ($this->policyMapper->findApplicable(ownerId: $secret->getOwnerId()) as $policy) {
-			$own = $policy->decodedReminderDays();
-			if ($own === null || $this->policyApplies(policy: $policy, secret: $secret) === false) {
-				continue;
+			$own = $this->applicableReminderDays(policy: $policy, secret: $secret);
+			if ($own !== null) {
+				$lists[] = $own;
 			}
-
-			$days = array_merge($days ?? [], array_map('intval', $own));
 		}
 
-		if ($days === null) {
+		if ($lists === []) {
 			return null;
 		}
 
-		return array_values(array_unique($days));
+		return array_values(array_unique(array_merge(...$lists)));
 	}//end reminderDaysFor()
+
+	/**
+	 * One policy's reminder days for a secret, or null when the policy sets
+	 * none or does not scope the secret.
+	 *
+	 * @param ExpiryPolicy $policy The policy
+	 * @param Secret $secret The secret
+	 *
+	 * @return array<int,int>|null
+	 */
+	private function applicableReminderDays(ExpiryPolicy $policy, Secret $secret): ?array {
+		$own = $policy->decodedReminderDays();
+		if ($own === null || $this->policyApplies(policy: $policy, secret: $secret) === false) {
+			return null;
+		}
+
+		return array_map('intval', $own);
+	}//end applicableReminderDays()
 
 	/**
 	 * Whether a policy's scope matches a secret.

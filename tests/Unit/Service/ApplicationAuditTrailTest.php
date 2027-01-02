@@ -20,18 +20,20 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\ApplicationAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the application lifecycle audit events.
- *
- * @covers \OCA\Keepiq\Service\ApplicationAuditTrail
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(ApplicationAuditTrail::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
 class ApplicationAuditTrailTest extends TestCase {
 	/**
 	 * @param array<int, AuditEvent> $captured

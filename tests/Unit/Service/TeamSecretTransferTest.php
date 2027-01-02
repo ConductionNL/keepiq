@@ -49,22 +49,22 @@ class TeamSecretTransferTest extends TestCase {
 		$folderA->setId('tf-a');
 		$folderB = new TeamFolder();
 		$folderB->setId('tf-b');
-		$mapper = $this->createMock(TeamFolderMapper::class);
-		$mapper->method('findByOwner')->with('dave')->willReturn([$folderA, $folderB]);
-		$memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$mapper = $this->createStub(TeamFolderMapper::class);
+		$mapper->method('findByOwner')->willReturnMap([['dave', [$folderA, $folderB]]]);
+		$memberships = $this->createStub(TeamFolderMembershipResolver::class);
 		$memberships->method('subtreeSecretRefs')->willReturnCallback(
 			static fn (TeamFolder $folder): array => $folder->getId() === 'tf-a'
 				? [['id' => 's-1', 'name' => 'one'], ['id' => 's-2', 'name' => 'two']]
 				: [['id' => 's-3', 'name' => 'three']]
 		);
-		$judge = $this->createMock(ShareRowJudge::class);
+		$judge = $this->createStub(ShareRowJudge::class);
 		$judge->method('forPair')->willReturnCallback(
 			static fn (string $sourceId, string $targetUserId): ShareRowVerdict => $targetUserId === 'bob' && $sourceId !== 's-2'
 				? new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: new ShareTarget())
 				: new ShareRowVerdict(state: ShareRowVerdict::NONE)
 		);
 		$delegations = [];
-		$delegationMapper = $this->createMock(SecretDelegationMapper::class);
+		$delegationMapper = $this->createStub(SecretDelegationMapper::class);
 		$delegationMapper->method('insert')->willReturnCallback(
 			static function (SecretDelegation $delegation) use (&$delegations): SecretDelegation {
 				$delegations[] = $delegation;
@@ -72,7 +72,7 @@ class TeamSecretTransferTest extends TestCase {
 			}
 		);
 		$moved = [];
-		$owners = $this->createMock(SecretOwnerTransferService::class);
+		$owners = $this->createStub(SecretOwnerTransferService::class);
 		$owners->method('transfer')->willReturnCallback(
 			static function (string $secretId, string $fromOwnerId, string $newOwnerId) use (&$moved, &$delegations): int {
 				$moved[] = [$secretId, $fromOwnerId, $newOwnerId, count($delegations)];

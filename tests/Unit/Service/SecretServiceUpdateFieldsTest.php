@@ -43,6 +43,7 @@ use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,6 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests the field-by-field partial update of a secret.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretServiceUpdateFieldsTest extends TestCase {
 
 	/**
@@ -99,20 +101,20 @@ class SecretServiceUpdateFieldsTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(SecretMapper::class);
 		$this->mapper->method('update')->willReturnArgument(0);
-		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$suite = new EncryptionSuite();
 		$suite->setId('suite-1');
 		$suite->setStatus('active');
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
 		$this->typeService = $this->createMock(SecretTypeService::class);
-		$migrationService = $this->createMock(MigrationService::class);
+		$migrationService = $this->createStub(MigrationService::class);
 		$migrationService->method('isWriteLocked')->willReturn(false);
 		$this->folders = $this->createMock(FolderOwnershipGuard::class);
 		$this->orgOwnership = $this->createMock(OrgOwnershipGuard::class);
 		$this->federatedShares = $this->createMock(FederatedShareService::class);
 
-		$auditService = $this->createMock(AuditService::class);
+		$auditService = $this->createStub(AuditService::class);
 		$auditService->method('record')->willReturnCallback(
 			function (AuditEvent $event) {
 				$this->audited[] = $event;
@@ -125,9 +127,9 @@ class SecretServiceUpdateFieldsTest extends TestCase {
 			typeService: $this->typeService,
 			suiteMapper: $suiteMapper,
 			migrationService: $migrationService,
-			linkShareService: $this->createMock(LinkShareService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			linkShareService: $this->createStub(LinkShareService::class),
+			logger: $this->createStub(LoggerInterface::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditService: $auditService,

@@ -27,6 +27,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(FederationController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Service\PartnerCertificateBatchService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FederationControllerLookupTest extends TestCase {
 	/** @var FederatedCertificateServiceInterface&MockObject */
 	private FederatedCertificateServiceInterface $certificates;
@@ -71,7 +73,7 @@ class FederationControllerLookupTest extends TestCase {
 			request: $this->createStub(IRequest::class),
 			certificates: $this->certificates,
 			userSession: $session,
-			batch: $this->createStub(originalClassName: PartnerCertificateBatchService::class),
+			batch: $this->createStub(PartnerCertificateBatchService::class),
 		);
 	}//end controller()
 

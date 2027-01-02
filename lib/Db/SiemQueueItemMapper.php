@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Db;
 
 use DateTime;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -71,11 +72,7 @@ class SiemQueueItemMapper extends QBMapper {
 	 * @return SiemQueueItem|null
 	 */
 	public function oldestPending(string $sinkId): ?SiemQueueItem {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('sink_id', $qb->createNamedParameter($sinkId)))
-			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('pending')))
+		$qb = $this->pendingOfSink(sinkId: $sinkId)
 			->orderBy('enqueued_at', 'ASC')
 			->setMaxResults(1);
 
@@ -98,22 +95,35 @@ class SiemQueueItemMapper extends QBMapper {
 	 * @return SiemQueueItem[]
 	 */
 	public function findDue(string $sinkId, DateTime $now, int $limit = 50): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('sink_id', $qb->createNamedParameter($sinkId)))
-			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('pending')))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->isNull('next_attempt_at'),
-					$qb->expr()->lte('next_attempt_at', $qb->createNamedParameter($now, 'datetime'))
-				)
+		$qb = $this->pendingOfSink(sinkId: $sinkId);
+		$qb->andWhere(
+			$qb->expr()->orX(
+				$qb->expr()->isNull('next_attempt_at'),
+				$qb->expr()->lte('next_attempt_at', $qb->createNamedParameter($now, 'datetime'))
 			)
+		)
 			->orderBy('enqueued_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end findDue()
+
+	/**
+	 * A select of the pending rows of one sink.
+	 *
+	 * @param string $sinkId The sink UUID
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function pendingOfSink(string $sinkId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('sink_id', $qb->createNamedParameter($sinkId)))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('pending')));
+
+		return $qb;
+	}//end pendingOfSink()
 
 	/**
 	 * Count a sink's dead-lettered rows.

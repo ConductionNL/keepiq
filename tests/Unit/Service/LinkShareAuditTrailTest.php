@@ -27,11 +27,13 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Service\ApplicationSecretUpdateRun;
 use OCA\Keepiq\Service\LinkShareAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The link share audit trail.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareAuditTrailTest extends TestCase {
 	/**
 	 * The events dispatched so far.
@@ -46,7 +48,7 @@ class LinkShareAuditTrailTest extends TestCase {
 	 * @return LinkShareAuditTrail
 	 */
 	private function trail(): LinkShareAuditTrail {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->events[] = $event;

@@ -38,7 +38,9 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,10 +55,11 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
  */
+#[AllowMockObjectsWithoutExpectations]
 class UseOnlyShareRefusalTest extends TestCase {
 	use ShareRowJudgeFixture;
 
-	/** @var ShareTargetMapper&MockObject */
+	/** @var ShareTargetMapper&Stub */
 	private ShareTargetMapper $targets;
 
 	/** @var SecretMapper&MockObject */
@@ -73,7 +76,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 	protected function setUp(): void {
 		$this->targets = $this->createMock(ShareTargetMapper::class);
 		$this->secrets = $this->createMock(SecretMapper::class);
-		$this->suites  = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites  = $this->createStub(EncryptionSuiteMapper::class);
 
 		$this->rows['src']  = $this->secret('src', 'alice');
 		$this->rows['copy'] = $this->secret('copy', 'bob');
@@ -110,7 +113,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 	}
 
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -118,27 +121,27 @@ class UseOnlyShareRefusalTest extends TestCase {
 	}
 
 	private function shareController(string $uid): ShareController {
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willThrowException(new DoesNotExistException('none'));
 		$auth = new ShareAuthorizationService(
 			secretMapper: $this->secrets,
 			delegationMapper: $delegations,
 			rowJudge: $this->shareRowJudge(secrets: $this->secrets),
 		);
-		$groupShares = $this->createMock(GroupShareMapper::class);
+		$groupShares = $this->createStub(GroupShareMapper::class);
 		$groupShares->method('findBySecret')->willReturn([]);
-		$teamFolders = $this->createMock(TeamFolderQueryService::class);
+		$teamFolders = $this->createStub(TeamFolderQueryService::class);
 		$teamFolders->method('coveringMemberships')->willReturn([]);
 		$resolver = new ShareRestrictionResolver(
 			secretMapper: $this->secrets,
 			shareTargetMapper: $this->targets,
 			groupShareMapper: $groupShares,
 			teamFolders: $teamFolders,
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
-		$notifications = $this->createMock(NotificationService::class);
-		$db = $this->createMock(IDBConnection::class);
+		$notifications = $this->createStub(NotificationService::class);
+		$db = $this->createStub(IDBConnection::class);
 
 		$service = new ShareService(
 			mapper: $this->targets,
@@ -157,7 +160,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 				secretMapper: $this->secrets,
 				db: $db,
 				auth: $auth,
-				versionService: $this->createMock(SecretVersionService::class),
+				versionService: $this->createStub(SecretVersionService::class),
 				guards: new ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets), secrets: $this->secrets, suites: $this->suites, auth: $auth),
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $this->targets), suites: $this->suites, auth: $auth),
 			),
@@ -166,7 +169,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 				mapper: $this->targets,
 				secretMapper: $this->secrets,
 				db: $db,
-				logger: $this->createMock(LoggerInterface::class),
+				logger: $this->createStub(LoggerInterface::class),
 				auth: $auth,
 				quarantineScan: $this->clearedQuarantineScan(),
 			),
@@ -174,7 +177,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 			quarantineScan: $this->clearedQuarantineScan(),
 		);
 
-		return new ShareController($this->createMock(IRequest::class), $service, $this->session($uid));
+		return new ShareController($this->createStub(IRequest::class), $service, $this->session($uid));
 	}
 
 	/**
@@ -267,7 +270,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 
 	private function useController(string $uid, IEventDispatcher $dispatcher): UseOnlyController {
 		return new UseOnlyController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			new UseOnlyUseRecorder(
 				secretMapper: $this->secrets,
 				rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
@@ -310,10 +313,10 @@ class UseOnlyShareRefusalTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 		$this->secrets->expects($this->never())->method('markUsed');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = new UseOnlyController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			new UseOnlyUseRecorder(
 				secretMapper: $this->secrets,
 				rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),

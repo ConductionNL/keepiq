@@ -80,7 +80,7 @@ class KeepiqClient(
     /**
      * The lock state the app shares with its autofill extension (task 2.5).
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     val lockState: SharedLockState = SharedLockState(storage, clock)
 
@@ -218,7 +218,7 @@ class KeepiqClient(
      * Deletes every trace of an account on the device, the shared lock state
      * included.
      *
-     * @spec openspec/changes/clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
+     * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-pairing-and-unlock/spec.md
      */
     fun wipe(accountId: String) {
         runCatching { onWipe(accountId) }

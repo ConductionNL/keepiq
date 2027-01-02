@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use InvalidArgumentException;
 use Exception;
+use InvalidArgumentException;
 use OCA\Keepiq\Db\CACertificate;
 use OCA\Keepiq\Db\CACertificateMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Event\RootRenewedEvent;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\CertificateAuthorityStatusService;
-use OCA\Keepiq\Event\RootRenewedEvent;
 use OCA\Keepiq\Service\CertificateIssuanceService;
 use OCA\Keepiq\Service\CertificatePem;
 use OCA\Keepiq\Service\RootRenewalRecorder;
@@ -38,6 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +48,7 @@ use RuntimeException;
 /**
  * Tests for CertificateAuthorityService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateAuthorityServiceTest extends TestCase {
 
 	/**
@@ -97,11 +99,11 @@ class CertificateAuthorityServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->caCertMapper = $this->createMock(originalClassName: CACertificateMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->crypto = $this->createMock(originalClassName: ICrypto::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->caCertMapper = $this->createMock(CACertificateMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->crypto = $this->createMock(ICrypto::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->crypto->method('encrypt')->willReturnCallback(fn ($v) => 'enc:' . $v);
 		$this->crypto->method('decrypt')->willReturnCallback(fn ($v) => substr($v, 4));
@@ -115,8 +117,8 @@ class CertificateAuthorityServiceTest extends TestCase {
 		);
 
 		$this->logger = $logger;
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->service = $this->serviceSigningWith(signatures: new RootRenewalSignature());
 	}//end setUp()
 
@@ -221,7 +223,7 @@ class CertificateAuthorityServiceTest extends TestCase {
 		[$oldRoot, $oldIntermediate] = $this->persistedCa();
 		$oldRoot->setPrivateKey($privateKey);
 		if ($decryptFails === true) {
-			$this->crypto = $this->createMock(originalClassName: ICrypto::class);
+			$this->crypto = $this->createMock(ICrypto::class);
 			$this->crypto->method('encrypt')->willReturnCallback(fn ($v) => 'enc:' . $v);
 			$this->crypto->method('decrypt')->willReturnCallback(function (string $v): string {
 				if (str_starts_with($v, 'enc:-----BEGIN') === false) {
@@ -281,7 +283,7 @@ class CertificateAuthorityServiceTest extends TestCase {
 		$this->caCertMapper->expects($this->never())->method('update');
 		$this->db->expects($this->never())->method('beginTransaction');
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
-		$signatures = $this->createMock(originalClassName: RootRenewalSignature::class);
+		$signatures = $this->createMock(RootRenewalSignature::class);
 		$signatures->expects($this->once())->method('sign')->willReturn(null);
 
 		try {

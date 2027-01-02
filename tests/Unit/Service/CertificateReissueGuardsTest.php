@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\SigningIntermediate;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SigningIntermediate::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(CACertificate::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateReissueGuardsTest extends TestCase {
 
 	/**
@@ -90,9 +92,9 @@ class CertificateReissueGuardsTest extends TestCase {
 		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->ca = $this->createMock(CACertificateMapper::class);
 		$this->assembler = $this->createMock(X509CertificateAssembler::class);
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('decrypt')->willReturnArgument(0);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message): void {
 			$this->warnings[] = $message;
 		});

@@ -14,15 +14,15 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use Error;
 use OCA\Keepiq\Service\FolderEdit;
 use OCA\Keepiq\Service\FolderUpdate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A folder update request keeps the rename, the move and the attribute keys
  * it was given, and nothing else.
- *
- * @covers \OCA\Keepiq\Service\FolderUpdate
- * @covers \OCA\Keepiq\Service\FolderEdit
  */
+#[CoversClass(FolderUpdate::class)]
+#[CoversClass(FolderEdit::class)]
 class FolderUpdateTest extends TestCase {
 
 	/**

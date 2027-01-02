@@ -11,6 +11,7 @@ The system MUST show private key, public key and fingerprint fields when the ite
 
 #### Scenario: A user generates an SSH key pair
 
+@e2e tests/e2e/workflows/custom-field-kinds.spec.ts
 - **GIVEN** a vault user creating a new item of type SSH Key on the secret list
 - **WHEN** the user chooses Generate key pair and saves
 - **THEN** the item stores the private key encrypted, the public key and a SHA256 fingerprint, and the detail sidebar shows the public key with a Copy action

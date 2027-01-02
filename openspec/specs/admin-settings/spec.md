@@ -32,6 +32,7 @@ See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for entity definitions.
 The admin settings page MUST start with a `CnVersionInfoCard` showing the app name, version, and update status.
 
 #### Scenario: Admin opens settings
+@e2e tests/e2e/spec-coverage/admin-settings.spec.ts
 - GIVEN the admin navigates to Keepiq settings
 - WHEN the page loads
 - THEN the first section MUST be a `CnVersionInfoCard` with app name "Keepiq" and current version
@@ -40,11 +41,15 @@ The admin settings page MUST start with a `CnVersionInfoCard` showing the app na
 The admin MUST be able to configure the minimum master password strength requirements.
 
 #### Scenario: Admin raises minimum length
+
+@e2e tests/e2e/workflows/admin-password-policy.spec.ts
 - GIVEN an admin sets `min_password_length` to 16
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords shorter than 16 characters
 
 #### Scenario: Admin raises minimum score
+
+@e2e tests/e2e/workflows/admin-password-policy.spec.ts
 - GIVEN an admin sets `min_password_score` to 4
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords with zxcvbn score below 4
@@ -59,6 +64,7 @@ The admin MUST be able to configure the minimum master password strength require
 The admin settings MUST display the current CA status with health indicator.
 
 #### Scenario: CA healthy
+@e2e tests/e2e/spec-coverage/admin-settings.spec.ts
 - GIVEN the CA is bootstrapped and no renewal is needed
 - WHEN admin views settings
 - THEN the CA section MUST show "Healthy" status with root and intermediate expiry dates
@@ -96,11 +102,15 @@ The admin MUST be able to perform CA management actions.
 The admin settings MUST provide access to the application approval queue.
 
 #### Scenario: Pending applications exist
+
+@e2e tests/e2e/workflows/admin-application-queue.spec.ts
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions
 
 #### Scenario: No pending applications
+
+@e2e tests/e2e/workflows/admin-application-queue.spec.ts
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
@@ -140,6 +150,7 @@ The admin settings MUST provide access to the application approval queue.
 The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip that holds one tab per admin area the viewer holds, in page order: General, Policies, Applications and machine access, People and offboarding, Audit and compliance. The tab id MUST be the area key, and the open tab MUST be the address fragment (`#<area>`). Only the open tab MUST be mounted. Each area MUST stay its own delegable settings class, so a delegated admin sees only the tabs of the areas they hold; a viewer who holds one area MUST see no tab strip. The version card MUST show only to a viewer who holds General. A link to a section MUST open the tab of the area that holds it.
 
 #### Scenario: A fragment opens its area tab
+@e2e tests/e2e/workflows/admin-settings-tabs.spec.ts
 - GIVEN an administrator who holds every area
 - WHEN they open /settings/admin/keepiq#policies
 - THEN the Policies tab MUST be open with the policy sections
@@ -147,6 +158,8 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND choosing Audit and compliance MUST change the address to #audit
 
 #### Scenario: A link to a section opens its area tab
+
+@e2e tests/e2e/workflows/admin-settings-tabs.spec.ts
 - GIVEN the address /settings/admin/keepiq#section-siem
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/keepiq#audit
@@ -160,3 +173,28 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - WHEN a member opens /settings/admin/keepiq
 - THEN the tab strip MUST hold Policies and Audit and compliance only
 - AND the page MUST show no version card
+
+### Requirement: The Apple Team ID lets an iPhone open Send links in the app
+
+The General area holds the Apple Team ID (`ios_team_id`, ten letters and digits, empty by default). While it is set, the server publishes the association file for the Keepiq iOS app on `/.well-known/apple-app-site-association`, so an iPhone opens a Send link in the app. While it is empty, the route answers 404 and Send links open in the browser.
+
+#### Scenario: The server publishes the association file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testTeamIdSetServesTheAssociation (phpunit).
+- GIVEN an administrator has set the Apple Team ID
+- WHEN Apple fetches the association file
+- THEN the response MUST be JSON naming `<TeamID>.nl.conduction.keepiq` and the Send link path `/apps/keepiq/public/send/*`
+
+#### Scenario: No Team ID, no file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testNoTeamIdAnswersNotFound (phpunit).
+- GIVEN no Apple Team ID is set
+- WHEN the route is called
+- THEN it MUST answer 404
+
+#### Scenario: A malformed Team ID is refused
+
+@e2e exclude Covered by tests/Unit/Service/AppLinkSettingsTest.php::testRefusesAnInvalidTeamId (phpunit).
+- GIVEN an administrator saves a Team ID that is not ten letters and digits
+- WHEN the settings are saved
+- THEN the save MUST be refused and the stored value MUST stay as it was

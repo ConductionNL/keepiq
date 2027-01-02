@@ -32,12 +32,14 @@ use OCA\Keepiq\Service\Handover\HandoverListService;
 use OCA\Keepiq\Service\Handover\HandoverLog;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The staff overview of handovers: tabs, filters, figures and CSV.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverListServiceTest extends TestCase {
 	/**
 	 * @var HandoverMapper&MockObject

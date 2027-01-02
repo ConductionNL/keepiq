@@ -27,12 +27,14 @@ use OCA\Keepiq\Service\TeamFolderService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Suite listing carries metadata only; offboarding runs the screen's service.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AdminPeopleControllerTest extends TestCase {
 	/** @var EncryptionSuiteMapper&MockObject */
 	private EncryptionSuiteMapper $suites;

@@ -49,6 +49,8 @@ The system MUST allow a `write`-grade member to update a folder secret such that
 - THEN the system MUST update the source and every recipient's copy in one transaction without decrypting any blob
 
 #### Scenario: Read-grade member cannot write
+
+@e2e tests/e2e/workflows/share-save.spec.ts
 - GIVEN user V holds a `read` grade on a folder containing secret S
 - WHEN V attempts a value update that would propagate to recipients
 - THEN the system MUST reject the request and change no recipient's copy

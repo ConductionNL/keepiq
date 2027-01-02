@@ -20,6 +20,7 @@ use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/archive/2026-10-04-sharing-team-folder-manager-role/tasks.md#task-1.2
  */
+#[AllowMockObjectsWithoutExpectations]
 class ManagerWritesLikeAnEditorTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -44,18 +46,18 @@ class ManagerWritesLikeAnEditorTest extends TestCase {
 		$source->setOwnerType('user');
 		$source->setOwnerId('alice');
 		$source->setKey('OLD');
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($source);
-		$delegations = $this->createMock(SecretDelegationMapper::class);
+		$delegations = $this->createStub(SecretDelegationMapper::class);
 		$delegations->method('findActiveBySecretAndUser')->willThrowException(new DoesNotExistException(''));
-		$teamFolders = $this->createMock(TeamFolderService::class);
+		$teamFolders = $this->createStub(TeamFolderService::class);
 		$teamFolders->method('resolveGrade')->willReturn($grade);
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('findBySourceSecret')->willReturn([]);
 		$targets->method('findByRecipientSecret')->willThrowException(new DoesNotExistException(''));
 		$suite = new EncryptionSuite();
 		$suite->setCertificate('OWNER-CERT');
-		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$suites = $this->createStub(EncryptionSuiteMapper::class);
 		$suites->method('findActiveByOwner')->willReturn($suite);
 
 		$auth = new ShareAuthorizationService(
@@ -69,9 +71,9 @@ class ManagerWritesLikeAnEditorTest extends TestCase {
 		$sync = new ShareSyncService(
 			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secrets),
 			secretMapper: $secrets,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			auth: $auth,
-			versionService: ($versions ?? $this->createMock(SecretVersionService::class)),
+			versionService: ($versions ?? $this->createStub(SecretVersionService::class)),
 			guards: new ShareSyncGuards(rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secrets), secrets: $secrets, suites: $suites, auth: $auth),
 			contexts: $contexts,
 		);

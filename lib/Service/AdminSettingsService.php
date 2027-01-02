@@ -108,6 +108,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'attachment_user_quota_bytes',
 			'favicon_service_url',
 			'site_preview_service_url',
+			'ios_team_id',
 		],
 		'applications' => [
 			'lease_default_ttl_seconds',
@@ -192,6 +193,13 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	private StorageLimitSettings $storageLimits;
 
 	/**
+	 * The machine lease policy.
+	 *
+	 * @var MachineLeaseSettings
+	 */
+	private MachineLeaseSettings $leaseConfig;
+
+	/**
 	 * Constructor for the AdminSettingsService.
 	 *
 	 * @param IAppConfig $appConfig The app config interface
@@ -218,9 +226,25 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		$this->extensionOrigins = ($extensionOrigins ?? new TrustedExtensionOrigins(appConfig: $appConfig));
 		$this->extensionSettings = new ExtensionSettings(appConfig: $appConfig, origins: $this->extensionOrigins);
 		$this->storageLimits = new StorageLimitSettings(appConfig: $appConfig);
-		$this->policyService = ($policyService
-			?? new PasswordPolicyService(appConfig: $appConfig, userSession: $userSession, eventDispatcher: $eventDispatcher));
+		$this->leaseConfig = new MachineLeaseSettings(appConfig: $appConfig);
+		$this->policyService = ($policyService ?? $this->defaultPolicyService(userSession: $userSession, eventDispatcher: $eventDispatcher));
 	}//end __construct()
+
+	/**
+	 * The org password policy built from the app config, when none is injected.
+	 *
+	 * @param IUserSession          $userSession     The user session (audit actor)
+	 * @param IEventDispatcher|null $eventDispatcher The audit dispatcher (policy changes)
+	 *
+	 * @return PasswordPolicyService
+	 */
+	private function defaultPolicyService(IUserSession $userSession, ?IEventDispatcher $eventDispatcher): PasswordPolicyService {
+		return new PasswordPolicyService(
+			appConfig: $this->appConfig,
+			userSession: $userSession,
+			eventDispatcher: $eventDispatcher,
+		);
+	}//end defaultPolicyService()
 
 	/**
 	 * Get admin-scoped settings (implement-dashboard-settings §1.3).
@@ -239,7 +263,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->policyService->readAdminPolicyKeys(),
 			$this->leaseAndDeviceSettings(),
 			$this->offlineSettings(),
-			(new SiteImageSettings(appConfig: $this->appConfig))->read()
+			(new SiteImageSettings(appConfig: $this->appConfig))->read(),
+			(new AppLinkSettings(appConfig: $this->appConfig))->read()
 		);
 
 		return $this->withCaStatus(settings: $settings);
@@ -329,24 +354,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function leaseAndDeviceSettings(): array {
-		return [...$this->leaseSettings(), ...$this->deviceSettings()];
+		return [...$this->leaseConfig->read(), ...$this->deviceSettings()];
 	}//end leaseAndDeviceSettings()
-
-	/**
-	 * The machine lease settings.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function leaseSettings(): array {
-		$appId = AppIdentity::APP_ID;
-		return [
-			// Machine leases (machine-secret-leases §2.4).
-			'lease_default_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_default_ttl_seconds', 900),
-			'lease_max_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_max_ttl_seconds', 86400),
-			'lease_renewable' => $this->appConfig->getValueBool($appId, 'lease_renewable', true),
-			'lease_revocation_blocks_refetch' => $this->appConfig->getValueBool($appId, 'lease_revocation_blocks_refetch', false),
-		];
-	}//end leaseSettings()
 
 	/**
 	 * The extension idle, extension passkey and new device approval settings.
@@ -536,7 +545,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				$this->extensionSettings->update(data: $data);
 				return;
 			case 'applications':
-				$this->updateLeaseSettings(data: $data);
+				$this->leaseConfig->update(data: $data);
 				return;
 			case 'audit':
 				$this->updateAuditSettings(data: $data);
@@ -670,6 +679,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
 		}
 
+		(new AppLinkSettings(appConfig: $this->appConfig))->update(data: $data);
 		$this->updateOfflineSwitches(data: $data);
 	}//end updateInstanceSettings()
 
@@ -788,43 +798,6 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueString($appId, 'expiry_reminder_days', (string)json_encode($thresholds));
 		}
 	}//end updateExpirySettings()
-
-	/**
-	 * Machine-lease policy (machine-secret-leases §2.4): a 60-second floor
-	 * keeps a lease meaningful; max must not undercut default.
-	 *
-	 * @param array<string,mixed> $data The admin-settings input
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On out-of-bounds values.
-	 */
-	private function updateLeaseSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		foreach (['lease_default_ttl_seconds', 'lease_max_ttl_seconds'] as $leaseKey) {
-			if (isset($data[$leaseKey]) === true) {
-				$ttl = (int)$data[$leaseKey];
-				if ($ttl < 60) {
-					throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
-				}
-
-				$this->appConfig->setValueInt($appId, $leaseKey, $ttl);
-			}
-		}
-
-		if (isset($data['lease_renewable']) === true) {
-			$this->appConfig->setValueBool($appId, 'lease_renewable', (bool)$data['lease_renewable']);
-		}
-
-		if (isset($data['lease_revocation_blocks_refetch']) === true) {
-			$this->appConfig->setValueBool(
-				$appId,
-				'lease_revocation_blocks_refetch',
-				(bool)$data['lease_revocation_blocks_refetch']
-			);
-		}
-	}//end updateLeaseSettings()
 
 	/**
 	 * Version retention (secret-version-history §4.1). A floor of 1 kept

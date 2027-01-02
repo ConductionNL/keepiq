@@ -29,12 +29,15 @@ use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Service\MemberOverviewService;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Member overview: statuses, filters, paging and metadata-only rows.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MemberOverviewServiceTest extends TestCase {
 
 	private IUserManager&MockObject $userManager;
@@ -43,9 +46,9 @@ class MemberOverviewServiceTest extends TestCase {
 
 	private SecretMapper&MockObject $secretMapper;
 
-	private TeamFolderMemberMapper&MockObject $memberMapper;
+	private TeamFolderMemberMapper&Stub $memberMapper;
 
-	private EmergencyContactMapper&MockObject $contactMapper;
+	private EmergencyContactMapper&Stub $contactMapper;
 
 	private MemberOverviewService $service;
 
@@ -56,11 +59,11 @@ class MemberOverviewServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->memberMapper = $this->createMock(originalClassName: TeamFolderMemberMapper::class);
-		$this->contactMapper = $this->createMock(originalClassName: EmergencyContactMapper::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->memberMapper = $this->createStub(TeamFolderMemberMapper::class);
+		$this->contactMapper = $this->createStub(EmergencyContactMapper::class);
 
 		$this->service = new MemberOverviewService(
 			userManager: $this->userManager,
@@ -80,7 +83,7 @@ class MemberOverviewServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid, bool $enabled = true): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getDisplayName')->willReturn(ucfirst($uid));
 		$user->method('isEnabled')->willReturn($enabled);
@@ -132,9 +135,7 @@ class MemberOverviewServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnePageResolvesStatusesWithOneSuiteQuery(): void {
-		$this->userManager->method('searchDisplayName')->with('', 51, 0)->willReturn(
-			[$this->user('alice'), $this->user('bob'), $this->user('carol'), $this->user('dave', false)]
-		);
+		$this->userManager->method('searchDisplayName')->willReturnMap([['', 51, 0, [$this->user('alice'), $this->user('bob'), $this->user('carol'), $this->user('dave', false)]]]);
 		$this->seedLookups();
 		$this->suiteMapper->expects($this->once())->method('findActiveByOwners')
 			->with('user', ['alice', 'bob', 'carol', 'dave']);
@@ -206,9 +207,7 @@ class MemberOverviewServiceTest extends TestCase {
 	}//end testAnEmptyPageQueriesNoDataSource()
 
 	public function testPagingReportsHasMore(): void {
-		$this->userManager->method('searchDisplayName')->with('', 3, 2)->willReturn(
-			[$this->user('bob'), $this->user('carol'), $this->user('dave')]
-		);
+		$this->userManager->method('searchDisplayName')->willReturnMap([['', 3, 2, [$this->user('bob'), $this->user('carol'), $this->user('dave')]]]);
 		$this->seedLookups();
 
 		$page = $this->service->list(status: '', search: '', limit: 2, offset: 2);

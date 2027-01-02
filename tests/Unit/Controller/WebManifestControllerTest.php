@@ -37,7 +37,7 @@ class WebManifestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testManifestShape(): void {
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRouteAbsolute')->willReturn('https://cloud.example/apps/keepiq/');
 		$url->method('linkToRoute')->willReturn('/apps/keepiq/');
 		$url->method('imagePath')->willReturnCallback(
@@ -47,11 +47,11 @@ class WebManifestControllerTest extends TestCase {
 			static fn (string $path): string => 'https://cloud.example' . $path
 		);
 
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createStub(Defaults::class);
 		$defaults->method('getColorPrimary')->willReturn('#00679e');
 
 		$controller = new WebManifestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			urlGenerator: $url,
 			defaults: $defaults,
 		);
@@ -127,7 +127,7 @@ class WebManifestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThemeColorTrimsAndAcceptsShortHex(): void {
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createStub(Defaults::class);
 		$defaults->method('getColorPrimary')->willReturnOnConsecutiveCalls(' #0a0 ', '#ABCDEF');
 
 		$this->assertSame(expected: '#0a0', actual: WebManifestController::themeColor(defaults: $defaults));
@@ -142,17 +142,17 @@ class WebManifestControllerTest extends TestCase {
 	 * @return array<string, mixed> The decoded manifest
 	 */
 	private function manifestFor(string $primary): array {
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createStub(IURLGenerator::class);
 		$url->method('linkToRouteAbsolute')->willReturn(value: 'https://cloud.example/apps/keepiq/');
 		$url->method('linkToRoute')->willReturn(value: '/apps/keepiq/');
 		$url->method('imagePath')->willReturn(value: '/apps/keepiq/img/pwa-icon.svg');
 		$url->method('getAbsoluteURL')->willReturnArgument(argumentIndex: 0);
 
-		$defaults = $this->createMock(originalClassName: Defaults::class);
+		$defaults = $this->createStub(Defaults::class);
 		$defaults->method('getColorPrimary')->willReturn(value: $primary);
 
 		$controller = new WebManifestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createStub(IRequest::class),
 			urlGenerator: $url,
 			defaults: $defaults,
 		);

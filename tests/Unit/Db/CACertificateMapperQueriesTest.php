@@ -25,17 +25,22 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\CACertificate;
 use OCA\Keepiq\Db\CACertificateMapper;
-use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The active-intermediate and newest-root lookups and the expiring-soon listing.
- *
- * @covers \OCA\Keepiq\Db\CACertificateMapper
- * @uses   \OCA\Keepiq\Db\CACertificate
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CACertificateMapper::class)]
+#[UsesClass(CACertificate::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CACertificateMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

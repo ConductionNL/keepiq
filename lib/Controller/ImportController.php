@@ -92,7 +92,7 @@ class ImportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 412 413
+	 * @openapi-status 400 412 413
 	 *
 	 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
 	 */
@@ -103,18 +103,9 @@ class ImportController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($items === null || $items === []) {
-			return new JSONResponse(
-				data: ['message' => 'No items supplied'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		if (count($items) > ImportServiceInterface::MAX_ITEMS) {
-			return new JSONResponse(
-				data: ['message' => 'Chunk exceeds the maximum of ' . ImportServiceInterface::MAX_ITEMS . ' items'],
-				statusCode: self::STATUS_PAYLOAD_TOO_LARGE
-			);
+		$refused = $this->refusedChunk(items: $items);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		try {
@@ -134,4 +125,29 @@ class ImportController extends OCSController {
 		// HTTP 200 even on partial failure — per-index results carry the detail.
 		return new JSONResponse(data: $result);
 	}//end batchCreate()
+
+	/**
+	 * The refusal for a chunk that is empty or over the size cap, or null when it may be committed.
+	 *
+	 * @param array<int,array<string,mixed>>|null $items The encrypted items
+	 *
+	 * @return JSONResponse|null The 400 or 413 answer, or null.
+	 */
+	private function refusedChunk(?array $items): ?JSONResponse {
+		if ($items === null || $items === []) {
+			return new JSONResponse(
+				data: ['message' => 'No items supplied'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		if (count($items) > ImportServiceInterface::MAX_ITEMS) {
+			return new JSONResponse(
+				data: ['message' => 'Chunk exceeds the maximum of ' . ImportServiceInterface::MAX_ITEMS . ' items'],
+				statusCode: self::STATUS_PAYLOAD_TOO_LARGE
+			);
+		}
+
+		return null;
+	}//end refusedChunk()
 }//end class

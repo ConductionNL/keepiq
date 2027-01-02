@@ -147,7 +147,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * with phpseclib in this PHP whatever the host's string_mask, is renewed
 	 * with that name as a UTF8String with the same text.
 	 *
-	 * @param class-string<BaseString>          $type   The legacy string type
+	 * @param class-string<BaseString> $type The legacy string type
 	 * @param array{cn:string,encoding:string} $legacy The cloud id and its encoding in that type
 	 *
 	 * @return void
@@ -182,8 +182,8 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * openssl reads OPENSSL_CONF once, when PHP starts, so the first test
 	 * runs again in a PHP started with such a config.
 	 *
-	 * @param string                     $mask   The host's string_mask
-	 * @param array{cn:string,tag:int}   $legacy The common name and the tag that mask gives it
+	 * @param string $mask The host's string_mask
+	 * @param array{cn:string,tag:int} $legacy The common name and the tag that mask gives it
 	 *
 	 * @return void
 	 */
@@ -200,7 +200,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 0, actual: $status, message: $output);
-		$this->assertStringContainsString(needle: 'OK (1 test', haystack: $output);
+		$this->assertMatchesRegularExpression(pattern: '/OK \(1 test|Tests: 1\b/', string: $output);
 	}//end testRenewalWritesAUtf8StringUnderAnotherHostStringMask()
 
 	/**
@@ -263,7 +263,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		openssl_x509_export(openssl_csr_sign($csr, null, $key, 30, CertificateIssuanceService::CSR_OPTIONS, 1), $intermediatePem);
 		openssl_pkey_export($key, $intermediateKeyPem);
 
-		$assembler = new X509CertificateAssembler(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$assembler = new X509CertificateAssembler(logger: $this->createStub(LoggerInterface::class));
 		$renewed = $assembler->resignPreservingSubject($certificate, $intermediatePem, $intermediateKeyPem);
 		$this->assertNotNull(actual: $renewed);
 		$this->assertSame(expected: 1, actual: openssl_x509_verify($renewed, $intermediatePem));
@@ -274,8 +274,8 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	/**
 	 * A self-signed suite certificate for a cloud id.
 	 *
-	 * @param array<string,string> $options    The openssl_csr_new() options
-	 * @param string               $commonName The cloud id
+	 * @param array<string,string> $options The openssl_csr_new() options
+	 * @param string $commonName The cloud id
 	 *
 	 * @return string The certificate
 	 */
@@ -292,7 +292,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * the given legacy string type, built with phpseclib so the host's
 	 * string_mask plays no part.
 	 *
-	 * @param class-string<BaseString>          $type   The legacy string type
+	 * @param class-string<BaseString> $type The legacy string type
 	 * @param array{cn:string,encoding:string} $legacy The cloud id and its encoding in that type
 	 *
 	 * @return string The certificate
@@ -335,7 +335,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		$root = dirname(__DIR__, 3);
 		$command = [
 			PHP_BINARY, $root . '/vendor/bin/phpunit', '--configuration', $root . '/phpunit.xml', '--no-coverage',
-			'--do-not-cache-result', '--filter', '/::testRenewalWritesALegacyNameAsAUtf8String$/', __FILE__,
+			'--do-not-record-test-run-history', '--order-by', 'default', '--filter', '/::testRenewalWritesALegacyNameAsAUtf8String$/', __FILE__,
 		];
 		$process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, $root, array_merge(getenv(), $environment));
 		self::assertIsResource(actual: $process);

@@ -16,6 +16,7 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 
 #### Scenario: An owner shares with a group
 
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 
 - **GIVEN** an owner viewing a secret in the sidebar at /secrets and a group Finance with four members of whom three have an encryption suite
 - **WHEN** the owner picks Share with group, selects Finance and confirms
@@ -23,6 +24,7 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 
 #### Scenario: A non-owner cannot share with a group
 
+@e2e tests/e2e/workflows/user-sharing.spec.ts
 
 - **GIVEN** a recipient who holds a shared copy
 - **WHEN** the recipient opens the sidebar

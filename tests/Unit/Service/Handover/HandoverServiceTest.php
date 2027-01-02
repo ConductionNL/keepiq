@@ -38,12 +38,14 @@ use OCA\Keepiq\Service\Handover\RotationApprovalService;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
 use OCP\Security\RateLimiting\IRateLimitExceededException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Creating, revoking and reminding about handovers.
  */
+#[AllowMockObjectsWithoutExpectations]
 class HandoverServiceTest extends TestCase {
 	/**
 	 * @var HandoverCheck&MockObject
@@ -192,7 +194,7 @@ class HandoverServiceTest extends TestCase {
 	 */
 	public function testCreateIsThrottled(): void {
 		$service = $this->service();
-		$this->limiter->method('registerUserRequest')->willThrowException($this->createMock(IRateLimitExceededException::class));
+		$this->limiter->method('registerUserRequest')->willThrowException($this->createStub(IRateLimitExceededException::class));
 		$this->writer->expects($this->never())->method('write');
 
 		try {

@@ -33,7 +33,13 @@ const ISO = '2026-03-01T10:00:00Z'
  * @return {Promise<object>} The activity row wrapper.
  */
 async function usedRow() {
-	const entry = { id: 9, eventType: 'secret.used', actorType: 'user', actorId: 'bob', occurredAt: ISO }
+	const entry = {
+		id: 9,
+		eventType: 'secret.used',
+		actorType: 'user',
+		actorId: 'bob',
+		occurredAt: ISO,
+	}
 	vi.spyOn(axios, 'get').mockResolvedValue({ data: { entries: [entry] } })
 	const wrapper = mount(SecretActivityTab, { props: { secretId: 's1' } })
 	await flush()

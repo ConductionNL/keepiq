@@ -80,6 +80,38 @@ describe('AdditionalFieldsEditor schemas', () => {
 		const input = wrapper.findComponent({ name: 'SchemaValueInput' })
 		expect(input.props('error')).toBe('Enter at most 65535.')
 	})
+
+	it('blocks a 40-character value once its maximum length is 32, until it fits or the limit is raised', async () => {
+		const value = 'x'.repeat(40)
+		const wrapper = mountEditor([
+			{ name: 'Note', value, schema: { type: 'string', maxLength: 32 } },
+		])
+
+		const input = wrapper.findComponent({ name: 'SchemaValueInput' })
+		expect(input.props('error')).toBe('Use at most 32 characters.')
+
+		await wrapper.setProps({
+			members: [
+				{
+					name: 'Note',
+					value: 'x'.repeat(32),
+					schema: { type: 'string', maxLength: 32 },
+				},
+			],
+		})
+		expect(
+			wrapper.findComponent({ name: 'SchemaValueInput' }).props('error'),
+		).toBeFalsy()
+
+		await wrapper.setProps({
+			members: [
+				{ name: 'Note', value, schema: { type: 'string', maxLength: 64 } },
+			],
+		})
+		expect(
+			wrapper.findComponent({ name: 'SchemaValueInput' }).props('error'),
+		).toBeFalsy()
+	})
 })
 
 describe('AdditionalFieldsEditor hidden values', () => {

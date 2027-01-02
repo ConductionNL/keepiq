@@ -124,10 +124,7 @@ class ExportController extends Controller {
 		$scope = (string)$this->request->getParam('scope', '');
 		$count = (int)$this->request->getParam('secretCount', 0);
 
-		if (in_array($mode, self::MODES, true) === false
-			|| in_array($scope, self::SCOPES, true) === false
-			|| $count < 0
-		) {
+		if ($this->isKnownReport(mode: $mode, scope: $scope) === false || $count < 0) {
 			return new JSONResponse(
 				data: ['message' => 'Invalid export mode, scope, or count'],
 				statusCode: Http::STATUS_BAD_REQUEST
@@ -145,4 +142,19 @@ class ExportController extends Controller {
 
 		return new JSONResponse(data: ['recorded' => true]);
 	}//end events()
+
+	/**
+	 * Whether an export report names a known mode and scope.
+	 *
+	 * @param string $mode  The export mode
+	 * @param string $scope The export scope
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/secret-export/spec.md
+	 */
+	private function isKnownReport(string $mode, string $scope): bool {
+		return in_array($mode, self::MODES, true) === true
+			&& in_array($scope, self::SCOPES, true) === true;
+	}//end isKnownReport()
 }//end class

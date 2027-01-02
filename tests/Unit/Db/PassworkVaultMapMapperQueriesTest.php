@@ -22,22 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\PassworkVaultMap;
 use OCA\Keepiq\Db\PassworkVaultMapMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each PassworkVaultMapMapper query builds: by id, by Passwork vault,
  * all and enabled maps in creation order, and the stop-sync disable.
- *
- * @covers \OCA\Keepiq\Db\PassworkVaultMapMapper
- * @covers \OCA\Keepiq\Db\PassworkVaultMap
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PassworkVaultMapMapper::class)]
+#[CoversClass(PassworkVaultMap::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PassworkVaultMapMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

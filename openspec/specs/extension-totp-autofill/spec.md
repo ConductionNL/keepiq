@@ -19,6 +19,7 @@ The extension MUST show the current RFC 6238 code with a live countdown in the p
 - GIVEN an unlocked extension listing a login for `example.com` and a `totp` secret matching `example.com`
 - WHEN the popup renders the login
 - THEN it MUST show the current 6-digit code and a countdown, with neither seed nor code sent to the server
+- @e2e exclude covered by browser-extension/entrypoints/popup/components/TotpCode.test.tsx 'shows the current six-digit code with a countdown and never the seed' and 'moves to the next code when the window ends' (vitest, run green locally)
 
 ### Requirement: Auto-copy the code on autofill
 
@@ -28,6 +29,7 @@ The extension MUST copy the current code to the clipboard when the user autofill
 - GIVEN an unlocked extension and a login with a matched `totp` secret
 - WHEN the user autofills the login
 - THEN the extension MUST copy the current code to the clipboard and schedule a clear within the timeout / by window expiry
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts 'hands the frame the login\'s own code and copies it after the fill, for the account' and browser-extension/src/clipboard.test.ts 'schedules the clear after the delay' (vitest, run green locally)
 
 ### Requirement: Optional OTP-field fill with fallback
 
@@ -37,6 +39,7 @@ The extension MAY fill the current code into a detected one-time-code input on t
 - GIVEN a page exposing a one-time-code input and a matched `totp` secret
 - WHEN the extension processes the login
 - THEN it MUST fill the detected field with the current code, or rely on auto-copy when no OTP field is present
+- @e2e exclude covered by browser-extension/src/autofill/execute.test.ts 'fills the code field of a second step' and 'drops the code on a login form without a code field' (the code then stays on the clipboard through the copy tested in fill.test.ts) (vitest, run green locally)
 
 ### Requirement: Honest invalid seed, discard on lock, seed never persisted
 
@@ -46,6 +49,7 @@ The extension MUST show a "not a valid authenticator secret" state and never a f
 - GIVEN an unlocked extension displaying a code with a running countdown
 - WHEN the extension locks
 - THEN it MUST discard the seed, derived key, code, and timers, and MUST NOT have written the seed or code to `storage.*`
+- @e2e exclude covered by browser-extension/entrypoints/popup/components/TotpCode.test.tsx 'leaves no countdown timer running and no code on screen once the view is removed', browser-extension/src/clipboard.test.ts 'clears a copied code at once when its account locks or logs out, before the delay' and browser-extension/src/autofill/fill.test.ts 'writes neither the seed nor the code to any storage' (vitest, run green locally)
 
 ### Requirement: One-time code fill on the step after the login
 
@@ -57,6 +61,13 @@ After filling a login that has a matched `totp` secret, the extension MUST keep 
 - **WHEN** the site shows a one-time-code field on the next page within five minutes
 - **THEN** the extension MUST fill that field with the current code
 - **AND** a code field on any later page MUST NOT be filled
+
+#### Scenario: The code field appears without a navigation
+@e2e exclude covered by browser-extension/src/autofill/code-field-watch.test.ts and browser-extension/src/autofill/code-after-login.test.ts::fills a code field that appears without a navigation once, on the same checks as a page load (extension vitest, run with npm test in browser-extension)
+- **GIVEN** an unlocked extension, a pending intent for `example.com` and a page on that site that shows a one-time-code field without loading a new page
+- **WHEN** the field becomes visible within five minutes
+- **THEN** the extension MUST fill it with the current code once and delete the intent
+- **AND** the content script MUST tell the background only that a code field appeared, with no secret in the message
 
 #### Scenario: Another site cannot collect the code
 @e2e exclude covered by browser-extension/src/autofill/code-after-login.test.ts::computes and fills nothing on another site, and deletes the intent (extension vitest, run with npm test in browser-extension)

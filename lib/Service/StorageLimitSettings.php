@@ -53,6 +53,8 @@ class StorageLimitSettings {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException On a non-positive byte count.
+	 *
+	 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-per-attachment-size-limit-and-per-user-quota
 	 */
 	public function updateAttachments(array $data): void {
 		$this->storePositiveBytes(data: $data, key: 'attachment_max_bytes');

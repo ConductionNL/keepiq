@@ -11,6 +11,7 @@ The system MUST let the holder of a secret switch on "Ask for my master password
 
 #### Scenario: A vault user flags a sensitive login
 
+@e2e tests/e2e/workflows/item-reprompt.spec.ts
 - **GIVEN** a vault user editing the login "Domain admin" in the edit dialog
 - **WHEN** the user switches on the re-prompt option and saves
 - **THEN** the login shows a lock marker in the vault list at /secrets
@@ -21,6 +22,7 @@ For a flagged secret, the web app MUST verify the master password in the browser
 
 #### Scenario: A colleague at an unlocked screen
 
+@e2e tests/e2e/workflows/item-reprompt.spec.ts
 - **GIVEN** a vault user who left their unlocked vault open with the flagged login "Domain admin"
 - **WHEN** someone clicks the reveal button on that login in the secret detail sidebar and enters a wrong master password
 - **THEN** the value stays hidden
@@ -28,6 +30,7 @@ For a flagged secret, the web app MUST verify the master password in the browser
 
 #### Scenario: The owner reveals the value
 
+@e2e tests/e2e/workflows/item-reprompt.spec.ts
 - **GIVEN** the same flagged login
 - **WHEN** the user clicks copy on the password and enters the right master password
 - **THEN** the password is copied

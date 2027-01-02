@@ -23,12 +23,19 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,12 +47,12 @@ use PHPUnit\Framework\TestCase;
  *
  * The real-database guarantee of transitionIfPending() lives in
  * SecretRequestMapperTest; this asserts the guard is part of the statement.
- *
- * @covers \OCA\Keepiq\Db\SecretRequestMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\SecretRequest
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SecretRequestMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(SecretRequest::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

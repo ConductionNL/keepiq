@@ -23,6 +23,7 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 
 #### Scenario: A row opens the secret
 
+@e2e tests/e2e/workflows/vault-recently-used.spec.ts
 - **GIVEN** the Recently used widget with rows
 - **WHEN** the user clicks a row
 - **THEN** the secret list opens with that secret selected in the sidebar

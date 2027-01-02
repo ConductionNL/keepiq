@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\KnownShareRecipientExemption;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -30,6 +31,7 @@ use RuntimeException;
  * Sharing again with a known recipient needs no fresh vault-key proof.
  */
 #[CoversClass(KnownShareRecipientExemption::class)]
+#[AllowMockObjectsWithoutExpectations]
 class KnownShareRecipientExemptionTest extends TestCase {
 	/**
 	 * A request naming the given target.
@@ -40,7 +42,7 @@ class KnownShareRecipientExemptionTest extends TestCase {
 	 */
 	private function requestFor(string $target): IRequest {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->with('targetUserId', '')->willReturn($target);
+		$request->method('getParam')->willReturnMap([['targetUserId', '', $target]]);
 		return $request;
 	}//end requestFor()
 
@@ -62,7 +64,7 @@ class KnownShareRecipientExemptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewRecipientIsNotExempt(): void {
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('hasDirectShareBetween')->willReturn(false);
 
 		$this->assertFalse((new KnownShareRecipientExemption(shareTargets: $targets))->exempts(request: $this->requestFor(target: 'carol'), userId: 'alice'));
@@ -88,7 +90,7 @@ class KnownShareRecipientExemptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testALookupFailureIsNotExempt(): void {
-		$targets = $this->createMock(ShareTargetMapper::class);
+		$targets = $this->createStub(ShareTargetMapper::class);
 		$targets->method('hasDirectShareBetween')->willThrowException(new RuntimeException('db down'));
 
 		$this->assertFalse((new KnownShareRecipientExemption(shareTargets: $targets))->exempts(request: $this->requestFor(target: 'bob'), userId: 'alice'));

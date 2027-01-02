@@ -24,14 +24,14 @@ use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCA\Keepiq\Service\RootRenewalNoticeSender;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without a federation root there is nothing to announce.
- *
- * @covers \OCA\Keepiq\Service\RootRenewalNoticeDelivery
  */
+#[CoversClass(RootRenewalNoticeDelivery::class)]
 class RootRenewalNoticeDeliveryTest extends TestCase {
 
 	/**
@@ -51,7 +51,7 @@ class RootRenewalNoticeDeliveryTest extends TestCase {
 			partnerMapper: $partners,
 			sender: $sender,
 			root: $root,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->assertSame(0, $delivery->announce(now: new DateTime('2026-12-08')));
