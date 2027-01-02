@@ -223,12 +223,14 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
 - **WHEN** the user looks at Keepiq's navigation
 - **THEN** no Flows entry MUST be shown
+- @e2e exclude menu visibility is decided by the entry's `visibleIf`, asserted without a browser — covered by tests/vitest/navEntries.spec.js "shows Flows only when OpenRegister is enabled (standalone-app-shell)" (vitest)
 
 #### Scenario: A deep link to Flows without OpenRegister explains the missing app
 
 - **GIVEN** an instance without OpenRegister
 - **WHEN** a user opens `/apps/keepiq/flows` or `/apps/keepiq/flows/1` directly (the router uses HTML5 history mode)
 - **THEN** the page MUST render the missing-dependency screen naming OpenRegister instead of the flow list or canvas, and the rest of the shell (navigation, vault) MUST stay usable
+- @e2e exclude the missing-dependency screen is the library's `requiresApp` handling; Keepiq's part is the declaration, covered by tests/vitest/standalone-shell.spec.js "gives both Flows pages a requiresApp on OpenRegister, so a deep link shows the missing-app screen" (vitest)
 
 #### Scenario: Flows work when OpenRegister is present
 
@@ -242,6 +244,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without Hermiq
 - **WHEN** a user loads Keepiq
 - **THEN** no AI companion MUST be rendered, and no request to `/apps/hermiq/` MUST be issued
+- @e2e exclude the companion is mounted only through CnAppRoot's `aiCompanion` prop — covered by tests/vitest/standalone-shell.spec.js "mounts the AI companion only through hermiqEnabled" and tests/components/App.computedState.spec.js "hermiqEnabled is true only when hermiq has a web root for this user" (vitest)
 
 #### Scenario: Integrations are hidden without integriq
 
