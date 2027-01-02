@@ -83,10 +83,6 @@ const SecretQrModal = lazyComponent(
 	() => import('./modals/SecretQrModal.vue'),
 	'SecretQrModal',
 )
-const ApplicationRegisterView = lazyComponent(
-	() => import('./views/ApplicationRegisterView.vue'),
-	'ApplicationRegisterView',
-)
 const CertificateInventoryView = lazyComponent(
 	() => import('./views/CertificateInventoryView.vue'),
 	'CertificateInventoryView',
@@ -148,7 +144,6 @@ export default {
 	SecretRequestFill: { kind: 'page', component: SecretRequestFill },
 	LinkShareAccess: { kind: 'page', component: LinkShareAccess },
 	EphemeralSendAccess: { kind: 'page', component: EphemeralSendAccess },
-	ApplicationRegisterView: { kind: 'page', component: ApplicationRegisterView },
 	IncomingSharesView: { kind: 'page', component: IncomingSharesView },
 	ShareApprovalView: { kind: 'page', component: ShareApprovalView },
 	HealthReportView: { kind: 'page', component: HealthReportView },
@@ -184,6 +179,8 @@ export default {
 		kind: 'modal',
 		component: ApplicationRegisterDialog,
 		propsSchema: {},
+		// The Applications index reloads when a registration was saved.
+		refreshOn: 'registered',
 	},
 	'share-dialog': { kind: 'modal', component: ShareDialog, propsSchema: {} },
 	'share-list': { kind: 'form-field', component: ShareList, propsSchema: {} },
