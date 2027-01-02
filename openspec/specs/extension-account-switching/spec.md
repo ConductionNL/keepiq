@@ -27,6 +27,7 @@ The extension MUST let a user pair up to five Nextcloud accounts, on the same or
 - **GIVEN** an extension paired under the old single-pairing storage
 - **WHEN** the updated extension starts
 - **THEN** the pairing MUST appear as the first account and the old storage key MUST be removed
+- @e2e exclude covered by browser-extension/src/accounts/store.test.ts::becomes the first, active account and the old key is removed (extension vitest, run with npm test in browser-extension); the old pairing lived under `keepiq.config` as `{ url, user, appPassword }`, and `migrateLegacyPairing()` moves it on worker start
 
 ### Requirement: Switching and isolation between accounts
 

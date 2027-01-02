@@ -5,7 +5,7 @@
  */
 import type { Browser } from 'wxt/browser'
 import { setUnauthorizedHandler } from '@/src/api/client'
-import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
+import { accountStatus, getAccount, markLoggedOut, migrateLegacyPairing } from '@/src/accounts/store'
 import { clearIntent } from '@/src/add-intent'
 import { captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, showPending } from '@/src/autofill/capture-queue'
 import { onCodeFieldAppeared, onPageComplete } from '@/src/autofill/code-after-login'
@@ -149,6 +149,8 @@ function onPopupMessage(m: PopupMessage, sender: Sender, respond: (reply: unknow
 
 export default defineBackground(() => {
 	setUnauthorizedHandler((accountId) => markLoggedOut(accountId, true))
+	// An extension paired before accounts existed keeps its pairing as the first account.
+	void migrateLegacyPairing().catch((error: unknown) => console.error('[keepiq] move the old pairing', error))
 
 	browser.runtime.onMessage.addListener((msg: unknown, sender: Sender, sendResponse: (reply: unknown) => void) => {
 		const kind = (msg as { kind?: unknown } | null)?.kind

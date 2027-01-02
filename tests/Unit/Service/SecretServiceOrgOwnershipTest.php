@@ -50,6 +50,8 @@ use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use OCA\Keepiq\Service\TeamFolderSecretExit;
+use OCA\Keepiq\Service\TeamFolderShareService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -73,6 +75,8 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 	private SecretService $service;
 
 	private OrgOwnershipGuard $findingsGuard;
+
+	private TeamFolderShareService&MockObject $folderShares;
 
 	/**
 	 * Wire the real guards.
@@ -150,7 +154,10 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			auditEvents: new AuditEventFactory(),
-			folderOwnership: new FolderOwnershipGuard($folderMapper),
+			folderOwnership: new FolderOwnershipGuard(
+				mapper: $folderMapper,
+				teamFolderExit: new TeamFolderSecretExit(queries: $queries, shares: ($this->folderShares = $this->createMock(TeamFolderShareService::class))),
+			),
 			orgOwnership: new OrgOwnershipGuard(policies: $policies, teamFolders: $queries, typeMapper: $typeMapper, rowJudge: $this->shareRowJudge()),
 		);
 
@@ -264,6 +271,74 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 		$this->expectException(PolicyViolationException::class);
 		$this->service->update('s1', ['folderId' => 'private'], 'gina');
 	}//end testMovingALoginOutIsRefused()
+
+	/**
+	 * A move the policy refuses keeps the team folder's copies: the revoke runs only after the write.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMoveRevokesNoCopy(): void {
+		$this->mapper->method('findById')->willReturn($this->loginIn(folderId: 'team'));
+		$this->folderShares->expects($this->never())->method('revokeForSecretLeaving');
+
+		$this->expectException(PolicyViolationException::class);
+		$this->service->update('s1', ['folderId' => 'private'], 'gina');
+	}//end testARefusedMoveRevokesNoCopy()
+
+	/**
+	 * An allowed move out of the team folder revokes its copies once the row is written;
+	 * a move into its own subfolder revokes none.
+	 *
+	 * @return void
+	 */
+	public function testAStoredMoveOutRevokesTheCopiesAfterTheWrite(): void {
+		$this->policyOn = false;
+		$order = [];
+		$this->mapper->method('findById')->willReturn($this->loginIn(folderId: 'team'));
+		$this->mapper->method('update')->willReturnCallback(static function (Secret $secret) use (&$order): Secret {
+			$order[] = 'write';
+			return $secret;
+		});
+		$this->folderShares->expects($this->once())->method('revokeForSecretLeaving')->with('tf-team', 's1')
+			->willReturnCallback(static function () use (&$order): int {
+				$order[] = 'revoke';
+				return 1;
+			});
+
+		$this->service->update('s1', ['folderId' => 'private'], 'gina');
+
+		$this->assertSame(['write', 'revoke'], array_values(array_unique($order)));
+	}//end testAStoredMoveOutRevokesTheCopiesAfterTheWrite()
+
+	/**
+	 * A move into a subfolder of the same team folder revokes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMoveIntoTheTeamFoldersOwnSubfolderRevokesNothing(): void {
+		$this->mapper->method('findById')->willReturn($this->loginIn(folderId: 'team'));
+		$this->folderShares->expects($this->never())->method('revokeForSecretLeaving');
+
+		$this->assertSame('sub', $this->service->update('s1', ['folderId' => 'sub'], 'gina')->getFolderId());
+	}//end testAMoveIntoTheTeamFoldersOwnSubfolderRevokesNothing()
+
+	/**
+	 * gina's login s1 in a folder.
+	 *
+	 * @param string $folderId The folder
+	 *
+	 * @return Secret
+	 */
+	private function loginIn(string $folderId): Secret {
+		$secret = new Secret();
+		$secret->setId('s1');
+		$secret->setName('Bank');
+		$secret->setOwnerType('user');
+		$secret->setOwnerId('gina');
+		$secret->setTypeId('type-login');
+		$secret->setFolderId($folderId);
+		return $secret;
+	}//end loginIn()
 
 	/**
 	 * With the policy off, a personal login is stored as before.
