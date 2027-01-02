@@ -61,8 +61,8 @@ describe('TotpCode', () => {
 		})
 		expect(resolvers.length).toBeGreaterThan(1)
 		await act(async () => {
-			resolvers[resolvers.length - 1]('111111')
-			resolvers[0]('222222')
+			resolvers[resolvers.length - 1]!('111111')
+			resolvers[0]!('222222')
 		})
 		expect(container.querySelector('.totp')!.textContent).toBe('111 111')
 	})
