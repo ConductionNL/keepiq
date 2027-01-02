@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Omite pașii de aprobare",
+        "Vault step done": "Pasul seifului finalizat",
+        "Target step done": "Pasul țintă finalizat",
+        "Why is this request declined?": "De ce este respinsă această cerere?",
+        "Open secret": "Deschide secretul",
+        "Continue to handover": "Continuă spre predare",
+        "Back to handovers": "Înapoi la predări",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Acest secret este partajat cu multe organizații partenere, așa că salvarea așteaptă limita de interogări și apoi continuă. Păstrați această fereastră deschisă.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Prea multe interogări către organizațiile partenere. Nu s-a salvat nimic; încercați din nou peste un minut.",
         "This version cannot be restored to this secret. Nothing was saved.": "Această versiune nu poate fi restaurată pentru acest secret. Nu s-a salvat nimic.",

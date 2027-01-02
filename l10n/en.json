@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Skip the approval steps",
+        "Vault step done": "Vault step done",
+        "Target step done": "Target step done",
+        "Why is this request declined?": "Why is this request declined?",
+        "Open secret": "Open secret",
+        "Continue to handover": "Continue to handover",
+        "Back to handovers": "Back to handovers",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Too many partner lookups. Nothing was saved; try again in a minute.",
         "Abort and keep my old key": "Abort and keep my old key",

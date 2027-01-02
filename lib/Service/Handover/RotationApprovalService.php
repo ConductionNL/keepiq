@@ -429,7 +429,7 @@ class RotationApprovalService {
 			'stepsSkipped' => $request->getStepsSkipped(),
 			'stepHandoverAt' => $this->iso(moment: $request->getStepHandoverAt()),
 			'declineReason' => $request->getDeclineReason(),
-		];
+		] + (new RotationStepProgress())->forRequest(request: $request);
 	}//end summary()
 
 	/**

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Genehmegungsschrëtt iwwersprangen",
+        "Vault step done": "Tresorschrëtt gemaach",
+        "Target step done": "Zilschrëtt gemaach",
+        "Why is this request declined?": "Firwat gëtt dës Ufro ofgeleent?",
+        "Open secret": "Geheimnis opmaachen",
+        "Continue to handover": "Weider zur Iwwergab",
+        "Back to handovers": "Zréck bei d'Iwwerginn",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dëst Geheimnis ass mat ville Partnerorganisatiounen gedeelt, dofir waart d'Späicheren op d'Ufrolimit a geet duerno weider. Loosst dës Fënster op.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Ze vill Ufroe bei Partnerorganisatiounen. Et gouf näischt gespäichert; probéiert an enger Minutt nach eng Kéier.",
         "This version cannot be restored to this secret. Nothing was saved.": "Dës Versioun kann net fir dëst Geheimnis restauréiert ginn. Et gouf näischt gespäichert.",

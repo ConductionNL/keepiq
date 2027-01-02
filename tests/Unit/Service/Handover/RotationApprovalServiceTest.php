@@ -217,6 +217,46 @@ class RotationApprovalServiceTest extends TestCase {
 	}//end testDetailShowsVaultStateAndTimeline()
 
 	/**
+	 * The detail names the three steps and the one the request waits on.
+	 *
+	 * @return void
+	 */
+	public function testDetailNamesTheStepItWaitsOn(): void {
+		$service = $this->service();
+		$request = $this->request();
+		$this->loaded();
+		$this->vault(keyUpdated: '2026-12-02 10:00:00');
+
+		$detail = $service->detail('r-1');
+		$this->assertSame(expected: ['vault', 'target', 'handover'], actual: array_column($detail['steps'], 'id'));
+		$this->assertSame(expected: 'vault', actual: $detail['currentStep']);
+
+		$request->setStepVaultAt(new DateTime());
+		$this->assertSame(expected: 'target', actual: $service->detail('r-1')['currentStep']);
+
+		$request->setStepTargetAt(new DateTime());
+		$this->assertSame(expected: 'handover', actual: $service->detail('r-1')['currentStep']);
+
+		$request->setStepHandoverAt(new DateTime());
+		$this->assertSame(expected: '', actual: $service->detail('r-1')['currentStep']);
+	}//end testDetailNamesTheStepItWaitsOn()
+
+	/**
+	 * Skipped steps count as done, so a skipped request waits on the handover.
+	 *
+	 * @return void
+	 */
+	public function testSkippedStepsWaitOnTheHandover(): void {
+		$service = $this->service();
+		$request = $this->request();
+		$this->loaded();
+		$this->vault(keyUpdated: '2026-12-02 10:00:00');
+		$request->setStepsSkipped(true);
+
+		$this->assertSame(expected: 'handover', actual: $service->detail('r-1')['currentStep']);
+	}//end testSkippedStepsWaitOnTheHandover()
+
+	/**
 	 * A secret that cannot be read leaves the secret block empty.
 	 *
 	 * @return void

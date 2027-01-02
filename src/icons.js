@@ -16,11 +16,15 @@ import AccountArrowRightOutline from 'vue-material-design-icons/AccountArrowRigh
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import ApplicationOutline from 'vue-material-design-icons/ApplicationOutline.vue'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
+import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
+import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 import Autorenew from 'vue-material-design-icons/Autorenew.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import CertificateOutline from 'vue-material-design-icons/CertificateOutline.vue'
 import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
+import Check from 'vue-material-design-icons/Check.vue'
 import ClipboardList from 'vue-material-design-icons/ClipboardList.vue'
+import Close from 'vue-material-design-icons/Close.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import ContentSaveOutline from 'vue-material-design-icons/ContentSaveOutline.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
@@ -38,6 +42,7 @@ import Pulse from 'vue-material-design-icons/Pulse.vue'
 import Safe from 'vue-material-design-icons/Safe.vue'
 import ShieldKeyOutline from 'vue-material-design-icons/ShieldKeyOutline.vue'
 import Sitemap from 'vue-material-design-icons/Sitemap.vue'
+import SkipNext from 'vue-material-design-icons/SkipNext.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 
@@ -46,11 +51,15 @@ export default {
 	AccountGroup,
 	ApplicationOutline,
 	ArchiveOutline,
+	ArrowLeft,
+	ArrowRight,
 	Autorenew,
 	BookOpenVariantOutline,
 	CertificateOutline,
 	ChartBoxOutline,
+	Check,
 	ClipboardList,
+	Close,
 	CogOutline,
 	ContentSaveOutline,
 	Delete,
@@ -68,6 +77,7 @@ export default {
 	Safe,
 	ShieldKeyOutline,
 	Sitemap,
+	SkipNext,
 	TrashCanOutline,
 	ViewDashboardOutline,
 }

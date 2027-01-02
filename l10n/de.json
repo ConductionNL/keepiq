@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Genehmigungsschritte überspringen",
+        "Vault step done": "Tresorschritt erledigt",
+        "Target step done": "Zielschritt erledigt",
+        "Why is this request declined?": "Warum wird diese Anfrage abgelehnt?",
+        "Open secret": "Geheimnis öffnen",
+        "Continue to handover": "Weiter zur Übergabe",
+        "Back to handovers": "Zurück zu den Übergaben",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dieses Geheimnis ist mit vielen Partnerorganisationen geteilt, daher wartet das Speichern auf das Abfragelimit und wird dann fortgesetzt. Lassen Sie diesen Dialog geöffnet.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Zu viele Abfragen bei Partnerorganisationen. Es wurde nichts gespeichert; versuchen Sie es in einer Minute erneut.",
         "This version cannot be restored to this secret. Nothing was saved.": "Diese Version kann für dieses Geheimnis nicht wiederhergestellt werden. Es wurde nichts gespeichert.",

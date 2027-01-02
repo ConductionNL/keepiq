@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Sleppa samþykktarskrefunum",
+        "Vault step done": "Hvelfingarskrefi lokið",
+        "Target step done": "Markskrefi lokið",
+        "Why is this request declined?": "Af hverju er þessari beiðni hafnað?",
+        "Open secret": "Opna leyndarmál",
+        "Continue to handover": "Halda áfram í afhendingu",
+        "Back to handovers": "Til baka í afhendingar",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Þetta leyndarmál er deilt með mörgum samstarfsaðilum, svo vistunin bíður eftir uppflettimörkunum og heldur svo áfram. Hafðu þennan glugga opinn.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Of margar uppflettingar hjá samstarfsaðilum. Ekkert var vistað; reyndu aftur eftir eina mínútu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ekki er hægt að endurheimta þessa útgáfu fyrir þetta leyndarmál. Ekkert var vistað.",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Skip the approval steps": "Παράλειψη των βημάτων έγκρισης",
+        "Vault step done": "Το βήμα θησαυροφυλακίου ολοκληρώθηκε",
+        "Target step done": "Το βήμα προορισμού ολοκληρώθηκε",
+        "Why is this request declined?": "Γιατί απορρίπτεται αυτό το αίτημα;",
+        "Open secret": "Άνοιγμα μυστικού",
+        "Continue to handover": "Συνέχεια στην παράδοση",
+        "Back to handovers": "Πίσω στις παραδόσεις",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Αυτό το μυστικό είναι κοινόχρηστο με πολλούς συνεργαζόμενους οργανισμούς, οπότε η αποθήκευση περιμένει το όριο αναζητήσεων και μετά συνεχίζει. Κρατήστε αυτό το παράθυρο ανοιχτό.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Πάρα πολλές αναζητήσεις σε συνεργαζόμενους οργανισμούς. Δεν αποθηκεύτηκε τίποτα· δοκιμάστε ξανά σε ένα λεπτό.",
         "This version cannot be restored to this secret. Nothing was saved.": "Αυτή η έκδοση δεν μπορεί να επαναφερθεί σε αυτό το μυστικό. Δεν αποθηκεύτηκε τίποτα.",

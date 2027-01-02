@@ -107,10 +107,6 @@ const HandoversView = lazyComponent(
 	() => import('./views/handover/HandoversView.vue'),
 	'HandoversView',
 )
-const RotationRequestView = lazyComponent(
-	() => import('./views/handover/RotationRequestView.vue'),
-	'RotationRequestView',
-)
 const HealthReportView = lazyComponent(
 	() => import('./views/HealthReportView.vue'),
 	'HealthReportView',
@@ -152,7 +148,6 @@ export default {
 	// Client credential handovers (portal-handover, ADR-008).
 	HandoversView: { kind: 'page', component: HandoversView },
 	HandoverFormView: { kind: 'page', component: HandoverFormView },
-	RotationRequestView: { kind: 'page', component: RotationRequestView },
 	'secret-create': {
 		kind: 'modal',
 		component: SecretCreateDialog,

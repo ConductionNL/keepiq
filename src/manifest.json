@@ -717,10 +717,242 @@
 		{
 			"id": "HandoverRotation",
 			"route": "/handovers/rotation/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Rotation request",
-			"component": "RotationRequestView",
-			"_note": "A client's rotation request (client-rotation-request): three recorded approval steps, decline with a reason, and the item's timeline."
+			"_note": "A client's rotation request (client-rotation-request), as manifest config (openspec/changes/declarative-pages-g2-handover-rotation, keepiq#3272): the record comes from the app's own endpoint, the three approval steps and decline-with-reason are header actions over the same endpoint's verbs, and the rights checks stay on HandoverRotationController.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/keepiq/api/handovers/rotation-requests/{id}"
+				},
+				"titleField": "label",
+				"headerFields": [
+					{
+						"key": "state",
+						"format": "badge"
+					},
+					{
+						"key": "steps",
+						"format": "steps",
+						"widgetProps": {
+							"stepsSource": {
+								"field": "steps"
+							},
+							"currentField": "currentStep"
+						}
+					},
+					{
+						"key": "clientOrganisationName"
+					},
+					{
+						"key": "environmentLabel"
+					},
+					{
+						"key": "agreementLabel"
+					},
+					{
+						"key": "deadlineAt",
+						"format": "date"
+					},
+					{
+						"key": "reference"
+					},
+					{
+						"key": "urgency"
+					},
+					{
+						"key": "reason"
+					},
+					{
+						"key": "note"
+					},
+					{
+						"key": "declineReason"
+					}
+				],
+				"headerActions": [
+					{
+						"id": "skip-steps",
+						"type": "api-call",
+						"label": "Skip the approval steps",
+						"icon": "SkipNext",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/skip",
+						"method": "POST",
+						"confirm": true,
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "canSkipSteps",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "vaultDone",
+									"op": "eq",
+									"value": false
+								}
+							]
+						}
+					},
+					{
+						"id": "vault-step",
+						"type": "api-call",
+						"label": "Vault step done",
+						"icon": "Check",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/vault",
+						"method": "POST",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "vaultDone",
+									"op": "eq",
+									"value": false
+								}
+							]
+						}
+					},
+					{
+						"id": "target-step",
+						"type": "api-call",
+						"label": "Target step done",
+						"icon": "Check",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/target",
+						"method": "POST",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "vaultDone",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "targetDone",
+									"op": "eq",
+									"value": false
+								}
+							]
+						},
+						"confirm": true,
+						"confirmMessage": "The old value no longer works and the new one was tested",
+						"confirmLabel": "Mark step 2 as done"
+					},
+					{
+						"id": "decline",
+						"type": "api-call",
+						"label": "Decline",
+						"icon": "Close",
+						"url": "/apps/keepiq/api/handovers/rotation-requests/@objectId/decline",
+						"method": "POST",
+						"confirm": true,
+						"reason": {
+							"field": "reason",
+							"label": "Why is this request declined?",
+							"required": true
+						},
+						"visibleWhen": {
+							"field": "state",
+							"op": "in",
+							"value": [
+								"open",
+								"in_progress"
+							]
+						}
+					},
+					{
+						"id": "open-secret",
+						"type": "navigate",
+						"label": "Open secret",
+						"icon": "KeyVariant",
+						"route": "SecretList",
+						"params": {
+							"id": "{secret.id}"
+						},
+						"visibleWhen": {
+							"field": "secret.id",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "continue-handover",
+						"type": "navigate",
+						"label": "Continue to handover",
+						"icon": "ArrowRight",
+						"route": "HandoverNew",
+						"query": {
+							"rotationRequestId": "{id}"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "state",
+									"op": "in",
+									"value": [
+										"open",
+										"in_progress"
+									]
+								},
+								{
+									"field": "targetDone",
+									"op": "eq",
+									"value": true
+								},
+								{
+									"field": "secret.id",
+									"op": "notEmpty"
+								}
+							]
+						}
+					},
+					{
+						"id": "back",
+						"type": "navigate",
+						"label": "Back to handovers",
+						"icon": "ArrowLeft",
+						"route": "Handovers"
+					}
+				],
+				"band": [
+					{
+						"id": "rotation-timeline",
+						"type": "timeline",
+						"title": "Timeline of this secret",
+						"content": {
+							"lists": [
+								{
+									"field": "timeline",
+									"dateField": "at",
+									"labelField": "text"
+								}
+							],
+							"order": "desc"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "ApplicationRegister",
