@@ -20,6 +20,7 @@ export function account(overrides: Partial<AccountSummary> = {}): AccountSummary
 		pin: false,
 		pinAfterRestart: false,
 		passkeyUnlock: false,
+		serverOutdated: false,
 		...overrides,
 	}
 }

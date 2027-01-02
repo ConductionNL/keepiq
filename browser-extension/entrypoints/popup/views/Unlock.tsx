@@ -6,7 +6,7 @@ import { Banner, ErrorBanner } from '../components/ErrorBanner'
 import { Identity } from '../components/Identity'
 import { LogOutConfirm, useLogOutConfirm } from '../components/LogOutConfirm'
 import { TextField } from '../components/TextField'
-import { noticeText } from '../errors'
+import { errorText, noticeText } from '../errors'
 import type { Dispatch } from '../hooks/usePopupState'
 import { useSecretEntry } from '../hooks/useSecretEntry'
 import { openVaultPasskeyWindow, usePasskeySupport } from '../vault-passkey'
@@ -34,6 +34,7 @@ export function Unlock({ account, notice = null, dispatch, onGenerate, focusGene
 	return (
 		<form className="stack" onSubmit={submit}>
 			<Identity account={account} />
+			{account.serverOutdated && <ErrorBanner>{errorText('keepiq_outdated', account.host)}</ErrorBanner>}
 			{notice && <Banner tone="warning" role="status">{noticeText(notice)}</Banner>}
 			{withPin
 				? <TextField key="pin" ref={field} label={i18n.t('unlock.pin')} type="password" value={secret} onChange={setSecret} autoFocus={!(focusGenerate && onGenerate)} autoComplete="off" />
