@@ -32,6 +32,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Migration\Version001021Date20261114130000;
 use OCA\Keepiq\Service\CredentialFields;
+use OCA\Keepiq\Service\FolderMove;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
@@ -64,6 +65,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(CredentialFields::class)]
+#[UsesClass(FolderMove::class)]
 #[UsesClass(FolderOwnershipGuard::class)]
 #[UsesClass(OfflineEditGuard::class)]
 #[UsesClass(SecretPlacement::class)]
